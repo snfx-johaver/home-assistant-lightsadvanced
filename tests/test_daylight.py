@@ -1,6 +1,6 @@
 from datetime import datetime,timedelta,timezone
 import pytest
-from custom_components.scene_library.daylight.curves import defaults,evaluate,timeslot,sun_position
+from custom_components.scene_library.daylight.curves import defaults,evaluate,ramp,timeslot,sun_events,sun_position
 from custom_components.scene_library.daylight.lux import LuxCap
 from custom_components.scene_library.daylight.schema import validate_profile
 
@@ -33,6 +33,50 @@ def test_timeslot_sunset_anchor_and_fade_then_hold():
     assert result == {"kelvin":3600,"brightness":90}
     profile.update(sleep=True,intensity=0)
     assert evaluate(now,profile,events())["brightness_pct"] == 1
+
+
+def test_daylight_transitions_use_elapsed_time_during_dst_fallback():
+    from zoneinfo import ZoneInfo
+
+    zone=ZoneInfo("Europe/Amsterdam")
+    now=datetime(2026,10,25,2,30,tzinfo=zone,fold=1)
+    sunrise=datetime(2026,10,25,2,15,tzinfo=zone,fold=0)
+    sunset=datetime(2026,10,25,18,tzinfo=zone)
+    assert ramp(now,[{"sunrise":sunrise,"sunset":sunset}],"linear",0,7200,0,100)==pytest.approx(62.5)
+    slots=[{"time":"01:45","kelvin":2000,"brightness":20},
+           {"time":"02:15","kelvin":5000,"brightness":100}]
+    assert timeslot(now,slots,[{"sunset":sunset}],60)=={"kelvin":5000,"brightness":100}
+    anchored=[{"time":"01:45","kelvin":2000,"brightness":20},
+              {"anchor":"sunset","offset":3600,"kelvin":5000,"brightness":100}]
+    assert timeslot(now,anchored,[{"sunset":sunrise}],60)=={"kelvin":2750,"brightness":40}
+
+
+def test_timeslot_requires_previous_point():
+    with pytest.raises(ValueError,match="bracket"):
+        timeslot(datetime(2026,3,21,8,tzinfo=timezone.utc),
+                 [{"time":"07:00","kelvin":5000,"brightness":100}],
+                 [{"sunset":datetime(2026,3,21,18,tzinfo=timezone.utc)}])
+
+
+def test_sun_offset_is_elapsed_time_during_dst_fallback():
+    profile=defaults()|{"sunrise_time":"02:15","sunset_time":"18:00","sunrise_offset":3600}
+    result=sun_events(datetime(2026,10,25).date(),52.37,4.90,"Europe/Amsterdam",profile)
+    assert result["sunrise"].hour==2
+    assert result["sunrise"].minute==15
+    assert result["sunrise"].fold==1
+
+
+def test_daylight_transitions_use_elapsed_time_during_dst_spring_forward():
+    from zoneinfo import ZoneInfo
+
+    zone=ZoneInfo("Europe/Amsterdam")
+    now=datetime(2026,3,29,3,15,tzinfo=zone)
+    sunrise=datetime(2026,3,29,1,45,tzinfo=zone)
+    sunset=datetime(2026,3,29,18,tzinfo=zone)
+    assert ramp(now,[{"sunrise":sunrise,"sunset":sunset}],"linear",0,7200,0,100)==pytest.approx(25)
+    profile=defaults()|{"sunrise_time":"01:45","sunset_time":"18:00","sunrise_offset":3600}
+    result=sun_events(now.date(),52.37,4.90,"Europe/Amsterdam",profile)
+    assert (result["sunrise"].hour,result["sunrise"].minute)==(3,45)
 
 
 def test_lux_hysteresis_changes_brightness_only():

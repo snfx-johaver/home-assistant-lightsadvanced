@@ -71,7 +71,7 @@ def sun_events(day, latitude, longitude, zone, profile):
                 value = (
                     midnight+timedelta(minutes=30) if event=="sunrise" else next_midnight-timedelta(minutes=30)
                 ) if polar_day else noon+timedelta(minutes=-30 if event=="sunrise" else 30)
-        value += timedelta(seconds=profile.get(f"{event}_offset",0))
+        value = datetime.fromtimestamp(value.timestamp()+profile.get(f"{event}_offset",0),tz)
         for bound,operator in (("min",max),("max",min)):
             if configured := profile.get(f"{bound}_{event}_time"):
                 value = operator(value,datetime.combine(day,time.fromisoformat(configured),tzinfo=tz))
@@ -102,8 +102,8 @@ def sun_position(now, events):
 
 def ramp(now, events, mode, dark, light, minimum, maximum):
     horizon = [(value,name) for daily in events for name,value in daily.items() if name in ("sunrise","sunset")]
-    instant,event = min(horizon,key=lambda item:abs((now-item[0]).total_seconds()))
-    x = (now-instant).total_seconds()
+    instant,event = min(horizon,key=lambda item:abs(now.timestamp()-item[0].timestamp()))
+    x = now.timestamp()-instant.timestamp()
     x1,x2 = (-dark,light) if event=="sunrise" else (-light,dark)
     factor = (1 if x>=0 else 0) if x2<=x1 else (x-x1)/(x2-x1)
     if mode=="tanh" and x2>x1:
@@ -122,17 +122,17 @@ def timeslot(now, slots, events, transition_min=30, anchors=True):
             if slot.get("anchor")=="sunset":
                 if not anchors:
                     continue
-                instant = daily["sunset"]+timedelta(seconds=slot.get("offset",0))
+                instant = datetime.fromtimestamp(daily["sunset"].timestamp()+slot.get("offset",0),now.tzinfo)
             else:
                 instant = datetime.combine(day,time.fromisoformat(slot["time"]),tzinfo=now.tzinfo)
-            points.append((instant,slot))
+            points.append((instant.timestamp(),slot))
     points.sort(key=lambda item:item[0])
-    index = bisect_right([point[0] for point in points],now)-1
-    if index<0 or not points:
+    index = bisect_right([point[0] for point in points],now.timestamp())-1
+    if index<1:
         raise ValueError("Timeslots must bracket sample time")
     start,slot = points[index]
     previous = points[index-1][1]
-    progress = min(1,max(0,(now-start).total_seconds()/max(1,transition_min*60)))
+    progress = min(1,max(0,(now.timestamp()-start)/max(1,transition_min*60)))
     return {key:previous[key]+(slot[key]-previous[key])*progress for key in ("kelvin","brightness")}
 
 
