@@ -6,6 +6,8 @@ import type { CatalogScene } from "./catalog-types";
 import { client } from "./ws-client";
 import { sceneName } from "./catalog-types";
 import { theme } from "./theme";
+import { choiceName,sectionName,actionFieldName } from "./editor-i18n";
+import { t } from "./i18n";
 
 export class CardEditor extends LitElement {
   static properties={hass:{attribute:false},config:{state:true},catalog:{state:true},query:{state:true}};
@@ -38,26 +40,27 @@ export class CardEditor extends LitElement {
     })),150);
   }
   render(){
-    const nl=this.hass?.locale.language.startsWith("nl");
+    const language=this.hass?.locale.language??"en",nl=language.startsWith("nl");
     return html`<div class="row">${Object.keys(PRESETS).map(name=>html`<button @click=${()=>{
       this.undo=structuredClone(this.config);this.setConfig({type:this.config.type,...PRESETS[name]});this.change("view",this.config.view);
-    }}>${name}</button>`)}<button aria-label="Undo / Ongedaan" ?disabled=${!this.undo} @click=${()=>{if(this.undo){this.config=this.undo;this.undo=undefined;this.change("view",this.config.view);}}}><ha-icon icon="mdi:undo"></ha-icon></button></div>
+    }}>${choiceName(language,name)}</button>`)}<button aria-label=${t(language,"undo")} ?disabled=${!this.undo} @click=${()=>{if(this.undo){this.config=this.undo;this.undo=undefined;this.change("view",this.config.view);}}}><ha-icon icon="mdi:undo"></ha-icon></button></div>
     ${unknownKeys(this.config).map(key=>html`<span class="unused">${nl?"Ongebruikte sleutel":"Unused key"}: ${key}</span>`)}
-    ${[...new Set(CARD_SCHEMA.map(field=>field.section))].map(section=>html`<details><summary>${section}</summary>
+    ${[...new Set(CARD_SCHEMA.map(field=>field.section))].map(section=>html`<details><summary>${sectionName(language,section)}</summary>
       ${CARD_SCHEMA.filter(field=>field.section===section&&(!field.visible||getPath(this.config,field.visible.path)===field.visible.equals)).map(field=>html`<label>${field.label[nl?"nl":"en"]}${this.control(field)}</label>`)}
     </details>`)}`;
   }
   private control(field:Field) {
     const value=getPath(this.config,field.path);
+    const language=this.hass?.locale.language??"en";
     if(field.control==="toggle")return html`<input type="checkbox" .checked=${Boolean(value)} @change=${(event:Event)=>this.change(field.path,(event.target as HTMLInputElement).checked)}>`;
     if(field.control==="select")return html`<select .value=${String(value)} @change=${(event:Event)=>this.change(field.path,(event.target as HTMLSelectElement).value)}>
-      ${field.options?.map(option=>html`<option value=${option}>${option}</option>`)}</select>`;
+      ${field.options?.map(option=>html`<option value=${option}>${choiceName(language,option)}</option>`)}</select>`;
     if(field.control==="target")return html`<ha-target-picker .hass=${this.hass} .value=${value} @value-changed=${(event:CustomEvent)=>this.change(field.path,event.detail.value)}></ha-target-picker>
       <label>Zone<input .value=${String((value as CardConfig)?.zone_id??"")} @change=${(event:Event)=>this.change(field.path,{zone_id:(event.target as HTMLInputElement).value})}></label>`;
     if(field.control==="action")return this.action(field.path,(value??{}) as CardConfig);
     if(field.control==="scene") {
       const values=Array.isArray(value)?value:[value];
-      return html`<input type="search" aria-label="Search / Zoeken" .value=${this.query} @input=${(event:Event)=>{this.query=(event.target as HTMLInputElement).value;}}>
+      return html`<input type="search" aria-label=${t(language,"search")} .value=${this.query} @input=${(event:Event)=>{this.query=(event.target as HTMLInputElement).value;}}>
         <select multiple .value=${String(value)} @change=${(event:Event)=>{
           const ids=Array.from((event.target as HTMLSelectElement).selectedOptions).map(option=>option.value);
           this.change(field.path,Array.isArray(field.default)?ids:ids[0]??"");
@@ -69,13 +72,13 @@ export class CardEditor extends LitElement {
       const replace=(index:number,offset:number)=>{
         const result=[...items];[result[index],result[index+offset]]=[result[index+offset],result[index]];this.change(field.path,result);
       };
-      return html`${items.map((item,index)=>html`<div class="list-item"><span>${String(item)}</span>
-        <button aria-label="Up / Omhoog" ?disabled=${index===0} @click=${()=>replace(index,-1)}><ha-icon icon="mdi:arrow-up"></ha-icon></button>
-        <button aria-label="Down / Omlaag" ?disabled=${index===items.length-1} @click=${()=>replace(index,1)}><ha-icon icon="mdi:arrow-down"></ha-icon></button>
-        <button aria-label="Delete / Verwijderen" @click=${()=>this.change(field.path,items.filter((_,i)=>i!==index))}><ha-icon icon="mdi:close"></ha-icon></button>
-      </div>`)}${field.options?html`<select aria-label="Add / Toevoegen" @change=${(event:Event)=>{
+      return html`${items.map((item,index)=>html`<div class="list-item"><span>${field.options?choiceName(language,String(item)):String(item)}</span>
+        <button aria-label=${t(language,"up")} ?disabled=${index===0} @click=${()=>replace(index,-1)}><ha-icon icon="mdi:arrow-up"></ha-icon></button>
+        <button aria-label=${t(language,"down")} ?disabled=${index===items.length-1} @click=${()=>replace(index,1)}><ha-icon icon="mdi:arrow-down"></ha-icon></button>
+        <button aria-label=${t(language,"delete")} @click=${()=>this.change(field.path,items.filter((_,i)=>i!==index))}><ha-icon icon="mdi:close"></ha-icon></button>
+      </div>`)}${field.options?html`<select aria-label=${t(language,"add")} @change=${(event:Event)=>{
         const input=event.target as HTMLSelectElement;if(input.value)this.change(field.path,[...items,input.value]);input.value="";
-      }}><option value="">+</option>${field.options.filter(option=>!items.includes(option)).map(option=>html`<option value=${option}>${option}</option>`)}</select>`:
+      }}><option value="">+</option>${field.options.filter(option=>!items.includes(option)).map(option=>html`<option value=${option}>${choiceName(language,option)}</option>`)}</select>`:
       html`<input placeholder="+" @change=${(event:Event)=>{const input=event.target as HTMLInputElement;if(input.value)this.change(field.path,[...items,field.path==="timer.presets"?Number(input.value):input.value]);input.value="";}}>`}`;
     }
     return html`<input type=${field.control==="number"?"number":"text"} .value=${String(value??"")} min=${field.min??nothing} max=${field.max??nothing}
@@ -83,11 +86,12 @@ export class CardEditor extends LitElement {
   }
   private action(path:string,value:CardConfig) {
     const update=(key:string,next:unknown)=>this.change(path,{...value,[key]:next});
+    const language=this.hass?.locale.language??"en";
     return html`<select .value=${String(value.action??"none")} @change=${(event:Event)=>update("action",(event.target as HTMLSelectElement).value)}>
-      ${["none","scene-library","more-info","toggle","navigate","url","perform-action","assist"].map(action=>html`<option value=${action}>${action}</option>`)}</select>
+      ${["none","scene-library","more-info","toggle","navigate","url","perform-action","assist"].map(action=>html`<option value=${action}>${choiceName(language,action)}</option>`)}</select>
       ${value.action==="scene-library"?html`<select .value=${String(value.sl_action??"activate")} @change=${(event:Event)=>update("sl_action",(event.target as HTMLSelectElement).value)}>
-        ${SL_ACTIONS.map(action=>html`<option value=${action}>${action}</option>`)}</select>`:nothing}
-      ${["entity","scene","navigation_path","url_path","perform_action","path","sheet","minutes","end_action","confirmation"].map(key=>html`<label>${key.replaceAll("_"," ")}<input .value=${String(value[key]??"")}
+        ${SL_ACTIONS.map(action=>html`<option value=${action}>${choiceName(language,action)}</option>`)}</select>`:nothing}
+      ${["entity","scene","navigation_path","url_path","perform_action","path","sheet","minutes","end_action","confirmation"].map(key=>html`<label>${actionFieldName(language,key)}<input .value=${String(value[key]??"")}
         @change=${(event:Event)=>update(key,key==="minutes"?Number((event.target as HTMLInputElement).value):(event.target as HTMLInputElement).value)}></label>`)}`;
   }
 }

@@ -39,7 +39,10 @@ class DaylightSwitch(TargetEntity,SwitchEntity):
         from .daylight.curves import defaults
         profile = self.runtime.daylight.profiles().get(self.key,defaults()|{"target":self.target})
         profile[self.control] = value
-        self.runtime.daylight.change(self.key,profile,persist=True)
+        if self.key in self.runtime.store.data["daylightProfiles"]:
+            self.runtime.daylight.update_persistent_options(self.key,{self.control:value})
+        else:
+            self.runtime.daylight.change(self.key,profile,persist=True)
         if self.control=="enabled":
             if value:
                 await self.runtime.runners.stop(self.target)

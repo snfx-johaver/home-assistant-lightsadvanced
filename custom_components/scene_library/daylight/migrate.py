@@ -19,6 +19,7 @@ PARITY_WARNINGS = [
     "All compatibility settings and sun/DST/polar edge cases need integration validation.",
     "Automatic automation/script rewriting is not enabled until service parity is verified.",
 ]
+PARITY_WARNING_CODES = ["migration_partial","migration_compatibility","migration_rewrite"]
 
 
 def import_options(data,options):
@@ -30,7 +31,7 @@ def import_options(data,options):
     profile = validate_profile(known|supported|{"target":{"entity_id":lights},"curve_source":"sun"})
     # Keep the original dictionaries in the migration journal for a lossless rollback.
     return {"name":name,"profile":profile,"unrecognised":sorted(set(source)-set(known)),
-            "warnings":list(PARITY_WARNINGS)}
+            "warnings":list(PARITY_WARNINGS),"warning_codes":list(PARITY_WARNING_CODES)}
 
 
 class MigrationManager:

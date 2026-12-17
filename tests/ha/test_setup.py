@@ -3,6 +3,7 @@ pytest.importorskip("fcntl")
 from homeassistant.setup import async_setup_component
 from homeassistant.components.light import LightEntity,ColorMode
 from homeassistant.helpers import area_registry as ar,entity_registry as er
+from homeassistant.helpers.translation import async_get_translations
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.scene_library.saved import target_key
 
@@ -37,6 +38,13 @@ async def test_setup_activation_reload_and_unload(hass,enable_custom_integration
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
+    dutch=await async_get_translations(hass,"nl","services",{"scene_library"})
+    assert dutch["component.scene_library.services.activate.name"]=="Scène activeren"
+    assert dutch["component.scene_library.services.activate.fields.brightness.name"]=="Helderheid"
+    english=await async_get_translations(hass,"en","services",{"scene_library"})
+    assert english["component.scene_library.services.activate.name"]=="Activate scene"
+    selectors=await async_get_translations(hass,"nl","selector",{"scene_library"})
+    assert selectors["component.scene_library.selector.effect.options.candle"]=="Kaars"
     response=await hass.services.async_call("scene_library","activate",{
         "scene":"cities-tokyo","area_id":area.id,
     },blocking=True,return_response=True)
@@ -54,6 +62,21 @@ async def test_setup_activation_reload_and_unload(hass,enable_custom_integration
         "entity_id":switch,"max_brightness":81,"persist":False,
     },blocking=True)
     runtime=hass.data["scene_library"]["runtime"]
+    assert runtime.daylight.profiles()[key]["max_brightness"]==81
+    assert runtime.store.data["daylightProfiles"][key]["max_brightness"]==100
+    intensity=er.async_get(hass).async_get_entity_id("number","scene_library",f"{key}_daylight_intensity")
+    assert intensity
+    await hass.services.async_call("number","set_value",{"entity_id":intensity,"value":65},blocking=True)
+    assert runtime.daylight.profiles()[key]["intensity"]==65
+    assert runtime.store.data["daylightProfiles"][key]["intensity"]==65
+    assert runtime.daylight.profiles()[key]["max_brightness"]==81
+    assert runtime.store.data["daylightProfiles"][key]["max_brightness"]==100
+    await hass.services.async_call("switch","turn_on",{"entity_id":switch},blocking=True)
+    assert runtime.daylight.profiles()[key]["max_brightness"]==81
+    assert runtime.store.data["daylightProfiles"][key]["max_brightness"]==100
+    await hass.services.async_call("scene_library","activate",{
+        "target":target,"scene":"daylight-natural-light",
+    },blocking=True)
     assert runtime.daylight.profiles()[key]["max_brightness"]==81
     assert runtime.store.data["daylightProfiles"][key]["max_brightness"]==100
     await runtime.store.async_save()

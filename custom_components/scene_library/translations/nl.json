@@ -1,18 +1,363 @@
 {
   "title": "Scenebibliotheek",
   "config": {
-    "step": {"user": {"title": "Scenebibliotheek", "description": "Voeg de lokale scenegalerij en dashboardkaarten toe."}},
-    "abort": {"single_instance_allowed": "De scenebibliotheek is al ingesteld."}
+    "step": {
+      "user": {
+        "title": "Scenebibliotheek",
+        "description": "Voeg de lokale scenegalerij en dashboardkaarten toe."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "De scenebibliotheek is al ingesteld."
+    }
   },
   "options": {
-    "step": {"init": {"title": "Scenebibliotheek", "data": {
-      "require_admin": "Alleen beheerders",
-      "max_commands_per_second": "Opdrachten per seconde",
-      "default_transition": "Overgang (seconden)",
-      "use_native_effects": "Ingebouwde effecten gebruiken",
-      "resume_after_restart": "Hervatten na herstart",
-      "starter_set": "Startscenes",
-      "expose_to_assist": "Opgeslagen scenes beschikbaar voor Assist"
-    }}}
+    "step": {
+      "init": {
+        "title": "Scenebibliotheek",
+        "data": {
+          "require_admin": "Alleen beheerders",
+          "max_commands_per_second": "Opdrachten per seconde",
+          "default_transition": "Overgang (seconden)",
+          "use_native_effects": "Ingebouwde effecten gebruiken",
+          "resume_after_restart": "Hervatten na herstart",
+          "starter_set": "Startscenes",
+          "expose_to_assist": "Opgeslagen scenes beschikbaar voor Assist"
+        }
+      }
+    }
+  },
+  "services": {
+    "activate": {
+      "name": "Scène activeren",
+      "description": "Pas een catalogus- of opgeslagen scène toe.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "scene": {
+          "name": "Scène",
+          "description": "De identificatie van de catalogus- of opgeslagen scène."
+        },
+        "dynamic": {
+          "name": "Dynamisch",
+          "description": "Speel het kleurenpalet dynamisch af."
+        },
+        "speed": {
+          "name": "Snelheid",
+          "description": "Afspeelsnelheid van 1 tot 5."
+        },
+        "brightness": {
+          "name": "Helderheid",
+          "description": "Helderheid in procenten."
+        },
+        "brightness_mode": {
+          "name": "Helderheidsmodus",
+          "description": "Hoe de helderheid wordt toegepast."
+        },
+        "transition": {
+          "name": "Overgang",
+          "description": "Overgangstijd in seconden."
+        }
+      }
+    },
+    "play": {
+      "name": "Scène afspelen",
+      "description": "Start een dynamisch kleurenpalet.",
+      "fields": {
+        "scene": {
+          "name": "Scène",
+          "description": "De identificatie van de catalogus- of opgeslagen scène."
+        },
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "speed": {
+          "name": "Snelheid",
+          "description": "Afspeelsnelheid van 1 tot 5."
+        },
+        "brightness": {
+          "name": "Helderheid",
+          "description": "Helderheid in procenten."
+        },
+        "brightness_mode": {
+          "name": "Helderheidsmodus",
+          "description": "Hoe de helderheid wordt toegepast."
+        }
+      }
+    },
+    "stop": {
+      "name": "Afspelen stoppen",
+      "description": "Stop actieve scènes en effecten voor het gekozen doel.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        }
+      }
+    },
+    "save_scene": {
+      "name": "Scène opslaan",
+      "description": "Voeg een catalogusscène toe aan een kamer.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "scene": {
+          "name": "Scène",
+          "description": "De identificatie van de catalogus- of opgeslagen scène."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Naam van de opgeslagen scène."
+        },
+        "dynamic": {
+          "name": "Dynamisch",
+          "description": "Speel het kleurenpalet dynamisch af."
+        }
+      }
+    },
+    "delete_scene": {
+      "name": "Opgeslagen scène verwijderen",
+      "description": "Verwijder een opgeslagen scène, niet de catalogusscène.",
+      "fields": {
+        "scene": {
+          "name": "Scène",
+          "description": "De identificatie van de catalogus- of opgeslagen scène."
+        }
+      }
+    },
+    "effect": {
+      "name": "Effect starten",
+      "description": "Start een effect voor de gekozen lampen.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "effect": {
+          "name": "Effect",
+          "description": "Het te starten effect."
+        },
+        "base_colour": {
+          "name": "Basiskleur",
+          "description": "Basiskleur als hexadecimale waarde."
+        },
+        "speed": {
+          "name": "Snelheid",
+          "description": "Afspeelsnelheid van 1 tot 5."
+        },
+        "brightness": {
+          "name": "Helderheid",
+          "description": "Helderheid in procenten."
+        },
+        "variant": {
+          "name": "Variant",
+          "description": "Identificatie van de effectvariant."
+        }
+      }
+    },
+    "light_timer": {
+      "name": "Lamptimer",
+      "description": "Stel een actie in voor wanneer de timer afloopt.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Duur van de timer in minuten."
+        },
+        "end_action": {
+          "name": "Eindactie",
+          "description": "Actie wanneer de timer afloopt."
+        },
+        "scene": {
+          "name": "Scène",
+          "description": "De identificatie van de catalogus- of opgeslagen scène."
+        },
+        "colour": {
+          "name": "Kleur",
+          "description": "Kleur als hexadecimale waarde."
+        }
+      }
+    },
+    "daylight_apply": {
+      "name": "Daglicht toepassen",
+      "description": "Pas het daglichtprofiel toe op de gekozen lampen.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "entity_id": {
+          "name": "Daglichtschakelaars",
+          "description": "De te gebruiken daglichtschakelaars."
+        },
+        "lights": {
+          "name": "Lampen",
+          "description": "Beperk de actie tot deze lampen."
+        },
+        "transition": {
+          "name": "Overgang",
+          "description": "Overgangstijd in seconden."
+        },
+        "adapt_brightness": {
+          "name": "Helderheid aanpassen",
+          "description": "Pas de daglichthelderheid toe."
+        },
+        "adapt_color": {
+          "name": "Kleur aanpassen",
+          "description": "Pas de daglichtkleur toe."
+        },
+        "prefer_rgb_color": {
+          "name": "RGB gebruiken",
+          "description": "Gebruik RGB-kleur indien ondersteund."
+        },
+        "turn_on_lights": {
+          "name": "Lampen inschakelen",
+          "description": "Schakel lampen in die uit zijn."
+        }
+      }
+    },
+    "set_manual_control": {
+      "name": "Handmatige bediening",
+      "description": "Geef de lampen vrij of hervat daglicht.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "entity_id": {
+          "name": "Daglichtschakelaars",
+          "description": "De te gebruiken daglichtschakelaars."
+        },
+        "lights": {
+          "name": "Lampen",
+          "description": "Beperk de actie tot deze lampen."
+        },
+        "manual_control": {
+          "name": "Handmatige bediening",
+          "description": "Schakel handmatige bediening in of uit."
+        }
+      }
+    },
+    "daylight_change_settings": {
+      "name": "Daglichtinstellingen wijzigen",
+      "description": "Wijzig tijdelijk of blijvend de instellingen van een profiel.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "entity_id": {
+          "name": "Daglichtschakelaars",
+          "description": "De te gebruiken daglichtschakelaars."
+        },
+        "use_defaults": {
+          "name": "Standaardwaarden",
+          "description": "Kies de instellingen om mee te beginnen."
+        },
+        "persist": {
+          "name": "Opslaan",
+          "description": "Bewaar deze instellingen blijvend."
+        }
+      }
+    },
+    "daylight_routine": {
+      "name": "Daglichtroutine",
+      "description": "Start een routine voor wakker worden of ontspannen.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "routine": {
+          "name": "Routine",
+          "description": "De uit te voeren routine."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Duur van de routine in minuten."
+        }
+      }
+    },
+    "import_pack": {
+      "name": "Scènepakket importeren",
+      "description": "Importeer een gecodeerd ZIP-pakket. Alleen voor beheerders.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "pack": {
+          "name": "Pakket",
+          "description": "Scènepakket gecodeerd als base64."
+        }
+      }
+    },
+    "export_pack": {
+      "name": "Scènepakket exporteren",
+      "description": "Maak een gecodeerd ZIP-pakket met opgeslagen scènes en afbeeldingen.",
+      "fields": {
+        "scenes": {
+          "name": "Scènes",
+          "description": "Identificaties van de te exporteren opgeslagen scènes."
+        }
+      }
+    }
+  },
+  "selector": {
+    "brightness_mode": {
+      "options": {
+        "scene": "Scènehelderheid",
+        "keep": "Helderheid behouden",
+        "only_on": "Alleen lampen die aan zijn"
+      }
+    },
+    "effect": {
+      "options": {
+        "candle": "Kaars",
+        "fireplace": "Open haard",
+        "sparkle": "Fonkel",
+        "prism": "Prisma",
+        "opal": "Opaal",
+        "underwater": "Onderwater",
+        "cosmos": "Kosmos",
+        "thunderstorm": "Onweer",
+        "breathe": "Ademen",
+        "party-pulse": "Feestpuls",
+        "glisten": "Glinsteren",
+        "enchant": "Betovering",
+        "sunbeam": "Zonnestraal",
+        "colour-loop": "Kleurencyclus",
+        "random": "Willekeurig"
+      }
+    },
+    "end_action": {
+      "options": {
+        "off": "Uit",
+        "flash": "Knipperen",
+        "scene": "Scène",
+        "colour": "Kleur"
+      }
+    },
+    "use_defaults": {
+      "options": {
+        "current": "Huidig",
+        "configuration": "Configuratie",
+        "factory": "Fabrieksinstellingen"
+      }
+    },
+    "routine": {
+      "options": {
+        "wake_up": "Wakker worden",
+        "wind_down": "Tot rust komen"
+      }
+    }
   }
 }

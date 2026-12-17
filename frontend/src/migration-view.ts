@@ -2,10 +2,12 @@ import { LitElement,html,css,nothing } from "lit";
 import type { Hass } from "./types";
 import { client } from "./ws-client";
 import { theme } from "./theme";
+import {t,type TranslationKey} from "./i18n";
 import "./sun-dial";
 import type { CurveSample } from "./sun-dial";
 
-interface LegacyEntry {entry_id:string;title:string;profile:Record<string,unknown>;warnings:string[];unrecognised:string[];disabled:boolean}
+interface LegacyEntry {entry_id:string;title:string;profile:Record<string,unknown>;warnings:string[];warning_codes?:string[];unrecognised:string[];disabled:boolean}
+const warningKeys=new Set<TranslationKey>(["migration_partial","migration_compatibility","migration_rewrite"]);
 export class MigrationView extends LitElement {
   static properties={hass:{attribute:false},entries:{state:true},journals:{state:true},error:{state:true},acknowledged:{state:true},disable:{state:true},adopt:{state:true},samples:{state:true}};
   static styles=[theme,css`label{display:flex;align-items:center;gap:12px;margin:12px 0}article{border:1px solid var(--sl-divider);border-radius:16px;padding:12px;margin:12px 0}p{line-height:1.6}`];
@@ -26,7 +28,10 @@ export class MigrationView extends LitElement {
       <label><input type="checkbox" .checked=${this.adopt} @change=${(event:Event)=>{this.adopt=(event.target as HTMLInputElement).checked;}}>${nl?"Entiteiten overnemen":"Adopt entities"}</label>
       ${this.entries.map(entry=>html`<article><h3>${entry.title}</h3>
         <details><summary><ha-icon icon="mdi:information-outline"></ha-icon></summary>
-          ${entry.warnings.map(warning=>html`<p>${warning}</p>`)}${entry.unrecognised.length?html`<p>${entry.unrecognised.join(", ")}</p>`:nothing}
+          ${entry.warnings.map((warning,index)=>{
+            const key=entry.warning_codes?.[index] as TranslationKey|undefined;
+            return html`<p>${key&&warningKeys.has(key)?t(this.hass!.locale.language,key):warning}</p>`;
+          })}${entry.unrecognised.length?html`<p>${entry.unrecognised.join(", ")}</p>`:nothing}
         </details>
         <button aria-label=${nl?"Voorbeeld":"Preview"} @click=${()=>void this.run(async()=>{this.samples=await client(this.hass!).call("daylight/preview",{profile:entry.profile});})}><ha-icon icon="mdi:eye"></ha-icon></button>
         <button aria-label=${nl?"Importeren":"Import"} ?disabled=${!this.acknowledged||entry.unrecognised.length>0} @click=${()=>void this.run(async()=>{

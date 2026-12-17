@@ -139,7 +139,7 @@ export class RoomView extends LitElement {
         <div class="row"><ha-icon icon=${this.option("header.icon","mdi:lightbulb-group")||"mdi:lightbulb-group"}></ha-icon>
         <h2 @click=${()=>this.action(this.option("header.tap_action",{action:"scene-library",sl_action:"open-panel"}))}>${this.option("header.name","")||target.name}</h2>
         ${!this.readOnly&&this.option("header.show_daylight_button",true)?html`<button aria-label=${label("daylight")} @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>`:nothing}
-        ${!this.readOnly&&this.option("header.show_power",true)?html`<button aria-label="Power / Aan-uit" @click=${()=>void this.control(()=>client(hass).call("light/control",{target:target.target,action:"toggle"}))}><ha-icon icon="mdi:power"></ha-icon></button>`:nothing}
+        ${!this.readOnly&&this.option("header.show_power",true)?html`<button aria-label=${label("power")} @click=${()=>void this.control(()=>client(hass).call("light/control",{target:target.target,action:"toggle"}))}><ha-icon icon="mdi:power"></ha-icon></button>`:nothing}
         </div>${!this.readOnly&&this.option("header.show_brightness",true)?html`<input type="range" min="1" max="100" aria-label=${label("brightness")} .value=${String(this.brightness)}
           @change=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);void this.control(()=>client(hass).call("light/control",{target:target.target,brightness:this.brightness}));}}>`:nothing}
         </header>`:nothing}

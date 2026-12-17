@@ -3,6 +3,7 @@ import type { Hass } from "./types";
 import { client, type Target } from "./ws-client";
 import { t } from "./i18n";
 import { theme } from "./theme";
+import { choiceName } from "./editor-i18n";
 
 type LightSettings = {colour?:string;kelvin?:number;brightness:number;effect?:string};
 const effects=["candle","fireplace","sparkle","prism","opal","underwater","cosmos","thunderstorm","breathe","party-pulse","glisten","enchant","sunbeam","colour-loop","random"];
@@ -39,7 +40,7 @@ export class CreateView extends LitElement {
     const canvas=this.renderRoot.querySelector<HTMLCanvasElement>("canvas");
     if (!canvas || !this.photo) return;
     const context=canvas.getContext("2d",{willReadFrequently:true});
-    if (!context) throw new Error("Canvas unavailable");
+    if (!context) throw new Error(t(this.hass?.locale.language,"canvas_unavailable"));
     const scale=Math.max(480/this.photo.width,300/this.photo.height);
     const sw=480/scale,sh=300/scale;
     context.drawImage(this.photo,(this.photo.width-sw)*this.focusX,(this.photo.height-sh)*this.focusY,sw,sh,0,0,480,300);
@@ -67,7 +68,7 @@ export class CreateView extends LitElement {
     this.photo?.close();this.photo=bitmap;
   }
   private blob(canvas:HTMLCanvasElement) {
-    return new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("WebP unavailable")),"image/webp",.8));
+    return new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error(t(this.hass?.locale.language,"webp_unavailable"))),"image/webp",.8));
   }
   private async save() {
     if (!this.editScene&&!this.name.trim()) throw new Error(t(this.hass!.locale.language,"name"));
@@ -77,7 +78,7 @@ export class CreateView extends LitElement {
         const canvas=document.createElement("canvas");
         canvas.width=kind==="card"?480:256;canvas.height=kind==="card"?300:256;
         const context=canvas.getContext("2d");
-        if (!context) throw new Error("Canvas unavailable");
+        if (!context) throw new Error(t(this.hass?.locale.language,"canvas_unavailable"));
         if(kind==="thumb") context.drawImage(this.cropped,90,0,300,300,0,0,256,256);
         else context.drawImage(this.cropped,0,0);
         const blob=await this.blob(canvas);
@@ -104,8 +105,8 @@ export class CreateView extends LitElement {
       ${!this.editScene?html`<label>${label("name")}<input maxlength="80" .value=${this.name} @input=${(event:Event)=>{this.name=(event.target as HTMLInputElement).value;}}></label>`:nothing}
       <label>${label("photo")}<input type="file" accept="image/jpeg,image/png,image/webp" @change=${(event:Event)=>void this.run(()=>this.choose(event))}></label>
       ${this.photo?html`<canvas width="480" height="300"></canvas><div class="row">
-        <input aria-label="X" type="range" min="0" max="1" step=".01" .value=${String(this.focusX)} @input=${(event:Event)=>{this.focusX=Number((event.target as HTMLInputElement).value);}}>
-        <input aria-label="Y" type="range" min="0" max="1" step=".01" .value=${String(this.focusY)} @input=${(event:Event)=>{this.focusY=Number((event.target as HTMLInputElement).value);}}>
+        <input aria-label=${label("crop_horizontal")} type="range" min="0" max="1" step=".01" .value=${String(this.focusX)} @input=${(event:Event)=>{this.focusX=Number((event.target as HTMLInputElement).value);}}>
+        <input aria-label=${label("crop_vertical")} type="range" min="0" max="1" step=".01" .value=${String(this.focusY)} @input=${(event:Event)=>{this.focusY=Number((event.target as HTMLInputElement).value);}}>
       </div><div class="row">${!this.editScene?this.palette.map((colour,index)=>html`<input type="color" aria-label=${`${label("colour")} ${index+1}`} .value=${colour} @change=${(event:Event)=>{
         this.palette=this.palette.map((old,i)=>i===index?(event.target as HTMLInputElement).value:old);this.assignPalette();
       }}>`):nothing}</div>`:nothing}
@@ -114,7 +115,7 @@ export class CreateView extends LitElement {
         <input type="range" aria-label=${label("brightness")} min="0" max="100" .value=${String(settings.brightness)} @input=${(event:Event)=>this.setLight(light,{brightness:Number((event.target as HTMLInputElement).value)})}>
         <ha-icon icon="mdi:thermometer"></ha-icon><input type="number" aria-label="Kelvin" min="1000" max="10000" .value=${String(settings.kelvin??3000)} @change=${(event:Event)=>this.setLight(light,{kelvin:Number((event.target as HTMLInputElement).value)})}>
         <select aria-label=${label("effects")} .value=${settings.effect??""} @change=${(event:Event)=>this.setLight(light,{effect:(event.target as HTMLSelectElement).value||undefined})}>
-          <option value="">—</option>${effects.map(effect=>html`<option value=${effect}>${effect}</option>`)}</select>
+          <option value="">—</option>${effects.map(effect=>html`<option value=${effect}>${choiceName(this.hass!.locale.language,effect)}</option>`)}</select>
       </div>`)}</div>`:nothing}
       <button aria-label=${label("save")} @click=${()=>void this.run(()=>this.save())}><ha-icon icon="mdi:content-save"></ha-icon></button>`;
   }

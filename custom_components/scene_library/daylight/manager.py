@@ -43,6 +43,15 @@ class DaylightManager:
         else:
             self.overrides[key] = deepcopy(profile)
 
+    def update_persistent_options(self,key,changes):
+        stored = self.runtime.store.data["daylightProfiles"].get(key)
+        if stored is None:
+            raise ValueError("Unknown Daylight profile")
+        override = self.overrides.get(key)
+        self.change(key,stored|changes,persist=True)
+        if override is not None:
+            self.change(key,override|changes)
+
     def profile_for(self,light):
         for key,profile in self.profiles().items():
             if profile.get("enabled") and light in self.runtime.targets.resolve(profile["target"]):
@@ -88,12 +97,15 @@ class DaylightManager:
         profile = self.profiles().get(key,defaults()|{"target":target})
         preset = scene.get("preset","balanced")
         if preset=="sleep":
-            profile["sleep"] = True
+            changes = {"sleep":True}
         else:
-            profile.update(min_color_temp=2700 if preset=="cool" else 2000,
-                           max_color_temp={"balanced":5500,"warm":4000,"cool":6500}[preset],sleep=False)
-        profile["enabled"] = True
-        self.change(key,profile,persist=True)
+            changes = {"min_color_temp":2700 if preset=="cool" else 2000,
+                       "max_color_temp":{"balanced":5500,"warm":4000,"cool":6500}[preset],"sleep":False}
+        changes["enabled"] = True
+        if key in self.runtime.store.data["daylightProfiles"]:
+            self.update_persistent_options(key,changes)
+        else:
+            self.change(key,profile|changes,persist=True)
         await self.runtime.runners.stop(target)
         lights = self.runtime.targets.resolve(target)
         token = self.runtime.owner.claim([light for light in lights if not self.managed_elsewhere(light)],"daylight")

@@ -208,7 +208,13 @@ def register(hass):
         profile[control] = not profile[control]
         if control=="sleep":
             profile["enabled"] = True
-        runtime.daylight.change(key,profile,persist=True)
+        changes = {control:profile[control]}
+        if control=="sleep":
+            changes["enabled"] = True
+        if key in runtime.store.data["daylightProfiles"]:
+            runtime.daylight.update_persistent_options(key,changes)
+        else:
+            runtime.daylight.change(key,profile,persist=True)
         if profile["enabled"]:
             await runtime.runners.stop(msg["target"])
             await runtime.daylight.resume(msg["target"])

@@ -14,6 +14,7 @@ def test_import_preserves_explicit_options_and_always_uses_sun():
         assert result["profile"][key]==value
     assert options==original
     assert result["warnings"]
+    assert result["warning_codes"]==["migration_partial","migration_compatibility","migration_rewrite"]
     assert SERVICE_MAP["adaptive_lighting.apply"]=="scene_library.daylight_apply"
 
 

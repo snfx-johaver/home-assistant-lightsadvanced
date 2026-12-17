@@ -22,9 +22,10 @@ class RoomNumber(TargetEntity,NumberEntity):
 
     async def async_set_native_value(self,value):
         if self.control=="daylight_intensity":
-            if not self.profile:
+            profile = self.profile
+            if not profile:
                 raise ValueError("Enable Daylight first")
-            self.profile["intensity"] = value
+            self.runtime.daylight.update_persistent_options(self.key,{"intensity":value})
             await self.runtime.store.async_save()
             await self.runtime.daylight.apply(self.key)
             return

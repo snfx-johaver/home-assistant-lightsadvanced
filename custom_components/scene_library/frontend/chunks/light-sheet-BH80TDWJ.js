@@ -1,7 +1,8 @@
-import { i as $, t as x, a as v, c as k, A as o, b as r, f as M } from "./room-C2-eLqn_.js";
+import { i as $, t as x, a as v, c as k, A as o, b as a, d as M } from "./room-CcyESlte.js";
+import { c as _ } from "./editor-i18n-Dcr6ORp7.js";
 function y(f, i) {
-  const e = i, s = e * (1 - Math.abs(f / 60 % 2 - 1)), a = 1 - e, h = Math.floor(f / 60) % 6;
-  return "#" + [[e, s, 0], [s, e, 0], [0, e, s], [0, s, e], [s, 0, e], [e, 0, s]][h].map((l) => Math.round((l + a) * 255).toString(16).padStart(2, "0")).join("");
+  const e = i, s = e * (1 - Math.abs(f / 60 % 2 - 1)), r = 1 - e, h = Math.floor(f / 60) % 6;
+  return "#" + [[e, s, 0], [s, e, 0], [0, e, s], [0, s, e], [s, 0, e], [e, 0, s]][h].map((l) => Math.round((l + r) * 255).toString(16).padStart(2, "0")).join("");
 }
 const u = class u extends $ {
   constructor() {
@@ -25,8 +26,8 @@ const u = class u extends $ {
     return k(this.hass).call("light/control", { target: { entity_id: [this.entity] }, ...i });
   }
   wheel(i) {
-    const e = i.currentTarget.getBoundingClientRect(), s = (i.clientX - e.left) / e.width - 0.5, a = (i.clientY - e.top) / e.height - 0.5;
-    this.hue = (Math.atan2(s, -a) * 180 / Math.PI + 360) % 360, this.saturation = Math.min(1, Math.hypot(s, a) * 2);
+    const e = i.currentTarget.getBoundingClientRect(), s = (i.clientX - e.left) / e.width - 0.5, r = (i.clientY - e.top) / e.height - 0.5;
+    this.hue = (Math.atan2(s, -r) * 180 / Math.PI + 360) % 360, this.saturation = Math.min(1, Math.hypot(s, r) * 2);
   }
   close() {
     this.dispatchEvent(new CustomEvent("sheet-close", { bubbles: !0, composed: !0 }));
@@ -35,8 +36,8 @@ const u = class u extends $ {
     var b;
     const i = (b = this.hass) == null ? void 0 : b.states[this.entity];
     if (!this.hass || !i) return o;
-    const e = (t) => M(this.hass.locale.language, t), s = i.attributes.supported_color_modes ?? [], a = s.some((t) => ["rgb", "rgbw", "rgbww", "hs", "xy"].includes(t)), h = s.includes("color_temp"), g = a || h || s.some((t) => ["white", "brightness"].includes(t)), l = this.hue * Math.PI / 180, p = this.saturation * 50;
-    return r`<section role="dialog" aria-modal="true" aria-label=${i.attributes.friendly_name ?? this.entity} @keydown=${(t) => {
+    const e = (t) => M(this.hass.locale.language, t), s = i.attributes.supported_color_modes ?? [], r = s.some((t) => ["rgb", "rgbw", "rgbww", "hs", "xy"].includes(t)), h = s.includes("color_temp"), g = r || h || s.some((t) => ["white", "brightness"].includes(t)), l = this.hue * Math.PI / 180, p = this.saturation * 50;
+    return a`<section role="dialog" aria-modal="true" aria-label=${i.attributes.friendly_name ?? this.entity} @keydown=${(t) => {
       var n, m;
       if (t.key === "Escape" && this.close(), t.key === "Tab") {
         const c = Array.from(this.shadowRoot.querySelectorAll("button,input,[role=slider]")), w = c.indexOf(this.shadowRoot.activeElement);
@@ -45,11 +46,11 @@ const u = class u extends $ {
     }}>
       <button aria-label=${e("cancel")} @click=${() => this.close()}><ha-icon icon="mdi:close"></ha-icon></button>
       <h2>${i.attributes.friendly_name ?? this.entity}</h2>
-      ${this.error ? r`<div class="error" role="alert">${this.error}</div>` : o}
-      <button aria-label="Power / Aan-uit" @click=${() => void this.run(() => this.send({ action: "toggle" }))}><ha-icon icon="mdi:power"></ha-icon></button>
-      ${g ? r`<input type="range" min="0" max="100" aria-label=${e("brightness")} .value=${String(Math.round((i.attributes.brightness ?? 255) / 255 * 100))}
+      ${this.error ? a`<div class="error" role="alert">${this.error}</div>` : o}
+      <button aria-label=${e("power")} @click=${() => void this.run(() => this.send({ action: "toggle" }))}><ha-icon icon="mdi:power"></ha-icon></button>
+      ${g ? a`<input type="range" min="0" max="100" aria-label=${e("brightness")} .value=${String(Math.round((i.attributes.brightness ?? 255) / 255 * 100))}
         @change=${(t) => void this.run(() => this.send({ brightness: Number(t.target.value) }))}>` : o}
-      ${a ? r`<div class="wheel" role="slider" tabindex="0" aria-label=${e("colour")} aria-valuemin="0" aria-valuemax="359" aria-valuenow=${Math.round(this.hue)}
+      ${r ? a`<div class="wheel" role="slider" tabindex="0" aria-label=${e("colour")} aria-valuemin="0" aria-valuemax="359" aria-valuenow=${Math.round(this.hue)}
         @pointerdown=${(t) => {
       this.dragging = !0, t.currentTarget.setPointerCapture(t.pointerId), this.wheel(t);
     }}
@@ -74,11 +75,11 @@ const u = class u extends $ {
       }
       this.showEffects = !this.showEffects;
     })}><ha-icon icon="mdi:creation"></ha-icon></button></div>` : o}
-      ${h ? r`<input type="range" aria-label="Kelvin" min=${Number(i.attributes.min_color_temp_kelvin ?? 2e3)} max=${Number(i.attributes.max_color_temp_kelvin ?? 6500)}
+      ${h ? a`<input type="range" aria-label="Kelvin" min=${Number(i.attributes.min_color_temp_kelvin ?? 2e3)} max=${Number(i.attributes.max_color_temp_kelvin ?? 6500)}
         .value=${String(i.attributes.color_temp_kelvin ?? 3e3)} @change=${(t) => void this.run(() => this.send({ kelvin: Number(t.target.value) }))}>` : o}
-      <div class="row recent">${this.recent.map((t) => r`<button style=${`background:${t}`} aria-label=${t} @click=${() => void this.run(() => this.send({ colour: t }))}></button>`)}</div>
-      ${this.showEffects ? r`<div>${this.effects.map((t) => r`<details><summary>${t.name[this.hass.locale.language.startsWith("nl") ? "nl" : "en"]}</summary>
-        ${t.variants.map((n) => r`<button class="effect" @click=${() => void this.run(() => this.hass.callService("scene_library", "effect", { target: { entity_id: [this.entity] }, effect: t.id, variant: n }))}>${n}</button>`)}
+      <div class="row recent">${this.recent.map((t) => a`<button style=${`background:${t}`} aria-label=${t} @click=${() => void this.run(() => this.send({ colour: t }))}></button>`)}</div>
+      ${this.showEffects ? a`<div>${this.effects.map((t) => a`<details><summary>${t.name[this.hass.locale.language.startsWith("nl") ? "nl" : "en"]}</summary>
+        ${t.variants.map((n) => a`<button class="effect" @click=${() => void this.run(() => this.hass.callService("scene_library", "effect", { target: { entity_id: [this.entity] }, effect: t.id, variant: n }))}>${_(this.hass.locale.language, n)}</button>`)}
       </details>`)}</div>` : o}
     </section>`;
   }

@@ -35,13 +35,14 @@ export class SettingsView extends LitElement {
     const language=this.hass.locale.language,nl=language.startsWith("nl");
     return html`
       ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
-      <label><input type="checkbox" .checked=${this.spatial} @change=${(event:Event)=>{this.spatial=(event.target as HTMLInputElement).checked;}}><ha-icon icon="mdi:axis-arrow"></ha-icon></label>
+      <label><input type="checkbox" aria-label=${t(language,"spatial_spread")} .checked=${this.spatial} @change=${(event:Event)=>{this.spatial=(event.target as HTMLInputElement).checked;}}><ha-icon icon="mdi:axis-arrow"></ha-icon></label>
       <scene-library-spatial-plan ?dark=${this.hass.themes.darkMode} .lights=${this.target.lights} .positions=${this.positions}
+        .language=${language}
         .names=${Object.fromEntries(this.target.lights.map(light=>[light,this.hass!.states[light]?.attributes.friendly_name??light]))}
         @positions-change=${(event:CustomEvent<Positions>)=>{this.positions=event.detail;}}></scene-library-spatial-plan>
       <button aria-label=${t(language,"save")} @click=${()=>void this.run(()=>client(this.hass!).call("target/save",{target:this.target!.target,positions:this.positions,spatial_spread:this.spatial}))}><ha-icon icon="mdi:content-save"></ha-icon></button>
       <div class="tiles">
-        <button aria-label=${nl?"Standaardscenes":"Restore defaults"} @click=${()=>void this.run(()=>client(this.hass!).call("defaults/restore",{target:this.target!.target}))}><ha-icon icon="mdi:restore"></ha-icon></button>
+        <button aria-label=${nl?"Standaardscènes":"Restore defaults"} @click=${()=>void this.run(()=>client(this.hass!).call("defaults/restore",{target:this.target!.target}))}><ha-icon icon="mdi:restore"></ha-icon></button>
         <button aria-label=${nl?"Scenepakket exporteren":"Export pack"} @click=${()=>void this.run(()=>this.exportPack())}><ha-icon icon="mdi:package-up"></ha-icon></button>
         <button aria-label=${t(language,"credits")} @click=${()=>window.open("https://github.com/snfx-johaver/home-assistant-lightsadvanced/blob/main/CREDITS.md","_blank","noopener")}><ha-icon icon="mdi:information-outline"></ha-icon></button>
       </div>
@@ -50,7 +51,7 @@ export class SettingsView extends LitElement {
         ${this.migration?html`<scene-library-migration-view .hass=${this.hass}></scene-library-migration-view>`:nothing}
         <label>${nl?"Pakket importeren":"Import pack"}<input type="file" accept=".zip,application/zip" @change=${(event:Event)=>void this.run(()=>this.importPack(event))}></label>
         <div class="tiles">${["mimic_presence","arrive_leave","sun_routine"].map((blueprint,index)=>html`
-          <button aria-label=${blueprint.replaceAll("_"," ")} @click=${()=>void this.run(()=>client(this.hass!).call("blueprint/import",{blueprint}))}>
+          <button aria-label=${t(language,(["blueprint_mimic","blueprint_arrive","blueprint_sun"] as const)[index])} @click=${()=>void this.run(()=>client(this.hass!).call("blueprint/import",{blueprint}))}>
             <ha-icon icon=${["mdi:home-clock","mdi:home-switch","mdi:weather-sunset"][index]}></ha-icon></button>`)}</div>
         <label>Zone<input .value=${this.zoneName} @input=${(event:Event)=>{this.zoneName=(event.target as HTMLInputElement).value;}}></label>
         <select multiple aria-label=${t(language,"lights")} @change=${(event:Event)=>{this.selectedLights=Array.from((event.target as HTMLSelectElement).selectedOptions).map(option=>option.value);}}>

@@ -3,6 +3,7 @@ import type {Hass} from "./types";
 import {client} from "./ws-client";
 import {theme} from "./theme";
 import {t} from "./i18n";
+import {choiceName} from "./editor-i18n";
 
 function wheelHex(hue:number,saturation:number){
   const c=saturation,x=c*(1-Math.abs((hue/60)%2-1)),m=1-c;
@@ -47,7 +48,7 @@ export class LightSheet extends LitElement{
       <button aria-label=${label("cancel")} @click=${()=>this.close()}><ha-icon icon="mdi:close"></ha-icon></button>
       <h2>${state.attributes.friendly_name??this.entity}</h2>
       ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
-      <button aria-label="Power / Aan-uit" @click=${()=>void this.run(()=>this.send({action:"toggle"}))}><ha-icon icon="mdi:power"></ha-icon></button>
+      <button aria-label=${label("power")} @click=${()=>void this.run(()=>this.send({action:"toggle"}))}><ha-icon icon="mdi:power"></ha-icon></button>
       ${dimmable?html`<input type="range" min="0" max="100" aria-label=${label("brightness")} .value=${String(Math.round((state.attributes.brightness??255)/255*100))}
         @change=${(event:Event)=>void this.run(()=>this.send({brightness:Number((event.target as HTMLInputElement).value)}))}>`:nothing}
       ${colour?html`<div class="wheel" role="slider" tabindex="0" aria-label=${label("colour")} aria-valuemin="0" aria-valuemax="359" aria-valuenow=${Math.round(this.hue)}
@@ -63,7 +64,7 @@ export class LightSheet extends LitElement{
         .value=${String(state.attributes.color_temp_kelvin??3000)} @change=${(event:Event)=>void this.run(()=>this.send({kelvin:Number((event.target as HTMLInputElement).value)}))}>`:nothing}
       <div class="row recent">${this.recent.map(colour=>html`<button style=${`background:${colour}`} aria-label=${colour} @click=${()=>void this.run(()=>this.send({colour}))}></button>`)}</div>
       ${this.showEffects?html`<div>${this.effects.map(effect=>html`<details><summary>${effect.name[this.hass!.locale.language.startsWith("nl")?"nl":"en"]}</summary>
-        ${effect.variants.map(variant=>html`<button class="effect" @click=${()=>void this.run(()=>this.hass!.callService("scene_library","effect",{target:{entity_id:[this.entity]},effect:effect.id,variant}))}>${variant}</button>`)}
+        ${effect.variants.map(variant=>html`<button class="effect" @click=${()=>void this.run(()=>this.hass!.callService("scene_library","effect",{target:{entity_id:[this.entity]},effect:effect.id,variant}))}>${choiceName(this.hass!.locale.language,variant)}</button>`)}
       </details>`)}</div>`:nothing}
     </section>`;
   }

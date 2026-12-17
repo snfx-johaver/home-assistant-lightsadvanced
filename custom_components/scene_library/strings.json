@@ -7,7 +7,9 @@
         "description": "Add the local scene gallery and dashboard cards."
       }
     },
-    "abort": {"single_instance_allowed": "Scene Library is already configured."}
+    "abort": {
+      "single_instance_allowed": "Scene Library is already configured."
+    }
   },
   "options": {
     "step": {
@@ -22,6 +24,339 @@
           "starter_set": "Starter scenes",
           "expose_to_assist": "Expose saved scenes to Assist"
         }
+      }
+    }
+  },
+  "services": {
+    "activate": {
+      "name": "Activate scene",
+      "description": "Apply a catalogue or saved scene through the shared ownership and rate limiter.",
+      "fields": {
+        "target": {
+          "name": "Target",
+          "description": "The lights or room to control."
+        },
+        "scene": {
+          "name": "Scene",
+          "description": "The catalogue or saved scene identifier."
+        },
+        "dynamic": {
+          "name": "Dynamic",
+          "description": "Play the palette dynamically."
+        },
+        "speed": {
+          "name": "Speed",
+          "description": "Playback speed from 1 to 5."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Brightness as a percentage."
+        },
+        "brightness_mode": {
+          "name": "Brightness mode",
+          "description": "How to apply brightness."
+        },
+        "transition": {
+          "name": "Transition",
+          "description": "Transition time in seconds."
+        }
+      }
+    },
+    "play": {
+      "name": "Play scene",
+      "description": "Start a dynamic palette without creating a native scene.",
+      "fields": {
+        "scene": {
+          "name": "Scene",
+          "description": "The catalogue or saved scene identifier."
+        },
+        "target": {
+          "name": "Target",
+          "description": "The lights or room to control."
+        },
+        "speed": {
+          "name": "Speed",
+          "description": "Playback speed from 1 to 5."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Brightness as a percentage."
+        },
+        "brightness_mode": {
+          "name": "Brightness mode",
+          "description": "How to apply brightness."
+        }
+      }
+    },
+    "stop": {
+      "name": "Stop playback",
+      "description": "Stop matching runners. Without a target, stop all Scene Library runners.",
+      "fields": {
+        "target": {
+          "name": "Target",
+          "description": "The lights or room to control."
+        }
+      }
+    },
+    "save_scene": {
+      "name": "Save scene",
+      "description": "Add a catalogue scene to a room and expose its native scene entity.",
+      "fields": {
+        "target": {
+          "name": "Target",
+          "description": "The lights or room to control."
+        },
+        "scene": {
+          "name": "Scene",
+          "description": "The catalogue or saved scene identifier."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of the saved scene."
+        },
+        "dynamic": {
+          "name": "Dynamic",
+          "description": "Play the palette dynamically."
+        }
+      }
+    },
+    "delete_scene": {
+      "name": "Delete saved scene",
+      "description": "Remove a saved scene, never the bundled catalogue entry.",
+      "fields": {
+        "scene": {
+          "name": "Scene",
+          "description": "The catalogue or saved scene identifier."
+        }
+      }
+    },
+    "effect": {
+      "name": "Start effect",
+      "description": "Start a capability-aware software or optional native effect.",
+      "fields": {
+        "target": {
+          "name": "Target",
+          "description": "The lights or room to control."
+        },
+        "effect": {
+          "name": "Effect",
+          "description": "Effect to start."
+        },
+        "base_colour": {
+          "name": "Base colour",
+          "description": "Base colour in hexadecimal notation."
+        },
+        "speed": {
+          "name": "Speed",
+          "description": "Playback speed from 1 to 5."
+        },
+        "brightness": {
+          "name": "Brightness",
+          "description": "Brightness as a percentage."
+        },
+        "variant": {
+          "name": "Variant",
+          "description": "Effect variant identifier."
+        }
+      }
+    },
+    "light_timer": {
+      "name": "Light timer",
+      "description": "Schedule a bounded end action for a room.",
+      "fields": {
+        "target": {
+          "name": "Target",
+          "description": "The lights or room to control."
+        },
+        "minutes": {
+          "name": "Minutes",
+          "description": "Timer duration in minutes."
+        },
+        "end_action": {
+          "name": "End action",
+          "description": "Action when the timer expires."
+        },
+        "scene": {
+          "name": "Scene",
+          "description": "The catalogue or saved scene identifier."
+        },
+        "colour": {
+          "name": "Colour",
+          "description": "Colour in hexadecimal notation."
+        }
+      }
+    },
+    "daylight_apply": {
+      "name": "Apply Daylight",
+      "description": "Apply a profile, optionally restricting its physical lights and channels.",
+      "fields": {
+        "target": {
+          "name": "Target",
+          "description": "The lights or room to control."
+        },
+        "entity_id": {
+          "name": "Daylight switches",
+          "description": "Daylight switches to use."
+        },
+        "lights": {
+          "name": "Lights",
+          "description": "Restrict the action to these lights."
+        },
+        "transition": {
+          "name": "Transition",
+          "description": "Transition time in seconds."
+        },
+        "adapt_brightness": {
+          "name": "Adapt brightness",
+          "description": "Apply Daylight brightness."
+        },
+        "adapt_color": {
+          "name": "Adapt colour",
+          "description": "Apply Daylight colour."
+        },
+        "prefer_rgb_color": {
+          "name": "Prefer RGB",
+          "description": "Use RGB colour when supported."
+        },
+        "turn_on_lights": {
+          "name": "Turn on lights",
+          "description": "Turn on lights that are off."
+        }
+      }
+    },
+    "set_manual_control": {
+      "name": "Manual control",
+      "description": "Release selected lights from a scene or explicitly resume their Daylight profile.",
+      "fields": {
+        "target": {
+          "name": "Target",
+          "description": "The lights or room to control."
+        },
+        "entity_id": {
+          "name": "Daylight switches",
+          "description": "Daylight switches to use."
+        },
+        "lights": {
+          "name": "Lights",
+          "description": "Restrict the action to these lights."
+        },
+        "manual_control": {
+          "name": "Manual control",
+          "description": "Enable or clear manual control."
+        }
+      }
+    },
+    "daylight_change_settings": {
+      "name": "Change Daylight settings",
+      "description": "Change profile options. Unpersisted changes never modify stored configuration.",
+      "fields": {
+        "target": {
+          "name": "Target",
+          "description": "The lights or room to control."
+        },
+        "entity_id": {
+          "name": "Daylight switches",
+          "description": "Daylight switches to use."
+        },
+        "use_defaults": {
+          "name": "Defaults",
+          "description": "Choose the starting settings."
+        },
+        "persist": {
+          "name": "Persist",
+          "description": "Save these settings permanently."
+        }
+      }
+    },
+    "daylight_routine": {
+      "name": "Daylight routine",
+      "description": "Gradually wake up or wind down lights owned by Daylight or nobody.",
+      "fields": {
+        "target": {
+          "name": "Target",
+          "description": "The lights or room to control."
+        },
+        "routine": {
+          "name": "Routine",
+          "description": "Routine to run."
+        },
+        "duration": {
+          "name": "Duration",
+          "description": "Routine duration in minutes."
+        }
+      }
+    },
+    "import_pack": {
+      "name": "Import scene pack",
+      "description": "Validate and namespace a base64-encoded ZIP pack. Administrators only.",
+      "fields": {
+        "target": {
+          "name": "Target",
+          "description": "The lights or room to control."
+        },
+        "pack": {
+          "name": "Pack",
+          "description": "Base64-encoded scene pack."
+        }
+      }
+    },
+    "export_pack": {
+      "name": "Export scene pack",
+      "description": "Return a base64-encoded ZIP containing saved scenes and their images.",
+      "fields": {
+        "scenes": {
+          "name": "Scenes",
+          "description": "Saved scene identifiers to export."
+        }
+      }
+    }
+  },
+  "selector": {
+    "brightness_mode": {
+      "options": {
+        "scene": "Scene brightness",
+        "keep": "Keep brightness",
+        "only_on": "Only lights on"
+      }
+    },
+    "effect": {
+      "options": {
+        "candle": "Candle",
+        "fireplace": "Fireplace",
+        "sparkle": "Sparkle",
+        "prism": "Prism",
+        "opal": "Opal",
+        "underwater": "Underwater",
+        "cosmos": "Cosmos",
+        "thunderstorm": "Thunderstorm",
+        "breathe": "Breathe",
+        "party-pulse": "Party Pulse",
+        "glisten": "Glisten",
+        "enchant": "Enchant",
+        "sunbeam": "Sunbeam",
+        "colour-loop": "Colour loop",
+        "random": "Random"
+      }
+    },
+    "end_action": {
+      "options": {
+        "off": "Off",
+        "flash": "Flash",
+        "scene": "Scene",
+        "colour": "Colour"
+      }
+    },
+    "use_defaults": {
+      "options": {
+        "current": "Current",
+        "configuration": "Configuration",
+        "factory": "Factory"
+      }
+    },
+    "routine": {
+      "options": {
+        "wake_up": "Wake up",
+        "wind_down": "Wind down"
       }
     }
   }

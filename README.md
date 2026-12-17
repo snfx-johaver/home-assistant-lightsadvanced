@@ -138,10 +138,12 @@ include a keyboard colour wheel, recent colours and effect variants. Photo
 thumbnails use signed URLs, and saved scenes support changing their image.
 The room card honours configured tab order/position, playback scope, light
 inclusion/exclusion and the effect list and basic effect-control visibility.
-Daylight settings now show English or Dutch labels.
+Daylight settings, card-editor choices, effect variants, migration warnings
+and Home Assistant action names, descriptions and selectors have English and
+Dutch labels. Some backend errors and entity names are still English.
 
 Remaining implementation work includes comprehensive card-option rendering,
-complete runtime/editor translations and polished picker/gesture behaviour.
+remaining error/entity translations and polished picker/gesture behaviour.
 The unchecked acceptance items below remain release blockers, not completed
 milestone claims.
 
@@ -220,7 +222,7 @@ after changing the schema. `0` is the editor representation of auto rows/columns
 | `tabs.default` | `"scenes"` | select | Default tab / Starttabblad |
 | `tabs.items` | `["scenes","daylight","effects","gallery","create","lights"]` | list | Tabs / Tabbladen |
 | `scenes.source` | `"my_scenes"` | select | Scene source / Scenebron |
-| `scenes.pinned` | `[]` | scene | Pinned scenes / Vastgezette scenes |
+| `scenes.pinned` | `[]` | scene | Pinned scenes / Vastgezette scènes |
 | `scenes.show_daylight_tile` | `true` | toggle | Daylight tile / Daglichttegel |
 | `scenes.show_recipes` | `true` | toggle | Recipes / Lichtrecepten |
 | `scenes.show_add_tile` | `true` | toggle | Add tile / Toevoegtegel |
@@ -247,13 +249,13 @@ after changing the schema. `0` is the editor representation of auto rows/columns
 | `effects.show_speed` | `true` | toggle | Speed / Snelheid |
 | `effects.show_brightness` | `true` | toggle | Brightness / Helderheid |
 | `gallery.rows` | `["for_this_room","in_season","fan_favourites","recipes","moods","categories"]` | list | Gallery rows / Galerijrijen |
-| `gallery.categories` | `[]` | list | Categories (empty = all) / Categorieen (leeg = alle) |
+| `gallery.categories` | `[]` | list | Categories (empty = all) / Categorieën (leeg = alle) |
 | `gallery.show_search` | `true` | toggle | Search / Zoeken |
-| `gallery.allow_add` | `true` | toggle | Add scenes / Scenes toevoegen |
+| `gallery.allow_add` | `true` | toggle | Add scenes / Scènes toevoegen |
 | `gallery.allow_multi_room_add` | `true` | toggle | Multiple rooms / Meerdere kamers |
 | `gallery.allow_preview` | `true` | toggle | Preview / Voorbeeld |
-| `create.allow_custom` | `true` | toggle | Custom scenes / Eigen scenes |
-| `create.allow_photo` | `true` | toggle | Photo scenes / Fotoscenes |
+| `create.allow_custom` | `true` | toggle | Custom scenes / Eigen scènes |
+| `create.allow_photo` | `true` | toggle | Photo scenes / Fotoscènes |
 | `create.allow_effects_per_light` | `true` | toggle | Per-light effects / Effecten per lamp |
 | `lights.show` | `true` | toggle | Show lights / Lampen tonen |
 | `lights.style` | `"cards"` | select | Light style / Lampstijl |

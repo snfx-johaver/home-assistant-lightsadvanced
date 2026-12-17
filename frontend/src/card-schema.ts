@@ -47,7 +47,7 @@ select("tabs.position","top",["top","bottom"],"Tab position","Tabbladpositie");
 select("tabs.default","scenes",tabs,"Default tab","Starttabblad");
 list("tabs.items",tabs,"Tabs","Tabbladen",tabs);
 select("scenes.source","my_scenes",["my_scenes","favourites","pinned","recommended"],"Scene source","Scenebron");
-field("scenes.pinned",[],"scene","Pinned scenes","Vastgezette scenes");
+field("scenes.pinned",[],"scene","Pinned scenes","Vastgezette scènes");
 for(const [key,en,nl] of [
   ["show_daylight_tile","Daylight tile","Daglichttegel"],["show_recipes","Recipes","Lichtrecepten"],
   ["show_add_tile","Add tile","Toevoegtegel"],["show_names","Names","Namen"],
@@ -73,13 +73,13 @@ for(const [key,en,nl] of [
   ["show_speed","Speed","Snelheid"],["show_brightness","Brightness","Helderheid"],
 ]) toggle(`effects.${key}`,true,en,nl);
 list("gallery.rows",["for_this_room","in_season","fan_favourites","recipes","moods","categories"],"Gallery rows","Galerijrijen",["for_this_room","in_season","fan_favourites","recipes","moods","occasions","styles","categories"]);
-list("gallery.categories",[],"Categories (empty = all)","Categorieen (leeg = alle)");
+list("gallery.categories",[],"Categories (empty = all)","Categorieën (leeg = alle)");
 for(const [key,en,nl] of [
-  ["show_search","Search","Zoeken"],["allow_add","Add scenes","Scenes toevoegen"],
+  ["show_search","Search","Zoeken"],["allow_add","Add scenes","Scènes toevoegen"],
   ["allow_multi_room_add","Multiple rooms","Meerdere kamers"],["allow_preview","Preview","Voorbeeld"],
 ]) toggle(`gallery.${key}`,true,en,nl);
 for(const [key,en,nl] of [
-  ["allow_custom","Custom scenes","Eigen scenes"],["allow_photo","Photo scenes","Fotoscenes"],
+  ["allow_custom","Custom scenes","Eigen scènes"],["allow_photo","Photo scenes","Fotoscènes"],
   ["allow_effects_per_light","Per-light effects","Effecten per lamp"],
 ]) toggle(`create.${key}`,true,en,nl);
 toggle("lights.show",true,"Show lights","Lampen tonen");
