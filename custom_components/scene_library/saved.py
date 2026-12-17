@@ -40,7 +40,7 @@ def validate_custom(custom,allowed_lights,uploads):
 
 def target_key(target):
     selectors = {key:value for key,value in target.items() if key in
-                 ("area_id","floor_id","label_id","zone_id","entity_id")}
+                 ("area_id","floor_id","label_id","zone_id","entity_id","device_id")}
     if not selectors:
         raise ValueError("A target is required")
     normalised = {key:sorted(value) if isinstance(value,list) else value

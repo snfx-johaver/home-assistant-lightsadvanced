@@ -196,3 +196,63 @@ def register(hass):
 
     register_command(hass,"upload/sign",{vol.Required("image"):str},upload_sign)
     register_command(hass,"recent/get",{},recent)
+
+    async def restore(runtime,connection,msg):
+        from .defaults import restore_defaults
+        return await restore_defaults(runtime,msg["target"])
+
+    async def use(runtime,connection,msg):
+        from .defaults import use_target
+        await use_target(runtime,msg["target"])
+
+    async def target_save(runtime,connection,msg):
+        from .saved import target_key
+        target = msg["target"]
+        runtime.targets.resolve(target)
+        settings = {key:msg[key] for key in ("order","exclude","positions","spatial_spread","color-rgb-only") if key in msg}
+        runtime.store.data["targetSettings"][target_key(target)] = settings
+        await runtime.store.async_save()
+        return settings
+
+    async def zone_save(runtime,connection,msg):
+        target = {key:value for key,value in msg["target"].items() if key!="zone_id"}
+        runtime.targets.resolve(target)
+        runtime.store.data["targets"][msg["id"]] = {**target,"name":msg["name"]}
+        await runtime.store.async_save()
+
+    async def pack_export(runtime,connection,msg):
+        from .packs import export_pack
+        return await export_pack(runtime,msg["scenes"])
+
+    async def pack_import(runtime,connection,msg):
+        from .packs import import_pack
+        return await import_pack(runtime,msg["pack"],msg["target"])
+
+    async def blueprint_import(runtime,connection,msg):
+        from pathlib import Path
+        import shutil
+        name = msg["blueprint"]
+        source = Path(__file__).parent/"blueprints"/"automation"/"scene_library"/f"{name}.yaml"
+        destination = Path(runtime.hass.config.path("blueprints","automation","scene_library",f"{name}.yaml"))
+        def copy():
+            destination.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(source,destination)
+        await runtime.hass.async_add_executor_job(copy)
+        return {"blueprint":f"scene_library/{name}.yaml"}
+
+    register_command(hass,"defaults/restore",{vol.Required("target"):dict},restore)
+    register_command(hass,"target/use",{vol.Required("target"):dict},use)
+    register_command(hass,"target/save",{
+        vol.Required("target"):dict,vol.Optional("order"):[str],vol.Optional("exclude"):[str],
+        vol.Optional("positions"):{str:{"x":vol.All(vol.Coerce(float),vol.Range(min=0,max=1)),
+                                        "y":vol.All(vol.Coerce(float),vol.Range(min=0,max=1)),
+                                        "h":vol.All(vol.Coerce(float),vol.Range(min=0,max=1))}},
+        vol.Optional("spatial_spread"):bool,vol.Optional("color-rgb-only"):[str],
+    },target_save)
+    register_command(hass,"zone/save",{
+        vol.Required("id"):vol.All(str,vol.Match(r"^[a-z0-9_-]{1,60}$")),
+        vol.Required("name"):vol.All(str,vol.Length(min=1,max=80)),vol.Required("target"):dict,
+    },zone_save)
+    register_command(hass,"pack/export",{vol.Required("scenes"):vol.All([str],vol.Length(min=1,max=256))},pack_export)
+    register_command(hass,"pack/import",{vol.Required("target"):dict,vol.Required("pack"):str},pack_import,admin=True)
+    register_command(hass,"blueprint/import",{vol.Required("blueprint"):vol.In(("mimic_presence","arrive_leave","sun_routine"))},blueprint_import,admin=True)

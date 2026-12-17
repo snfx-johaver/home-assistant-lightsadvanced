@@ -3,7 +3,7 @@
 
 def resolve(target, states, entities, devices, areas, zones):
     """Resolve selectors with union semantics, then apply order and exclusions."""
-    selectors = {"area_id", "floor_id", "label_id", "zone_id", "entity_id"}
+    selectors = {"area_id", "floor_id", "label_id", "zone_id", "entity_id", "device_id"}
     if not target or not selectors.intersection(target):
         raise ValueError("A target is required")
     selected = []
@@ -24,6 +24,7 @@ def resolve(target, states, entities, devices, areas, zones):
         labels.update(area_data.get("labels", []))
         if (
             entity_id in values(target.get("entity_id"))
+            or entity.get("device_id") in values(target.get("device_id"))
             or area in values(target.get("area_id"))
             or area_data.get("floor_id") in values(target.get("floor_id"))
             or labels.intersection(values(target.get("label_id")))
@@ -91,9 +92,12 @@ class TargetResolver:
         return states, entities, devices, areas
 
     def resolve(self, target):
-        return resolve(target, *self.snapshots(), self.store.data["targets"])
+        from .saved import target_key
+        settings = self.store.data["targetSettings"].get(target_key(target),{})
+        return resolve(settings|target, *self.snapshots(), self.store.data["targets"])
 
     def list(self):
+        from homeassistant.helpers import floor_registry,label_registry
         _, _, _, areas = self.snapshots()
         result = [
             {"id": area_id, "name": area["name"], "target": {"area_id": area_id},
@@ -105,4 +109,14 @@ class TargetResolver:
              "target": {"zone_id": zone_id}, "lights": self.resolve({"zone_id": zone_id})}
             for zone_id, zone in self.store.data["targets"].items()
         ]
-        return result
+        result += [
+            {"id":f"floor:{floor.floor_id}","name":floor.name,"target":{"floor_id":floor.floor_id},
+             "lights":self.resolve({"floor_id":floor.floor_id})}
+            for floor in floor_registry.async_get(self.hass).async_list_floors()
+        ]
+        result += [
+            {"id":f"label:{label.label_id}","name":label.name,"target":{"label_id":label.label_id},
+             "lights":self.resolve({"label_id":label.label_id})}
+            for label in label_registry.async_get(self.hass).async_list_labels()
+        ]
+        return [target for target in result if target["lights"]]

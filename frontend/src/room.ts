@@ -33,6 +33,7 @@ export class RoomView extends LitElement {
   brightness=70;
   baseColour="#ffaa66";
   private catalog?:Map<string,CatalogScene>;
+  private usedTarget="";
   private unsubscribe?:()=>void;
   private subscription?:Hass["connection"];
   get target():Target|undefined {
@@ -53,6 +54,7 @@ export class RoomView extends LitElement {
       if(this.tab==="gallery") void import("./gallery");
       if(this.tab==="daylight") void import("./daylight-view");
       if(this.tab==="create") void import("./create-view");
+      if(this.tab==="settings") void import("./settings-view");
       if(this.tab==="effects"&&!this.effects.length) {
         void this.run(async()=>{const response=await fetch("/scene_library/catalog/effects.json");if(!response.ok)throw new Error(`HTTP ${response.status}`);this.effects=await response.json();});
       }
@@ -70,6 +72,10 @@ export class RoomView extends LitElement {
           this.catalog=new Map(scenes.map(scene=>[scene.id,scene]));this.requestUpdate();
         });
       }
+    }
+    if(this.hass&&this.target&&this.usedTarget!==this.target.id&&!this.readOnly) {
+      this.usedTarget=this.target.id;
+      void this.run(()=>client(this.hass!).call("target/use",{target:this.target!.target}));
     }
   }
   connectedCallback() { super.connectedCallback(); if (this.hass) this.requestUpdate("hass"); }
@@ -122,6 +128,7 @@ export class RoomView extends LitElement {
           <button aria-label=${label("effects")} @click=${()=>{this.tab="effects";}}><ha-icon icon="mdi:creation"></ha-icon></button>
           <button aria-label=${label("lights")} @click=${()=>{this.tab="lights";}}><ha-icon icon="mdi:lightbulb-group"></ha-icon></button>
           <button aria-label=${label("gallery")} @click=${()=>void this.run(()=>this.openGallery())}><ha-icon icon="mdi:image-multiple"></ha-icon></button>
+          ${!this.readOnly?html`<button aria-label=${label("settings")} @click=${()=>{this.tab="settings";}}><ha-icon icon="mdi:cog"></ha-icon></button>`:nothing}
           <button aria-label=${label("daylight")} @click=${()=>void this.run(()=>this.openDaylight())}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button></nav>`:nothing}
         ${!this.readOnly&&!chipsOnly&&this.option("create.allow_custom",true)&&["full","room"].includes(view)?html`<button aria-label=${label("create")} @click=${()=>void this.run(()=>this.openCreate())}><ha-icon icon="mdi:plus-circle"></ha-icon></button>`:nothing}
         ${showScenes?html`<div class="scenes" style=${`grid-template-columns:repeat(${this.option("scenes.columns",4)||4},minmax(0,1fr))`}>${!this.readOnly&&this.option("scenes.show_daylight_tile",true)?html`<button class="scene" aria-label=${label("daylight")}
@@ -145,6 +152,7 @@ export class RoomView extends LitElement {
         ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .readOnly=${this.readOnly} .favourites=${this.snapshot?.favourites}></scene-library-gallery>`:nothing}
         ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly}></scene-library-daylight-view>`:nothing}
         ${this.tab==="create"&&!this.readOnly?html`<scene-library-create-view .hass=${hass} .target=${target} @scene-saved=${()=>{this.tab="scenes";}}></scene-library-create-view>`:nothing}
+        ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}></scene-library-settings-view>`:nothing}
         ${this.tab==="effects"?html`<div class="row">${this.effects.map(effect=>html`<button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
           target:target.target,effect:effect.id,base_colour:this.baseColour,speed:this.speed,brightness:this.brightness,
         }))}><ha-icon icon="mdi:creation"></ha-icon>${effect.name[hass.locale.language.startsWith("nl")?"nl":"en"]}</button>`)}</div>

@@ -155,3 +155,25 @@ def register(hass):
         vol.Required("target"):TARGET,vol.Required("routine"):vol.In(("wake_up","wind_down")),
         vol.Optional("duration",default=30):vol.All(vol.Coerce(float),vol.Range(min=1,max=240)),
     }),supports_response=SupportsResponse.OPTIONAL)
+
+    async def pack_export(call):
+        from .packs import export_pack
+        from .websocket import get_runtime
+        return await export_pack(get_runtime(hass),call.data["scenes"])
+
+    async def pack_import(call):
+        from .packs import import_pack
+        from .websocket import get_runtime
+        from homeassistant.exceptions import Unauthorized
+        if call.context.user_id:
+            user = await hass.auth.async_get_user(call.context.user_id)
+            if not user or not user.is_admin:
+                raise Unauthorized()
+        return await import_pack(get_runtime(hass),call.data["pack"],call.data["target"])
+
+    hass.services.async_register(DOMAIN,"export_pack",pack_export,schema=vol.Schema({
+        vol.Required("scenes"):vol.All([str],vol.Length(min=1,max=256)),
+    }),supports_response=SupportsResponse.ONLY)
+    hass.services.async_register(DOMAIN,"import_pack",pack_import,schema=vol.Schema({
+        vol.Required("target"):TARGET,vol.Required("pack"):str,
+    }),supports_response=SupportsResponse.OPTIONAL)

@@ -1,0 +1,42 @@
+blueprint:
+  name: Scene Library - Mimic presence
+  description: Random saved or catalogue scenes during an evening absence window.
+  domain: automation
+  input:
+    target:
+      name: Target / Doel
+      selector:
+        target:
+          entity:
+            domain: light
+    scenes:
+      name: Scene IDs / Scene-IDs
+      default: [everyday-relax, everyday-read]
+      selector:
+        object:
+    away:
+      name: Away switch / Afwezigheid
+      selector:
+        entity:
+          domain: input_boolean
+triggers:
+  - trigger: time_pattern
+    minutes: "/15"
+conditions:
+  - condition: sun
+    after: sunset
+    before: sunrise
+  - condition: state
+    entity_id: !input away
+    state: "on"
+actions:
+  - variables:
+      scenes: !input scenes
+      selected_target: !input target
+  - delay:
+      minutes: "{{ range(0, 10) | random }}"
+  - action: scene_library.activate
+    data:
+      target: "{{ selected_target }}"
+      scene: "{{ scenes | random }}"
+mode: single

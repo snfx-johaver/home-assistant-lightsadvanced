@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && vite build",
+    "docs": "node --experimental-strip-types tools/generate-options.ts",
     "test": "vitest run"
   },
   "dependencies": {"lit": "^3.3.1"},

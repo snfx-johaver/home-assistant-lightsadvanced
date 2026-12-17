@@ -1,0 +1,44 @@
+blueprint:
+  name: Scene Library - Arrive and leave
+  description: Activate a scene on arrival and turn lights off on departure.
+  domain: automation
+  input:
+    person:
+      name: Person / Persoon
+      selector:
+        entity:
+          domain: person
+    target:
+      name: Target / Doel
+      selector:
+        target:
+          entity:
+            domain: light
+    scene:
+      name: Scene ID / Scene-ID
+      default: daylight-natural-light
+      selector:
+        text:
+triggers:
+  - trigger: state
+    entity_id: !input person
+    to: home
+    id: arrive
+  - trigger: state
+    entity_id: !input person
+    from: home
+    id: leave
+actions:
+  - variables:
+      selected_target: !input target
+  - choose:
+      - conditions: "{{ trigger.id == 'arrive' }}"
+        sequence:
+          - action: scene_library.activate
+            data:
+              target: "{{ selected_target }}"
+              scene: !input scene
+    default:
+      - action: light.turn_off
+        target: !input target
+mode: restart

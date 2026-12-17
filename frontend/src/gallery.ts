@@ -5,6 +5,7 @@ import { client } from "./ws-client";
 import { sceneName, sceneBackground, type CatalogScene } from "./catalog-types";
 import { theme } from "./theme";
 import { t } from "./i18n";
+import { copyAction } from "./copy-action";
 
 export class Gallery extends LitElement {
   static properties = {
@@ -103,7 +104,9 @@ export class Gallery extends LitElement {
       <button aria-label=${label("preview")} @click=${()=>void this.run(()=>client(this.hass!).call("scene/preview",{scene:scene.id,target:this.target?.target}))}><ha-icon icon="mdi:eye"></ha-icon></button>
       <button aria-label=${label("add")} @click=${()=>void this.run(()=>client(this.hass!).call("scene/save",{scene:scene.id,target:this.target?.target}))}><ha-icon icon="mdi:plus"></ha-icon></button>
       <button aria-label=${label("favourites")} aria-pressed=${this.favourites.includes(scene.id)}
-        @click=${()=>void this.run(()=>client(this.hass!).call("favourite/toggle",{scene:scene.id}))}><ha-icon icon="mdi:heart"></ha-icon></button></div>`:nothing}
+        @click=${()=>void this.run(()=>client(this.hass!).call("favourite/toggle",{scene:scene.id}))}><ha-icon icon="mdi:heart"></ha-icon></button>
+      <button aria-label=${label("copy")} @click=${()=>void this.run(()=>navigator.clipboard.writeText(copyAction("scene_library.activate",this.target?.target??{},{scene:scene.id})))}>
+        <ha-icon icon="mdi:robot"></ha-icon></button></div>`:nothing}
       ${scene.image.credit?html`<p><a href=${scene.image.credit.page} target="_blank" rel="noopener noreferrer">${scene.image.credit.author}</a> · ${scene.image.credit.license}</p>`:nothing}
     </section>`;
   }

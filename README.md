@@ -1,2 +1,248 @@
-# home-assistant-lightsadvanced
-advanced lights, scenes and more
+# Scene Library
+
+Local scene gallery, dynamic palettes, light effects and Daylight for Home Assistant.
+No Hue Bridge, cloud account, API key or runtime Python dependencies.
+
+**Development preview, not a finished Adaptive Lighting replacement.** The full
+specification is [docs/SPEC.md](docs/SPEC.md). The implementation includes all 218
+catalogue entries and seven card registrations, but feature reachability, all
+card-option behaviours, visual parity, migration and hardware parity are not yet
+certified. Do not remove an existing lighting controller based on this preview.
+
+## Install with HACS
+
+1. In Home Assistant, open **HACS → three-dot menu → Custom repositories**.
+2. Add `https://github.com/snfx-johaver/home-assistant-lightsadvanced`, category **Integration**.
+3. Find **Scene Library**, download it, and restart Home Assistant.
+4. Open **Settings → Devices & services → Add integration → Scene Library**.
+5. Open **Scenes** in the sidebar. Dashboard card resources load automatically.
+6. In a dashboard's visual editor, add any **Scene Library** card.
+
+For this unmerged development branch, manually copy
+`custom_components/scene_library` into `/config/custom_components/scene_library`
+instead. HACS installs the default branch/released version, not an arbitrary PR.
+
+The integration is local and compatible with HA OS, Supervised, Container and
+Core. It requires Home Assistant 2025.4 or newer; development tests target
+2026.2.3. Physical device compatibility still needs the checks below.
+
+## Cards
+
+`custom:scene-library-card`, `custom:scene-library-room-card`,
+`custom:scene-library-scene-card`, `custom:scene-library-daylight-card`,
+`custom:scene-library-effect-card`, `custom:scene-library-chips-card`,
+`custom:scene-library-gallery-card`.
+
+All share one websocket subscription per HA connection and a schema-driven
+visual editor, English/Dutch field labels, six presets, legacy config migration
+and unknown-key warnings. Advanced options are exposed in the editor; not all
+are consumed by the current renderer yet. The registered views share components
+and Mushroom-compatible CSS tokens without depending on Mushroom.
+
+```yaml
+type: custom:scene-library-card
+target:
+  area_id: living_room
+scenes:
+  columns: 4
+access:
+  read_only: false
+```
+
+## Automation example
+
+Catalogue scenes work without creating any native scene entities. Save a scene
+to a target to get a native scene entity with an English name and Dutch alias.
+The custom `data.target` selector supports areas, floors, labels, entities,
+devices and custom zones.
+
+```yaml
+action: scene_library.activate
+data:
+  target:
+    area_id: living_room
+  scene: cities-tokyo
+  dynamic: true
+  speed: 3
+  brightness_mode: keep
+```
+
+Other services: `play`, `stop`, `effect`, `light_timer`, `save_scene`,
+`delete_scene`, `daylight_apply`, `daylight_change_settings`, `daylight_routine`,
+`set_manual_control`, `import_pack`, `export_pack`. Packs and user photos stay
+local; pack imports require an administrator. Uploads accept bounded single-frame
+WebP and are served through authenticated/signed routes.
+
+## Images and licences
+
+The catalogue uses original palette/kelvin fallbacks until licensed photographs
+are acquired. The local Commons smoke and full runs encountered missing
+candidates and exhausted API retries, **not an established firewall block**.
+At this revision: **0 photo scenes, 218 fallback scenes, 0 MB thumbnails; no
+third-party image licence mix**. See [CREDITS.md](CREDITS.md) and
+`tools/review/state.json`.
+
+```text
+pip install -r tools/requirements.txt pytest
+python -m pytest tools
+python tools/scene_images.py --contact snfx-johaver@users.noreply.github.com
+python tools/image_guard.py
+```
+
+The tool only downloads Commons' scaled `thumburl` renditions. It rejects
+unknown, NC, ND and GFDL-only licences and defaults to rejecting BY-SA. It
+honours request spacing, Retry-After, dimensions and byte budgets, and persists
+progress after each scene. The **Fetch scene images** workflow can resume the
+same job and opens a separate review PR. Review the contact sheet before
+accepting photographs: automated title filtering is not a people/logo detector.
+
+## Development
+
+```text
+pip install -r requirements-test.txt -r tools/requirements.txt
+python -m pytest
+npm --prefix frontend ci
+npm --prefix frontend test
+npm --prefix frontend run build
+npm --prefix frontend run docs
+python tools/image_guard.py
+```
+
+HA-native tests require Linux. Pure tests can run on Windows with pytest plugin
+autoload disabled and `-p pytest_asyncio.plugin`; that does not count as a live
+HA integration test. CI runs HA tests, image checks, frontend tests/build,
+hassfest and HACS validation. Generated frontend bundles are committed for HACS.
+
+Daylight preserves the upstream option vocabulary and implements reference
+default curves, anchored slots, intensity, sleep, routines, lux caps and an
+isolated reversible turn-on handler boundary. Full parity, partial/manual
+attribute control, all compatibility options and polar/DST edge cases require
+additional validation. See [NOTICE](NOTICE) for Adaptive Lighting attribution.
+
+## Manual acceptance checklist
+
+Unchecked items are deliberately **not claimed as verified**.
+
+- [ ] Mixed colour, ambiance, brightness and on/off lights produce correct output.
+- [ ] Candle/Fireplace are irregular on Hue-via-HA, Z2M and WLED without rate errors.
+- [ ] A scene takes over within one interval; Daylight returns on next turn-on.
+- [ ] Dynamic and Daylight never both command a light (inspect diagnostics).
+- [ ] Every F1–F31 function is reachable through complete-card pictures/icons.
+- [ ] Each of the six presets is buildable entirely through the visual editor.
+- [ ] All seven cards look native beside Mushroom in light and dark themes.
+- [ ] Twenty cards share one subscription under a live HA dashboard.
+- [ ] Read-only mode hides edit/delete/upload/settings and blocks all controls.
+- [ ] Assist activates saved scenes by both English and Dutch names.
+- [ ] Adaptive Lighting migrates without behaviour change; rollback restores it.
+
+## Card options
+
+Generated from `frontend/src/card-schema.ts`; run `npm --prefix frontend run docs`
+after changing the schema. `0` is the editor representation of auto rows/columns.
+
+<!-- card-options:start -->
+| Option | Default | Editor | Label EN / NL |
+|---|---|---|---|
+| `target` | `{}` | target | Target / Doel |
+| `show_target_switcher` | `"auto"` | select | Target switcher / Kamerkeuze |
+| `target_switcher_style` | `"pills"` | select | Switcher style / Keuzestijl |
+| `view` | `"full"` | select | View / Weergave |
+| `layout` | `"default"` | select | Layout / Indeling |
+| `fill_container` | `false` | toggle | Fill container / Container vullen |
+| `density` | `"comfortable"` | select | Density / Dichtheid |
+| `side_by_side` | `false` | toggle | Side by side / Naast elkaar |
+| `header.show` | `true` | toggle | Show header / Kop tonen |
+| `header.name` | `""` | text | Name / Naam |
+| `header.icon` | `""` | text | Icon / Pictogram |
+| `header.icon_type` | `"photo"` | select | Icon type / Pictogramtype |
+| `header.icon_color` | `"auto"` | text | Icon colour / Pictogramkleur |
+| `header.primary_info` | `"name"` | select | Primary information / Hoofdinformatie |
+| `header.secondary_info` | `"scene_state"` | select | Secondary information / Extra informatie |
+| `header.background` | `"gradient"` | select | Background / Achtergrond |
+| `header.show_power` | `true` | toggle | Power / Aan/uit |
+| `header.show_play` | `true` | toggle | Play / Afspelen |
+| `header.show_daylight_button` | `true` | toggle | Daylight / Daglicht |
+| `header.show_brightness` | `true` | toggle | Brightness / Helderheid |
+| `header.tap_action` | `{"action":"scene-library","sl_action":"open-panel"}` | action | Tap action / Tikactie |
+| `header.hold_action` | `{"action":"more-info"}` | action | Hold action / Vasthoudactie |
+| `header.double_tap_action` | `{"action":"scene-library","sl_action":"toggle-daylight"}` | action | Double tap / Dubbele tik |
+| `chips.show` | `true` | toggle | Show chips / Chips tonen |
+| `chips.alignment` | `"start"` | select | Alignment / Uitlijning |
+| `chips.items` | `["mode","now_playing"]` | list | Chips / Chips |
+| `tabs.show` | `true` | toggle | Show tabs / Tabbladen tonen |
+| `tabs.style` | `"icons"` | select | Tab style / Tabbladstijl |
+| `tabs.position` | `"top"` | select | Tab position / Tabbladpositie |
+| `tabs.default` | `"scenes"` | select | Default tab / Starttabblad |
+| `tabs.items` | `["scenes","daylight","effects","gallery","create","lights"]` | list | Tabs / Tabbladen |
+| `scenes.source` | `"my_scenes"` | select | Scene source / Scenebron |
+| `scenes.pinned` | `[]` | scene | Pinned scenes / Vastgezette scenes |
+| `scenes.show_daylight_tile` | `true` | toggle | Daylight tile / Daglichttegel |
+| `scenes.show_recipes` | `true` | toggle | Recipes / Lichtrecepten |
+| `scenes.show_add_tile` | `true` | toggle | Add tile / Toevoegtegel |
+| `scenes.show_names` | `true` | toggle | Names / Namen |
+| `scenes.show_play_overlay` | `true` | toggle | Play overlay / Afspeelknop |
+| `scenes.show_favourite_badge` | `true` | toggle | Favourite badge / Favorietenbadge |
+| `scenes.tile_style` | `"round"` | select | Tile style / Tegelstijl |
+| `scenes.tile_size` | `"medium"` | select | Tile size / Tegelgrootte |
+| `scenes.columns` | `4` | number | Columns (0 = auto) / Kolommen (0 = automatisch) |
+| `scenes.rows` | `2` | number | Rows (0 = auto) / Rijen (0 = automatisch) |
+| `scenes.tap_action` | `"activate"` | select | Tap action / Tikactie |
+| `scenes.hold_action` | `"edit"` | select | Hold action / Vasthoudactie |
+| `scenes.double_tap_action` | `"play"` | select | Double tap / Dubbele tik |
+| `daylight.dial_size` | `"medium"` | select | Dial size / Wijzerplaatgrootte |
+| `daylight.show_sleep` | `true` | toggle | Sleep / Slapen |
+| `daylight.show_intensity` | `true` | toggle | Intensity / Intensiteit |
+| `daylight.show_routines` | `true` | toggle | Routines / Routines |
+| `daylight.show_resume` | `true` | toggle | Resume / Hervatten |
+| `daylight.show_curve_source` | `true` | toggle | Curve source / Curvebron |
+| `daylight.allow_settings` | `"admin"` | select | Settings access / Instellingentoegang |
+| `effects.items` | `[]` | list | Effects (empty = all) / Effecten (leeg = alle) |
+| `effects.show_variants` | `true` | toggle | Variants / Varianten |
+| `effects.show_base_colour` | `true` | toggle | Base colour / Basiskleur |
+| `effects.show_speed` | `true` | toggle | Speed / Snelheid |
+| `effects.show_brightness` | `true` | toggle | Brightness / Helderheid |
+| `gallery.rows` | `["for_this_room","in_season","fan_favourites","recipes","moods","categories"]` | list | Gallery rows / Galerijrijen |
+| `gallery.categories` | `[]` | list | Categories (empty = all) / Categorieen (leeg = alle) |
+| `gallery.show_search` | `true` | toggle | Search / Zoeken |
+| `gallery.allow_add` | `true` | toggle | Add scenes / Scenes toevoegen |
+| `gallery.allow_multi_room_add` | `true` | toggle | Multiple rooms / Meerdere kamers |
+| `gallery.allow_preview` | `true` | toggle | Preview / Voorbeeld |
+| `create.allow_custom` | `true` | toggle | Custom scenes / Eigen scenes |
+| `create.allow_photo` | `true` | toggle | Photo scenes / Fotoscenes |
+| `create.allow_effects_per_light` | `true` | toggle | Per-light effects / Effecten per lamp |
+| `lights.show` | `true` | toggle | Show lights / Lampen tonen |
+| `lights.style` | `"cards"` | select | Light style / Lampstijl |
+| `lights.include` | `[]` | list | Include lights / Lampen opnemen |
+| `lights.exclude` | `[]` | list | Exclude lights / Lampen uitsluiten |
+| `lights.show_owner_badge` | `true` | toggle | Owner badge / Eigenaarsbadge |
+| `lights.show_capability_badge` | `true` | toggle | Capability badge / Mogelijkhedenbadge |
+| `lights.show_recent_colours` | `true` | toggle | Recent colours / Recente kleuren |
+| `lights.tap_action` | `"toggle"` | select | Light tap / Lamptik |
+| `lights.hold_action` | `"light-sheet"` | select | Light hold / Lamp vasthouden |
+| `controls.show` | `true` | toggle | Show controls / Bediening tonen |
+| `controls.collapsible_controls` | `true` | toggle | Collapsible controls / Inklapbare bediening |
+| `controls.items` | `["brightness","color_temp","color","speed"]` | list | Controls / Bediening |
+| `controls.slider_style` | `"pill"` | select | Slider style / Schuifregelaarstijl |
+| `now_playing.scope` | `"target"` | select | Playback scope / Afspeelbereik |
+| `now_playing.show_stop` | `true` | toggle | Stop button / Stopknop |
+| `timer.show_button` | `true` | toggle | Timer button / Timerknop |
+| `timer.presets` | `[5,15,30,60]` | list | Timer minutes / Timerminuten |
+| `timer.end_action` | `"flash"` | select | Timer end action / Timereindactie |
+| `appearance.theme_tokens` | `"auto"` | select | Theme tokens / Themawaarden |
+| `appearance.corner_radius` | `"theme"` | text | Corner radius / Hoekstraal |
+| `appearance.shape` | `"circle"` | select | Shape / Vorm |
+| `appearance.animate` | `true` | toggle | Animation / Animatie |
+| `appearance.image_quality` | `"thumb"` | select | Image quality / Beeldkwaliteit |
+| `appearance.show_credits_link` | `true` | toggle | Credits link / Bronvermelding |
+| `access.hide_admin_settings_for_non_admins` | `true` | toggle | Hide admin settings / Beheerinstellingen verbergen |
+| `access.read_only` | `false` | toggle | Read only / Alleen lezen |
+| `scene` | `""` | scene | Scene / Scene |
+| `show_play` | `true` | toggle | Play button / Afspeelknop |
+| `dynamic` | `false` | toggle | Dynamic / Dynamisch |
+| `speed` | `3` | number | Speed / Snelheid |
+| `brightness` | `100` | number | Brightness / Helderheid |
+| `brightness_mode` | `"scene"` | select | Brightness mode / Helderheidsmodus |
+| `tile_style` | `"round"` | select | Scene tile / Scenetegel |
+| `show_header` | `true` | toggle | Show header / Kop tonen |
+| `show_lights` | `true` | toggle | Show lights / Lampen tonen |
+<!-- card-options:end -->

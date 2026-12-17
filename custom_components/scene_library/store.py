@@ -14,6 +14,8 @@ EMPTY = {
     "recentScenes": [],
     "uploads": {},
     "runningState": {},
+    "usedTargets": [],
+    "targetSettings": {},
 }
 
 

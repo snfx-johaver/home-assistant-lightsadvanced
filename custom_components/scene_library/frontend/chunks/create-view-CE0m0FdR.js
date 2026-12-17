@@ -1,4 +1,4 @@
-import { i as b, t as v, a as f, f as d, c as w, A as p, b as h } from "./room-jh_pCEfz.js";
+import { i as b, t as v, a as f, f as d, c as w, A as p, b as h } from "./room-CMPDMUZf.js";
 const $ = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cosmos", "thunderstorm", "breathe", "party-pulse", "glisten", "enchant", "sunbeam", "colour-loop", "random"], n = class n extends b {
   constructor() {
     super(...arguments), this.name = "", this.lights = {}, this.palette = [], this.focusX = 0.5, this.focusY = 0.5, this.error = "";
