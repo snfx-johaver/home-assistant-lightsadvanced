@@ -1,4 +1,4 @@
-import { i as r, t as i, b as n } from "./chunks/room-BP5K5SLZ.js";
+import { i as r, t as i, b as n } from "./chunks/room-Bzz40SiA.js";
 const e = class e extends r {
   setConfig(a) {
     this.requestUpdate();

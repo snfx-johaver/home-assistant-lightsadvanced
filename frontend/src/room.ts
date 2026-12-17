@@ -5,7 +5,7 @@ import { t } from "./i18n";
 import { theme } from "./theme";
 
 export class RoomView extends LitElement {
-  static properties = { hass:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true} };
+  static properties = { hass:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true}, tab:{state:true} };
   static styles = [theme, css`
     main { padding:var(--sl-spacing) } header { padding:20px; border-radius:var(--sl-radius); background:var(--sl-tile) }
     .lights { display:flex; gap:12px; overflow-x:auto; padding:16px 0 }
@@ -15,6 +15,7 @@ export class RoomView extends LitElement {
   snapshot?:Snapshot;
   selected = "";
   error = "";
+  tab = "lights";
   private unsubscribe?:()=>void;
   private subscription?:Hass["connection"];
   get target():Target|undefined { return this.snapshot?.targets.find(value=>value.id === this.selected) ?? this.snapshot?.targets[0]; }
@@ -35,6 +36,10 @@ export class RoomView extends LitElement {
   async run(work:()=>Promise<unknown>) {
     try { await work(); this.error = ""; } catch (error) { this.error = String(error); }
   }
+  private async openGallery() {
+    await import("./gallery");
+    this.tab = "gallery";
+  }
   render() {
     const hass = this.hass, target = this.target;
     if (!hass) return nothing;
@@ -44,13 +49,17 @@ export class RoomView extends LitElement {
         <button aria-pressed=${room.id === target?.id} @click=${()=>{ this.selected = room.id; }}>${room.name}</button>`)}</nav>
       ${this.error ? html`<div class="error" role="alert">${this.error}</div>` : nothing}
       ${target ? html`<header><div class="row"><h2>${target.name}</h2></div></header>
+        <nav><button aria-label=${label("lights")} @click=${()=>{this.tab="lights";}}><ha-icon icon="mdi:lightbulb-group"></ha-icon></button>
+          <button aria-label=${label("gallery")} @click=${()=>void this.run(()=>this.openGallery())}><ha-icon icon="mdi:image-multiple"></ha-icon></button></nav>
+        ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .favourites=${this.snapshot?.favourites}></scene-library-gallery>`:nothing}
+        ${this.tab==="lights"?html`
         <h3>${label("lights")}</h3><div class="lights">${target.lights.map(id => {
           const light = hass.states[id]; if (!light) return nothing;
           const rgb = light.attributes.rgb_color;
           const colour = rgb ? `rgb(${rgb.join(",")})` : "var(--sl-accent)";
           return html`<div class="light" style=${`border:2px solid ${colour}`}><ha-icon icon="mdi:lightbulb-outline"></ha-icon>
             <span>${light.attributes.friendly_name ?? id}</span><span class="muted">${light.state}</span></div>`;
-        })}</div>` : html`<ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>`}
+        })}</div>`:nothing}` : html`<ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>`}
     </main>`;
   }
 }

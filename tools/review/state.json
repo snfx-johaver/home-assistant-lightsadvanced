@@ -1,0 +1,15 @@
+{
+  "everyday-relax": {
+    "status": "error",
+    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+  },
+  "sunsets-savanna-sunset": {
+    "status": "missing"
+  },
+  "ocean-blue-lagoon": {
+    "status": "missing"
+  },
+  "cities-tokyo": {
+    "status": "missing"
+  }
+}

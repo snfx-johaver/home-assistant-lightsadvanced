@@ -1,0 +1,59 @@
+name: Fetch scene images
+on:
+  workflow_dispatch:
+    inputs:
+      only:
+        description: Comma-separated scene IDs (empty means all)
+        type: string
+        default: ""
+      refresh:
+        description: Refresh finished scenes
+        type: boolean
+        default: false
+      allow_sa:
+        description: Allow CC BY-SA
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r tools/requirements.txt pytest
+      - run: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest tools
+      - name: Fetch scaled renditions
+        env:
+          ONLY: ${{ inputs.only }}
+          REFRESH: ${{ inputs.refresh }}
+          ALLOW_SA: ${{ inputs.allow_sa }}
+        shell: bash
+        run: |
+          args=(--contact snfx-johaver@users.noreply.github.com)
+          if [[ -n "$ONLY" ]]; then args+=(--only "$ONLY"); fi
+          if [[ "$REFRESH" == true ]]; then args+=(--refresh); fi
+          if [[ "$ALLOW_SA" == true ]]; then args+=(--allow-sa); fi
+          python tools/scene_images.py "${args[@]}"
+          python tools/image_guard.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scene-image-review
+          path: tools/review
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: scene-images
+          title: Update licensed scene thumbnails
+          commit-message: Update licensed scene thumbnails
+          body: Review the contact sheet artifact and image credits before merging.
+          add-paths: |
+            custom_components/scene_library/catalog/**
+            CREDITS.md
+            tools/picks.json
+            tools/tags.json
+            tools/review/state.json

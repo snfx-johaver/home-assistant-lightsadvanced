@@ -1,0 +1,7802 @@
+[
+  {
+    "id": "everyday-energize",
+    "name": {
+      "en": "Energize",
+      "nl": "Energie"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 100,
+    "moods": [
+      "energize"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "office",
+      "kitchen"
+    ],
+    "image": {
+      "query": "warm sunlight quiet interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "kelvin": 6500
+  },
+  {
+    "id": "everyday-concentrate",
+    "name": {
+      "en": "Concentrate",
+      "nl": "Concentreren"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 100,
+    "moods": [
+      "focus"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "office",
+      "kitchen"
+    ],
+    "image": {
+      "query": "warm sunlight quiet interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "kelvin": 4300
+  },
+  {
+    "id": "everyday-read",
+    "name": {
+      "en": "Read",
+      "nl": "Lezen"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 80,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "warm sunlight quiet interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "kelvin": 2900
+  },
+  {
+    "id": "everyday-relax",
+    "name": {
+      "en": "Relax",
+      "nl": "Ontspannen"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 55,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "warm sunlight quiet interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "kelvin": 2400
+  },
+  {
+    "id": "everyday-dimmed",
+    "name": {
+      "en": "Dimmed",
+      "nl": "Gedimd"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 30,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "warm sunlight quiet interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "kelvin": 2200
+  },
+  {
+    "id": "everyday-bright",
+    "name": {
+      "en": "Bright",
+      "nl": "Helder"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 100,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "office",
+      "kitchen"
+    ],
+    "image": {
+      "query": "warm sunlight quiet interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "kelvin": 4000
+  },
+  {
+    "id": "everyday-rest",
+    "name": {
+      "en": "Rest",
+      "nl": "Rusten"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 20,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "warm sunlight quiet interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "kelvin": 2200
+  },
+  {
+    "id": "everyday-morning-coffee",
+    "name": {
+      "en": "Morning Coffee",
+      "nl": "Ochtendkoffie"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "warm sunlight quiet interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "kelvin": 3000
+  },
+  {
+    "id": "everyday-cooking",
+    "name": {
+      "en": "Cooking",
+      "nl": "Koken"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 100,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "office",
+      "kitchen"
+    ],
+    "image": {
+      "query": "warm sunlight quiet interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "kelvin": 4000
+  },
+  {
+    "id": "everyday-movie-night",
+    "name": {
+      "en": "Movie Night",
+      "nl": "Filmavond"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 15,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "warm sunlight quiet interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "kelvin": 2200
+  },
+  {
+    "id": "everyday-gentle-wake",
+    "name": {
+      "en": "Gentle Wake",
+      "nl": "Zacht ontwaken"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 40,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "warm sunlight quiet interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "kelvin": 2700
+  },
+  {
+    "id": "daylight-sleep",
+    "name": {
+      "en": "Sleep",
+      "nl": "Slapen"
+    },
+    "category": "daylight",
+    "type": "daylight",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "soft sunlight landscape nature",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "preset": "sleep"
+  },
+  {
+    "id": "daylight-natural-light",
+    "name": {
+      "en": "Natural Light",
+      "nl": "Natuurlijk licht"
+    },
+    "category": "daylight",
+    "type": "daylight",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "soft sunlight landscape nature",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "preset": "balanced"
+  },
+  {
+    "id": "daylight-warm-day",
+    "name": {
+      "en": "Warm Day",
+      "nl": "Warme dag"
+    },
+    "category": "daylight",
+    "type": "daylight",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "soft sunlight landscape nature",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "preset": "warm"
+  },
+  {
+    "id": "daylight-cool-day",
+    "name": {
+      "en": "Cool Day",
+      "nl": "Koele dag"
+    },
+    "category": "daylight",
+    "type": "daylight",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "soft sunlight landscape nature",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "preset": "cool"
+  },
+  {
+    "id": "daylight-wake-up",
+    "name": {
+      "en": "Wake Up",
+      "nl": "Ontwaken"
+    },
+    "category": "daylight",
+    "type": "routine",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "soft sunlight landscape nature",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "routine": "wake_up"
+  },
+  {
+    "id": "daylight-wind-down",
+    "name": {
+      "en": "Wind Down",
+      "nl": "Afbouwen"
+    },
+    "category": "daylight",
+    "type": "routine",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "soft sunlight landscape nature",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "routine": "wind_down"
+  },
+  {
+    "id": "effects-candle",
+    "name": {
+      "en": "Candle",
+      "nl": "Kaars"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "candle"
+  },
+  {
+    "id": "effects-fireplace",
+    "name": {
+      "en": "Fireplace",
+      "nl": "Open haard"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "fireplace"
+  },
+  {
+    "id": "effects-sparkle",
+    "name": {
+      "en": "Sparkle",
+      "nl": "Fonkel"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "sparkle"
+  },
+  {
+    "id": "effects-prism",
+    "name": {
+      "en": "Prism",
+      "nl": "Prisma"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "prism"
+  },
+  {
+    "id": "effects-opal",
+    "name": {
+      "en": "Opal",
+      "nl": "Opaal"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "opal"
+  },
+  {
+    "id": "effects-underwater",
+    "name": {
+      "en": "Underwater",
+      "nl": "Onderwater"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "underwater"
+  },
+  {
+    "id": "effects-cosmos",
+    "name": {
+      "en": "Cosmos",
+      "nl": "Kosmos"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "cosmos"
+  },
+  {
+    "id": "effects-thunderstorm",
+    "name": {
+      "en": "Thunderstorm",
+      "nl": "Onweer"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "thunderstorm"
+  },
+  {
+    "id": "effects-breathe",
+    "name": {
+      "en": "Breathe",
+      "nl": "Ademen"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "breathe"
+  },
+  {
+    "id": "effects-party-pulse",
+    "name": {
+      "en": "Party Pulse",
+      "nl": "Feestpuls"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "party-pulse"
+  },
+  {
+    "id": "effects-glisten",
+    "name": {
+      "en": "Glisten",
+      "nl": "Glinsteren"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "glisten"
+  },
+  {
+    "id": "effects-enchant",
+    "name": {
+      "en": "Enchant",
+      "nl": "Betovering"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "enchant"
+  },
+  {
+    "id": "effects-sunbeam",
+    "name": {
+      "en": "Sunbeam",
+      "nl": "Zonnestraal"
+    },
+    "category": "effects",
+    "type": "effect",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful natural light bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "effect": "sunbeam"
+  },
+  {
+    "id": "sunsets-savanna-sunset",
+    "name": {
+      "en": "Savanna Sunset",
+      "nl": "Savannezonsondergang"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": true,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "savanna acacia sunset landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffb347",
+      "#e66d42",
+      "#9b3864",
+      "#35265b"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-golden-hour",
+    "name": {
+      "en": "Golden Hour",
+      "nl": "Gouden uur"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "golden hour landscape fields",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffd27f",
+      "#ffa449",
+      "#e06b32",
+      "#954732"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-pink-dusk",
+    "name": {
+      "en": "Pink Dusk",
+      "nl": "Roze schemering"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "romantic",
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "pink dusk clouds landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffc0cb",
+      "#e775a4",
+      "#9a5c9d",
+      "#504c87"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-desert-dawn",
+    "name": {
+      "en": "Desert Dawn",
+      "nl": "Woestijndageraad"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "desert dawn sand dunes",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f8cd9b",
+      "#eba172",
+      "#bd7367",
+      "#6d6584"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-tropical-twilight",
+    "name": {
+      "en": "Tropical Twilight",
+      "nl": "Tropische schemering"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": true,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "tropical twilight palm beach",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffb06e",
+      "#ef6083",
+      "#9a458f",
+      "#314977"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-red-sky",
+    "name": {
+      "en": "Red Sky",
+      "nl": "Rode hemel"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "red sky sunset clouds",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffad50",
+      "#ed593a",
+      "#b52348",
+      "#592d59"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-lavender-sky",
+    "name": {
+      "en": "Lavender Sky",
+      "nl": "Lavendelhemel"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "lavender sunset clouds sky",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#dec6ef",
+      "#b49ad9",
+      "#8d7bbd",
+      "#605787"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-beach-sunset",
+    "name": {
+      "en": "Beach Sunset",
+      "nl": "Strandzonsondergang"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "beach sunset ocean landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffd39b",
+      "#f79c69",
+      "#d45f71",
+      "#5c6e99"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-cotton-candy-sky",
+    "name": {
+      "en": "Cotton Candy Sky",
+      "nl": "Suikerspinhemel"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "pastel pink blue clouds",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffd2de",
+      "#f3acd9",
+      "#c5b5f0",
+      "#9ccae8"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-prairie-evening",
+    "name": {
+      "en": "Prairie Evening",
+      "nl": "Prairieavond"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "prairie evening grass sunset",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#eec77b",
+      "#cd9256",
+      "#9c6f65",
+      "#595a78"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-blue-hour",
+    "name": {
+      "en": "Blue Hour",
+      "nl": "Blauwe uur"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "blue hour mountain lake",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#adc5ed",
+      "#698fcd",
+      "#4962a4",
+      "#34396f"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-lake-sunset",
+    "name": {
+      "en": "Lake Sunset",
+      "nl": "Zonsondergang aan meer"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "lake sunset water reflection",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5bb7b",
+      "#ea8c70",
+      "#a8759e",
+      "#5a698d"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-fiery-clouds",
+    "name": {
+      "en": "Fiery Clouds",
+      "nl": "Vurige wolken"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "fiery sunset orange clouds",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffd05c",
+      "#ff8d35",
+      "#e3472f",
+      "#85365a"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "sunsets-afterglow",
+    "name": {
+      "en": "Afterglow",
+      "nl": "Avondgloed"
+    },
+    "category": "sunsets",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "afterglow sunset landscape horizon",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5a881",
+      "#d17d91",
+      "#8e679e",
+      "#4b527a"
+    ],
+    "spread": {
+      "mode": "gradient",
+      "angle": 270
+    }
+  },
+  {
+    "id": "ocean-blue-lagoon",
+    "name": {
+      "en": "Blue Lagoon",
+      "nl": "Blauwe lagune"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": true,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "blue lagoon tropical water",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#70e0df",
+      "#2cbcc4",
+      "#2686b7",
+      "#37609b"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "ocean-coral-reef",
+    "name": {
+      "en": "Coral Reef",
+      "nl": "Koraalrif"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "coral reef underwater landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ff976e",
+      "#ec6280",
+      "#51c9c4",
+      "#287daf"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "ocean-deep-sea",
+    "name": {
+      "en": "Deep Sea",
+      "nl": "Diepzee"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "deep blue ocean underwater",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#174b85",
+      "#12336c",
+      "#265b9c",
+      "#207e92"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "ocean-tropical-shore",
+    "name": {
+      "en": "Tropical Shore",
+      "nl": "Tropische kust"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "tropical shore turquoise water",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#b7f1cf",
+      "#62daca",
+      "#2eb2c0",
+      "#ebd5a0"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "ocean-waterfall",
+    "name": {
+      "en": "Waterfall",
+      "nl": "Waterval"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "waterfall forest flowing water",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#b9e8e4",
+      "#69bac4",
+      "#438a99",
+      "#5baf92"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "ocean-arctic-sea",
+    "name": {
+      "en": "Arctic Sea",
+      "nl": "Arctische zee"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "arctic sea ice landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d2eff7",
+      "#9cd5eb",
+      "#629fc9",
+      "#426d99"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "ocean-mediterranean",
+    "name": {
+      "en": "Mediterranean",
+      "nl": "Middellandse Zee"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "mediterranean sea rocky coast",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#a1dcf0",
+      "#4dafd6",
+      "#2277ba",
+      "#d7c49c"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "ocean-tide-pool",
+    "name": {
+      "en": "Tide Pool",
+      "nl": "Getijdenpoel"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "tide pool coastal rocks",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#99d6bf",
+      "#4ca9a5",
+      "#457c91",
+      "#b39494"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "ocean-surf",
+    "name": {
+      "en": "Surf",
+      "nl": "Branding"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "ocean surf wave landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e6f4f2",
+      "#a3dfdc",
+      "#56b6ce",
+      "#337fb5"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "ocean-bioluminescence",
+    "name": {
+      "en": "Bioluminescence",
+      "nl": "Bioluminescentie"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "bioluminescence ocean blue waves",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#20f4df",
+      "#1b9ccf",
+      "#254f9a",
+      "#35276b"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "ocean-rainy-harbour",
+    "name": {
+      "en": "Rainy Harbour",
+      "nl": "Regenhaven"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "rainy harbour boats landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#8199af",
+      "#526f8a",
+      "#34556e",
+      "#a18b7c"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "ocean-glacier-lake",
+    "name": {
+      "en": "Glacier Lake",
+      "nl": "Gletsjermeer"
+    },
+    "category": "ocean",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "glacier lake turquoise mountain",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#b1ebdf",
+      "#70c9d0",
+      "#569da9",
+      "#688197"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-emerald-isle",
+    "name": {
+      "en": "Emerald Isle",
+      "nl": "Smaragden eiland"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": true,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "ireland green landscape hills",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#b1db61",
+      "#63ab55",
+      "#308e6d",
+      "#256657"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-spring-meadow",
+    "name": {
+      "en": "Spring Meadow",
+      "nl": "Lenteweide"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "spring meadow green landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#dded95",
+      "#a6d66e",
+      "#70b987",
+      "#c3d8aa"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-rainforest",
+    "name": {
+      "en": "Rainforest",
+      "nl": "Regenwoud"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "rainforest canopy green landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#91ce71",
+      "#3ca46c",
+      "#22785f",
+      "#18564e"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-moss",
+    "name": {
+      "en": "Moss",
+      "nl": "Mos"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "moss forest green stones",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#c9cf76",
+      "#99b85b",
+      "#658845",
+      "#436642"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-enchanted-forest",
+    "name": {
+      "en": "Enchanted Forest",
+      "nl": "Betoverd bos"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "enchanted forest mist landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#71c7a6",
+      "#40958b",
+      "#6c78a9",
+      "#a67eb0"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-bamboo-grove",
+    "name": {
+      "en": "Bamboo Grove",
+      "nl": "Bamboebos"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "bamboo grove forest landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d6df87",
+      "#9cbd56",
+      "#6f9d55",
+      "#3e765c"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-english-garden",
+    "name": {
+      "en": "English Garden",
+      "nl": "Engelse tuin"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "english garden flowers landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#dfb4d2",
+      "#a7c78c",
+      "#74ad85",
+      "#ab9ec9"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-fern-valley",
+    "name": {
+      "en": "Fern Valley",
+      "nl": "Varenvallei"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "fern valley forest landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#bed58b",
+      "#7eb76e",
+      "#49916c",
+      "#347163"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-pine-forest",
+    "name": {
+      "en": "Pine Forest",
+      "nl": "Dennenbos"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "pine forest mist landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#a9bc91",
+      "#75977e",
+      "#426f64",
+      "#315550"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-greenhouse",
+    "name": {
+      "en": "Greenhouse",
+      "nl": "Kas"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "greenhouse tropical plants foliage",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d3df9e",
+      "#9dcb8c",
+      "#63ac8d",
+      "#a7c8b3"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-birch-woods",
+    "name": {
+      "en": "Birch Woods",
+      "nl": "Berkenbos"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "birch woods autumn landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e2d7a7",
+      "#b9c58f",
+      "#8da777",
+      "#66846c"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "forest-morning-mist",
+    "name": {
+      "en": "Morning Mist",
+      "nl": "Ochtendmist"
+    },
+    "category": "forest",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "morning mist forest landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#dce5db",
+      "#b4cdc7",
+      "#8aada9",
+      "#72908f"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "mountains-alpine-glow",
+    "name": {
+      "en": "Alpine Glow",
+      "nl": "Alpengloed"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "alpine glow mountain sunrise",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f7bdaf",
+      "#d98c98",
+      "#a387ad",
+      "#697c9c"
+    ]
+  },
+  {
+    "id": "mountains-highlands",
+    "name": {
+      "en": "Highlands",
+      "nl": "Hooglanden"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "scotland highlands mountain landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#a4b686",
+      "#758b74",
+      "#8a7b83",
+      "#565f79"
+    ]
+  },
+  {
+    "id": "mountains-canyon",
+    "name": {
+      "en": "Canyon",
+      "nl": "Kloof"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "canyon sandstone landscape sunset",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#efbc87",
+      "#d78759",
+      "#b35743",
+      "#774a53"
+    ]
+  },
+  {
+    "id": "mountains-glacier",
+    "name": {
+      "en": "Glacier",
+      "nl": "Gletsjer"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "glacier ice mountain landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#dbf1f5",
+      "#a4d8e6",
+      "#6aa7c7",
+      "#5b83b1"
+    ]
+  },
+  {
+    "id": "mountains-lavender-hills",
+    "name": {
+      "en": "Lavender Hills",
+      "nl": "Lavendelheuvels"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "lavender hills purple landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d8bbec",
+      "#ae8fce",
+      "#9672b2",
+      "#c7b889"
+    ]
+  },
+  {
+    "id": "mountains-volcano",
+    "name": {
+      "en": "Volcano",
+      "nl": "Vulkaan"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "volcano lava landscape night",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffae41",
+      "#f36a2f",
+      "#b73338",
+      "#572a4c"
+    ]
+  },
+  {
+    "id": "mountains-dolomites",
+    "name": {
+      "en": "Dolomites",
+      "nl": "Dolomieten"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "dolomites mountain sunset landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f1c8b1",
+      "#d4a296",
+      "#a68e9d",
+      "#77849b"
+    ]
+  },
+  {
+    "id": "mountains-fjord",
+    "name": {
+      "en": "Fjord",
+      "nl": "Fjord"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "norway fjord mountain landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#abd7de",
+      "#75aebf",
+      "#4b7f95",
+      "#4f8075"
+    ]
+  },
+  {
+    "id": "mountains-sand-dunes",
+    "name": {
+      "en": "Sand Dunes",
+      "nl": "Zandduinen"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "sand dunes desert landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f4d0a1",
+      "#dfad78",
+      "#c78b60",
+      "#9b6d59"
+    ]
+  },
+  {
+    "id": "mountains-tundra",
+    "name": {
+      "en": "Tundra",
+      "nl": "Toendra"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "tundra mountain landscape autumn",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#bfc29c",
+      "#98a58a",
+      "#7a9194",
+      "#74809b"
+    ]
+  },
+  {
+    "id": "mountains-misty-peaks",
+    "name": {
+      "en": "Misty Peaks",
+      "nl": "Mistige toppen"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "misty peaks mountain landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d3d5df",
+      "#a6b3cd",
+      "#8295b4",
+      "#657b96"
+    ]
+  },
+  {
+    "id": "mountains-red-rocks",
+    "name": {
+      "en": "Red Rocks",
+      "nl": "Rode rotsen"
+    },
+    "category": "mountains",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "red rocks desert landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f1a66e",
+      "#db7853",
+      "#b84b3e",
+      "#863c46"
+    ]
+  },
+  {
+    "id": "cities-tokyo",
+    "name": {
+      "en": "Tokyo",
+      "nl": "Tokio"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": true,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "tokyo skyline neon night",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ff589e",
+      "#d548b4",
+      "#7658d3",
+      "#3abacc"
+    ]
+  },
+  {
+    "id": "cities-amsterdam-canals",
+    "name": {
+      "en": "Amsterdam Canals",
+      "nl": "Amsterdamse grachten"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "amsterdam canal night reflections",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#edb66c",
+      "#c68363",
+      "#60899d",
+      "#3d627c"
+    ]
+  },
+  {
+    "id": "cities-neon-seoul",
+    "name": {
+      "en": "Neon Seoul",
+      "nl": "Neon Seoel"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "seoul skyline night lights",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ff6ba8",
+      "#b74ed0",
+      "#585ddd",
+      "#2fc7d6"
+    ]
+  },
+  {
+    "id": "cities-paris-evening",
+    "name": {
+      "en": "Paris Evening",
+      "nl": "Parijse avond"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "paris skyline evening river",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5d399",
+      "#dca96f",
+      "#aa8083",
+      "#5d698c"
+    ]
+  },
+  {
+    "id": "cities-manhattan-night",
+    "name": {
+      "en": "Manhattan Night",
+      "nl": "Manhattan bij nacht"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "manhattan skyline night panorama",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#edc37f",
+      "#c88c73",
+      "#697fb4",
+      "#384f80"
+    ]
+  },
+  {
+    "id": "cities-london-fog",
+    "name": {
+      "en": "London Fog",
+      "nl": "Londense mist"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "london skyline fog river",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#c4c6cc",
+      "#a2acba",
+      "#7c91a5",
+      "#a9998c"
+    ]
+  },
+  {
+    "id": "cities-hong-kong-harbour",
+    "name": {
+      "en": "Hong Kong Harbour",
+      "nl": "Haven van Hongkong"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "hong kong harbour night",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ef74a9",
+      "#b36bb6",
+      "#527fbd",
+      "#36acbd"
+    ]
+  },
+  {
+    "id": "cities-rome-golden",
+    "name": {
+      "en": "Rome Golden",
+      "nl": "Gouden Rome"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "rome skyline golden sunset",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5d299",
+      "#dfac6c",
+      "#c38258",
+      "#926259"
+    ]
+  },
+  {
+    "id": "cities-las-vegas",
+    "name": {
+      "en": "Las Vegas",
+      "nl": "Las Vegas"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "las vegas skyline night",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#fc6f9b",
+      "#e64db7",
+      "#9a52d4",
+      "#45add4"
+    ]
+  },
+  {
+    "id": "cities-copenhagen",
+    "name": {
+      "en": "Copenhagen",
+      "nl": "Kopenhagen"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "copenhagen harbour colourful buildings",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#eab99e",
+      "#d08f85",
+      "#8fb5bd",
+      "#6e929f"
+    ]
+  },
+  {
+    "id": "cities-venice",
+    "name": {
+      "en": "Venice",
+      "nl": "Venetie"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "venice canal sunset panorama",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5c99c",
+      "#e1a485",
+      "#ad8d98",
+      "#729eac"
+    ]
+  },
+  {
+    "id": "cities-dubai-dusk",
+    "name": {
+      "en": "Dubai Dusk",
+      "nl": "Dubai in schemering"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "dubai skyline dusk landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ecb2a1",
+      "#ce91b5",
+      "#9479bb",
+      "#617ca7"
+    ]
+  },
+  {
+    "id": "cities-san-francisco",
+    "name": {
+      "en": "San Francisco",
+      "nl": "San Francisco"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "san francisco bridge sunset",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e9b18b",
+      "#d68171",
+      "#829bad",
+      "#5d84a0"
+    ]
+  },
+  {
+    "id": "cities-rio-nights",
+    "name": {
+      "en": "Rio Nights",
+      "nl": "Nachten in Rio"
+    },
+    "category": "cities",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "city",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "rio skyline night panorama",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e9c477",
+      "#96ba83",
+      "#4e9e9a",
+      "#416e9b"
+    ]
+  },
+  {
+    "id": "space-arctic-aurora",
+    "name": {
+      "en": "Arctic Aurora",
+      "nl": "Arctisch noorderlicht"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": true,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "arctic aurora borealis landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#75efb4",
+      "#28bdad",
+      "#4678bb",
+      "#a16ddd"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "space-nebula",
+    "name": {
+      "en": "Nebula",
+      "nl": "Nevel"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "nebula deep space astronomy",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e48ac4",
+      "#ac59ba",
+      "#6953ac",
+      "#407cad"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "space-milky-way",
+    "name": {
+      "en": "Milky Way",
+      "nl": "Melkweg"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "milky way night landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d4b8db",
+      "#9d91c9",
+      "#666fa7",
+      "#3e598c"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "space-lunar",
+    "name": {
+      "en": "Lunar",
+      "nl": "Maanlicht"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "moon lunar surface landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d9e3f2",
+      "#b8c8e0",
+      "#96abcc",
+      "#788fb2"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "space-galaxy",
+    "name": {
+      "en": "Galaxy",
+      "nl": "Sterrenstelsel"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "spiral galaxy space astronomy",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f2b1d4",
+      "#b67ac9",
+      "#7860b2",
+      "#4662a1"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "space-northern-lights-purple",
+    "name": {
+      "en": "Northern Lights Purple",
+      "nl": "Paars noorderlicht"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "purple aurora borealis landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d396ee",
+      "#ab68d2",
+      "#7751b5",
+      "#4f7bb8"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "space-starfield",
+    "name": {
+      "en": "Starfield",
+      "nl": "Sterrenveld"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "starfield night sky astronomy",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#b4c6ee",
+      "#889bd7",
+      "#5a6eb3",
+      "#344781"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "space-mars",
+    "name": {
+      "en": "Mars",
+      "nl": "Mars"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "mars surface planet landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f3b07b",
+      "#dd895c",
+      "#b75b4b",
+      "#843c45"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "space-eclipse",
+    "name": {
+      "en": "Eclipse",
+      "nl": "Eclips"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "solar eclipse sky corona",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e7bb8a",
+      "#a8849b",
+      "#60578c",
+      "#333759"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "space-comet",
+    "name": {
+      "en": "Comet",
+      "nl": "Komeet"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "comet night sky astronomy",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#bfe6e9",
+      "#88c1db",
+      "#6689c3",
+      "#5458a0"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "space-saturn",
+    "name": {
+      "en": "Saturn",
+      "nl": "Saturnus"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "saturn planet rings astronomy",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ead6b0",
+      "#ceb58f",
+      "#a59696",
+      "#7c809b"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "space-deep-space",
+    "name": {
+      "en": "Deep Space",
+      "nl": "Diepe ruimte"
+    },
+    "category": "space",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "space",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "deep space galaxy astronomy",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#7152a1",
+      "#4d3e84",
+      "#343970",
+      "#28547b"
+    ],
+    "spread": {
+      "mode": "height"
+    }
+  },
+  {
+    "id": "seasons-autumn-gold",
+    "name": {
+      "en": "Autumn Gold",
+      "nl": "Herfstgoud"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "autumn gold forest leaves",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f4cc63",
+      "#e6a246",
+      "#ca713b",
+      "#954c43"
+    ],
+    "season": "09-01/11-30"
+  },
+  {
+    "id": "seasons-winter-frost",
+    "name": {
+      "en": "Winter Frost",
+      "nl": "Winterrijp"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "winter frost tree landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e3f0f3",
+      "#bcdce9",
+      "#94bfd7",
+      "#7d9bbf"
+    ],
+    "season": "12-01/02-28"
+  },
+  {
+    "id": "seasons-cherry-spring",
+    "name": {
+      "en": "Cherry Spring",
+      "nl": "Kersenbloesem"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": true,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "cherry blossom spring landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffe1e7",
+      "#f5b6ce",
+      "#d994b6",
+      "#b4b6d4"
+    ],
+    "season": "03-01/05-31"
+  },
+  {
+    "id": "seasons-summer-haze",
+    "name": {
+      "en": "Summer Haze",
+      "nl": "Zomernevel"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "summer haze meadow landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f4dca8",
+      "#ebc38c",
+      "#c9c79d",
+      "#9fbab5"
+    ],
+    "season": "06-01/08-31"
+  },
+  {
+    "id": "seasons-harvest",
+    "name": {
+      "en": "Harvest",
+      "nl": "Oogst"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "harvest wheat field landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f1ce7b",
+      "#dba34f",
+      "#b67e44",
+      "#8e663e"
+    ],
+    "season": "09-01/11-30"
+  },
+  {
+    "id": "seasons-first-snow",
+    "name": {
+      "en": "First Snow",
+      "nl": "Eerste sneeuw"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "first snow forest landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e8eaf2",
+      "#c9d4e6",
+      "#a7b9d1",
+      "#909fbd"
+    ],
+    "season": "12-01/02-28"
+  },
+  {
+    "id": "seasons-april-showers",
+    "name": {
+      "en": "April Showers",
+      "nl": "Aprilbuien"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "april rain spring landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#c6d9df",
+      "#9bbeb8",
+      "#75a89d",
+      "#8e9cbd"
+    ],
+    "season": "03-01/05-31"
+  },
+  {
+    "id": "seasons-indian-summer",
+    "name": {
+      "en": "Indian Summer",
+      "nl": "Nazomer"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "indian summer autumn landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#efbd78",
+      "#dc9355",
+      "#b87452",
+      "#a36768"
+    ],
+    "season": "09-01/11-30"
+  },
+  {
+    "id": "seasons-midsummer",
+    "name": {
+      "en": "Midsummer",
+      "nl": "Midzomer"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "midsummer meadow evening landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f3dfaa",
+      "#d5d798",
+      "#9cc799",
+      "#7caaa5"
+    ],
+    "season": "06-01/08-31"
+  },
+  {
+    "id": "seasons-frozen-lake",
+    "name": {
+      "en": "Frozen Lake",
+      "nl": "Bevroren meer"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "frozen lake winter landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d9ecf0",
+      "#a8d1e0",
+      "#80adc9",
+      "#668db3"
+    ],
+    "season": "12-01/02-28"
+  },
+  {
+    "id": "seasons-spring-morning",
+    "name": {
+      "en": "Spring Morning",
+      "nl": "Lenteochtend"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "spring morning orchard landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e1edaf",
+      "#bbd895",
+      "#94c89e",
+      "#c4d6c6"
+    ],
+    "season": "03-01/05-31"
+  },
+  {
+    "id": "seasons-autumn-rain",
+    "name": {
+      "en": "Autumn Rain",
+      "nl": "Herfstregen"
+    },
+    "category": "seasons",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "autumn rain forest landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#caa77c",
+      "#ab866b",
+      "#84908a",
+      "#687c8b"
+    ],
+    "season": "09-01/11-30"
+  },
+  {
+    "id": "holidays-christmas",
+    "name": {
+      "en": "Christmas",
+      "nl": "Kerstmis"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [
+      "christmas"
+    ],
+    "style": "nature",
+    "fanFavourite": true,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "christmas tree lights bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e9584b",
+      "#b93c44",
+      "#55a877",
+      "#e7c875"
+    ],
+    "season": "12-01/12-31"
+  },
+  {
+    "id": "holidays-frosty-xmas",
+    "name": {
+      "en": "Frosty Xmas",
+      "nl": "IJzige kerst"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [
+      "frosty-xmas"
+    ],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "winter frost christmas lights",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d9edf5",
+      "#a8d9eb",
+      "#87b3dc",
+      "#bba9de"
+    ],
+    "season": "12-01/12-31"
+  },
+  {
+    "id": "holidays-halloween",
+    "name": {
+      "en": "Halloween",
+      "nl": "Halloween"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [
+      "halloween"
+    ],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "halloween pumpkin still life",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ff9a32",
+      "#e66526",
+      "#8b49a7",
+      "#52377d"
+    ],
+    "season": "10-15/11-01"
+  },
+  {
+    "id": "holidays-king-s-day",
+    "name": {
+      "en": "King's Day",
+      "nl": "Koningsdag"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [
+      "king-s-day"
+    ],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "orange tulips flower field",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffb14d",
+      "#f38b24",
+      "#e36b25",
+      "#52a9cb"
+    ],
+    "season": "04-20/04-28"
+  },
+  {
+    "id": "holidays-diwali",
+    "name": {
+      "en": "Diwali",
+      "nl": "Divali"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [
+      "diwali"
+    ],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "diwali lamps still life",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffd165",
+      "#ff993e",
+      "#eb6189",
+      "#a454b6"
+    ]
+  },
+  {
+    "id": "holidays-lunar-new-year",
+    "name": {
+      "en": "Lunar New Year",
+      "nl": "Chinees nieuwjaar"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [
+      "lunar-new-year"
+    ],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "red lanterns night lights",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f3c45d",
+      "#e89737",
+      "#dc4940",
+      "#a73045"
+    ]
+  },
+  {
+    "id": "holidays-valentine",
+    "name": {
+      "en": "Valentine",
+      "nl": "Valentijn"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "romantic"
+    ],
+    "occasions": [
+      "valentine"
+    ],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "pink roses flower bouquet",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffd3df",
+      "#f59ab9",
+      "#e36696",
+      "#b7447f"
+    ],
+    "season": "02-01/02-15"
+  },
+  {
+    "id": "holidays-new-year-s-eve",
+    "name": {
+      "en": "New Year's Eve",
+      "nl": "Oudejaarsavond"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [
+      "new-year-s-eve"
+    ],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "fireworks night sky colourful",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f1cd74",
+      "#dd92c6",
+      "#a274cd",
+      "#64afd0"
+    ],
+    "season": "12-26/01-02"
+  },
+  {
+    "id": "holidays-easter",
+    "name": {
+      "en": "Easter",
+      "nl": "Pasen"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [
+      "easter"
+    ],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "spring daffodils flower garden",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5df9e",
+      "#c9dfa6",
+      "#b6d7ef",
+      "#e5b9df"
+    ]
+  },
+  {
+    "id": "holidays-carnival",
+    "name": {
+      "en": "Carnival",
+      "nl": "Carnaval"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [
+      "carnival"
+    ],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "colourful confetti still life",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffcc58",
+      "#ee6a98",
+      "#6bbfc2",
+      "#b680d0"
+    ]
+  },
+  {
+    "id": "holidays-hanukkah",
+    "name": {
+      "en": "Hanukkah",
+      "nl": "Chanoeka"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [
+      "hanukkah"
+    ],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "blue candles still life",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e2e8ef",
+      "#a6c9e6",
+      "#6196cb",
+      "#e5c77d"
+    ]
+  },
+  {
+    "id": "holidays-sinterklaas",
+    "name": {
+      "en": "Sinterklaas",
+      "nl": "Sinterklaas"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [
+      "sinterklaas"
+    ],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "red gold still life",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ecbc63",
+      "#d9594e",
+      "#9f3452",
+      "#ad87bb"
+    ],
+    "season": "11-15/12-06"
+  },
+  {
+    "id": "holidays-pride",
+    "name": {
+      "en": "Pride",
+      "nl": "Pride"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [
+      "pride"
+    ],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "rainbow coloured light reflection",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ef5a5a",
+      "#f4c756",
+      "#64c98d",
+      "#5e9fdb",
+      "#b575cc"
+    ],
+    "season": "06-01/06-30"
+  },
+  {
+    "id": "holidays-holi",
+    "name": {
+      "en": "Holi",
+      "nl": "Holi"
+    },
+    "category": "holidays",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [
+      "holi"
+    ],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "colourful pigment powder bowls",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f997c2",
+      "#efbf4f",
+      "#7ac69a",
+      "#64b9d4",
+      "#b478ce"
+    ]
+  },
+  {
+    "id": "flowers-tulip-fields",
+    "name": {
+      "en": "Tulip Fields",
+      "nl": "Tulpenvelden"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "tulip fields spring landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f7a4bd",
+      "#e15b81",
+      "#f6ce71",
+      "#7ebc87"
+    ]
+  },
+  {
+    "id": "flowers-lavender",
+    "name": {
+      "en": "Lavender",
+      "nl": "Lavendel"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": true,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "lavender field summer landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ddc5f0",
+      "#b393d5",
+      "#9776bd",
+      "#7d98b7"
+    ]
+  },
+  {
+    "id": "flowers-sunflower",
+    "name": {
+      "en": "Sunflower",
+      "nl": "Zonnebloem"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "sunflower field yellow landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffe07b",
+      "#f3bd43",
+      "#d69438",
+      "#95ac68"
+    ]
+  },
+  {
+    "id": "flowers-orchid",
+    "name": {
+      "en": "Orchid",
+      "nl": "Orchidee"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "purple orchid flower macro",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f1cbec",
+      "#d795d5",
+      "#b769ba",
+      "#8564a7"
+    ]
+  },
+  {
+    "id": "flowers-rose-garden",
+    "name": {
+      "en": "Rose Garden",
+      "nl": "Rozentuin"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "rose garden pink flowers",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5b5c7",
+      "#de7d9c",
+      "#bc557f",
+      "#8fb18e"
+    ]
+  },
+  {
+    "id": "flowers-hydrangea",
+    "name": {
+      "en": "Hydrangea",
+      "nl": "Hortensia"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "hydrangea blue pink flowers",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#c9c9ee",
+      "#a4b0dc",
+      "#b6a0d4",
+      "#e1b9dd"
+    ]
+  },
+  {
+    "id": "flowers-poppy-field",
+    "name": {
+      "en": "Poppy Field",
+      "nl": "Klaprozenveld"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "poppy field red landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ff9b71",
+      "#ec6550",
+      "#c8464b",
+      "#98b56e"
+    ]
+  },
+  {
+    "id": "flowers-lotus",
+    "name": {
+      "en": "Lotus",
+      "nl": "Lotus"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "lotus flower pond landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f8d4e3",
+      "#e8abc6",
+      "#c882ad",
+      "#8ab5a4"
+    ]
+  },
+  {
+    "id": "flowers-wildflowers",
+    "name": {
+      "en": "Wildflowers",
+      "nl": "Veldbloemen"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "wildflowers meadow summer landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f3c67d",
+      "#e5a3c0",
+      "#b4a6d7",
+      "#9fc391"
+    ]
+  },
+  {
+    "id": "flowers-magnolia",
+    "name": {
+      "en": "Magnolia",
+      "nl": "Magnolia"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "magnolia pink blossom tree",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5e1e9",
+      "#e7bfd6",
+      "#d29fbe",
+      "#a7b9b0"
+    ]
+  },
+  {
+    "id": "flowers-dahlia",
+    "name": {
+      "en": "Dahlia",
+      "nl": "Dahlia"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "dahlia flower macro orange",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f7b78a",
+      "#e88980",
+      "#d26b98",
+      "#a475b0"
+    ]
+  },
+  {
+    "id": "flowers-cactus-bloom",
+    "name": {
+      "en": "Cactus Bloom",
+      "nl": "Cactusbloesem"
+    },
+    "category": "flowers",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "cactus pink flower macro",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#efbad5",
+      "#de82b8",
+      "#ba5c9a",
+      "#83b298"
+    ]
+  },
+  {
+    "id": "relax-spa",
+    "name": {
+      "en": "Spa",
+      "nl": "Wellness"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": true,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "spa stones water still",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#c7e4dc",
+      "#9ac6c1",
+      "#77a9b0",
+      "#decba9"
+    ]
+  },
+  {
+    "id": "relax-zen-garden",
+    "name": {
+      "en": "Zen Garden",
+      "nl": "Zentuin"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "zen garden rocks landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e0d3b1",
+      "#bcc49d",
+      "#90aa91",
+      "#739a96"
+    ]
+  },
+  {
+    "id": "relax-meditation",
+    "name": {
+      "en": "Meditation",
+      "nl": "Meditatie"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "calm lake dawn landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d6b5d8",
+      "#b39bc9",
+      "#8d96bd",
+      "#a4c0bf"
+    ]
+  },
+  {
+    "id": "relax-soft-pastel",
+    "name": {
+      "en": "Soft Pastel",
+      "nl": "Zachte pastel"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "pastel clouds soft sky",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f6d5df",
+      "#e1c7ea",
+      "#c5d6ef",
+      "#c4e5db"
+    ]
+  },
+  {
+    "id": "relax-hot-springs",
+    "name": {
+      "en": "Hot Springs",
+      "nl": "Warmwaterbronnen"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "hot springs steam landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#c2e0d5",
+      "#8dc3bc",
+      "#79a4ac",
+      "#d6c0a5"
+    ]
+  },
+  {
+    "id": "relax-sauna",
+    "name": {
+      "en": "Sauna",
+      "nl": "Sauna"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "wood sauna warm interior",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ebc597",
+      "#d6a16e",
+      "#b88355",
+      "#977051"
+    ]
+  },
+  {
+    "id": "relax-calm-lake",
+    "name": {
+      "en": "Calm Lake",
+      "nl": "Rustig meer"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "calm lake morning reflections",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d3e4e6",
+      "#a5ccd4",
+      "#82aabf",
+      "#7b94b0"
+    ]
+  },
+  {
+    "id": "relax-yoga-morning",
+    "name": {
+      "en": "Yoga Morning",
+      "nl": "Ochtendyoga"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "morning sunrise quiet beach",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f4d7b6",
+      "#dac8b4",
+      "#b5c9b8",
+      "#9db9ba"
+    ]
+  },
+  {
+    "id": "relax-tea-ceremony",
+    "name": {
+      "en": "Tea Ceremony",
+      "nl": "Theeceremonie"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "tea ceramic cup still",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#dfcba7",
+      "#c5b68f",
+      "#9caf8e",
+      "#8c9d88"
+    ]
+  },
+  {
+    "id": "relax-rain-window",
+    "name": {
+      "en": "Rain Window",
+      "nl": "Regenraam"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "rain window water droplets",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#c0cddd",
+      "#9cadc5",
+      "#7f98b5",
+      "#727da3"
+    ]
+  },
+  {
+    "id": "relax-himalayan-salt",
+    "name": {
+      "en": "Himalayan Salt",
+      "nl": "Himalayazout"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "himalayan salt lamp glow",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffd4ae",
+      "#f2b08b",
+      "#e38d78",
+      "#c97778"
+    ]
+  },
+  {
+    "id": "relax-moonlit-bath",
+    "name": {
+      "en": "Moonlit Bath",
+      "nl": "Maanlichtbad"
+    },
+    "category": "relax",
+    "type": "palette",
+    "brightness": 45,
+    "moods": [
+      "calm",
+      "romantic"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "bathroom"
+    ],
+    "image": {
+      "query": "moonlight lake night reflection",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ccc5e4",
+      "#a7a6ce",
+      "#858fb8",
+      "#6e7c9f"
+    ]
+  },
+  {
+    "id": "party-disco",
+    "name": {
+      "en": "Disco",
+      "nl": "Disco"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "disco ball colourful lights",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f461bc",
+      "#c15cdb",
+      "#6d7cde",
+      "#4ed5cd"
+    ]
+  },
+  {
+    "id": "party-festival",
+    "name": {
+      "en": "Festival",
+      "nl": "Festival"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "colourful light beams night",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffb55b",
+      "#f272a9",
+      "#aa6cd7",
+      "#56b8d5"
+    ]
+  },
+  {
+    "id": "party-tropical-party",
+    "name": {
+      "en": "Tropical Party",
+      "nl": "Tropisch feest"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "tropical colourful fruit still",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffb974",
+      "#f889ac",
+      "#9ad58e",
+      "#58c9cb"
+    ]
+  },
+  {
+    "id": "party-rainbow",
+    "name": {
+      "en": "Rainbow",
+      "nl": "Regenboog"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "rainbow colourful sky landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f96868",
+      "#f1c75d",
+      "#72cb8c",
+      "#5ca7dc",
+      "#b076d2"
+    ]
+  },
+  {
+    "id": "party-karaoke",
+    "name": {
+      "en": "Karaoke",
+      "nl": "Karaoke"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "colourful bokeh light background",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f97fbf",
+      "#c564d3",
+      "#8a73d5",
+      "#64b7d8"
+    ]
+  },
+  {
+    "id": "party-pool-party",
+    "name": {
+      "en": "Pool Party",
+      "nl": "Zwembadfeest"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "swimming pool blue water",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#8de6da",
+      "#49c5db",
+      "#6b9ce0",
+      "#f6bc9d"
+    ]
+  },
+  {
+    "id": "party-club",
+    "name": {
+      "en": "Club",
+      "nl": "Club"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "purple blue light beams",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e75ed1",
+      "#b549cb",
+      "#7658d3",
+      "#3e98d1"
+    ]
+  },
+  {
+    "id": "party-birthday",
+    "name": {
+      "en": "Birthday",
+      "nl": "Verjaardag"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "colourful balloons still life",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#facf77",
+      "#f49dbd",
+      "#c0b1ea",
+      "#90d2cf"
+    ]
+  },
+  {
+    "id": "party-fiesta",
+    "name": {
+      "en": "Fiesta",
+      "nl": "Fiesta"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "mexican colourful flowers still",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f9ba4e",
+      "#f47b52",
+      "#d85485",
+      "#8bbd77"
+    ]
+  },
+  {
+    "id": "party-glow-party",
+    "name": {
+      "en": "Glow Party",
+      "nl": "Lichtfeest"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "fluorescent colourful light trails",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#bce775",
+      "#5bd4b2",
+      "#59b6e3",
+      "#c875dc"
+    ]
+  },
+  {
+    "id": "party-game-night",
+    "name": {
+      "en": "Game Night",
+      "nl": "Spelletjesavond"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "colourful dice still life",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f8c56d",
+      "#d88bbd",
+      "#8d86d4",
+      "#63afca"
+    ]
+  },
+  {
+    "id": "party-lounge",
+    "name": {
+      "en": "Lounge",
+      "nl": "Lounge"
+    },
+    "category": "party",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "party"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "living",
+      "dining",
+      "outdoor"
+    ],
+    "image": {
+      "query": "warm lounge interior lights",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d9b786",
+      "#c79484",
+      "#a8759d",
+      "#7b80a7"
+    ]
+  },
+  {
+    "id": "art-pop-art",
+    "name": {
+      "en": "Pop Art",
+      "nl": "Popart"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful abstract paint texture",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5d354",
+      "#ef719d",
+      "#65bdd0",
+      "#b88cce"
+    ]
+  },
+  {
+    "id": "art-bauhaus",
+    "name": {
+      "en": "Bauhaus",
+      "nl": "Bauhaus"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "geometric colourful architecture facade",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#edbf55",
+      "#d76553",
+      "#5b85bb",
+      "#e3d7b9"
+    ]
+  },
+  {
+    "id": "art-impressionist",
+    "name": {
+      "en": "Impressionist",
+      "nl": "Impressionisme"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "water lily pond reflection",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e6c79c",
+      "#c6b8c5",
+      "#a0c5ae",
+      "#8faec5"
+    ]
+  },
+  {
+    "id": "art-art-deco",
+    "name": {
+      "en": "Art Deco",
+      "nl": "Art deco"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "art deco building detail",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e3c88a",
+      "#b7b99b",
+      "#7aa7a7",
+      "#6d7b9d"
+    ]
+  },
+  {
+    "id": "art-stained-glass",
+    "name": {
+      "en": "Stained Glass",
+      "nl": "Glas in lood"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "stained glass coloured light",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e897ae",
+      "#b583d1",
+      "#669ed4",
+      "#75c5b2",
+      "#e6c56a"
+    ]
+  },
+  {
+    "id": "art-watercolour",
+    "name": {
+      "en": "Watercolour",
+      "nl": "Aquarel"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "watercolour pastel paper texture",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#efc9d9",
+      "#dac4e8",
+      "#b7d6e5",
+      "#b8dece"
+    ]
+  },
+  {
+    "id": "art-neon-art",
+    "name": {
+      "en": "Neon Art",
+      "nl": "Neonkunst"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "neon abstract light trails",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f871b3",
+      "#cb62d3",
+      "#8c71d4",
+      "#58bad0"
+    ]
+  },
+  {
+    "id": "art-mosaic",
+    "name": {
+      "en": "Mosaic",
+      "nl": "Mozaiek"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful mosaic tile detail",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#dca887",
+      "#c8859b",
+      "#a290ba",
+      "#80b5b4"
+    ]
+  },
+  {
+    "id": "art-graffiti",
+    "name": {
+      "en": "Graffiti",
+      "nl": "Graffiti"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "abstract colourful wall texture",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5a25c",
+      "#ed719e",
+      "#a274c9",
+      "#65b7c1"
+    ]
+  },
+  {
+    "id": "art-ink-wash",
+    "name": {
+      "en": "Ink Wash",
+      "nl": "Inktwassing"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "ink water abstract texture",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d7dce2",
+      "#b0bdca",
+      "#8c9cae",
+      "#718393"
+    ]
+  },
+  {
+    "id": "art-delft-blue",
+    "name": {
+      "en": "Delft Blue",
+      "nl": "Delfts blauw"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "delft blue ceramic detail",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e1eaf2",
+      "#b6d1e7",
+      "#83aed0",
+      "#5288b9"
+    ]
+  },
+  {
+    "id": "art-golden-age",
+    "name": {
+      "en": "Golden Age",
+      "nl": "Gouden eeuw"
+    },
+    "category": "art",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "art",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "golden landscape dutch sunset",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ebcf8b",
+      "#d1ab62",
+      "#af874d",
+      "#8b6a48"
+    ]
+  },
+  {
+    "id": "food-cocktail-bar",
+    "name": {
+      "en": "Cocktail Bar",
+      "nl": "Cocktailbar"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "colourful cocktail glasses still",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#edb96e",
+      "#e4869d",
+      "#ae7fbc",
+      "#72b3b7"
+    ]
+  },
+  {
+    "id": "food-berry-smoothie",
+    "name": {
+      "en": "Berry Smoothie",
+      "nl": "Bessensmoothie"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "berry smoothie fruit still",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#efadc8",
+      "#d97faa",
+      "#b65a96",
+      "#8e5686"
+    ]
+  },
+  {
+    "id": "food-espresso",
+    "name": {
+      "en": "Espresso",
+      "nl": "Espresso"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "espresso coffee cup still",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#dbbc94",
+      "#bc946c",
+      "#977451",
+      "#765b44"
+    ]
+  },
+  {
+    "id": "food-citrus",
+    "name": {
+      "en": "Citrus",
+      "nl": "Citrus"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "citrus fruit orange lemon",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f9d76c",
+      "#efbb4e",
+      "#f09d50",
+      "#b8cb76"
+    ]
+  },
+  {
+    "id": "food-wine-cellar",
+    "name": {
+      "en": "Wine Cellar",
+      "nl": "Wijnkelder"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "wine cellar bottles still",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d9a090",
+      "#b67585",
+      "#90546f",
+      "#714665"
+    ]
+  },
+  {
+    "id": "food-macarons",
+    "name": {
+      "en": "Macarons",
+      "nl": "Macarons"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "pastel macarons still life",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f2c4d6",
+      "#e5d19c",
+      "#b8d8bc",
+      "#bfbde0"
+    ]
+  },
+  {
+    "id": "food-tea-time",
+    "name": {
+      "en": "Tea Time",
+      "nl": "Theetijd"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "tea cup leaves still",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e9d0a6",
+      "#cfba8a",
+      "#adc196",
+      "#8da99e"
+    ]
+  },
+  {
+    "id": "food-watermelon",
+    "name": {
+      "en": "Watermelon",
+      "nl": "Watermeloen"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "watermelon fruit still life",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f7a29d",
+      "#ed7e88",
+      "#adce8e",
+      "#75b78e"
+    ]
+  },
+  {
+    "id": "food-chocolate",
+    "name": {
+      "en": "Chocolate",
+      "nl": "Chocolade"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "chocolate cocoa still life",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e4c49e",
+      "#c7a178",
+      "#a77d59",
+      "#845f48"
+    ]
+  },
+  {
+    "id": "food-mojito",
+    "name": {
+      "en": "Mojito",
+      "nl": "Mojito"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "mojito lime mint still",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e4eeb9",
+      "#b9d88a",
+      "#81bd87",
+      "#86c8b0"
+    ]
+  },
+  {
+    "id": "food-spice-market",
+    "name": {
+      "en": "Spice Market",
+      "nl": "Specerijenmarkt"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "spice market bowls colourful",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ebc06e",
+      "#d99b4d",
+      "#c27646",
+      "#a65c4e"
+    ]
+  },
+  {
+    "id": "food-ice-cream",
+    "name": {
+      "en": "Ice Cream",
+      "nl": "IJs"
+    },
+    "category": "food",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "pastel ice cream still",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f6d7b2",
+      "#efbacc",
+      "#d2c5e8",
+      "#bfe0d3"
+    ]
+  },
+  {
+    "id": "travel-marrakech",
+    "name": {
+      "en": "Marrakech",
+      "nl": "Marrakesh"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "marrakech architecture courtyard garden",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e7ae78",
+      "#ce805a",
+      "#b36562",
+      "#86a1a0"
+    ]
+  },
+  {
+    "id": "travel-santorini",
+    "name": {
+      "en": "Santorini",
+      "nl": "Santorini"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": true,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "santorini blue dome landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e7eaf1",
+      "#b5d8ea",
+      "#75b4d9",
+      "#4a8fcb"
+    ]
+  },
+  {
+    "id": "travel-havana",
+    "name": {
+      "en": "Havana",
+      "nl": "Havana"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "havana colourful buildings street",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#edc199",
+      "#e3a4b0",
+      "#9bc9c2",
+      "#85aad0"
+    ]
+  },
+  {
+    "id": "travel-kyoto-temple",
+    "name": {
+      "en": "Kyoto Temple",
+      "nl": "Tempel in Kyoto"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "kyoto temple autumn garden",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e4bd8e",
+      "#cc8d71",
+      "#9fa97b",
+      "#729a91"
+    ]
+  },
+  {
+    "id": "travel-bali",
+    "name": {
+      "en": "Bali",
+      "nl": "Bali"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "bali rice terrace landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#b7d99d",
+      "#7fbd93",
+      "#4a9e8b",
+      "#d9be8a"
+    ]
+  },
+  {
+    "id": "travel-iceland",
+    "name": {
+      "en": "Iceland",
+      "nl": "IJsland"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "iceland mountain waterfall landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#badbd5",
+      "#87b6bd",
+      "#6e91ad",
+      "#8fa48c"
+    ]
+  },
+  {
+    "id": "travel-taj-mahal",
+    "name": {
+      "en": "Taj Mahal",
+      "nl": "Taj Mahal"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "taj mahal sunrise reflection",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f0d9c9",
+      "#d4bfd3",
+      "#a9bfd9",
+      "#98c9ca"
+    ]
+  },
+  {
+    "id": "travel-istanbul",
+    "name": {
+      "en": "Istanbul",
+      "nl": "Istanboel"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "istanbul skyline sunset bosphorus",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e5b28a",
+      "#c8877e",
+      "#9a91b2",
+      "#71a5b7"
+    ]
+  },
+  {
+    "id": "travel-tuscany",
+    "name": {
+      "en": "Tuscany",
+      "nl": "Toscane"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "tuscany rolling hills landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e9ca8a",
+      "#c8b178",
+      "#9aab75",
+      "#7b967b"
+    ]
+  },
+  {
+    "id": "travel-mexico",
+    "name": {
+      "en": "Mexico",
+      "nl": "Mexico"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "calm"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "mexico colourful architecture landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f0b575",
+      "#e18a88",
+      "#bb81b6",
+      "#70b9ae"
+    ]
+  },
+  {
+    "id": "travel-sahara",
+    "name": {
+      "en": "Sahara",
+      "nl": "Sahara"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "cozy"
+    ],
+    "occasions": [],
+    "style": "nature",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "sahara sand dunes sunset",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5ce92",
+      "#e1a665",
+      "#cc8050",
+      "#a65f4b"
+    ]
+  },
+  {
+    "id": "travel-lapland",
+    "name": {
+      "en": "Lapland",
+      "nl": "Lapland"
+    },
+    "category": "travel",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "any"
+    ],
+    "image": {
+      "query": "lapland winter snow landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d3e6ee",
+      "#aac8e3",
+      "#8cadd6",
+      "#b1a2d4"
+    ]
+  },
+  {
+    "id": "kids-unicorn",
+    "name": {
+      "en": "Unicorn",
+      "nl": "Eenhoorn"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": true,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "pastel rainbow clouds sky",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f9c5e1",
+      "#e5b4ed",
+      "#c6c4f4",
+      "#aee4df"
+    ]
+  },
+  {
+    "id": "kids-candy-land",
+    "name": {
+      "en": "Candy Land",
+      "nl": "Snoepland"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "colourful candy still life",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#fac19f",
+      "#f69ec4",
+      "#d1b2ec",
+      "#9fd8de"
+    ]
+  },
+  {
+    "id": "kids-synthwave",
+    "name": {
+      "en": "Synthwave",
+      "nl": "Synthwave"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "purple sunset mountain landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#fa78b5",
+      "#ce5bcb",
+      "#8b62d3",
+      "#5388ce"
+    ]
+  },
+  {
+    "id": "kids-cyberpunk",
+    "name": {
+      "en": "Cyberpunk",
+      "nl": "Cyberpunk"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "neon city night skyline",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f566b1",
+      "#b844ce",
+      "#555acf",
+      "#2ebcc8"
+    ]
+  },
+  {
+    "id": "kids-arcade",
+    "name": {
+      "en": "Arcade",
+      "nl": "Arcade"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "colourful arcade lights bokeh",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ee7caf",
+      "#b47bd4",
+      "#6f9cdb",
+      "#5acbbd"
+    ]
+  },
+  {
+    "id": "kids-under-the-sea",
+    "name": {
+      "en": "Under the Sea",
+      "nl": "Onder de zee"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "underwater coral blue ocean",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#92dfd5",
+      "#4bc1c9",
+      "#3d92bf",
+      "#697bc3"
+    ]
+  },
+  {
+    "id": "kids-dinosaur",
+    "name": {
+      "en": "Dinosaur",
+      "nl": "Dinosaurus"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "prehistoric fern forest landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#c9df8b",
+      "#8cc36b",
+      "#5ea77a",
+      "#63a0a5"
+    ]
+  },
+  {
+    "id": "kids-fairy-tale",
+    "name": {
+      "en": "Fairy Tale",
+      "nl": "Sprookje"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "misty forest pastel sunrise",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f4c8dd",
+      "#d1acdf",
+      "#a6b9df",
+      "#a8d5c6"
+    ]
+  },
+  {
+    "id": "kids-space-adventure",
+    "name": {
+      "en": "Space Adventure",
+      "nl": "Ruimteavontuur"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "colourful nebula space astronomy",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#c59de9",
+      "#9768c9",
+      "#6377c2",
+      "#43b4c2"
+    ]
+  },
+  {
+    "id": "kids-dragon",
+    "name": {
+      "en": "Dragon",
+      "nl": "Draak"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "volcano red lava landscape",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#ffb653",
+      "#ed7c42",
+      "#ce4853",
+      "#8f4e9c"
+    ]
+  },
+  {
+    "id": "kids-mermaid",
+    "name": {
+      "en": "Mermaid",
+      "nl": "Zeemeermin"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "turquoise ocean underwater light",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#a5e5dd",
+      "#6ac8ce",
+      "#91b5e3",
+      "#c59fd8"
+    ]
+  },
+  {
+    "id": "kids-pixel-quest",
+    "name": {
+      "en": "Pixel Quest",
+      "nl": "Pixelavontuur"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "colourful crystal mineral macro",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#e9cb77",
+      "#a3ca89",
+      "#71b0c7",
+      "#a68acb"
+    ]
+  },
+  {
+    "id": "kids-bedtime-stars",
+    "name": {
+      "en": "Bedtime Stars",
+      "nl": "Slaapsterren"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "pastel",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "stars quiet night sky",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#d4b8df",
+      "#b092ca",
+      "#8b87b6",
+      "#697b9e"
+    ]
+  },
+  {
+    "id": "kids-superhero",
+    "name": {
+      "en": "Superhero",
+      "nl": "Superheld"
+    },
+    "category": "kids",
+    "type": "palette",
+    "brightness": 70,
+    "moods": [
+      "playful"
+    ],
+    "occasions": [],
+    "style": "vivid",
+    "fanFavourite": false,
+    "roomFit": [
+      "kids"
+    ],
+    "image": {
+      "query": "sunrise dramatic clouds sky",
+      "files": {},
+      "focus": [
+        0.5,
+        0.5
+      ],
+      "credit": null
+    },
+    "imagePalette": [],
+    "palette": [
+      "#f5cc60",
+      "#e97268",
+      "#6da9d6",
+      "#827bc4"
+    ]
+  }
+]

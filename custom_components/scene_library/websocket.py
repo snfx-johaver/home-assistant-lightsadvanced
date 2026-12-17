@@ -59,3 +59,43 @@ def register(hass):
         update()
 
     websocket_api.async_register_command(hass, subscribe)
+
+    async def search(runtime, connection, msg):
+        return runtime.catalog.search(**{key: msg[key] for key in ("query", "category", "mood", "style", "occasion") if key in msg})
+
+    register_command(hass, "catalog/search", {
+        vol.Optional(key): vol.All(str, vol.Length(max=200))
+        for key in ("query", "category", "mood", "style", "occasion")
+    }, search)
+
+    async def recommendations(runtime, connection, msg):
+        from .catalog import recommend
+
+        target = next((target for target in runtime.targets.list() if target["id"] == msg["target_id"]), None)
+        if target is None:
+            raise ValueError("Unknown target")
+        colour = sum(
+            bool(set(runtime.hass.states.get(light).attributes.get("supported_color_modes", [])).intersection(
+                {"hs", "xy", "rgb", "rgbw", "rgbww"}
+            )) for light in target["lights"] if runtime.hass.states.get(light)
+        )
+        return recommend(runtime.catalog.scenes, name=target["name"], colour_lights=colour,
+                         favourites=runtime.store.data["favourites"],
+                         added=[scene["scene"] for scene in runtime.store.data["savedScenes"].values()
+                                if scene["target"] == target["target"]])
+
+    register_command(hass, "catalog/recommend", {vol.Required("target_id"):str}, recommendations)
+
+    async def favourite(runtime, connection, msg):
+        identifier = msg["scene"]
+        if identifier not in runtime.catalog.by_id:
+            raise ValueError("Unknown scene")
+        values = runtime.store.data["favourites"]
+        if identifier in values:
+            values.remove(identifier)
+        else:
+            values.append(identifier)
+        await runtime.store.async_save()
+        return values
+
+    register_command(hass, "favourite/toggle", {vol.Required("scene"):str}, favourite)
