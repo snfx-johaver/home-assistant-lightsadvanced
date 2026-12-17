@@ -1,0 +1,28 @@
+{
+  "title": "Scene Library",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Scene Library",
+        "description": "Add the local scene gallery and dashboard cards."
+      }
+    },
+    "abort": {"single_instance_allowed": "Scene Library is already configured."}
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Scene Library",
+        "data": {
+          "require_admin": "Administrators only",
+          "max_commands_per_second": "Commands per second",
+          "default_transition": "Transition (seconds)",
+          "use_native_effects": "Use native effects",
+          "resume_after_restart": "Resume after restart",
+          "starter_set": "Starter scenes",
+          "expose_to_assist": "Expose saved scenes to Assist"
+        }
+      }
+    }
+  }
+}

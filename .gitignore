@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+frontend/coverage/
+tools/review/index.html
+*.egg-info/
+.ruff_cache/

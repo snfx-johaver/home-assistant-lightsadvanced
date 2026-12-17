@@ -1,0 +1,48 @@
+"""Local, capability-aware scene library for Home Assistant."""
+
+from pathlib import Path
+
+from homeassistant.components import frontend, panel_custom
+from homeassistant.components.http import StaticPathConfig
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+
+from .const import DEFAULT_OPTIONS, DOMAIN, VERSION
+
+
+async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Register immutable assets once and the panel for this config entry."""
+    data = hass.data.setdefault(DOMAIN, {})
+    options = DEFAULT_OPTIONS | dict(entry.options)
+    root = Path(__file__).parent
+    static_url = f"/scene_library/static/{VERSION}"
+    if not data.get("registered"):
+        await hass.http.async_register_static_paths(
+            [
+                StaticPathConfig(static_url, str(root / "frontend"), True),
+                StaticPathConfig("/scene_library/catalog", str(root / "catalog"), True),
+            ]
+        )
+        frontend.add_extra_js_url(hass, f"{static_url}/scene-library-card.js")
+        data["registered"] = True
+    await panel_custom.async_register_panel(
+        hass,
+        frontend_url_path="scene-library",
+        webcomponent_name="scene-library-panel",
+        module_url=f"{static_url}/scene-library-panel.js",
+        sidebar_title="Scenes",
+        sidebar_icon="mdi:palette-swatch-variant",
+        require_admin=options["require_admin"],
+        embed_iframe=False,
+    )
+    entry.async_on_unload(entry.add_update_listener(_async_reload))
+    return True
+
+
+async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    await hass.config_entries.async_reload(entry.entry_id)
+
+
+async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    frontend.async_remove_panel(hass, "scene-library")
+    return True

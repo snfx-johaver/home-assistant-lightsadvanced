@@ -1,0 +1,18 @@
+{
+  "title": "Scenebibliotheek",
+  "config": {
+    "step": {"user": {"title": "Scenebibliotheek", "description": "Voeg de lokale scenegalerij en dashboardkaarten toe."}},
+    "abort": {"single_instance_allowed": "De scenebibliotheek is al ingesteld."}
+  },
+  "options": {
+    "step": {"init": {"title": "Scenebibliotheek", "data": {
+      "require_admin": "Alleen beheerders",
+      "max_commands_per_second": "Opdrachten per seconde",
+      "default_transition": "Overgang (seconden)",
+      "use_native_effects": "Ingebouwde effecten gebruiken",
+      "resume_after_restart": "Hervatten na herstart",
+      "starter_set": "Startscenes",
+      "expose_to_assist": "Opgeslagen scenes beschikbaar voor Assist"
+    }}}
+  }
+}
