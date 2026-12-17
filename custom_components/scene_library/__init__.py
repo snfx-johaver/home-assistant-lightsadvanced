@@ -68,7 +68,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     if not await hass.config_entries.async_unload_platforms(entry,["scene","select","switch","number","sensor"]):
         return False
     frontend.async_remove_panel(hass, "scene-library")
-    runtime = hass.data[DOMAIN].pop("runtime", None)
+    runtime = hass.data[DOMAIN].get("runtime")
     if runtime:
         await runtime.async_close()
+    hass.data[DOMAIN].pop("runtime",None)
     return True

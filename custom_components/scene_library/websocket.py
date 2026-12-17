@@ -52,7 +52,7 @@ def register(hass):
 
         @callback
         def update():
-            connection.send_event(msg["id"], runtime.snapshot())
+            connection.send_event(msg["id"], get_runtime(hass).snapshot())
 
         connection.subscriptions[msg["id"]] = runtime.store.subscribe(update)
         connection.send_result(msg["id"])
@@ -127,3 +127,51 @@ def register(hass):
         vol.Optional("dynamic"):bool,
     },save)
     register_command(hass,"scene/delete",{vol.Required("scene"):str},delete)
+
+    async def profiles(runtime,connection,msg):
+        from .saved import target_key
+        from .daylight.schema import validate_profile
+        if msg.get("action","list")=="list":
+            from .daylight.curves import defaults
+            return {"profiles":runtime.daylight.profiles(),"defaults":defaults()}
+        connection.require_admin()
+        target = msg.get("target")
+        if not target:
+            raise ValueError("A target is required")
+        key = target_key(target)
+        if msg["action"]=="delete":
+            runtime.daylight.profiles().pop(key,None)
+            runtime.owner.release([light for light in runtime.targets.resolve(target)
+                                   if (owner:=runtime.owner.owners.get(light)) and owner.kind=="daylight"])
+        else:
+            profile = validate_profile(msg.get("profile",{})|{"target":target})
+            runtime.daylight.profiles()[key] = profile
+        await runtime.store.async_save()
+        return runtime.daylight.profiles()
+
+    async def daylight_preview(runtime,connection,msg):
+        from .daylight.schema import validate_profile
+        from .daylight.curves import evaluate
+        from datetime import timedelta
+        profile = validate_profile(msg["profile"])
+        now,events = runtime.daylight.samples(profile)
+        midnight = now.replace(hour=0,minute=0,second=0,microsecond=0)
+        return [{"hour":index/4,**evaluate(midnight+timedelta(minutes=15*index),profile,events)}
+                for index in range(96)]
+
+    async def daylight_resume(runtime,connection,msg):
+        return await runtime.daylight.resume(msg["target"])
+
+    async def daylight_routine(runtime,connection,msg):
+        return await runtime.daylight.routine(msg["target"],msg["routine"],msg.get("duration",30))
+
+    register_command(hass,"daylight/profiles",{
+        vol.Optional("action",default="list"):vol.In(("list","save","delete")),
+        vol.Optional("target"):dict,vol.Optional("profile"):dict,
+    },profiles)
+    register_command(hass,"daylight/preview",{vol.Required("profile"):dict},daylight_preview)
+    register_command(hass,"daylight/resume",{vol.Required("target"):dict},daylight_resume)
+    register_command(hass,"daylight/routine",{
+        vol.Required("target"):dict,vol.Required("routine"):vol.In(("wake_up","wind_down")),
+        vol.Optional("duration",default=30):vol.All(vol.Coerce(float),vol.Range(min=1,max=240)),
+    },daylight_routine)

@@ -1,0 +1,195 @@
+"""Per-target daylight scheduling with sticky manual and coexistence ownership."""
+
+import asyncio
+from datetime import datetime, timedelta
+import logging
+from zoneinfo import ZoneInfo
+
+from ..engine.capabilities import command
+from ..saved import target_key
+from .curves import defaults, evaluate, sun_events
+from .lux import LuxCap
+
+_LOGGER = logging.getLogger(__name__)
+
+
+class DaylightManager:
+    def __init__(self,runtime):
+        self.runtime = runtime
+        self.task = None
+        self.last_apply = {}
+        self.tokens = {}
+        self.lux = {}
+        self.routines = {}
+        self.configuration = {}
+
+    def profiles(self):
+        return self.runtime.store.data["daylightProfiles"]
+
+    def profile_for(self,light):
+        for key,profile in self.profiles().items():
+            if profile.get("enabled") and light in self.runtime.targets.resolve(profile["target"]):
+                return key,profile
+        return None,None
+
+    def managed_elsewhere(self,light):
+        from homeassistant.config_entries import ConfigEntryDisabler
+        for entry in self.runtime.hass.config_entries.async_entries("adaptive_lighting"):
+            if entry.disabled_by is None:
+                config = dict(entry.data)|dict(entry.options)
+                target = {"entity_id":config.get("lights",[])}
+                if light in self.runtime.targets.resolve(target):
+                    return True
+        return False
+
+    def samples(self,profile, *, day=None):
+        hass = self.runtime.hass
+        zone = hass.config.time_zone
+        now = day or datetime.now(ZoneInfo(zone))
+        events = [sun_events(now.date()+timedelta(days=offset),hass.config.latitude,
+                             hass.config.longitude,zone,profile) for offset in (-1,0,1)]
+        return now,events
+
+    def attributes(self,key):
+        profile = self.profiles().get(key)
+        if not profile:
+            return {}
+        now,events = self.samples(profile)
+        result = evaluate(now,profile,events)
+        manual = [light for light in self.runtime.targets.resolve(profile["target"])
+                  if (owner:=self.runtime.owner.owners.get(light)) and owner.kind=="manual"]
+        result.update(manual_control=manual,manual_control_brightness=manual,
+                      manual_control_color=manual,intensity_floor=profile["intensity_floor"])
+        if profile["include_config_in_attributes"]:
+            result["config"] = profile
+        return result
+
+    async def activate(self,target,scene):
+        if scene["type"]=="routine":
+            return await self.routine(target,scene["routine"])
+        key = target_key(target)
+        profile = self.profiles().get(key,defaults()|{"target":target})
+        preset = scene.get("preset","balanced")
+        if preset=="sleep":
+            profile["sleep"] = True
+        else:
+            profile.update(min_color_temp=2700 if preset=="cool" else 2000,
+                           max_color_temp={"balanced":5500,"warm":4000,"cool":6500}[preset],sleep=False)
+        profile["enabled"] = True
+        self.profiles()[key] = profile
+        await self.runtime.runners.stop(target)
+        lights = self.runtime.targets.resolve(target)
+        token = self.runtime.owner.claim([light for light in lights if not self.managed_elsewhere(light)],"daylight")
+        self.tokens[key] = token
+        await self.runtime.store.async_save()
+        await self.apply(key,turn_on_lights=True)
+        return {"applied_lights":[light for light in lights if self.runtime.owner.owns(light,token)],"owner":token}
+
+    async def turned_on(self,light):
+        key,profile = self.profile_for(light)
+        if not profile or self.managed_elsewhere(light) or profile.get("return_after_scene")=="never":
+            return
+        if profile["manual_control_on_external_turn_on"]:
+            self.runtime.owner.claim([light],"manual")
+            return
+        token = self.tokens.setdefault(key,self.runtime.owner.claim([],"daylight"))
+        self.runtime.owner.claim([light],"daylight",token=token,only_from={"none","daylight"})
+        if profile["adapt_delay"]:
+            await asyncio.sleep(profile["adapt_delay"])
+        await self.apply(key,lights=[light],transition=profile["initial_transition"])
+
+    async def apply(self,key, *, lights=None,transition=None,adapt_brightness=True,adapt_color=True,
+                    prefer_rgb_color=None,turn_on_lights=False):
+        profile = self.profiles().get(key)
+        if not profile:
+            raise ValueError("Unknown Daylight profile")
+        if profile.get("schedule_entity") and not self.runtime.hass.states.is_state(profile["schedule_entity"],"on"):
+            return []
+        token = self.tokens.setdefault(key,self.runtime.owner.claim([],"daylight"))
+        lights = lights if lights is not None else self.runtime.targets.resolve(profile["target"])
+        values = self.attributes(key)
+        result = []
+        for light in lights:
+            state = self.runtime.hass.states.get(light)
+            if not state or state.state in ("unavailable","unknown") or self.managed_elsewhere(light):
+                continue
+            if state.state=="off" and not turn_on_lights:
+                continue
+            owner = self.runtime.owner.owners.get(light)
+            if owner is None:
+                self.runtime.owner.claim([light],"daylight",token=token)
+            if not self.runtime.owner.owns(light,token):
+                continue
+            brightness = values["brightness_pct"]
+            lux_sensor = self.runtime.hass.states.get(profile["lux_sensor"]) if profile["lux_sensor"] else None
+            if lux_sensor and lux_sensor.state not in ("unavailable","unknown"):
+                try:
+                    lux = float(lux_sensor.state)
+                except ValueError:
+                    _LOGGER.warning("Daylight lux sensor %s is non-numeric",profile["lux_sensor"])
+                else:
+                    brightness = self.lux.setdefault(key,LuxCap()).apply(brightness,lux,profile["low_lux"],
+                                    profile["high_lux"],profile["daylight_max_brightness"])
+            weather = self.runtime.hass.states.get(profile["weather_entity"]) if profile["weather_entity"] else None
+            if weather and weather.state in ("cloudy","rainy","pouring"):
+                brightness = min(100,brightness+profile["cloudy_boost"])
+            service,data = command(state.attributes,kelvin=values["color_temp_kelvin"],
+                                   brightness=brightness,transition=profile["transition"] if transition is None else transition,
+                                   rgb_only=profile["prefer_rgb_color"] if prefer_rgb_color is None else prefer_rgb_color)
+            if not adapt_brightness or not profile["adapt_brightness"]:
+                data.pop("brightness_pct",None)
+            if not adapt_color or not profile["adapt_color"]:
+                for field in ("color_temp_kelvin","rgb_color","rgbw_color","rgbww_color","hs_color","xy_color"):
+                    data.pop(field,None)
+            if profile["separate_turn_on_commands"] and "brightness_pct" in data and len(data)>1:
+                level = data.pop("brightness_pct")
+                await self.runtime.limiter.submit(light,token,service,{"brightness_pct":level})
+                await asyncio.sleep(profile["send_split_delay"]/1000)
+            if await self.runtime.limiter.submit(light,token,service,data):
+                result.append(light)
+        self.last_apply[key] = datetime.now().timestamp()
+        self.runtime.store.notify()
+        return result
+
+    async def resume(self,target):
+        lights = self.runtime.targets.resolve(target)
+        self.runtime.owner.release(lights)
+        for light in lights:
+            await self.turned_on(light)
+        return lights
+
+    async def routine(self,target,routine,duration=30):
+        from .routines import run_routine
+        if routine not in ("wake_up","wind_down") or not 1<=duration<=240:
+            raise ValueError("Invalid routine")
+        key = target_key(target)
+        if old:=self.routines.pop(key,None):
+            old.cancel()
+            await asyncio.gather(old,return_exceptions=True)
+        lights = self.runtime.targets.resolve(target)
+        token = self.runtime.owner.claim(lights,"routine",only_from={"daylight","none"})
+        self.routines[key] = asyncio.create_task(run_routine(self.runtime,target,lights,token,routine,duration))
+        return {"applied_lights":[light for light in lights if self.runtime.owner.owns(light,token)]}
+
+    async def start(self):
+        self.configuration = {key:dict(profile) for key,profile in self.profiles().items()}
+        self.task = asyncio.create_task(self._loop())
+
+    async def _loop(self):
+        try:
+            while True:
+                for key,profile in list(self.profiles().items()):
+                    if profile.get("enabled") and not profile["only_once"] and datetime.now().timestamp()-self.last_apply.get(key,0)>=profile["interval"]:
+                        await self.apply(key)
+                await asyncio.sleep(1)
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            _LOGGER.exception("Daylight scheduler stopped after an error")
+            self.runtime.hass.bus.async_fire("scene_library_daylight_error",{})
+
+    async def close(self):
+        tasks = [task for task in [self.task,*self.routines.values()] if task]
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks,return_exceptions=True)

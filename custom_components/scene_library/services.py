@@ -85,3 +85,73 @@ def register(hass):
         vol.Optional("end_action",default="off"):vol.In(("off","flash","scene","colour")),
         vol.Optional("scene"):str,vol.Optional("colour"):str,
     }),supports_response=SupportsResponse.OPTIONAL)
+
+    from .daylight.schema import profile_schema,validate_profile
+    from .saved import target_key
+    from .daylight.curves import defaults
+
+    async def daylight_apply(call):
+        from .websocket import get_runtime
+        runtime = get_runtime(hass)
+        data = dict(call.data)
+        target = data.pop("target",None)
+        entities = data.pop("entity_id",None)
+        keys = [target_key(target)] if target else [
+            key for key in runtime.daylight.profiles()
+            if entities is None or f"switch.{key}_daylight" in ([entities] if isinstance(entities,str) else entities)
+        ]
+        return {"applied_lights":[light for key in keys for light in await runtime.daylight.apply(key,**data)]}
+
+    async def manual(call):
+        from .websocket import get_runtime
+        runtime = get_runtime(hass)
+        lights = call.data.get("lights") or runtime.targets.resolve(call.data["target"])
+        if call.data.get("manual_control",True):
+            runtime.owner.claim(lights,"manual")
+        else:
+            runtime.owner.release(lights)
+            for light in lights:
+                await runtime.daylight.turned_on(light)
+        await runtime.store.async_save()
+
+    async def change(call):
+        from .websocket import get_runtime
+        runtime = get_runtime(hass)
+        data = dict(call.data)
+        target = data.pop("target")
+        key = target_key(target)
+        persist = data.pop("persist",False)
+        mode = data.pop("use_defaults","current")
+        base = defaults() if mode=="factory" else runtime.daylight.configuration.get(key,defaults()) if mode=="configuration" else runtime.daylight.profiles().get(key,defaults())
+        profile = validate_profile(base|data|{"target":target})
+        runtime.daylight.profiles()[key] = profile
+        if persist:
+            await runtime.store.async_save()
+        else:
+            runtime.store.notify()
+        return profile
+
+    async def routine(call):
+        from .websocket import get_runtime
+        return await get_runtime(hass).daylight.routine(**call.data)
+
+    hass.services.async_register(DOMAIN,"daylight_apply",daylight_apply,schema=vol.Schema({
+        vol.Optional("target"):TARGET,vol.Optional("entity_id"):vol.Any(str,[str]),
+        vol.Optional("lights"):[str],vol.Optional("transition"):vol.All(vol.Coerce(float),vol.Range(min=0,max=3600)),
+        vol.Optional("adapt_brightness",default=True):bool,vol.Optional("adapt_color",default=True):bool,
+        vol.Optional("prefer_rgb_color"):bool,vol.Optional("turn_on_lights",default=False):bool,
+    }),supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN,"set_manual_control",manual,schema=vol.Schema({
+        vol.Optional("target"):TARGET,vol.Optional("lights"):[str],vol.Optional("manual_control",default=True):bool,
+    }))
+    changes = dict(profile_schema().schema)
+    changes.update({
+        vol.Required("target"):TARGET,vol.Optional("persist",default=False):bool,
+        vol.Optional("use_defaults",default="current"):vol.In(("current","configuration","factory")),
+    })
+    hass.services.async_register(DOMAIN,"daylight_change_settings",change,schema=vol.Schema(changes),
+                                 supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN,"daylight_routine",routine,schema=vol.Schema({
+        vol.Required("target"):TARGET,vol.Required("routine"):vol.In(("wake_up","wind_down")),
+        vol.Optional("duration",default=30):vol.All(vol.Coerce(float),vol.Range(min=1,max=240)),
+    }),supports_response=SupportsResponse.OPTIONAL)

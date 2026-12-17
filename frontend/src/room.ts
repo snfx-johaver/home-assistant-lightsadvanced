@@ -40,6 +40,10 @@ export class RoomView extends LitElement {
     await import("./gallery");
     this.tab = "gallery";
   }
+  private async openDaylight() {
+    await import("./daylight-view");
+    this.tab="daylight";
+  }
   render() {
     const hass = this.hass, target = this.target;
     if (!hass) return nothing;
@@ -53,8 +57,10 @@ export class RoomView extends LitElement {
           <button aria-label=${`${label("stop")} ${running.scene}`} @click=${()=>void this.run(()=>hass.callService("scene_library","stop",{target:running.target}))}>
             <ha-icon icon="mdi:stop-circle"></ha-icon>${running.scene}</button>`)}</div>
         <nav><button aria-label=${label("lights")} @click=${()=>{this.tab="lights";}}><ha-icon icon="mdi:lightbulb-group"></ha-icon></button>
-          <button aria-label=${label("gallery")} @click=${()=>void this.run(()=>this.openGallery())}><ha-icon icon="mdi:image-multiple"></ha-icon></button></nav>
+          <button aria-label=${label("gallery")} @click=${()=>void this.run(()=>this.openGallery())}><ha-icon icon="mdi:image-multiple"></ha-icon></button>
+          <button aria-label=${label("daylight")} @click=${()=>void this.run(()=>this.openDaylight())}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button></nav>
         ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .favourites=${this.snapshot?.favourites}></scene-library-gallery>`:nothing}
+        ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target}></scene-library-daylight-view>`:nothing}
         ${this.tab==="lights"?html`
         <h3>${label("lights")}</h3><div class="lights">${target.lights.map(id => {
           const light = hass.states[id]; if (!light) return nothing;

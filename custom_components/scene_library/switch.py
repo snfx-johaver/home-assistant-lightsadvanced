@@ -22,6 +22,44 @@ class DynamicSwitch(TargetEntity,SwitchEntity):
         await self.runtime.runners.stop(self.target)
 
 
+class DaylightSwitch(TargetEntity,SwitchEntity):
+    def __init__(self,runtime,key,target,control):
+        super().__init__(runtime,key,target,"daylight" if control=="enabled" else control)
+        self.control = control
+
+    @property
+    def is_on(self):
+        return self.profile.get(self.control,False)
+
+    @property
+    def extra_state_attributes(self):
+        return self.runtime.daylight.attributes(self.key) if self.control=="enabled" else {}
+
+    async def _set(self,value):
+        from .daylight.curves import defaults
+        profile = self.runtime.store.data["daylightProfiles"].setdefault(self.key,defaults()|{"target":self.target})
+        profile[self.control] = value
+        if self.control=="enabled":
+            if value:
+                await self.runtime.daylight.activate(self.target,{"type":"daylight","preset":"balanced"})
+            else:
+                for light in self.runtime.targets.resolve(self.target):
+                    if (owner:=self.runtime.owner.owners.get(light)) and owner.kind=="daylight":
+                        self.runtime.owner.release([light],owner.token)
+        elif self.control=="sleep" and profile["reset_manual_control_on_sleep_mode_change"]:
+            await self.runtime.daylight.resume(self.target)
+        await self.runtime.store.async_save()
+
+    async def async_turn_on(self,**kwargs):
+        await self._set(True)
+
+    async def async_turn_off(self,**kwargs):
+        await self._set(False)
+
+
 async def async_setup_entry(hass,entry,async_add_entities):
     await setup_target_platform(hass,entry,async_add_entities,
-                                lambda runtime,key,target:[DynamicSwitch(runtime,key,target)])
+                                lambda runtime,key,target:[DynamicSwitch(runtime,key,target),*[
+                                    DaylightSwitch(runtime,key,target,control)
+                                    for control in ("enabled","sleep","adapt_brightness","adapt_color")
+                                ]])

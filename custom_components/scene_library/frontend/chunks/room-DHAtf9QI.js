@@ -22,14 +22,14 @@ let ot = class {
     return this.cssText;
   }
 };
-const ut = (r) => new ot(typeof r == "string" ? r : r + "", void 0, q), at = (r, ...t) => {
+const $t = (r) => new ot(typeof r == "string" ? r : r + "", void 0, q), at = (r, ...t) => {
   const e = r.length === 1 ? r[0] : t.reduce((s, i, o) => s + ((n) => {
     if (n._$cssResult$ === !0) return n.cssText;
     if (typeof n == "number") return n;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + n + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(i) + r[o + 1], r[0]);
   return new ot(e, r, q);
-}, $t = (r, t) => {
+}, gt = (r, t) => {
   if (V) r.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
   else for (const e of t) {
     const s = document.createElement("style"), i = N.litNonce;
@@ -38,17 +38,17 @@ const ut = (r) => new ot(typeof r == "string" ? r : r + "", void 0, q), at = (r,
 }, K = V ? (r) => r : (r) => r instanceof CSSStyleSheet ? ((t) => {
   let e = "";
   for (const s of t.cssRules) e += s.cssText;
-  return ut(e);
+  return $t(e);
 })(r) : r;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: ft, defineProperty: gt, getOwnPropertyDescriptor: mt, getOwnPropertyNames: vt, getOwnPropertySymbols: _t, getPrototypeOf: bt } = Object, m = globalThis, Z = m.trustedTypes, yt = Z ? Z.emptyScript : "", D = m.reactiveElementPolyfillSupport, w = (r, t) => r, B = { toAttribute(r, t) {
+const { is: ft, defineProperty: mt, getOwnPropertyDescriptor: vt, getOwnPropertyNames: _t, getOwnPropertySymbols: bt, getPrototypeOf: yt } = Object, m = globalThis, Z = m.trustedTypes, At = Z ? Z.emptyScript : "", D = m.reactiveElementPolyfillSupport, w = (r, t) => r, B = { toAttribute(r, t) {
   switch (t) {
     case Boolean:
-      r = r ? yt : null;
+      r = r ? At : null;
       break;
     case Object:
     case Array:
@@ -85,11 +85,11 @@ let A = class extends HTMLElement {
   static createProperty(t, e = J) {
     if (e.state && (e.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(t) && ((e = Object.create(e)).wrapped = !0), this.elementProperties.set(t, e), !e.noAccessor) {
       const s = Symbol(), i = this.getPropertyDescriptor(t, s, e);
-      i !== void 0 && gt(this.prototype, t, i);
+      i !== void 0 && mt(this.prototype, t, i);
     }
   }
   static getPropertyDescriptor(t, e, s) {
-    const { get: i, set: o } = mt(this.prototype, t) ?? { get() {
+    const { get: i, set: o } = vt(this.prototype, t) ?? { get() {
       return this[e];
     }, set(n) {
       this[e] = n;
@@ -104,13 +104,13 @@ let A = class extends HTMLElement {
   }
   static _$Ei() {
     if (this.hasOwnProperty(w("elementProperties"))) return;
-    const t = bt(this);
+    const t = yt(this);
     t.finalize(), t.l !== void 0 && (this.l = [...t.l]), this.elementProperties = new Map(t.elementProperties);
   }
   static finalize() {
     if (this.hasOwnProperty(w("finalized"))) return;
     if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(w("properties"))) {
-      const e = this.properties, s = [...vt(e), ..._t(e)];
+      const e = this.properties, s = [..._t(e), ...bt(e)];
       for (const i of s) this.createProperty(i, e[i]);
     }
     const t = this[Symbol.metadata];
@@ -159,7 +159,7 @@ let A = class extends HTMLElement {
   }
   createRenderRoot() {
     const t = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return $t(t, this.constructor.elementStyles), t;
+    return gt(t, this.constructor.elementStyles), t;
   }
   connectedCallback() {
     var t;
@@ -284,10 +284,10 @@ A.elementStyles = [], A.shadowRootOptions = { mode: "open" }, A[w("elementProper
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const C = globalThis, Q = (r) => r, T = C.trustedTypes, X = T ? T.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, lt = "$lit$", g = `lit$${Math.random().toFixed(9).slice(2)}$`, ct = "?" + g, At = `<${ct}>`, y = document, U = () => y.createComment(""), k = (r) => r === null || typeof r != "object" && typeof r != "function", F = Array.isArray, St = (r) => F(r) || typeof (r == null ? void 0 : r[Symbol.iterator]) == "function", L = `[ 	
+const C = globalThis, Q = (r) => r, T = C.trustedTypes, X = T ? T.createPolicy("lit-html", { createHTML: (r) => r }) : void 0, lt = "$lit$", f = `lit$${Math.random().toFixed(9).slice(2)}$`, ct = "?" + f, St = `<${ct}>`, y = document, U = () => y.createComment(""), k = (r) => r === null || typeof r != "object" && typeof r != "function", F = Array.isArray, Et = (r) => F(r) || typeof (r == null ? void 0 : r[Symbol.iterator]) == "function", L = `[ 	
 \f\r]`, x = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, Y = /-->/g, tt = />/g, v = RegExp(`>|${L}(?:([^\\s"'>=/]+)(${L}*=${L}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), et = /'/g, st = /"/g, dt = /^(?:script|style|textarea|title)$/i, Et = (r) => (t, ...e) => ({ _$litType$: r, strings: t, values: e }), $ = Et(1), S = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), it = /* @__PURE__ */ new WeakMap(), _ = y.createTreeWalker(y, 129);
-function pt(r, t) {
+\f\r"'\`<>=]|("|')|))|$)`, "g"), et = /'/g, st = /"/g, dt = /^(?:script|style|textarea|title)$/i, pt = (r) => (t, ...e) => ({ _$litType$: r, strings: t, values: e }), u = pt(1), jt = pt(2), S = Symbol.for("lit-noChange"), d = Symbol.for("lit-nothing"), it = /* @__PURE__ */ new WeakMap(), _ = y.createTreeWalker(y, 129);
+function ut(r, t) {
   if (!F(r) || !r.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return X !== void 0 ? X.createHTML(t) : t;
 }
@@ -296,12 +296,12 @@ const xt = (r, t) => {
   let i, o = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", n = x;
   for (let h = 0; h < e; h++) {
     const a = r[h];
-    let l, p, c = -1, u = 0;
-    for (; u < a.length && (n.lastIndex = u, p = n.exec(a), p !== null); ) u = n.lastIndex, n === x ? p[1] === "!--" ? n = Y : p[1] !== void 0 ? n = tt : p[2] !== void 0 ? (dt.test(p[2]) && (i = RegExp("</" + p[2], "g")), n = v) : p[3] !== void 0 && (n = v) : n === v ? p[0] === ">" ? (n = i ?? x, c = -1) : p[1] === void 0 ? c = -2 : (c = n.lastIndex - p[2].length, l = p[1], n = p[3] === void 0 ? v : p[3] === '"' ? st : et) : n === st || n === et ? n = v : n === Y || n === tt ? n = x : (n = v, i = void 0);
-    const f = n === v && r[h + 1].startsWith("/>") ? " " : "";
-    o += n === x ? a + At : c >= 0 ? (s.push(l), a.slice(0, c) + lt + a.slice(c) + g + f) : a + g + (c === -2 ? h : f);
+    let l, p, c = -1, $ = 0;
+    for (; $ < a.length && (n.lastIndex = $, p = n.exec(a), p !== null); ) $ = n.lastIndex, n === x ? p[1] === "!--" ? n = Y : p[1] !== void 0 ? n = tt : p[2] !== void 0 ? (dt.test(p[2]) && (i = RegExp("</" + p[2], "g")), n = v) : p[3] !== void 0 && (n = v) : n === v ? p[0] === ">" ? (n = i ?? x, c = -1) : p[1] === void 0 ? c = -2 : (c = n.lastIndex - p[2].length, l = p[1], n = p[3] === void 0 ? v : p[3] === '"' ? st : et) : n === st || n === et ? n = v : n === Y || n === tt ? n = x : (n = v, i = void 0);
+    const g = n === v && r[h + 1].startsWith("/>") ? " " : "";
+    o += n === x ? a + St : c >= 0 ? (s.push(l), a.slice(0, c) + lt + a.slice(c) + f + g) : a + f + (c === -2 ? h : g);
   }
-  return [pt(r, o + (r[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
+  return [ut(r, o + (r[e] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), s];
 };
 class O {
   constructor({ strings: t, _$litType$: e }, s) {
@@ -316,21 +316,21 @@ class O {
     for (; (i = _.nextNode()) !== null && a.length < h; ) {
       if (i.nodeType === 1) {
         if (i.hasAttributes()) for (const c of i.getAttributeNames()) if (c.endsWith(lt)) {
-          const u = p[n++], f = i.getAttribute(c).split(g), M = /([.?@])?(.*)/.exec(u);
-          a.push({ type: 1, index: o, name: M[2], strings: f, ctor: M[1] === "." ? Ct : M[1] === "?" ? Pt : M[1] === "@" ? Ut : z }), i.removeAttribute(c);
-        } else c.startsWith(g) && (a.push({ type: 6, index: o }), i.removeAttribute(c));
+          const $ = p[n++], g = i.getAttribute(c).split(f), M = /([.?@])?(.*)/.exec($);
+          a.push({ type: 1, index: o, name: M[2], strings: g, ctor: M[1] === "." ? Ct : M[1] === "?" ? Pt : M[1] === "@" ? Ut : z }), i.removeAttribute(c);
+        } else c.startsWith(f) && (a.push({ type: 6, index: o }), i.removeAttribute(c));
         if (dt.test(i.tagName)) {
-          const c = i.textContent.split(g), u = c.length - 1;
-          if (u > 0) {
+          const c = i.textContent.split(f), $ = c.length - 1;
+          if ($ > 0) {
             i.textContent = T ? T.emptyScript : "";
-            for (let f = 0; f < u; f++) i.append(c[f], U()), _.nextNode(), a.push({ type: 2, index: ++o });
-            i.append(c[u], U());
+            for (let g = 0; g < $; g++) i.append(c[g], U()), _.nextNode(), a.push({ type: 2, index: ++o });
+            i.append(c[$], U());
           }
         }
       } else if (i.nodeType === 8) if (i.data === ct) a.push({ type: 2, index: o });
       else {
         let c = -1;
-        for (; (c = i.data.indexOf(g, c + 1)) !== -1; ) a.push({ type: 7, index: o }), c += g.length - 1;
+        for (; (c = i.data.indexOf(f, c + 1)) !== -1; ) a.push({ type: 7, index: o }), c += f.length - 1;
       }
       o++;
     }
@@ -395,7 +395,7 @@ class H {
     return this._$AB;
   }
   _$AI(t, e = this) {
-    t = E(this, t, e), k(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== S && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : St(t) ? this.k(t) : this._(t);
+    t = E(this, t, e), k(t) ? t === d || t == null || t === "" ? (this._$AH !== d && this._$AR(), this._$AH = d) : t !== this._$AH && t !== S && this._(t) : t._$litType$ !== void 0 ? this.$(t) : t.nodeType !== void 0 ? this.T(t) : Et(t) ? this.k(t) : this._(t);
   }
   O(t) {
     return this._$AA.parentNode.insertBefore(t, this._$AB);
@@ -408,7 +408,7 @@ class H {
   }
   $(t) {
     var o;
-    const { values: e, _$litType$: s } = t, i = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = O.createElement(pt(s.h, s.h[0]), this.options)), s);
+    const { values: e, _$litType$: s } = t, i = typeof s == "number" ? this._$AC(t) : (s.el === void 0 && (s.el = O.createElement(ut(s.h, s.h[0]), this.options)), s);
     if (((o = this._$AH) == null ? void 0 : o._$AD) === i) this._$AH.p(e);
     else {
       const n = new wt(i, this), h = n.u(this.options);
@@ -711,36 +711,41 @@ const R = class R extends P {
     }
   }
   async openGallery() {
-    await import("./gallery-BT1ChTdE.js"), this.tab = "gallery";
+    await import("./gallery-CDcok4Az.js"), this.tab = "gallery";
+  }
+  async openDaylight() {
+    await import("./daylight-view-DKYJfGta.js"), this.tab = "daylight";
   }
   render() {
     var i, o, n;
     const t = this.hass, e = this.target;
     if (!t) return d;
     const s = (h) => zt(t.locale.language, h);
-    return $`<main>
-      <nav aria-label=${s("target")}>${(i = this.snapshot) == null ? void 0 : i.targets.map((h) => $`
+    return u`<main>
+      <nav aria-label=${s("target")}>${(i = this.snapshot) == null ? void 0 : i.targets.map((h) => u`
         <button aria-pressed=${h.id === (e == null ? void 0 : e.id)} @click=${() => {
       this.selected = h.id;
     }}>${h.name}</button>`)}</nav>
-      ${this.error ? $`<div class="error" role="alert">${this.error}</div>` : d}
-      ${e ? $`<header><div class="row"><h2>${e.name}</h2></div></header>
-        <div class="row">${Object.entries(((o = this.snapshot) == null ? void 0 : o.runningState) ?? {}).map(([h, a]) => $`
+      ${this.error ? u`<div class="error" role="alert">${this.error}</div>` : d}
+      ${e ? u`<header><div class="row"><h2>${e.name}</h2></div></header>
+        <div class="row">${Object.entries(((o = this.snapshot) == null ? void 0 : o.runningState) ?? {}).map(([h, a]) => u`
           <button aria-label=${`${s("stop")} ${a.scene}`} @click=${() => void this.run(() => t.callService("scene_library", "stop", { target: a.target }))}>
             <ha-icon icon="mdi:stop-circle"></ha-icon>${a.scene}</button>`)}</div>
         <nav><button aria-label=${s("lights")} @click=${() => {
       this.tab = "lights";
     }}><ha-icon icon="mdi:lightbulb-group"></ha-icon></button>
-          <button aria-label=${s("gallery")} @click=${() => void this.run(() => this.openGallery())}><ha-icon icon="mdi:image-multiple"></ha-icon></button></nav>
-        ${this.tab === "gallery" ? $`<scene-library-gallery .hass=${t} .target=${e} .favourites=${(n = this.snapshot) == null ? void 0 : n.favourites}></scene-library-gallery>` : d}
-        ${this.tab === "lights" ? $`
+          <button aria-label=${s("gallery")} @click=${() => void this.run(() => this.openGallery())}><ha-icon icon="mdi:image-multiple"></ha-icon></button>
+          <button aria-label=${s("daylight")} @click=${() => void this.run(() => this.openDaylight())}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button></nav>
+        ${this.tab === "gallery" ? u`<scene-library-gallery .hass=${t} .target=${e} .favourites=${(n = this.snapshot) == null ? void 0 : n.favourites}></scene-library-gallery>` : d}
+        ${this.tab === "daylight" ? u`<scene-library-daylight-view .hass=${t} .target=${e}></scene-library-daylight-view>` : d}
+        ${this.tab === "lights" ? u`
         <h3>${s("lights")}</h3><div class="lights">${e.lights.map((h) => {
       const a = t.states[h];
       if (!a) return d;
       const l = a.attributes.rgb_color, p = l ? `rgb(${l.join(",")})` : "var(--sl-accent)";
-      return $`<div class="light" style=${`border:2px solid ${p}`}><ha-icon icon="mdi:lightbulb-outline"></ha-icon>
+      return u`<div class="light" style=${`border:2px solid ${p}`}><ha-icon icon="mdi:lightbulb-outline"></ha-icon>
             <span>${a.attributes.friendly_name ?? h}</span><span class="muted">${a.state}</span></div>`;
-    })}</div>` : d}` : $`<ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>`}
+    })}</div>` : d}` : u`<ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>`}
     </main>`;
   }
 };
@@ -754,9 +759,10 @@ customElements.define("scene-library-room-view", W);
 export {
   d as A,
   at as a,
-  $ as b,
+  u as b,
   Nt as c,
   zt as d,
   P as i,
-  Ht as t
+  Ht as t,
+  jt as w
 };

@@ -9,6 +9,8 @@ from .engine.activate import Activator
 from .runners.base import RunnerManager
 from .runners.timers import LightTimers
 from .daylight.manual import ManualDetector
+from .daylight.manager import DaylightManager
+from .daylight.intercept import TurnOnInterceptor
 import logging
 
 _LOGGER = logging.getLogger(__name__)
@@ -19,6 +21,7 @@ class Runtime:
         self.hass = hass
         self.options = options
         self.store = SceneStore(hass)
+        self.store.listeners = hass.data.setdefault("scene_library",{}).setdefault("listeners",set())
         self.targets = TargetResolver(hass, self.store)
         self.catalog = Catalog()
         self.unsubscribers = []
@@ -29,6 +32,8 @@ class Runtime:
         self.timers = LightTimers(self)
         self.manual = ManualDetector(self)
         self.resume_state = {}
+        self.daylight = DaylightManager(self)
+        self.intercept = TurnOnInterceptor(self)
 
     def _owners_changed(self):
         self.store.data["lightOwner"] = self.owner.snapshot()
@@ -53,6 +58,9 @@ class Runtime:
         self.unsubscribers.append(self.hass.bus.async_listen("state_changed",self.manual.changed))
 
     async def async_resume(self, event=None):
+        self.intercept.install()
+        await self.daylight.start()
+        self.store.notify()
         if not self.options["resume_after_restart"]:
             return
         for saved in self.resume_state.values():
@@ -82,5 +90,7 @@ class Runtime:
         await self.runners.stop(preserve=True)
         self.store.data["runningState"] = saved
         await self.timers.close()
+        self.intercept.uninstall()
+        await self.daylight.close()
         await self.limiter.close()
         await self.store.async_save()
