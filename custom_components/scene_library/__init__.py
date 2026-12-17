@@ -19,6 +19,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     from .runtime import Runtime
     from .websocket import register
+    from .services import register as register_services
 
     data = hass.data.setdefault(DOMAIN, {})
     options = DEFAULT_OPTIONS | dict(entry.options)
@@ -33,6 +34,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         )
         frontend.add_extra_js_url(hass, f"{static_url}/scene-library-card.js")
         register(hass)
+        register_services(hass)
         data["registered"] = True
     runtime = Runtime(hass, options)
     await runtime.async_load()

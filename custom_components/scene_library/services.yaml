@@ -1,0 +1,33 @@
+activate:
+  fields:
+    target:
+      required: true
+      selector:
+        object:
+    scene:
+      required: true
+      selector:
+        text:
+    dynamic:
+      selector:
+        boolean:
+    speed:
+      selector:
+        number:
+          min: 1
+          max: 5
+          mode: slider
+    brightness:
+      selector:
+        number:
+          min: 0
+          max: 100
+    brightness_mode:
+      selector:
+        select:
+          options: [scene, keep, only_on]
+    transition:
+      selector:
+        number:
+          min: 0
+          max: 3600

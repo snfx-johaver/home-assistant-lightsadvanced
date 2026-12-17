@@ -208,7 +208,14 @@ def write_outputs(scenes, credits, state, *, root=ROOT, catalog=CATALOG):
     def write(path, data):
         temporary = path.with_suffix(path.suffix + ".tmp")
         temporary.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        temporary.replace(path)
+        for attempt in range(6):
+            try:
+                temporary.replace(path)
+                break
+            except PermissionError:
+                if attempt == 5:
+                    raise
+                time.sleep(.2 * (attempt + 1))
     write(catalog / "catalog.json", scenes)
     write(catalog / "credits.json", credits)
     write(review / "state.json", state)

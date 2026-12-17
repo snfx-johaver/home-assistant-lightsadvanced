@@ -99,3 +99,15 @@ def register(hass):
         return values
 
     register_command(hass, "favourite/toggle", {vol.Required("scene"):str}, favourite)
+
+    async def preview(runtime, connection, msg):
+        scene = runtime.activator.scene(msg["scene"])
+        if scene["type"] not in ("white","palette","custom","photo"):
+            raise ValueError("Only static scenes support preview")
+        return await runtime.activator.preview(connection.user.id,msg["target"],scene)
+
+    async def preview_end(runtime, connection, msg):
+        await runtime.activator.preview_end(connection.user.id)
+
+    register_command(hass,"scene/preview",{vol.Required("scene"):str,vol.Required("target"):dict},preview)
+    register_command(hass,"scene/preview_end",{},preview_end)

@@ -3,6 +3,9 @@
 from .store import SceneStore
 from .targets import TargetResolver
 from .catalog import Catalog
+from .engine.owner import Ownership
+from .engine.limiter import CommandLimiter
+from .engine.activate import Activator
 
 
 class Runtime:
@@ -13,6 +16,18 @@ class Runtime:
         self.targets = TargetResolver(hass, self.store)
         self.catalog = Catalog()
         self.unsubscribers = []
+        self.owner = Ownership(self._owners_changed)
+        self.limiter = CommandLimiter(self._send, self.owner, options["max_commands_per_second"])
+        self.activator = Activator(self)
+
+    def _owners_changed(self):
+        self.store.data["lightOwner"] = self.owner.snapshot()
+        self.store.notify()
+
+    async def _send(self, light, token, service, data):
+        if not self.owner.owns(light,token):
+            return
+        await self.hass.services.async_call("light",service,{"entity_id":light,**data},blocking=True)
 
     async def async_load(self):
         await self.store.async_load()
@@ -24,4 +39,5 @@ class Runtime:
     async def async_close(self):
         for unsubscribe in self.unsubscribers:
             unsubscribe()
+        await self.limiter.close()
         await self.store.async_save()
