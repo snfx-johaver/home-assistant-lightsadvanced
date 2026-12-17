@@ -6,3 +6,4 @@ frontend/coverage/
 tools/review/index.html
 *.egg-info/
 .ruff_cache/
+*.tmp

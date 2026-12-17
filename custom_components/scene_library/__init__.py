@@ -49,6 +49,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         require_admin=options["require_admin"],
         embed_iframe=False,
     )
+    await hass.config_entries.async_forward_entry_setups(entry,["scene","select","switch","number","sensor"])
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
 
@@ -60,6 +61,8 @@ async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     from homeassistant.components import frontend
 
+    if not await hass.config_entries.async_unload_platforms(entry,["scene","select","switch","number","sensor"]):
+        return False
     frontend.async_remove_panel(hass, "scene-library")
     runtime = hass.data[DOMAIN].pop("runtime", None)
     if runtime:

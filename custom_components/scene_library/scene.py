@@ -1,0 +1,63 @@
+"""Only explicitly saved scenes become Home Assistant scene entities."""
+
+from homeassistant.components.scene import Scene
+from homeassistant.components.homeassistant import exposed_entities
+from homeassistant.helpers import entity_registry as er
+
+from .entity import TargetEntity
+from .const import DOMAIN
+from .saved import target_key
+
+
+class SavedScene(TargetEntity, Scene):
+    def __init__(self,runtime,saved):
+        super().__init__(runtime,target_key(saved["target"]),saved["target"],saved["id"])
+        self.identifier = saved["id"]
+        catalog = runtime.activator.scene(saved["id"])
+        self._attr_name = saved.get("name") or catalog["name"]["en"]
+        self.alias = catalog["name"].get("nl",self.name)
+
+    @property
+    def extra_state_attributes(self):
+        saved = self.runtime.store.data["savedScenes"].get(self.identifier,{})
+        return {"dynamic":saved.get("dynamic",False)}
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        registry = er.async_get(self.hass)
+        if registered := registry.async_get(self.entity_id):
+            registry.async_update_entity(self.entity_id,aliases=registered.aliases|{self.alias})
+        exposed_entities.async_expose_entity(self.hass,"conversation",self.entity_id,
+                                             self.runtime.options["expose_to_assist"])
+
+    async def async_activate(self, **kwargs):
+        saved = self.runtime.store.data["savedScenes"][self.identifier]
+        await self.hass.services.async_call(DOMAIN,"activate",{
+            "target":saved["target"],"scene":self.identifier,
+            "dynamic":saved.get("dynamic",False),**kwargs,
+        },blocking=True)
+
+
+async def async_setup_entry(hass,entry,async_add_entities):
+    runtime = hass.data[DOMAIN]["runtime"]
+    current = {}
+    def update():
+        desired = runtime.store.data["savedScenes"]
+        additions = []
+        for identifier,saved in desired.items():
+            if identifier not in current:
+                entity = current[identifier] = SavedScene(runtime,saved)
+                additions.append(entity)
+        if additions:
+            async_add_entities(additions)
+        for identifier in set(current)-desired.keys():
+            entity = current.pop(identifier)
+            if entity.hass:
+                async def remove(entity=entity):
+                    await entity.async_remove()
+                    registry = er.async_get(hass)
+                    if registry.async_get(entity.entity_id):
+                        registry.async_remove(entity.entity_id)
+                hass.async_create_task(remove())
+    update()
+    entry.async_on_unload(runtime.store.subscribe(update))

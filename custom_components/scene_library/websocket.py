@@ -111,3 +111,19 @@ def register(hass):
 
     register_command(hass,"scene/preview",{vol.Required("scene"):str,vol.Required("target"):dict},preview)
     register_command(hass,"scene/preview_end",{},preview_end)
+
+    async def save(runtime, connection, msg):
+        from .saved import save_scene
+        return await save_scene(runtime,msg["target"],msg["scene"],name=msg.get("name"),
+                                dynamic=msg.get("dynamic",False))
+
+    async def delete(runtime, connection, msg):
+        from .saved import delete_scene
+        await delete_scene(runtime,msg["scene"])
+
+    register_command(hass,"scene/save",{
+        vol.Required("target"):dict,vol.Required("scene"):str,
+        vol.Optional("name"):vol.All(str,vol.Length(min=1,max=80)),
+        vol.Optional("dynamic"):bool,
+    },save)
+    register_command(hass,"scene/delete",{vol.Required("scene"):str},delete)

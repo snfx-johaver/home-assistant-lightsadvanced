@@ -35,3 +35,19 @@ def register(hass):
 
     hass.services.async_register(DOMAIN,"activate",activate,schema=ACTIVATE_SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
+
+    async def save(call):
+        from .websocket import get_runtime
+        from .saved import save_scene
+        return await save_scene(get_runtime(hass),**call.data)
+
+    async def delete(call):
+        from .websocket import get_runtime
+        from .saved import delete_scene
+        await delete_scene(get_runtime(hass),call.data["scene"])
+
+    hass.services.async_register(DOMAIN,"save_scene",save,schema=vol.Schema({
+        vol.Required("target"):TARGET,vol.Required("scene"):str,
+        vol.Optional("name"):vol.All(str,vol.Length(min=1,max=80)),vol.Optional("dynamic"):bool,
+    }),supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN,"delete_scene",delete,schema=vol.Schema({vol.Required("scene"):str}))
