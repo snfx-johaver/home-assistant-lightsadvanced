@@ -20,7 +20,7 @@ class SavedScene(TargetEntity, Scene):
     @property
     def extra_state_attributes(self):
         saved = self.runtime.store.data["savedScenes"].get(self.identifier,{})
-        return {"dynamic":saved.get("dynamic",False)}
+        return {"dynamic":saved.get("dynamic",False),"scene_library_target":self.target}
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()

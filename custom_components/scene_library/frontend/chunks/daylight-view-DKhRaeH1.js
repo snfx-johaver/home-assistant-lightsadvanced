@@ -1,11 +1,11 @@
-import { i as _, t as u, a as d, c as n, A as l, b as a, f as m } from "./room-BjpLO81i.js";
-import "./sun-dial-DukFnnWe.js";
+import { i as _, t as u, a as d, c as n, A as l, b as s, f as m } from "./room-Cnue44nJ.js";
+import "./sun-dial-CE2afYiH.js";
 const h = class h extends _ {
   constructor() {
-    super(...arguments), this.profile = {}, this.samples = [], this.error = "", this.readOnly = !1;
+    super(...arguments), this.profile = {}, this.samples = [], this.error = "", this.readOnly = !1, this.room = "";
   }
-  updated(t) {
-    this.hass && this.target && t.has("target") && this.run(() => this.load()), this.hass && this.toggleAttribute("dark", this.hass.themes.darkMode);
+  updated() {
+    this.hass && this.target && this.room !== this.target.id && (this.room = this.target.id, this.run(() => this.load())), this.hass && this.toggleAttribute("dark", this.hass.themes.darkMode);
   }
   async run(t) {
     try {
@@ -37,17 +37,17 @@ const h = class h extends _ {
       "mdi:tune": ["intercept", "multi_light_intercept", "separate_turn_on_commands", "send_split_delay", "skip_redundant_commands", "include_config_in_attributes", "expand_light_groups"],
       "mdi:brightness-auto": ["lux_sensor", "low_lux", "high_lux", "daylight_max_brightness", "weather_entity", "cloudy_boost", "brightness_offset", "kelvin_offset", "schedule_entity", "turn_off_at_minimum"]
     };
-    return a`<scene-library-sun-dial .samples=${this.samples}></scene-library-sun-dial>
-      ${this.error ? a`<div class="error" role="alert">${this.error}</div>` : l}
-      ${this.readOnly ? l : a`<div class="row"><button aria-label=${t("daylight")} @click=${() => void this.run(() => this.hass.callService("scene_library", "activate", { target: this.target.target, scene: "daylight-natural-light" }))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>
+    return s`<scene-library-sun-dial .samples=${this.samples}></scene-library-sun-dial>
+      ${this.error ? s`<div class="error" role="alert">${this.error}</div>` : l}
+      ${this.readOnly ? l : s`<div class="row"><button aria-label=${t("daylight")} @click=${() => void this.run(() => this.hass.callService("scene_library", "activate", { target: this.target.target, scene: "daylight-natural-light" }))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>
       <button aria-label=${t("sleep")} @click=${() => void this.run(() => this.hass.callService("scene_library", "activate", { target: this.target.target, scene: "daylight-sleep" }))}><ha-icon icon="mdi:weather-night"></ha-icon></button>
       <button aria-label=${t("resume")} @click=${() => void this.run(() => n(this.hass).call("daylight/resume", { target: this.target.target }))}><ha-icon icon="mdi:hand-back-right-off"></ha-icon></button>
-      ${["wake_up", "wind_down"].map((i) => a`<button aria-label=${i} @click=${() => void this.run(() => n(this.hass).call("daylight/routine", { target: this.target.target, routine: i, duration: 30 }))}><ha-icon icon=${i === "wake_up" ? "mdi:weather-sunset-up" : "mdi:weather-sunset-down"}></ha-icon></button>`)}</div>`}
-      ${(r = this.hass.user) != null && r.is_admin && !this.readOnly ? a`
+      ${["wake_up", "wind_down"].map((i) => s`<button aria-label=${i} @click=${() => void this.run(() => n(this.hass).call("daylight/routine", { target: this.target.target, routine: i, duration: 30 }))}><ha-icon icon=${i === "wake_up" ? "mdi:weather-sunset-up" : "mdi:weather-sunset-down"}></ha-icon></button>`)}</div>`}
+      ${(r = this.hass.user) != null && r.is_admin && !this.readOnly ? s`
         <label>${t("brightness")}<input type="range" min="0" max="100" .value=${String(this.profile.intensity ?? 100)}
           @change=${(i) => this.change("intensity", Number(i.target.value))}></label>
-        ${Object.entries(e).map(([i, s]) => a`<details><summary><ha-icon icon=${i}></ha-icon></summary><div class="options">
-          ${s.map((o) => this.field(o))}
+        ${Object.entries(e).map(([i, a]) => s`<details><summary><ha-icon icon=${i}></ha-icon></summary><div class="options">
+          ${a.map((o) => this.field(o))}
         </div></details>`)}
         <button aria-label=${t("save")} @click=${() => void this.run(() => n(this.hass).call("daylight/profiles", { action: "save", target: this.target.target, profile: this.profile }))}><ha-icon icon="mdi:content-save"></ha-icon></button>
       ` : l}`;
@@ -61,10 +61,10 @@ const h = class h extends _ {
       intensity_floor: ["sleep", "minimum"],
       take_over_control_mode: ["pause_all", "pause_changed"]
     }, i = t.replaceAll("_", " ");
-    return a`<label>${i}${r[t] ? a`<select .value=${String(e)} @change=${(s) => this.change(t, s.target.value)}>
-      ${r[t].map((s) => a`<option value=${s}>${s}</option>`)}</select>` : typeof e == "boolean" ? a`<input type="checkbox" .checked=${e} @change=${(s) => this.change(t, s.target.checked)}>` : a`<input type=${typeof e == "number" ? "number" : t.endsWith("_time") ? "time" : "text"} .value=${e == null ? "" : String(e)}
-        @change=${(s) => {
-      const o = s.target;
+    return s`<label>${i}${r[t] ? s`<select .value=${String(e)} @change=${(a) => this.change(t, a.target.value)}>
+      ${r[t].map((a) => s`<option value=${a}>${a}</option>`)}</select>` : typeof e == "boolean" ? s`<input type="checkbox" .checked=${e} @change=${(a) => this.change(t, a.target.checked)}>` : s`<input type=${typeof e == "number" ? "number" : t.endsWith("_time") ? "time" : "text"} .value=${e == null ? "" : String(e)}
+        @change=${(a) => {
+      const o = a.target;
       this.change(t, typeof e == "number" ? Number(o.value) : o.value || null);
     }}>`}
       </label>`;

@@ -37,11 +37,13 @@ class DaylightSwitch(TargetEntity,SwitchEntity):
 
     async def _set(self,value):
         from .daylight.curves import defaults
-        profile = self.runtime.store.data["daylightProfiles"].setdefault(self.key,defaults()|{"target":self.target})
+        profile = self.runtime.daylight.profiles().get(self.key,defaults()|{"target":self.target})
         profile[self.control] = value
+        self.runtime.daylight.change(self.key,profile,persist=True)
         if self.control=="enabled":
             if value:
-                await self.runtime.daylight.activate(self.target,{"type":"daylight","preset":"balanced"})
+                await self.runtime.runners.stop(self.target)
+                await self.runtime.daylight.resume(self.target)
             else:
                 for light in self.runtime.targets.resolve(self.target):
                     if (owner:=self.runtime.owner.owners.get(light)) and owner.kind=="daylight":

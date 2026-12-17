@@ -36,6 +36,7 @@ class Runtime:
         self.daylight = DaylightManager(self)
         self.intercept = TurnOnInterceptor(self)
         self.migration = MigrationManager(self)
+        self.command_contexts = {}
 
     def _owners_changed(self):
         self.store.data["lightOwner"] = self.owner.snapshot()
@@ -46,7 +47,8 @@ class Runtime:
 
         if not self.owner.owns(light,token):
             return
-        context = Context()
+        origin = self.command_contexts.get(light)
+        context = Context(user_id=origin[1].user_id,parent_id=origin[1].id) if origin and origin[0]==token else Context()
         self.manual.sent(context,data.get("transition",0))
         await self.hass.services.async_call("light",service,{"entity_id":light,**data},blocking=True,context=context)
         if service == "turn_off":
@@ -84,7 +86,8 @@ class Runtime:
 
     def snapshot(self):
         public = {key:value for key,value in self.store.data.items() if key!="migrationBackups"}
-        return public | {"targets": self.targets.list(), "timers": self.timers.snapshot()}
+        return public | {"targets": self.targets.list(), "timers": self.timers.snapshot(),
+                         "daylightProfiles":self.daylight.profiles()}
 
     async def async_close(self):
         for unsubscribe in self.unsubscribers:

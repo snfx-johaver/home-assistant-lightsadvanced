@@ -22,3 +22,11 @@ def test_sunrise_and_sleep_are_not_duplicate_effects():
     assert "wake-up" not in NAMES and "wind-down" not in NAMES
     with pytest.raises(ValueError):
         sample("sunrise",0)
+
+
+@pytest.mark.parametrize("effect",["candle","fireplace","prism","opal","underwater","cosmos","thunderstorm","party-pulse","random"])
+def test_base_colour_changes_variant_colour_without_losing_effect_timing(effect):
+    plain,_=sample(effect,3,rng=random.Random(3))
+    custom,interval=sample(effect,3,rng=random.Random(3),base_colour=(30,230,90))
+    assert custom.get("rgb")!=plain.get("rgb")
+    assert interval>0

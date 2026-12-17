@@ -19,48 +19,54 @@ def sample(effect, seconds, *, phase=0, rng=None, base_colour=None, speed=3, bri
     scale = 2 ** ((speed-3)/2)
     t = seconds*scale+phase
     base = base_colour or (255,170,90)
+    hue,saturation = rgb_hs(base)
     wave = (math.sin(t)+1)/2
     result = {"rgb":base, "brightness":brightness, "transition":.5}
     interval = .5
     if effect == "candle":
         result = {"kelvin":rng.uniform(1900,2300),"brightness":brightness*rng.uniform(.35,.75)}
         interval = rng.uniform(.3,1.2)/scale
+        if base_colour:
+            result.pop("kelvin")
+            result["rgb"] = base
     elif effect == "fireplace":
         result = {"rgb":(255,rng.randint(35,120),rng.randint(0,20)),
                   "brightness":brightness*(rng.uniform(.1,.3) if rng.random()<.08 else rng.uniform(.3,.9))}
         interval = rng.uniform(.2,.9)/scale
+        if base_colour:
+            result["rgb"] = hs_rgb((hue+rng.uniform(-8,8))%360,saturation)
     elif effect == "sparkle":
         flash = rng.random() < .08
         result.update(rgb=(255,245,230) if flash else base,brightness=brightness*(1 if flash else .18))
     elif effect in ("prism","colour-loop"):
-        result.update(rgb=hs_rgb((t*12)%360,85 if effect=="prism" else 100),transition=1/scale)
+        result.update(rgb=hs_rgb((t*12+(hue if base_colour else 0))%360,85 if effect=="prism" else 100),transition=1/scale)
         interval = 1/scale
     elif effect == "random":
         # Stable for an entire drift interval; no re-randomisation on each sample.
         local = random.Random(f"{phase}-{int(t/20)}")
-        result.update(rgb=hs_rgb(local.uniform(0,360),local.uniform(65,100)),transition=12/scale)
+        result.update(rgb=hs_rgb((hue+local.uniform(-45,45))%360 if base_colour else local.uniform(0,360),local.uniform(65,100)),transition=12/scale)
         interval = 12/scale
     elif effect == "opal":
-        result.update(rgb=hs_rgb((t*2)%360,25+10*wave),transition=5/scale)
+        result.update(rgb=hs_rgb((t*2+(hue if base_colour else 0))%360,25+10*wave),transition=5/scale)
         interval = 5/scale
     elif effect == "underwater":
-        result.update(rgb=hs_rgb(175+25*wave,75),brightness=brightness*(.45+.4*wave),transition=1/scale)
+        result.update(rgb=hs_rgb(((hue-12.5) if base_colour else 175)+25*wave,75),brightness=brightness*(.45+.4*wave),transition=1/scale)
         interval = 1/scale
     elif effect == "cosmos":
         star = rng.random()<.025
-        result.update(rgb=(210,210,255) if star else hs_rgb(255+25*wave,85),
+        result.update(rgb=(210,210,255) if star else hs_rgb(((hue-12.5) if base_colour else 255)+25*wave,85),
                       brightness=brightness*(.85 if star else .15+.15*wave))
     elif effect == "thunderstorm":
         cycle = t % 18
         flash = cycle<.2 or .45<cycle<.65
-        result.update(rgb=(195,215,255) if flash else (30,60,130),
+        result.update(rgb=(195,215,255) if flash else base if base_colour else (30,60,130),
                       brightness=brightness*(.85 if flash else .08),transition=0)
         interval = .25/scale
     elif effect == "breathe":
         result.update(brightness=brightness*(.1+.9*(math.sin(t/4)+1)/2),transition=1/scale)
         interval = 1/scale
     elif effect == "party-pulse":
-        result.update(rgb=hs_rgb((int(t)*47)%360,85),brightness=brightness*(.25+.75*wave),transition=.15)
+        result.update(rgb=hs_rgb((int(t)*47+(hue if base_colour else 0))%360,85),brightness=brightness*(.25+.75*wave),transition=.15)
         interval = .3/scale
     elif effect == "glisten":
         factor = rng.uniform(1,1.25) if rng.random()<.2 else 1

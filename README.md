@@ -54,13 +54,14 @@ access:
 Catalogue scenes work without creating any native scene entities. Save a scene
 to a target to get a native scene entity with an English name and Dutch alias.
 The custom `data.target` selector supports areas, floors, labels, entities,
-devices and custom zones.
+devices and custom zones. `activate`, `play`, `effect` and `light_timer` also
+accept Home Assistant's native top-level target block.
 
 ```yaml
 action: scene_library.activate
+target:
+  area_id: living_room
 data:
-  target:
-    area_id: living_room
   scene: cities-tokyo
   dynamic: true
   speed: 3
@@ -112,6 +113,22 @@ HA-native tests require Linux. Pure tests can run on Windows with pytest plugin
 autoload disabled and `-p pytest_asyncio.plugin`; that does not count as a live
 HA integration test. CI runs HA tests, image checks, frontend tests/build,
 hassfest and HACS validation. Generated frontend bundles are committed for HACS.
+
+For an isolated browser preview, run `python tools/preview.py` and open
+`http://127.0.0.1:8124`. This loopback-only fixture uses fabricated lights and
+placeholder icons; it never contacts a Home Assistant installation. Its results
+do not establish device compatibility or live-dashboard acceptance.
+
+The gallery includes featured/seasonal/recipe rows, mood/style filters, counted
+saved badges and multi-room adds. Its main catalogue is paginated, **not yet
+virtualized**. Room settings include a keyboard/drag spatial plan; light sheets
+include a keyboard colour wheel, recent colours and effect variants. Photo
+thumbnails use signed URLs, and saved scenes support changing their image.
+
+Remaining implementation work includes comprehensive card-option rendering,
+complete runtime/editor translations and polished picker/gesture behaviour.
+The unchecked acceptance items below remain release blockers, not completed
+milestone claims.
 
 Daylight preserves the upstream option vocabulary and implements reference
 default curves, anchored slots, intensity, sleep, routines, lux caps and an

@@ -24,6 +24,7 @@ class RunnerManager:
         self.runtime = runtime
         self.tasks = {}
         self.controls = {}
+        self.wakes = {}
 
     async def stop(self,target=None, *, preserve=False):
         selected = set(self.runtime.targets.resolve(target)) if target else None
@@ -38,6 +39,7 @@ class RunnerManager:
             self.runtime.owner.release(lights,token)
             self.tasks.pop(key,None)
             self.controls.pop(key,None)
+            self.wakes.pop(key,None)
             if not preserve:
                 self.runtime.store.data["runningState"].pop(key,None)
         self.runtime.store.notify()
@@ -47,6 +49,7 @@ class RunnerManager:
         if key not in self.controls:
             raise ValueError("No runner is active in this room")
         self.controls[key].update(changes)
+        self.wakes[key].set()
         self.runtime.store.data["runningState"][key].update(changes)
         await self.runtime.store.async_save()
 
@@ -61,6 +64,8 @@ class RunnerManager:
             lights = [light for light in lights if self.runtime.hass.states.is_state(light,"on")]
         # Freeze the resolved list: selectors must not reintroduce off/excluded lights.
         resolved_target = {"entity_id":lights}
+        settings = self.runtime.store.data.get("targetSettings",{}).get(target_key(target),{})|target
+        resolved_target.update({key:settings[key] for key in ("positions","spatial_spread","color-rgb-only") if key in settings})
         token = self.runtime.owner.claim(lights,"scene")
         result = await self.runtime.activator.activate(resolved_target,scene,brightness=brightness,
                                                        brightness_mode=brightness_mode,transition=transition,token=token)
@@ -71,7 +76,8 @@ class RunnerManager:
             on = [self.runtime.hass.states.get(light).attributes.get("brightness",255)/255*100
                   for light in lights if self.runtime.hass.states.is_state(light,"on")]
             level = sum(on)/len(on) if on else level
-        self._start(target,scene["id"],lights,token,"dynamic",speed,level,palette=scene["palette"])
+        self._start(target,scene["id"],lights,token,"dynamic",speed,level,palette=scene["palette"],
+                    spatial=settings.get("spatial_spread",False),positions=settings.get("positions"),spread=scene.get("spread"))
         await self.runtime.store.async_save()
         return result
 
@@ -91,6 +97,7 @@ class RunnerManager:
         key = target_key(target)
         controls = {"speed":speed,"brightness":brightness,**options}
         self.controls[key] = controls
+        self.wakes[key] = asyncio.Event()
         self.runtime.store.data["runningState"][key] = {
             "target":target,"scene":scene,"mode":mode,**controls,
         }
@@ -105,10 +112,11 @@ class RunnerManager:
         runtime = self.runtime
         phases = {light:random.uniform(0,60) for light in lights}
         palette = controls.get("palette",[])
-        colours = distribute(lights,palette) if palette else {}
+        colours = distribute(lights,palette,positions=controls.get("positions") if controls.get("spatial") else None,
+                             spread=controls.get("spread")) if palette else {}
         average = tuple(round(sum(hex_rgb(colour)[i] for colour in palette)/len(palette)) for i in range(3)) if palette else (255,170,90)
         started = time.monotonic()
-        native = set()
+        native = {}
         try:
             await asyncio.sleep(.5)
             while True:
@@ -118,13 +126,11 @@ class RunnerManager:
                 wait = interval(controls["speed"]) if mode=="dynamic" else 60
                 sends = []
                 if mode == "dynamic":
-                    colours = next_colours(colours,palette)
+                    colours = next_colours(colours,palette,spatial=controls.get("spatial",False))
                 for light in active:
                     state = runtime.hass.states.get(light)
                     if not state or state.state in ("unavailable","unknown"):
                         runtime.owner.release([light],token)
-                        continue
-                    if light in native:
                         continue
                     if mode == "dynamic":
                         intent = {"rgb":hex_rgb(colours[light]),"brightness":controls["brightness"],"transition":wait}
@@ -136,11 +142,19 @@ class RunnerManager:
                         names = NATIVE.get(effect,(effect,))
                         matching = next((name for name in state.attributes.get("effect_list",[])
                                          if name.casefold() in names),None)
-                        if runtime.options["use_native_effects"] and matching and controls.get("base_colour") is None and controls["speed"]==3 and not controls.get("variant"):
+                        signature = (effect,controls.get("base_colour"),controls["speed"],controls["brightness"],controls.get("variant"))
+                        if runtime.options["use_native_effects"] and matching and controls.get("base_colour") is None and controls["speed"]==3 and controls.get("variant") in (None,"classic"):
+                            if native.get(light)==signature:
+                                continue
                             service,data = command(state.attributes,effect=matching,brightness=controls["brightness"])
                             sends.append(runtime.limiter.submit(light,token,service,data))
-                            native.add(light)
+                            native[light] = signature
                             continue
+                        if light in native:
+                            native.pop(light)
+                            none = next((name for name in state.attributes.get("effect_list",[]) if name.casefold()=="none"),None)
+                            if none:
+                                await runtime.limiter.submit(light,token,"turn_on",{"effect":none})
                         base = per_light.get("colour",controls.get("base_colour"))
                         if controls.get("variant"):
                             variants = {"rose":"#ff71a5","ocean":"#3aafdc","forest":"#48ac78","blue-flame":"#479de1","emerald":"#35c990"}
@@ -157,7 +171,11 @@ class RunnerManager:
                     service,data = command(state.attributes,**intent)
                     sends.append(runtime.limiter.submit(light,token,service,data))
                 await asyncio.gather(*sends)
-                await asyncio.sleep(wait)
+                try:
+                    await asyncio.wait_for(self.wakes[key].wait(),timeout=wait)
+                except TimeoutError:
+                    pass
+                self.wakes[key].clear()
         except asyncio.CancelledError:
             raise
         except Exception:
@@ -168,5 +186,6 @@ class RunnerManager:
             if self.tasks.get(key,(None,None,None))[1] == token:
                 self.tasks.pop(key,None)
                 self.controls.pop(key,None)
+                self.wakes.pop(key,None)
                 runtime.store.data["runningState"].pop(key,None)
                 runtime.store.notify()

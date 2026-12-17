@@ -2,13 +2,15 @@ import type { Hass } from "./types";
 
 export interface Target {
   id: string; name: string; target: Record<string, string>; lights: string[]; picture?: string;
+  settings?:{spatial_spread?:boolean;positions?:Record<string,{x:number;y:number;h:number}>};
 }
 export interface Snapshot {
   targets: Target[]; savedScenes: Record<string, SavedScene>;
   favourites: string[]; runningState: Record<string, { scene: string; target: Record<string,string> }>;
   lightOwner: Record<string, { kind:string; token:string }>; timers: Record<string, unknown>;
+  recentColours?:string[];
 }
-export interface SavedScene { id:string; scene:string; target:Record<string,string>; name?:string; dynamic?:boolean }
+export interface SavedScene { id:string; scene:string; target:Record<string,string>; name?:string; dynamic?:boolean; uploads?:{thumb:string;card:string};custom?:{uploads?:{thumb?:string;card?:string}} }
 
 class Client {
   snapshot?: Snapshot;

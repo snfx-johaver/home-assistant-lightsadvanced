@@ -7,8 +7,30 @@ from homeassistant.exceptions import HomeAssistantError
 from .const import DOMAIN
 
 TARGET = vol.All(dict, vol.Length(min=1))
-ACTIVATE_SCHEMA = vol.Schema({
-    vol.Required("target"):TARGET, vol.Required("scene"):str,
+SELECTORS = ("entity_id","area_id","device_id","floor_id","label_id")
+
+
+def target_schema(fields, *, required=True):
+    """Accept both service data.target and Home Assistant's native target block."""
+    def normalize(data):
+        target = dict(data.pop("target",{}))
+        for key in SELECTORS:
+            if key in data:
+                if key in target and target[key]!=data[key]:
+                    raise vol.Invalid("Conflicting target selectors")
+                target[key] = data.pop(key)
+        if required and not target:
+            raise vol.Invalid("A target is required")
+        if target:
+            data["target"] = target
+        return data
+    schema = {vol.Optional("target"):TARGET,
+              **{vol.Optional(key):vol.Any(str,[str]) for key in SELECTORS},**fields}
+    return vol.Schema(vol.All(vol.Schema(schema),normalize))
+
+
+ACTIVATE_SCHEMA = target_schema({
+    vol.Required("scene"):str,
     vol.Optional("dynamic",default=False):bool,
     vol.Optional("speed",default=3):vol.All(vol.Coerce(int),vol.Range(min=1,max=5)),
     vol.Optional("brightness"):vol.All(vol.Coerce(float),vol.Range(min=0,max=100)),
@@ -62,7 +84,23 @@ def register(hass):
 
     async def stop(call):
         from .websocket import get_runtime
-        await get_runtime(hass).runners.stop(call.data.get("target"))
+        runtime = get_runtime(hass)
+        target = call.data.get("target")
+        if target and "entity_id" in target:
+            entities = target["entity_id"]
+            entities = [entities] if isinstance(entities,str) else entities
+            scenes = [entity for entity in entities if entity.startswith("scene.")]
+            for entity in scenes:
+                state = hass.states.get(entity)
+                if not state or "scene_library_target" not in state.attributes:
+                    raise HomeAssistantError("Unknown Scene Library scene entity")
+                await runtime.runners.stop(state.attributes["scene_library_target"])
+            if scenes:
+                lights = [entity for entity in entities if entity not in scenes]
+                target = {**target,"entity_id":lights}
+                if not lights and len(target)==1:
+                    return
+        await runtime.runners.stop(target)
 
     async def effect(call):
         from .websocket import get_runtime
@@ -73,15 +111,15 @@ def register(hass):
         return await get_runtime(hass).timers.start(**call.data)
 
     hass.services.async_register(DOMAIN,"play",play,schema=ACTIVATE_SCHEMA,supports_response=SupportsResponse.OPTIONAL)
-    hass.services.async_register(DOMAIN,"stop",stop,schema=vol.Schema({vol.Optional("target"):TARGET}))
-    hass.services.async_register(DOMAIN,"effect",effect,schema=vol.Schema({
-        vol.Required("target"):TARGET,vol.Required("effect"):str,vol.Optional("base_colour"):str,
+    hass.services.async_register(DOMAIN,"stop",stop,schema=target_schema({},required=False))
+    hass.services.async_register(DOMAIN,"effect",effect,schema=target_schema({
+        vol.Required("effect"):str,vol.Optional("base_colour"):str,
         vol.Optional("speed",default=3):vol.All(int,vol.Range(min=1,max=5)),
         vol.Optional("brightness"):vol.All(vol.Coerce(float),vol.Range(min=1,max=100)),
         vol.Optional("variant"):str,
     }),supports_response=SupportsResponse.OPTIONAL)
-    hass.services.async_register(DOMAIN,"light_timer",timer,schema=vol.Schema({
-        vol.Required("target"):TARGET,vol.Required("minutes"):vol.All(vol.Coerce(float),vol.Range(min=.01,max=1440)),
+    hass.services.async_register(DOMAIN,"light_timer",timer,schema=target_schema({
+        vol.Required("minutes"):vol.All(vol.Coerce(float),vol.Range(min=.01,max=1440)),
         vol.Optional("end_action",default="off"):vol.In(("off","flash","scene","colour")),
         vol.Optional("scene"):str,vol.Optional("colour"):str,
     }),supports_response=SupportsResponse.OPTIONAL)
@@ -90,46 +128,72 @@ def register(hass):
     from .saved import target_key
     from .daylight.curves import defaults
 
+    def profile_keys(runtime,target=None,entities=None):
+        if target:
+            return [target_key(target)]
+        if entities is None:
+            return list(runtime.daylight.profiles())
+        from homeassistant.helpers import entity_registry as er
+        registry = er.async_get(hass)
+        requested = {entities} if isinstance(entities,str) else set(entities)
+        selected = {
+            registry.async_get_entity_id("switch",DOMAIN,f"{key}_daylight"):key
+            for key in runtime.daylight.profiles()
+        }
+        if requested-set(selected):
+            raise HomeAssistantError("Unknown Daylight switch")
+        return [selected[entity] for entity in requested]
+
     async def daylight_apply(call):
         from .websocket import get_runtime
         runtime = get_runtime(hass)
         data = dict(call.data)
         target = data.pop("target",None)
         entities = data.pop("entity_id",None)
-        keys = [target_key(target)] if target else [
-            key for key in runtime.daylight.profiles()
-            if entities is None or f"switch.{key}_daylight" in ([entities] if isinstance(entities,str) else entities)
-        ]
+        keys = profile_keys(runtime,target,entities)
+        if "lights" in data:
+            data["lights"] = runtime.targets.resolve({"entity_id":data["lights"]})
         return {"applied_lights":[light for key in keys for light in await runtime.daylight.apply(key,**data)]}
 
     async def manual(call):
         from .websocket import get_runtime
         runtime = get_runtime(hass)
-        lights = call.data.get("lights") or runtime.targets.resolve(call.data["target"])
+        if call.data.get("lights"):
+            lights = runtime.targets.resolve({"entity_id":call.data["lights"]})
+        elif call.data.get("target"):
+            lights = runtime.targets.resolve(call.data["target"])
+        else:
+            lights = list(dict.fromkeys(
+                light for key in profile_keys(runtime,entities=call.data.get("entity_id"))
+                for light in runtime.targets.resolve(runtime.daylight.profiles()[key]["target"])
+            ))
         if call.data.get("manual_control",True):
             runtime.owner.claim(lights,"manual")
         else:
-            runtime.owner.release(lights)
-            for light in lights:
-                await runtime.daylight.turned_on(light)
+            await runtime.daylight.resume({"entity_id":lights})
         await runtime.store.async_save()
 
     async def change(call):
         from .websocket import get_runtime
         runtime = get_runtime(hass)
         data = dict(call.data)
-        target = data.pop("target")
-        key = target_key(target)
+        target = data.pop("target",None)
+        entities = data.pop("entity_id",None)
         persist = data.pop("persist",False)
         mode = data.pop("use_defaults","current")
-        base = defaults() if mode=="factory" else runtime.daylight.configuration.get(key,defaults()) if mode=="configuration" else runtime.daylight.profiles().get(key,defaults())
-        profile = validate_profile(base|data|{"target":target})
-        runtime.daylight.profiles()[key] = profile
+        profiles = {}
+        for key in profile_keys(runtime,target,entities):
+            current = runtime.daylight.profiles().get(key)
+            resolved_target = target or current["target"]
+            base = defaults() if mode=="factory" else runtime.daylight.configuration.get(key,defaults()) if mode=="configuration" else current or defaults()
+            profiles[key] = validate_profile(base|data|{"target":resolved_target})
+        for key,profile in profiles.items():
+            runtime.daylight.change(key,profile,persist=persist)
         if persist:
             await runtime.store.async_save()
         else:
             runtime.store.notify()
-        return profile
+        return profiles
 
     async def routine(call):
         from .websocket import get_runtime
@@ -142,11 +206,12 @@ def register(hass):
         vol.Optional("prefer_rgb_color"):bool,vol.Optional("turn_on_lights",default=False):bool,
     }),supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,"set_manual_control",manual,schema=vol.Schema({
-        vol.Optional("target"):TARGET,vol.Optional("lights"):[str],vol.Optional("manual_control",default=True):bool,
+        vol.Optional("target"):TARGET,vol.Optional("entity_id"):vol.Any(str,[str]),
+        vol.Optional("lights"):[str],vol.Optional("manual_control",default=True):bool,
     }))
-    changes = dict(profile_schema().schema)
+    changes = {key:value for key,value in profile_schema().schema.items() if key.schema!="target"}
     changes.update({
-        vol.Required("target"):TARGET,vol.Optional("persist",default=False):bool,
+        vol.Optional("target"):TARGET,vol.Optional("entity_id"):vol.Any(str,[str]),vol.Optional("persist",default=False):bool,
         vol.Optional("use_defaults",default="current"):vol.In(("current","configuration","factory")),
     })
     hass.services.async_register(DOMAIN,"daylight_change_settings",change,schema=vol.Schema(changes),

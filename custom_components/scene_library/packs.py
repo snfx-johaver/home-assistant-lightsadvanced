@@ -65,7 +65,8 @@ async def export_pack(runtime,identifiers):
     scenes = [deepcopy(runtime.store.data["savedScenes"][identifier]) for identifier in identifiers]
     images = {}
     for saved in scenes:
-        for identifier in saved.get("custom",{}).get("uploads",{}).values():
+        references = [*saved.get("custom",{}).get("uploads",{}).values(),*saved.get("uploads",{}).values()]
+        for identifier in references:
             images[identifier] = runtime.store.data["uploads"][identifier]
     def build():
         buffer = BytesIO()
@@ -95,6 +96,12 @@ async def import_pack(runtime,encoded,target):
     remap = {identifier:uuid4().hex for identifier in images}
     uploads = {remap[identifier]:{"kind":kind,"bytes":len(data)} for identifier,(kind,data) in images.items()}
     prepared = {}
+    def remap_uploads(references):
+        if not isinstance(references,dict) or set(references)-{"card","thumb"}:
+            raise ValueError("Invalid image references")
+        if any(not isinstance(identifier,str) or identifier not in remap or images[identifier][0]!=kind for kind,identifier in references.items()):
+            raise ValueError("Unknown pack image")
+        return {kind:remap[identifier] for kind,identifier in references.items()}
     for index,saved in enumerate(scenes):
         if not isinstance(saved,dict):
             raise ValueError("Invalid scene")
@@ -104,7 +111,11 @@ async def import_pack(runtime,encoded,target):
             if not isinstance(custom,dict):
                 raise ValueError("Invalid custom scene")
             user_custom = {key:custom[key] for key in ("name","type","lights","uploads") if key in custom}
-            user_custom["uploads"] = {kind:remap[identifier] for kind,identifier in custom.get("uploads",{}).items()}
+            user_custom["uploads"] = remap_uploads(custom.get("uploads",{}))
+            original_lights = user_custom.get("lights")
+            if isinstance(original_lights,dict) and original_lights and set(original_lights)-set(allowed):
+                settings = list(original_lights.values())
+                user_custom["lights"] = {light:deepcopy(settings[index%len(settings)]) for index,light in enumerate(allowed)}
             custom = validate_custom(user_custom,allowed,uploads)
             scene = custom["id"]
         elif scene not in runtime.catalog.by_id:
@@ -113,6 +124,8 @@ async def import_pack(runtime,encoded,target):
         value = {"id":identifier,"scene":scene,"target":target,"dynamic":bool(saved.get("dynamic",False))}
         if custom:
             value["custom"] = custom
+        if "uploads" in saved:
+            value["uploads"] = remap_uploads(saved["uploads"])
         if saved.get("name"):
             if not isinstance(saved["name"],str) or len(saved["name"])>80:
                 raise ValueError("Invalid scene name")

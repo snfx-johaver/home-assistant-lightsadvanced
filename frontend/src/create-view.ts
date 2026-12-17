@@ -8,7 +8,7 @@ type LightSettings = {colour?:string;kelvin?:number;brightness:number;effect?:st
 const effects=["candle","fireplace","sparkle","prism","opal","underwater","cosmos","thunderstorm","breathe","party-pulse","glisten","enchant","sunbeam","colour-loop","random"];
 
 export class CreateView extends LitElement {
-  static properties = { hass:{attribute:false},target:{attribute:false},name:{state:true},lights:{state:true},photo:{state:true},palette:{state:true},focusX:{state:true},focusY:{state:true},error:{state:true} };
+  static properties = { hass:{attribute:false},target:{attribute:false},editScene:{type:String},name:{state:true},lights:{state:true},photo:{state:true},palette:{state:true},focusX:{state:true},focusY:{state:true},error:{state:true} };
   static styles = [theme,css`
     label { display:grid;gap:6px;margin:12px 0 } .light { display:grid;grid-template-columns:1fr 60px 1fr;gap:8px;align-items:center;margin:10px 0 }
     canvas { width:100%;border-radius:16px } .dot { width:36px;height:36px;border-radius:50%;padding:0 }
@@ -17,6 +17,7 @@ export class CreateView extends LitElement {
   hass?:Hass;
   target?:Target;
   name="";
+  editScene="";
   lights:Record<string,LightSettings>={};
   photo?:ImageBitmap;
   palette:string[]=[];
@@ -24,8 +25,9 @@ export class CreateView extends LitElement {
   focusY=.5;
   error="";
   private cropped?:HTMLCanvasElement;
+  private room="";
   protected updated(changed:Map<PropertyKey,unknown>) {
-    if (changed.has("target")) this.lights=Object.fromEntries((this.target?.lights??[]).map(light=>[light,{colour:"#ffb880",brightness:70}]));
+    if (this.target&&this.room!==this.target.id){this.room=this.target.id;this.lights=Object.fromEntries(this.target.lights.map(light=>[light,{colour:"#ffb880",brightness:70}]));}
     if (this.photo && (changed.has("photo")||changed.has("focusX")||changed.has("focusY"))) this.crop();
     if (this.hass) this.toggleAttribute("dark",this.hass.themes.darkMode);
   }
@@ -68,7 +70,7 @@ export class CreateView extends LitElement {
     return new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("WebP unavailable")),"image/webp",.8));
   }
   private async save() {
-    if (!this.name.trim()) throw new Error(t(this.hass!.locale.language,"name"));
+    if (!this.editScene&&!this.name.trim()) throw new Error(t(this.hass!.locale.language,"name"));
     const uploads:Record<string,string>={};
     if (this.cropped) {
       for (const kind of ["card","thumb"]) {
@@ -86,7 +88,10 @@ export class CreateView extends LitElement {
         uploads[kind]=(await response.json()).id;
       }
     }
-    await client(this.hass!).call("scene/save",{target:this.target!.target,custom:{
+    if(this.editScene){
+      if(!uploads.thumb||!uploads.card)throw new Error(t(this.hass!.locale.language,"photo"));
+      await client(this.hass!).call("scene/image",{scene:this.editScene,uploads});
+    }else await client(this.hass!).call("scene/save",{target:this.target!.target,custom:{
       name:{en:this.name,nl:this.name},type:this.photo?"photo":"custom",lights:this.lights,uploads,
     }});
     this.dispatchEvent(new CustomEvent("scene-saved",{bubbles:true,composed:true}));
@@ -96,21 +101,21 @@ export class CreateView extends LitElement {
     const label=(key:Parameters<typeof t>[1])=>t(this.hass!.locale.language,key);
     return html`
       ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
-      <label>${label("name")}<input maxlength="80" .value=${this.name} @input=${(event:Event)=>{this.name=(event.target as HTMLInputElement).value;}}></label>
+      ${!this.editScene?html`<label>${label("name")}<input maxlength="80" .value=${this.name} @input=${(event:Event)=>{this.name=(event.target as HTMLInputElement).value;}}></label>`:nothing}
       <label>${label("photo")}<input type="file" accept="image/jpeg,image/png,image/webp" @change=${(event:Event)=>void this.run(()=>this.choose(event))}></label>
       ${this.photo?html`<canvas width="480" height="300"></canvas><div class="row">
         <input aria-label="X" type="range" min="0" max="1" step=".01" .value=${String(this.focusX)} @input=${(event:Event)=>{this.focusX=Number((event.target as HTMLInputElement).value);}}>
         <input aria-label="Y" type="range" min="0" max="1" step=".01" .value=${String(this.focusY)} @input=${(event:Event)=>{this.focusY=Number((event.target as HTMLInputElement).value);}}>
-      </div><div class="row">${this.palette.map((colour,index)=>html`<input type="color" aria-label=${`${label("colour")} ${index+1}`} .value=${colour} @change=${(event:Event)=>{
+      </div><div class="row">${!this.editScene?this.palette.map((colour,index)=>html`<input type="color" aria-label=${`${label("colour")} ${index+1}`} .value=${colour} @change=${(event:Event)=>{
         this.palette=this.palette.map((old,i)=>i===index?(event.target as HTMLInputElement).value:old);this.assignPalette();
-      }}>`)}</div>`:nothing}
-      <div class="lights">${Object.entries(this.lights).map(([light,settings])=>html`<div class="light"><span>${this.hass!.states[light]?.attributes.friendly_name??light}</span>
+      }}>`):nothing}</div>`:nothing}
+      ${!this.editScene?html`<div class="lights">${Object.entries(this.lights).map(([light,settings])=>html`<div class="light"><span>${this.hass!.states[light]?.attributes.friendly_name??light}</span>
         <input type="color" aria-label=${label("colour")} .value=${settings.colour??"#ffb880"} @input=${(event:Event)=>this.setLight(light,{colour:(event.target as HTMLInputElement).value,kelvin:undefined})}>
         <input type="range" aria-label=${label("brightness")} min="0" max="100" .value=${String(settings.brightness)} @input=${(event:Event)=>this.setLight(light,{brightness:Number((event.target as HTMLInputElement).value)})}>
         <ha-icon icon="mdi:thermometer"></ha-icon><input type="number" aria-label="Kelvin" min="1000" max="10000" .value=${String(settings.kelvin??3000)} @change=${(event:Event)=>this.setLight(light,{kelvin:Number((event.target as HTMLInputElement).value)})}>
         <select aria-label=${label("effects")} .value=${settings.effect??""} @change=${(event:Event)=>this.setLight(light,{effect:(event.target as HTMLSelectElement).value||undefined})}>
           <option value="">—</option>${effects.map(effect=>html`<option value=${effect}>${effect}</option>`)}</select>
-      </div>`)}</div>
+      </div>`)}</div>`:nothing}
       <button aria-label=${label("save")} @click=${()=>void this.run(()=>this.save())}><ha-icon icon="mdi:content-save"></ha-icon></button>`;
   }
   private setLight(light:string,settings:Partial<LightSettings>) {

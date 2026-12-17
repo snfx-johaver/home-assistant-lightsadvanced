@@ -39,8 +39,10 @@ class Activator:
                       for light in lights if runtime.hass.states.is_state(light,"on")]
             brightness = sum(levels)/len(levels) if levels else scene["brightness"]
         brightness = scene["brightness"] if brightness is None else brightness
+        from ..saved import target_key
+        settings = runtime.store.data.get("targetSettings",{}).get(target_key(target),{})|target
         assigned = distribute(lights, scene.get("palette", ["#ffd5a1"]),
-                              positions=target.get("positions") if target.get("spatial_spread") else None,
+                              positions=settings.get("positions") if settings.get("spatial_spread") else None,
                               spread=scene.get("spread"))
         token = token or runtime.owner.claim(lights, kind)
         futures, affected = [], []
@@ -55,7 +57,7 @@ class Activator:
                 kelvin=per_light.get("kelvin",scene.get("kelvin")),
                 brightness=per_light.get("brightness", brightness),
                 transition=runtime.options["default_transition"] if transition is None else transition,
-                rgb_only=light in target.get("color-rgb-only", []),
+                rgb_only=light in settings.get("color-rgb-only", []),
                 effect=None,
             )
             affected.append(light)

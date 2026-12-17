@@ -52,12 +52,21 @@ class TurnOnInterceptor:
                 ):
                     remaining.append(light)
                     continue
+                if context.user_id:
+                    from homeassistant.auth.permissions.const import POLICY_CONTROL
+                    from homeassistant.exceptions import Unauthorized
+                    user = await hass.auth.async_get_user(context.user_id)
+                    if not user or not user.permissions.check_entity(light,POLICY_CONTROL):
+                        raise Unauthorized(context=context,entity_id=light)
                 token = self.runtime.daylight.tokens.get(key)
                 if token is None:
                     token = self.runtime.daylight.tokens[key] = self.runtime.owner.claim([],"daylight")
                 self.runtime.owner.claim([light],"daylight",token=token)
-                await self.runtime.daylight.apply(key,lights=[light],turn_on_lights=True,
-                                                  transition=data.get("transition",profile["initial_transition"]))
+                self.runtime.command_contexts[light] = (token,context)
+                applied = await self.runtime.daylight.apply(key,lights=[light],turn_on_lights=True,
+                                                            transition=data.get("transition",profile["initial_transition"]))
+                if light not in applied:
+                    remaining.append(light)
             if remaining:
                 from homeassistant.core import ServiceCall
                 modified = ServiceCall(hass,call.domain,call.service,

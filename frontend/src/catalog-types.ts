@@ -14,3 +14,9 @@ export function sceneBackground(scene:CatalogScene) {
   const colours = scene.palette ?? (scene.kelvin && scene.kelvin > 4500 ? ["#dceaff","#b8d5ff"] : ["#ffe4b2","#e9ac62"]);
   return `linear-gradient(140deg,${colours.join(",")})`;
 }
+export function inSeason(scene:CatalogScene,date=new Date()) {
+  if(!scene.season)return false;
+  const [start,end]=scene.season.split("/");
+  const day=`${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+  return start<=end ? start<=day&&day<=end : day>=start||day<=end;
+}

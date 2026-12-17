@@ -17,7 +17,7 @@ def classify(attributes):
 
 
 def command(attributes, *, rgb=None, kelvin=None, brightness=100, transition=0,
-            rgb_only=False, effect=None):
+            rgb_only=False, effect=None, xy_for_kelvin=False):
     capability = classify(attributes)
     if brightness <= 0:
         return "turn_off", {}
@@ -26,7 +26,11 @@ def command(attributes, *, rgb=None, kelvin=None, brightness=100, transition=0,
         data["brightness_pct"] = min(100, max(1, brightness))
     if attributes.get("supported_features", 0) & 32:
         data["transition"] = max(0, transition)
-    if capability == "ambiance" or (kelvin is not None and "color_temp" in attributes.get("supported_color_modes", [])):
+    if kelvin is not None and xy_for_kelvin and capability=="colour":
+        data["xy_color"] = list(rgb_xy(kelvin_rgb(kelvin)))
+    elif capability == "ambiance" or (
+        kelvin is not None and "color_temp" in attributes.get("supported_color_modes", []) and not rgb_only
+    ):
         minimum = attributes.get("min_color_temp_kelvin", 2000)
         maximum = attributes.get("max_color_temp_kelvin", 6500)
         data["color_temp_kelvin"] = round(min(maximum, max(minimum, kelvin if kelvin is not None else nearest_kelvin(rgb))))

@@ -35,8 +35,8 @@ def profile_schema():
 
 
 def validate_profile(profile):
-    profile_schema()(profile)
-    merged = defaults()|profile
+    validated = profile_schema()(profile)
+    merged = defaults()|validated
     for minimum,maximum in (("min_brightness","max_brightness"),("min_color_temp","max_color_temp"),
                             ("low_lux","high_lux")):
         if merged[minimum]>merged[maximum] or (minimum=="low_lux" and merged[minimum]==merged[maximum]):
@@ -46,6 +46,17 @@ def validate_profile(profile):
     for key in ("min_brightness","max_brightness","sleep_brightness","daylight_max_brightness"):
         if not 0<=merged[key]<=100:
             raise vol.Invalid(f"Invalid {key}")
+    for key in ("min_color_temp","max_color_temp","sleep_color_temp"):
+        if not 1000<=merged[key]<=10000:
+            raise vol.Invalid(f"Invalid {key}")
+    import re
+    for key in ("sunrise_time","min_sunrise_time","max_sunrise_time",
+                "sunset_time","min_sunset_time","max_sunset_time"):
+        if merged[key] is not None and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?",merged[key]):
+            raise vol.Invalid(f"Invalid {key}")
+    colour = merged["sleep_rgb_color"]
+    if len(colour)!=3 or any(not isinstance(value,int) or isinstance(value,bool) or not 0<=value<=255 for value in colour):
+        raise vol.Invalid("Invalid sleep_rgb_color")
     for slot in merged["timeslots"]:
         if not isinstance(slot,dict) or not {"kelvin","brightness"}.issubset(slot):
             raise vol.Invalid("Invalid timeslot")
@@ -53,4 +64,6 @@ def validate_profile(profile):
             raise vol.Invalid("Invalid timeslot range")
         if not (slot.get("anchor")=="sunset" or isinstance(slot.get("time"),str)):
             raise vol.Invalid("Timeslot needs a time or sunset anchor")
+        if "time" in slot and not re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d",slot["time"]):
+            raise vol.Invalid("Invalid timeslot time")
     return merged

@@ -12,7 +12,7 @@ export class MigrationView extends LitElement {
   hass?:Hass;entries:LegacyEntry[]=[];journals:{id:string;status:string}[]=[];
   error="";acknowledged=false;disable=false;adopt=false;samples:CurveSample[]=[];
   private loaded=false;
-  protected updated(){if(this.hass&&!this.loaded){this.loaded=true;void this.run(()=>this.load());}}
+  protected updated(){if(this.hass)this.toggleAttribute("dark",this.hass.themes.darkMode);if(this.hass&&!this.loaded){this.loaded=true;void this.run(()=>this.load());}}
   private async run(work:()=>Promise<unknown>){try{await work();this.error="";}catch(error){this.error=String(error);}}
   private async load(){const state=await client(this.hass!).call<{entries:LegacyEntry[];journals:{id:string;status:string}[]}>("migration/preview");this.entries=state.entries;this.journals=state.journals;}
   render(){

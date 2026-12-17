@@ -10,7 +10,7 @@ import { performAction } from "./actions";
 type OptionValue<T> = T extends string ? string : T extends number ? number : T extends boolean ? boolean : T;
 
 export class RoomView extends LitElement {
-  static properties = { hass:{attribute:false}, config:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true}, tab:{state:true},effects:{state:true},speed:{state:true},brightness:{state:true},baseColour:{state:true} };
+  static properties = { hass:{attribute:false}, config:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true}, tab:{state:true},effects:{state:true},speed:{state:true},brightness:{state:true},baseColour:{state:true},images:{state:true},editScene:{state:true},lightSheet:{state:true} };
   static styles = [theme, css`
     :host { container-type:inline-size } main { padding:var(--sl-spacing) } header { padding:20px; border-radius:var(--sl-radius); background:var(--sl-tile) }
     .lights { display:flex; gap:12px; overflow-x:auto; padding:16px 0 }
@@ -32,6 +32,9 @@ export class RoomView extends LitElement {
   speed=3;
   brightness=70;
   baseColour="#ffaa66";
+  images:Record<string,{url:string;expires:number}>={};editScene="";
+  lightSheet="";private sheetFocus?:HTMLElement;
+  private signingImages=new Set<string>();
   private catalog?:Map<string,CatalogScene>;
   private usedTarget="";
   private unsubscribe?:()=>void;
@@ -46,6 +49,16 @@ export class RoomView extends LitElement {
   private option<T>(path:string,fallback:T):OptionValue<T> { return (getPath(this.config,path)??fallback) as OptionValue<T>; }
   private get readOnly(){return this.option("access.read_only",false);}
   protected updated(changed:Map<PropertyKey,unknown>) {
+    if(this.hass&&changed.has("snapshot")){
+      for(const saved of Object.values(this.snapshot?.savedScenes??{})){
+        const identifier=saved.uploads?.thumb??saved.custom?.uploads?.thumb;
+        if(!identifier||this.signingImages.has(identifier)||(this.images[identifier]?.expires??0)>Date.now())continue;
+        this.signingImages.add(identifier);
+        void this.run(async()=>{try{const result=await client(this.hass!).call<{url:string}>("upload/sign",{image:identifier!});
+          this.images={...this.images,[identifier!]:{url:result.url,expires:Date.now()+25*60000}};
+        }finally{this.signingImages.delete(identifier!);}});
+      }
+    }
     if(changed.has("config")) {
       const view=this.option("view","full");
       this.tab=["full","room"].includes(view)?this.option("tabs.default","scenes"):view;
@@ -100,6 +113,7 @@ export class RoomView extends LitElement {
   private async openCreate() {
     await import("./create-view");
     this.tab="create";
+    this.editScene="";
   }
   render() {
     const hass = this.hass, target = this.target;
@@ -117,9 +131,9 @@ export class RoomView extends LitElement {
         <div class="row"><ha-icon icon=${this.option("header.icon","mdi:lightbulb-group")||"mdi:lightbulb-group"}></ha-icon>
         <h2 @click=${()=>this.action(this.option("header.tap_action",{action:"scene-library",sl_action:"open-panel"}))}>${this.option("header.name","")||target.name}</h2>
         ${!this.readOnly&&this.option("header.show_daylight_button",true)?html`<button aria-label=${label("daylight")} @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>`:nothing}
-        ${!this.readOnly&&this.option("header.show_power",true)?html`<button aria-label="Power / Aan-uit" @click=${()=>void this.control(()=>hass.callService("light","toggle",{entity_id:target.lights}))}><ha-icon icon="mdi:power"></ha-icon></button>`:nothing}
+        ${!this.readOnly&&this.option("header.show_power",true)?html`<button aria-label="Power / Aan-uit" @click=${()=>void this.control(()=>client(hass).call("light/control",{target:target.target,action:"toggle"}))}><ha-icon icon="mdi:power"></ha-icon></button>`:nothing}
         </div>${!this.readOnly&&this.option("header.show_brightness",true)?html`<input type="range" min="1" max="100" aria-label=${label("brightness")} .value=${String(this.brightness)}
-          @change=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);void this.control(()=>hass.callService("light","turn_on",{entity_id:target.lights,brightness_pct:this.brightness}));}}>`:nothing}
+          @change=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);void this.control(()=>client(hass).call("light/control",{target:target.target,brightness:this.brightness}));}}>`:nothing}
         </header>`:nothing}
         <div class="row">${Object.entries(this.snapshot?.runningState??{}).map(([id,running])=>html`
           <button ?disabled=${this.readOnly} aria-label=${`${label("stop")} ${running.scene}`} @click=${()=>void this.control(()=>hass.callService("scene_library","stop",{target:running.target}))}>
@@ -137,21 +151,23 @@ export class RoomView extends LitElement {
           const custom=(saved as SavedScene & {custom?:CatalogScene}).custom;
           const scene=custom??this.catalog?.get(saved.scene);
           if(!scene) return nothing;
-          return html`<button class="scene" ?disabled=${this.readOnly} aria-label=${saved.name??sceneName(scene,hass.locale.language)}
+          const image=saved.uploads?.thumb??saved.custom?.uploads?.thumb;
+          const background=image&&this.images[image]?`url(${JSON.stringify(this.images[image].url)}) center/cover`:sceneBackground(scene);
+          return html`<div><button class="scene" ?disabled=${this.readOnly} aria-label=${saved.name??sceneName(scene,hass.locale.language)}
             aria-pressed=${Object.values(this.snapshot?.runningState??{}).some(running=>running.scene===scene.id)}
             @click=${()=>this.action({action:"scene-library",sl_action:this.option("scenes.tap_action","activate")},saved.id)}
             @dblclick=${()=>this.action({action:"scene-library",sl_action:this.option("scenes.double_tap_action","play")},saved.id)}>
-            <span class="scene-picture" style=${`background:${sceneBackground(scene)}`}><ha-icon icon=${scene.type==="daylight"?"mdi:white-balance-sunny":"mdi:palette"}></ha-icon></span>
+            <span class="scene-picture" style=${`background:${background}`}><ha-icon icon=${scene.type==="daylight"?"mdi:white-balance-sunny":"mdi:palette"}></ha-icon></span>
             ${this.option("scenes.show_names",true)?html`<span>${saved.name??sceneName(scene,hass.locale.language)}</span>`:nothing}
-          </button>`;
+          </button>${!this.readOnly?html`<button aria-label=${label("photo")} @click=${()=>void this.run(async()=>{await import("./create-view");this.editScene=saved.id;this.tab="create";})}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`:nothing}</div>`;
         })}</div>`:nothing}
         ${view==="scene"&&this.catalog?.get(this.option("scene",""))?html`<button class="scene" ?disabled=${this.readOnly}
           @click=${()=>this.action({action:"scene-library",sl_action:this.option("dynamic",false)?"play":"activate",data:{speed:this.option("speed",3),brightness:this.option("brightness",100),brightness_mode:this.option("brightness_mode","scene")}},this.option("scene",""))}>
           <span class="scene-picture" style=${`background:${sceneBackground(this.catalog.get(this.option("scene",""))!)}`}></span>
           ${sceneName(this.catalog.get(this.option("scene",""))!,hass.locale.language)}</button>`:nothing}
-        ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .readOnly=${this.readOnly} .favourites=${this.snapshot?.favourites}></scene-library-gallery>`:nothing}
+        ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .targets=${this.snapshot?.targets} .savedScenes=${this.snapshot?.savedScenes} .readOnly=${this.readOnly} .favourites=${this.snapshot?.favourites}></scene-library-gallery>`:nothing}
         ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly}></scene-library-daylight-view>`:nothing}
-        ${this.tab==="create"&&!this.readOnly?html`<scene-library-create-view .hass=${hass} .target=${target} @scene-saved=${()=>{this.tab="scenes";}}></scene-library-create-view>`:nothing}
+        ${this.tab==="create"&&!this.readOnly?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene} @scene-saved=${()=>{this.tab="scenes";this.editScene="";}}></scene-library-create-view>`:nothing}
         ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}></scene-library-settings-view>`:nothing}
         ${this.tab==="effects"?html`<div class="row">${this.effects.map(effect=>html`<button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
           target:target.target,effect:effect.id,base_colour:this.baseColour,speed:this.speed,brightness:this.brightness,
@@ -163,9 +179,11 @@ export class RoomView extends LitElement {
           const light = hass.states[id]; if (!light) return nothing;
           const rgb = light.attributes.rgb_color;
           const colour = rgb ? `rgb(${rgb.join(",")})` : "var(--sl-accent)";
-          return html`<div class="light" style=${`border:2px solid ${colour}`}><ha-icon icon="mdi:lightbulb-outline"></ha-icon>
-            <span>${light.attributes.friendly_name ?? id}</span><span class="muted">${light.state}</span></div>`;
+          return html`<button class="light" ?disabled=${this.readOnly} style=${`border:2px solid ${colour}`}
+            @click=${(event:Event)=>{const trigger=event.currentTarget as HTMLElement;void this.run(async()=>{await import("./light-sheet");this.sheetFocus=trigger;this.lightSheet=id;});}}><ha-icon icon="mdi:lightbulb-outline"></ha-icon>
+            <span>${light.attributes.friendly_name ?? id}</span><span class="muted">${light.state}</span></button>`;
         })}</div>`:nothing}` : html`<ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>`}
+      ${this.lightSheet&&!this.readOnly?html`<scene-library-light-sheet .hass=${hass} .entity=${this.lightSheet} .recent=${this.snapshot?.recentColours??[]} @sheet-close=${()=>{this.lightSheet="";this.sheetFocus?.focus();}}></scene-library-light-sheet>`:nothing}
     </main>`;
   }
 }

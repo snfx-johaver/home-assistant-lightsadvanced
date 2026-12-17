@@ -2,14 +2,18 @@ import { LitElement,html,css,nothing } from "lit";
 import type { Hass } from "./types";
 import { client,type Target,type SavedScene } from "./ws-client";
 import { theme } from "./theme";
+import "./spatial-plan";
+import type {Positions} from "./spatial-plan";
 import { t } from "./i18n";
 
 export class SettingsView extends LitElement {
-  static properties={hass:{attribute:false},target:{attribute:false},scenes:{attribute:false},error:{state:true},zoneName:{state:true},selectedLights:{state:true},migration:{state:true}};
+  static properties={hass:{attribute:false},target:{attribute:false},scenes:{attribute:false},error:{state:true},zoneName:{state:true},selectedLights:{state:true},migration:{state:true},positions:{state:true},spatial:{state:true}};
   static styles=[theme,css`label{display:grid;gap:8px;margin:12px 0}.tiles{display:flex;flex-wrap:wrap;gap:12px}.tiles button{width:96px;height:80px;background:linear-gradient(140deg,var(--sl-tile),var(--sl-active))}`];
   hass?:Hass;target?:Target;scenes:Record<string,SavedScene>={};
   error="";zoneName="";selectedLights:string[]=[];
   migration=false;
+  positions:Positions={};spatial=false;private room="";
+  protected updated(){if(this.hass)this.toggleAttribute("dark",this.hass.themes.darkMode);if(this.target&&this.room!==this.target.id){this.room=this.target.id;this.positions=this.target.settings?.positions??{};this.spatial=this.target.settings?.spatial_spread??false;}}
   private async run(work:()=>Promise<unknown>){try{await work();this.error="";}catch(error){this.error=String(error);}}
   private async exportPack(){
     const scenes=Object.values(this.scenes).filter(scene=>JSON.stringify(scene.target)===JSON.stringify(this.target?.target)).map(scene=>scene.id);
@@ -31,6 +35,11 @@ export class SettingsView extends LitElement {
     const language=this.hass.locale.language,nl=language.startsWith("nl");
     return html`
       ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
+      <label><input type="checkbox" .checked=${this.spatial} @change=${(event:Event)=>{this.spatial=(event.target as HTMLInputElement).checked;}}><ha-icon icon="mdi:axis-arrow"></ha-icon></label>
+      <scene-library-spatial-plan ?dark=${this.hass.themes.darkMode} .lights=${this.target.lights} .positions=${this.positions}
+        .names=${Object.fromEntries(this.target.lights.map(light=>[light,this.hass!.states[light]?.attributes.friendly_name??light]))}
+        @positions-change=${(event:CustomEvent<Positions>)=>{this.positions=event.detail;}}></scene-library-spatial-plan>
+      <button aria-label=${t(language,"save")} @click=${()=>void this.run(()=>client(this.hass!).call("target/save",{target:this.target!.target,positions:this.positions,spatial_spread:this.spatial}))}><ha-icon icon="mdi:content-save"></ha-icon></button>
       <div class="tiles">
         <button aria-label=${nl?"Standaardscenes":"Restore defaults"} @click=${()=>void this.run(()=>client(this.hass!).call("defaults/restore",{target:this.target!.target}))}><ha-icon icon="mdi:restore"></ha-icon></button>
         <button aria-label=${nl?"Scenepakket exporteren":"Export pack"} @click=${()=>void this.run(()=>this.exportPack())}><ha-icon icon="mdi:package-up"></ha-icon></button>

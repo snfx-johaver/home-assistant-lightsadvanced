@@ -18,8 +18,9 @@ export class DaylightView extends LitElement {
   samples:CurveSample[] = [];
   error = "";
   readOnly=false;
-  protected updated(changed:Map<PropertyKey,unknown>) {
-    if (this.hass && this.target && changed.has("target")) void this.run(()=>this.load());
+  private room="";
+  protected updated() {
+    if (this.hass && this.target && this.room!==this.target.id){this.room=this.target.id;void this.run(()=>this.load());}
     if (this.hass) this.toggleAttribute("dark",this.hass.themes.darkMode);
   }
   private async run(work:()=>Promise<unknown>) {

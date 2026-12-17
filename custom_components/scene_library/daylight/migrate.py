@@ -22,7 +22,7 @@ PARITY_WARNINGS = [
 
 
 def import_options(data,options):
-    source = deepcopy(data)|deepcopy(options)
+    source = deepcopy(dict(data))|deepcopy(dict(options))
     lights = source.pop("lights",[])
     name = source.pop("name","Adaptive Lighting")
     known = defaults()
@@ -52,6 +52,9 @@ class MigrationManager:
         entry = hass.config_entries.async_get_entry(entry_id)
         if entry is None or entry.domain!="adaptive_lighting":
             raise ValueError("Unknown Adaptive Lighting entry")
+        if any(journal["entry_id"]==entry_id and journal["status"]!="rolled_back"
+               for journal in self.runtime.store.data.get("migrationBackups",{}).values()):
+            raise ValueError("Roll back the previous import before importing this entry again")
         imported = import_options(entry.data,entry.options)
         profile = imported["profile"]
         if imported["unrecognised"]:
@@ -130,6 +133,13 @@ class MigrationManager:
                     registry.async_update_entity(rename["old"],new_entity_id=rename["new"])
                 registry.async_update_entity(rename["backup"],new_entity_id=rename["old"])
         previous = journal["previous_profile"]
+        daylight = getattr(self.runtime,"daylight",None)
+        if daylight:
+            daylight.overrides.pop(journal["key"],None)
+            if token:=daylight.tokens.pop(journal["key"],None):
+                self.runtime.owner.release(self.runtime.targets.resolve(
+                    self.runtime.store.data["daylightProfiles"].get(journal["key"],{}).get("target",{"entity_id":[]})
+                ),token)
         if previous is None:
             self.runtime.store.data["daylightProfiles"].pop(journal["key"],None)
         else:

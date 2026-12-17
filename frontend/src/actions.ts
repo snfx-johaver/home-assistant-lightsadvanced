@@ -32,7 +32,7 @@ export async function performAction(action:CardConfig,context:ActionContext) {
   if(sl==="resume") { await hass.callWS({type:"scene_library/daylight/resume",target});return; }
   if(sl==="timer") { await hass.callService("scene_library","light_timer",{target,minutes:action.minutes??15,end_action:action.end_action??"off"});return; }
   if(sl==="toggle-daylight"||sl==="toggle-sleep") {
-    await hass.callService("scene_library","activate",{target,scene:sl==="toggle-sleep"?"daylight-sleep":"daylight-natural-light"});return;
+    await hass.callWS({type:"scene_library/daylight/toggle",target,control:sl==="toggle-sleep"?"sleep":"enabled"});return;
   }
   if(sl==="open-panel") { history.pushState(null,"",String(action.path??"/scene-library"));window.dispatchEvent(new Event("location-changed"));return; }
   if(sl==="random-scene") {

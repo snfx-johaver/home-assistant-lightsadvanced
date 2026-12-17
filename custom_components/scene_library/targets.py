@@ -119,4 +119,7 @@ class TargetResolver:
              "lights":self.resolve({"label_id":label.label_id})}
             for label in label_registry.async_get(self.hass).async_list_labels()
         ]
+        from .saved import target_key
+        for target in result:
+            target["settings"] = self.store.data["targetSettings"].get(target_key(target["target"]),{})
         return [target for target in result if target["lights"]]

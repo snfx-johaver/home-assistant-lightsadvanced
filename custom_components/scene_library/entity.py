@@ -41,7 +41,7 @@ class TargetEntity(Entity):
 
     @property
     def profile(self):
-        return self.runtime.store.data["daylightProfiles"].get(self.key,{})
+        return self.runtime.daylight.profiles().get(self.key,{})
 
 
 async def setup_target_platform(hass, entry, async_add_entities, factory):

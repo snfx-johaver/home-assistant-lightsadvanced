@@ -135,6 +135,20 @@ def register(hass):
     },save)
     register_command(hass,"scene/delete",{vol.Required("scene"):str},delete)
 
+    async def scene_image(runtime,connection,msg):
+        saved = runtime.store.data["savedScenes"].get(msg["scene"])
+        if not saved:
+            raise ValueError("Unknown saved scene")
+        for kind,identifier in msg["uploads"].items():
+            if runtime.store.data["uploads"].get(identifier,{}).get("kind")!=kind:
+                raise ValueError("Unknown upload")
+        saved["uploads"] = msg["uploads"]
+        await runtime.store.async_save()
+
+    register_command(hass,"scene/image",{
+        vol.Required("scene"):str,vol.Required("uploads"):{"thumb":str,"card":str},
+    },scene_image)
+
     async def profiles(runtime,connection,msg):
         from .saved import target_key
         from .daylight.schema import validate_profile
@@ -147,12 +161,14 @@ def register(hass):
             raise ValueError("A target is required")
         key = target_key(target)
         if msg["action"]=="delete":
-            runtime.daylight.profiles().pop(key,None)
+            runtime.store.data["daylightProfiles"].pop(key,None)
+            runtime.daylight.overrides.pop(key,None)
+            runtime.daylight.tokens.pop(key,None)
             runtime.owner.release([light for light in runtime.targets.resolve(target)
                                    if (owner:=runtime.owner.owners.get(light)) and owner.kind=="daylight"])
         else:
             profile = validate_profile(msg.get("profile",{})|{"target":target})
-            runtime.daylight.profiles()[key] = profile
+            runtime.daylight.change(key,profile,persist=True)
         await runtime.store.async_save()
         return runtime.daylight.profiles()
 
@@ -183,6 +199,30 @@ def register(hass):
         vol.Optional("duration",default=30):vol.All(vol.Coerce(float),vol.Range(min=1,max=240)),
     },daylight_routine)
 
+    async def daylight_toggle(runtime,connection,msg):
+        from .saved import target_key
+        from .daylight.curves import defaults
+        key = target_key(msg["target"])
+        profile = runtime.daylight.profiles().get(key,defaults()|{"target":msg["target"]})
+        control = msg["control"]
+        profile[control] = not profile[control]
+        if control=="sleep":
+            profile["enabled"] = True
+        runtime.daylight.change(key,profile,persist=True)
+        if profile["enabled"]:
+            await runtime.runners.stop(msg["target"])
+            await runtime.daylight.resume(msg["target"])
+        else:
+            for light in runtime.targets.resolve(msg["target"]):
+                if (owner:=runtime.owner.owners.get(light)) and owner.kind=="daylight":
+                    runtime.owner.release([light],owner.token)
+        await runtime.store.async_save()
+        return profile
+
+    register_command(hass,"daylight/toggle",{
+        vol.Required("target"):dict,vol.Optional("control",default="enabled"):vol.In(("enabled","sleep")),
+    },daylight_toggle)
+
     async def upload_sign(runtime,connection,msg):
         from datetime import timedelta
         from homeassistant.components.http.auth import async_sign_path
@@ -210,7 +250,7 @@ def register(hass):
         target = msg["target"]
         runtime.targets.resolve(target)
         settings = {key:msg[key] for key in ("order","exclude","positions","spatial_spread","color-rgb-only") if key in msg}
-        runtime.store.data["targetSettings"][target_key(target)] = settings
+        runtime.store.data["targetSettings"][target_key(target)] = runtime.store.data["targetSettings"].get(target_key(target),{})|settings
         await runtime.store.async_save()
         return settings
 
@@ -249,6 +289,50 @@ def register(hass):
                                         "h":vol.All(vol.Coerce(float),vol.Range(min=0,max=1))}},
         vol.Optional("spatial_spread"):bool,vol.Optional("color-rgb-only"):[str],
     },target_save)
+
+    async def light_control(runtime,connection,msg):
+        import asyncio
+        from homeassistant.auth.permissions.const import POLICY_CONTROL
+        from homeassistant.exceptions import Unauthorized
+        from homeassistant.core import Context
+        from .engine.capabilities import command
+        from .engine.colour import hex_rgb
+        lights = runtime.targets.resolve(msg["target"])
+        for light in lights:
+            if not connection.user.permissions.check_entity(light,POLICY_CONTROL):
+                raise Unauthorized(entity_id=light)
+        action = msg.get("action","on")
+        off = action=="off" or (action=="toggle" and any(runtime.hass.states.is_state(light,"on") for light in lights))
+        token = runtime.owner.claim(lights,"manual")
+        origin = Context(user_id=connection.user.id)
+        sends,affected = [],[]
+        for light in lights:
+            state = runtime.hass.states.get(light)
+            if not state or state.state in ("unknown","unavailable"):
+                continue
+            runtime.command_contexts[light] = (token,origin)
+            service,data = command(state.attributes,
+                rgb=hex_rgb(msg["colour"]) if "colour" in msg else None,
+                kelvin=msg.get("kelvin"),
+                brightness=0 if off else msg.get("brightness",(state.attributes.get("brightness") or 255)/255*100),
+                transition=runtime.options["default_transition"])
+            if "colour" not in msg and "kelvin" not in msg:
+                for field in ("rgb_color","rgbw_color","rgbww_color","hs_color","xy_color","color_temp_kelvin"):
+                    data.pop(field,None)
+            sends.append(runtime.limiter.submit(light,token,service,data))
+            affected.append(light)
+        results = await asyncio.gather(*sends)
+        if "colour" in msg:
+            runtime.store.data["recentColours"] = list(dict.fromkeys([msg["colour"],*runtime.store.data["recentColours"]]))[:8]
+        await runtime.store.async_save()
+        return {"applied_lights":[light for light,applied in zip(affected,results) if applied]}
+
+    register_command(hass,"light/control",{
+        vol.Required("target"):dict,vol.Optional("action",default="on"):vol.In(("on","off","toggle")),
+        vol.Optional("brightness"):vol.All(vol.Coerce(float),vol.Range(min=0,max=100)),
+        vol.Optional("kelvin"):vol.All(vol.Coerce(float),vol.Range(min=1000,max=10000)),
+        vol.Optional("colour"):vol.Match(r"^#[0-9a-fA-F]{6}$"),
+    },light_control)
     register_command(hass,"zone/save",{
         vol.Required("id"):vol.All(str,vol.Match(r"^[a-z0-9_-]{1,60}$")),
         vol.Required("name"):vol.All(str,vol.Length(min=1,max=80)),vol.Required("target"):dict,
