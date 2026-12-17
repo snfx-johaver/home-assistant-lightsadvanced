@@ -1,17 +1,25 @@
 """Local, capability-aware scene library for Home Assistant."""
 
-from pathlib import Path
+from __future__ import annotations
 
-from homeassistant.components import frontend, panel_custom
-from homeassistant.components.http import StaticPathConfig
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigEntry
+    from homeassistant.core import HomeAssistant
 
 from .const import DEFAULT_OPTIONS, DOMAIN, VERSION
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Register immutable assets once and the panel for this config entry."""
+    from homeassistant.components import frontend, panel_custom
+    from homeassistant.components.http import StaticPathConfig
+
+    from .runtime import Runtime
+    from .websocket import register
+
     data = hass.data.setdefault(DOMAIN, {})
     options = DEFAULT_OPTIONS | dict(entry.options)
     root = Path(__file__).parent
@@ -24,7 +32,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             ]
         )
         frontend.add_extra_js_url(hass, f"{static_url}/scene-library-card.js")
+        register(hass)
         data["registered"] = True
+    runtime = Runtime(hass, options)
+    await runtime.async_load()
+    data["runtime"] = runtime
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path="scene-library",
@@ -44,5 +56,10 @@ async def _async_reload(hass: HomeAssistant, entry: ConfigEntry) -> None:
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    from homeassistant.components import frontend
+
     frontend.async_remove_panel(hass, "scene-library")
+    runtime = hass.data[DOMAIN].pop("runtime", None)
+    if runtime:
+        await runtime.async_close()
     return True
