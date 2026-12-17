@@ -22,6 +22,12 @@ For this unmerged development branch, manually copy
 `custom_components/scene_library` into `/config/custom_components/scene_library`
 instead. HACS installs the default branch/released version, not an arbitrary PR.
 
+Before publishing through HACS, the repository must have appropriate topics
+(for example `home-assistant` and `hacs`) and GitHub must recognize the licence
+on its default branch. The preview PR includes `LICENSE`, but HACS's repository
+metadata checks cannot recognize it there until it reaches the default branch.
+These checks are not disabled in CI.
+
 The integration is local and compatible with HA OS, Supervised, Container and
 Core. It requires Home Assistant 2025.4 or newer; development tests target
 2026.2.3. Physical device compatibility still needs the checks below.

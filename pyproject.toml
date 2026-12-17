@@ -1,5 +1,6 @@
 [tool.pytest.ini_options]
 testpaths = ["tests", "tools"]
+pythonpath = ["."]
 asyncio_mode = "auto"
 addopts = "-q"
 
