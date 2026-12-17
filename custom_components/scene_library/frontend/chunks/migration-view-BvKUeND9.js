@@ -1,5 +1,5 @@
-import { i as p, t as g, a as m, c as s, A as n, b as t, d as b } from "./room-CcyESlte.js";
-import "./sun-dial-tQmASgbX.js";
+import { i as p, t as g, a as m, c as s, A as n, b as t, e as b } from "./room-CmPBLcrX.js";
+import "./sun-dial-D92hphah.js";
 const $ = /* @__PURE__ */ new Set(["migration_partial", "migration_compatibility", "migration_rewrite"]), r = class r extends p {
   constructor() {
     super(...arguments), this.entries = [], this.journals = [], this.error = "", this.acknowledged = !1, this.disable = !1, this.adopt = !1, this.samples = [], this.loaded = !1;
@@ -19,8 +19,8 @@ const $ = /* @__PURE__ */ new Set(["migration_partial", "migration_compatibility
     this.entries = i.entries, this.journals = i.journals;
   }
   render() {
-    var a, d;
-    if (!((d = (a = this.hass) == null ? void 0 : a.user) != null && d.is_admin)) return n;
+    var a, h;
+    if (!((h = (a = this.hass) == null ? void 0 : a.user) != null && h.is_admin)) return n;
     const i = this.hass.locale.language.startsWith("nl");
     return t`
       ${this.error ? t`<div class="error" role="alert">${this.error}</div>` : n}
@@ -37,8 +37,8 @@ const $ = /* @__PURE__ */ new Set(["migration_partial", "migration_compatibility
       ${this.entries.map((e) => t`<article><h3>${e.title}</h3>
         <details><summary><ha-icon icon="mdi:information-outline"></ha-icon></summary>
           ${e.warnings.map((c, u) => {
-      var h;
-      const l = (h = e.warning_codes) == null ? void 0 : h[u];
+      var d;
+      const l = (d = e.warning_codes) == null ? void 0 : d[u];
       return t`<p>${l && $.has(l) ? b(this.hass.locale.language, l) : c}</p>`;
     })}${e.unrecognised.length ? t`<p>${e.unrecognised.join(", ")}</p>` : n}
         </details>

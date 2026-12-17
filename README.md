@@ -137,7 +137,9 @@ virtualized**. Room settings include a keyboard/drag spatial plan; light sheets
 include a keyboard colour wheel, recent colours and effect variants. Photo
 thumbnails use signed URLs, and saved scenes support changing their image.
 The room card honours configured tab order/position, playback scope, light
-inclusion/exclusion and the effect list and basic effect-control visibility.
+inclusion/exclusion, light tap/hold actions, and the effect list, variants and
+basic effect-control visibility. The gallery honours search, preview, add and
+multi-room add visibility options.
 Daylight settings, card-editor choices, effect variants, migration warnings
 and Home Assistant action names, descriptions and selectors have English and
 Dutch labels. Some backend errors and entity names are still English.
@@ -151,7 +153,8 @@ Daylight preserves the upstream option vocabulary and implements reference
 default curves, anchored slots, intensity, sleep, routines, lux caps and an
 isolated reversible turn-on handler boundary. Full parity, partial/manual
 attribute control, all compatibility options and polar/DST edge cases require
-additional validation. See [NOTICE](NOTICE) for Adaptive Lighting attribution.
+additional validation. Transitions and offsets use elapsed time across daylight
+saving changes. See [NOTICE](NOTICE) for Adaptive Lighting attribution.
 Automatic manual-control reset and the pause-all takeover setting are supported;
 per-attribute takeover (`pause_changed`) is not yet implemented. A failed
 profile update is logged and emits a `scene_library_daylight_error` event

@@ -6,6 +6,7 @@ import { sceneName, sceneBackground,inSeason, type CatalogScene } from "./catalo
 import { theme } from "./theme";
 import { t,tagName } from "./i18n";
 import { copyAction } from "./copy-action";
+import { getPath,type CardConfig } from "./card-schema";
 
 export class Gallery extends LitElement {
   static properties = {
@@ -14,7 +15,7 @@ export class Gallery extends LitElement {
     error:{state:true}, page:{state:true}, recommended:{state:true},readOnly:{type:Boolean},
     targets:{attribute:false},savedScenes:{attribute:false},selected:{state:true},selecting:{state:true},
     roomSheet:{state:true},selectedRooms:{state:true},mood:{state:true},styleFilter:{state:true},
-    favouritesOnly:{state:true},busy:{state:true},
+    favouritesOnly:{state:true},busy:{state:true},config:{attribute:false},
   };
   static styles = [theme, css`
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:14px; padding:16px 0 }
@@ -42,6 +43,7 @@ export class Gallery extends LitElement {
   detail?:CatalogScene;
   error = "";
   readOnly=false;
+  config:CardConfig={};
   targets:Target[]=[];savedScenes:Record<string,SavedScene>={};
   selected=new Set<string>();selectedRooms=new Set<string>();selecting=false;roomSheet=false;
   mood="";styleFilter="";favouritesOnly=false;busy=false;
@@ -89,14 +91,27 @@ export class Gallery extends LitElement {
     else if(!event.shiftKey&&index===controls.length-1){controls[0]?.focus();event.preventDefault();}
   }
   private async addSelected(){
-    if(this.busy||!this.selected.size||!this.selectedRooms.size)return;
+    if(this.readOnly||!this.option("gallery.allow_add",true)||this.busy||!this.selected.size||!this.selectedRooms.size)return;
     this.busy=true;
     try{
-      for(const room of this.targets.filter(room=>this.selectedRooms.has(room.id))){
+      const rooms=this.option("gallery.allow_multi_room_add",true)
+        ?this.targets.filter(room=>this.selectedRooms.has(room.id))
+        :this.target&&this.selectedRooms.has(this.target.id)?[this.target]:[];
+      if(!rooms.length)throw new Error(t(this.hass!.locale.language,"target_unavailable"));
+      for(const room of rooms){
         for(const scene of this.selected)await client(this.hass!).call("scene/save",{target:room.target,scene});
       }
       this.selected=new Set();this.roomSheet=false;this.selecting=false;
     }finally{this.busy=false;}
+  }
+  private option<T>(path:string,fallback:T):T {
+    return (getPath(this.config,path)??fallback) as T;
+  }
+  private async chooseRooms(){
+    if(!this.target||this.readOnly||!this.option("gallery.allow_add",true))return;
+    this.selectedRooms=new Set([this.target.id]);
+    if(this.option("gallery.allow_multi_room_add",true))this.roomSheet=true;
+    else await this.addSelected();
   }
   private tiles(scenes:CatalogScene[],horizontal=false) {
     const language = this.hass!.locale.language;
@@ -108,7 +123,7 @@ export class Gallery extends LitElement {
       buttons[(current + offset + buttons.length) % buttons.length]?.focus(); event.preventDefault();
     }}>${scenes.map(scene=>html`
       <div class=${this.selected.has(scene.id)?"selected":""} style="position:relative"><button class="tile" aria-label=${sceneName(scene,language)} @click=${(event:Event)=>{
-        if(this.selecting){const selected=new Set(this.selected);if(!selected.delete(scene.id))selected.add(scene.id);this.selected=selected;}else {this.returnFocus=event.currentTarget as HTMLElement;this.detail=scene;}
+        if(this.selecting&&!this.readOnly&&this.option("gallery.allow_add",true)){const selected=new Set(this.selected);if(!selected.delete(scene.id))selected.add(scene.id);this.selected=selected;}else {this.returnFocus=event.currentTarget as HTMLElement;this.detail=scene;}
       }}>
         <span class="picture" style=${`background:${sceneBackground(scene)}`}>
           ${scene.image.files.thumb ? nothing : html`<ha-icon icon=${scene.type==="effect"?"mdi:creation":scene.type==="daylight"?"mdi:white-balance-sunny":"mdi:palette"}></ha-icon>`}
@@ -126,11 +141,11 @@ export class Gallery extends LitElement {
       && Object.values(scene.name).some(name=>name.toLowerCase().includes(this.query.toLowerCase())));
     const home=!this.query&&!this.category&&!this.mood&&!this.styleFilter&&!this.favouritesOnly;
     const seasonal=this.scenes.filter(scene=>inSeason(scene)).slice(0,12);
-    return html`<input type="search" aria-label=${label("search")} placeholder=${label("search")} .value=${this.query}
-      @input=${(event:Event)=>{this.query=(event.target as HTMLInputElement).value;this.page=0;}}>
+    return html`${this.option("gallery.show_search",true)?html`<input type="search" aria-label=${label("search")} placeholder=${label("search")} .value=${this.query}
+      @input=${(event:Event)=>{this.query=(event.target as HTMLInputElement).value;this.page=0;}}>`:nothing}
       <nav><button @click=${()=>{this.category="";this.mood="";this.styleFilter="";this.favouritesOnly=false;this.page=0;}}>${label("all")}</button>
         <button aria-label=${label("favourites")} aria-pressed=${this.favouritesOnly} @click=${()=>{this.favouritesOnly=!this.favouritesOnly;this.page=0;}}><ha-icon icon="mdi:heart"></ha-icon></button>
-        ${!this.readOnly?html`<button aria-label=${label("selected")} aria-pressed=${this.selecting} @click=${()=>{this.selecting=!this.selecting;}}><ha-icon icon="mdi:checkbox-multiple-marked-outline"></ha-icon></button>`:nothing}
+        ${!this.readOnly&&this.option("gallery.allow_add",true)?html`<button aria-label=${label("selected")} aria-pressed=${this.selecting} @click=${()=>{this.selecting=!this.selecting;}}><ha-icon icon="mdi:checkbox-multiple-marked-outline"></ha-icon></button>`:nothing}
         ${[...new Set(this.scenes.map(scene=>scene.category))].map(category=>html`<button aria-pressed=${this.category===category}
           @click=${()=>{this.category=category;this.page=0;}}>${tagName(language,category)}</button>`)}</nav>
       ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
@@ -145,9 +160,9 @@ export class Gallery extends LitElement {
       ${this.tiles(filtered.slice(this.page*48,(this.page+1)*48))}
       <nav>${Array.from({length:Math.ceil(filtered.length/48)},(_,page)=>html`<button aria-label=${String(page+1)}
         aria-pressed=${page===this.page} @click=${()=>{this.page=page;}}>${page+1}</button>`)}</nav>
-      ${this.selected.size&&!this.roomSheet?html`<div class="sticky"><button @click=${()=>{this.selectedRooms=new Set(this.target?[this.target.id]:[]);this.roomSheet=true;}}>${label("add")} ${this.selected.size} → ${this.target?.name??label("rooms")}</button></div>`:nothing}
+      ${!this.readOnly&&this.option("gallery.allow_add",true)&&this.selected.size&&!this.roomSheet?html`<div class="sticky"><button ?disabled=${this.busy||!this.target} @click=${()=>void this.run(()=>this.chooseRooms())}>${label("add")} ${this.selected.size} → ${this.target?.name??label("rooms")}</button></div>`:nothing}
       ${this.detail?this.renderDetail(this.detail):nothing}
-      ${this.roomSheet?html`<section class="detail" role="dialog" aria-modal="true" aria-label=${label("rooms")} @keydown=${this.dialogKeys}>
+      ${this.roomSheet&&!this.readOnly&&this.option("gallery.allow_add",true)&&this.option("gallery.allow_multi_room_add",true)?html`<section class="detail" role="dialog" aria-modal="true" aria-label=${label("rooms")} @keydown=${this.dialogKeys}>
         <button aria-label=${label("cancel")} @click=${()=>{this.roomSheet=false;}}><ha-icon icon="mdi:close"></ha-icon></button>
         ${this.targets.map(room=>html`<label><input type="checkbox" .checked=${this.selectedRooms.has(room.id)} @change=${()=>{
           const rooms=new Set(this.selectedRooms);if(!rooms.delete(room.id))rooms.add(room.id);this.selectedRooms=rooms;
@@ -163,8 +178,8 @@ export class Gallery extends LitElement {
         html`<div class="hero" style=${`background:${sceneBackground(scene)}`}></div>`}
       <h2>${sceneName(scene,language)}</h2><div>${scene.palette?.map(colour=>html`<span class="dot" style=${`background:${colour}`}></span>`)}</div>
       ${!this.readOnly?html`<div class="row"><button aria-label=${label("play")} @click=${()=>this.activate(scene)}><ha-icon icon="mdi:power"></ha-icon></button>
-      <button aria-label=${label("preview")} @click=${()=>void this.run(()=>client(this.hass!).call("scene/preview",{scene:scene.id,target:this.target?.target}))}><ha-icon icon="mdi:eye"></ha-icon></button>
-      <button aria-label=${label("add")} @click=${()=>void this.run(async()=>{await this.close();this.selected=new Set([scene.id]);this.selectedRooms=new Set(this.target?[this.target.id]:[]);this.roomSheet=true;})}><ha-icon icon="mdi:plus"></ha-icon></button>
+      ${this.option("gallery.allow_preview",true)?html`<button aria-label=${label("preview")} @click=${()=>void this.run(()=>client(this.hass!).call("scene/preview",{scene:scene.id,target:this.target?.target}))}><ha-icon icon="mdi:eye"></ha-icon></button>`:nothing}
+      ${this.option("gallery.allow_add",true)?html`<button aria-label=${label("add")} ?disabled=${!this.target} @click=${()=>void this.run(async()=>{await this.close();this.selected=new Set([scene.id]);await this.chooseRooms();})}><ha-icon icon="mdi:plus"></ha-icon></button>`:nothing}
       <button aria-label=${label("favourites")} aria-pressed=${this.favourites.includes(scene.id)}
         @click=${()=>void this.run(()=>client(this.hass!).call("favourite/toggle",{scene:scene.id}))}><ha-icon icon="mdi:heart"></ha-icon></button>
       <button aria-label=${label("copy")} @click=${()=>void this.run(()=>navigator.clipboard.writeText(copyAction("scene_library.activate",this.target?.target??{},{scene:scene.id})))}>

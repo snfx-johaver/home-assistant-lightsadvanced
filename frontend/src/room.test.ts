@@ -62,4 +62,76 @@ describe("room card options",()=>{
     expect(element.shadowRoot!.querySelector('input[max="5"]')).toBeNull();
     expect(element.shadowRoot!.querySelector('input[max="100"]')).not.toBeNull();
   });
+
+  it("uses the configured light tap action",async()=>{
+    const element=await room({view:"room",lights:{tap_action:"toggle"}});
+    const button=element.shadowRoot!.querySelector<HTMLButtonElement>(".light")!;
+    button.click();
+    await Promise.resolve();
+    expect(element.hass!.callWS).toHaveBeenCalledWith({
+      type:"scene_library/light/control",target:{entity_id:["light.a"]},action:"toggle",
+    });
+    vi.mocked(element.hass!.callWS).mockClear();
+    element.config={view:"room",lights:{tap_action:"none"}};
+    await element.updateComplete;
+    element.shadowRoot!.querySelector<HTMLButtonElement>(".light")!.click();
+    await Promise.resolve();
+    expect(element.hass!.callWS).not.toHaveBeenCalled();
+    element.config={view:"room",lights:{tap_action:"light-sheet"}};
+    await element.updateComplete;
+    element.shadowRoot!.querySelector<HTMLButtonElement>(".light")!.click();
+    await vi.waitFor(()=>expect(element.lightSheet).toBe("light.a"));
+  });
+
+  it("offers localized effect variants and sends their stable identifiers",async()=>{
+    const element=await room({view:"effects",effects:{show_variants:true}});
+    element.hass!.locale.language="nl";
+    element.effects=[{id:"candle",name:{en:"Candle",nl:"Kaars"},variants:["classic","rose"]}];
+    await element.updateComplete;
+    const root=element.shadowRoot!;
+    expect(root.querySelector("summary")?.textContent).toBe("Varianten");
+    const variant=[...root.querySelectorAll<HTMLButtonElement>("details button")].find(button=>button.textContent==="Klassiek");
+    expect(variant).toBeDefined();
+    variant!.click();
+    await Promise.resolve();
+    expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","effect",
+      expect.objectContaining({effect:"candle",variant:"classic",target:target.target}));
+    element.config={view:"effects",effects:{show_variants:false}};
+    await element.updateComplete;
+    expect(root.querySelector("details")).toBeNull();
+  });
+
+  it("runs the hold action without also running the tap action",async()=>{
+    const element=await room({view:"room",lights:{tap_action:"none",hold_action:"toggle"}});
+    const button=element.shadowRoot!.querySelector<HTMLButtonElement>(".light")!;
+    vi.mocked(element.hass!.callWS).mockClear();
+    vi.useFakeTimers();
+    try {
+      button.dispatchEvent(new MouseEvent("pointerdown",{button:0,bubbles:true}));
+      await vi.advanceTimersByTimeAsync(600);
+      button.dispatchEvent(new MouseEvent("pointerup",{button:0,bubbles:true}));
+      button.click();
+      expect(element.hass!.callWS).toHaveBeenCalledTimes(1);
+      expect(element.hass!.callWS).toHaveBeenCalledWith({
+        type:"scene_library/light/control",target:{entity_id:["light.a"]},action:"toggle",
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("cancels the hold when the pointer moves to scroll",async()=>{
+    const element=await room({view:"room",lights:{tap_action:"none",hold_action:"toggle"}});
+    const button=element.shadowRoot!.querySelector<HTMLButtonElement>(".light")!;
+    vi.mocked(element.hass!.callWS).mockClear();
+    vi.useFakeTimers();
+    try {
+      button.dispatchEvent(new MouseEvent("pointerdown",{button:0,clientX:0,clientY:0,bubbles:true}));
+      button.dispatchEvent(new MouseEvent("pointermove",{clientX:20,clientY:0,bubbles:true}));
+      await vi.advanceTimersByTimeAsync(600);
+      expect(element.hass!.callWS).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

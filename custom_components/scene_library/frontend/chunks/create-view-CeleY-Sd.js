@@ -1,5 +1,4 @@
-import { i as f, t as w, a as $, d as l, c as v, A as c, b as h } from "./room-CcyESlte.js";
-import { c as y } from "./editor-i18n-Dcr6ORp7.js";
+import { i as f, t as w, a as $, e as l, c as v, A as c, b as h, d as y } from "./room-CmPBLcrX.js";
 const x = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cosmos", "thunderstorm", "breathe", "party-pulse", "glisten", "enchant", "sunbeam", "colour-loop", "random"], p = class p extends f {
   constructor() {
     super(...arguments), this.name = "", this.editScene = "", this.lights = {}, this.palette = [], this.focusX = 0.5, this.focusY = 0.5, this.error = "", this.room = "";
@@ -19,11 +18,11 @@ const x = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
     }
   }
   crop() {
-    var m;
+    var d;
     const e = this.renderRoot.querySelector("canvas");
     if (!e || !this.photo) return;
     const t = e.getContext("2d", { willReadFrequently: !0 });
-    if (!t) throw new Error(l((m = this.hass) == null ? void 0 : m.locale.language, "canvas_unavailable"));
+    if (!t) throw new Error(l((d = this.hass) == null ? void 0 : d.locale.language, "canvas_unavailable"));
     const s = Math.max(480 / this.photo.width, 300 / this.photo.height), i = 480 / s, a = 300 / s;
     t.drawImage(this.photo, (this.photo.width - i) * this.focusX, (this.photo.height - a) * this.focusY, i, a, 0, 0, 480, 300), this.cropped = e;
     const o = t.getImageData(0, 0, 480, 300).data, n = /* @__PURE__ */ new Map();
@@ -31,7 +30,7 @@ const x = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
       const b = "#" + [o[r], o[r + 1], o[r + 2]].map((u) => Math.min(255, Math.round(u / 32) * 32)).map((u) => u.toString(16).padStart(2, "0")).join("");
       n.set(b, (n.get(b) ?? 0) + 1);
     }
-    this.palette = [...n].sort((r, d) => d[1] - r[1]).slice(0, 5).map(([r]) => r), this.assignPalette();
+    this.palette = [...n].sort((r, m) => m[1] - r[1]).slice(0, 5).map(([r]) => r), this.assignPalette();
   }
   assignPalette() {
     this.lights = Object.fromEntries(Object.keys(this.lights).map((e, t) => [e, {

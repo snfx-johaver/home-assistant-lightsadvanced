@@ -7,6 +7,7 @@ import { sceneName,sceneBackground,type CatalogScene } from "./catalog-types";
 import type { SavedScene } from "./ws-client";
 import { getPath,type CardConfig } from "./card-schema";
 import { performAction } from "./actions";
+import { choiceName } from "./editor-i18n";
 type OptionValue<T> = T extends string ? string : T extends number ? number : T extends boolean ? boolean : T;
 
 export class RoomView extends LitElement {
@@ -35,6 +36,9 @@ export class RoomView extends LitElement {
   baseColour="#ffaa66";
   images:Record<string,{url:string;expires:number}>={};editScene="";
   lightSheet="";private sheetFocus?:HTMLElement;
+  private holdTimer?:ReturnType<typeof setTimeout>;
+  private heldLight="";
+  private pointerStart?:{x:number;y:number};
   private signingImages=new Set<string>();
   private catalog?:Map<string,CatalogScene>;
   private usedTarget="";
@@ -93,7 +97,7 @@ export class RoomView extends LitElement {
     }
   }
   connectedCallback() { super.connectedCallback(); if (this.hass) this.requestUpdate("hass"); }
-  disconnectedCallback() { super.disconnectedCallback(); this.unsubscribe?.(); this.subscription = undefined; }
+  disconnectedCallback() { super.disconnectedCallback(); this.unsubscribe?.(); this.subscription = undefined; this.cancelHold(); }
   async run(work:()=>Promise<unknown>) {
     try { await work(); this.error = ""; } catch (error) { this.error = String(error); }
   }
@@ -115,6 +119,30 @@ export class RoomView extends LitElement {
     await import("./create-view");
     this.tab="create";
     this.editScene="";
+  }
+  private lightAction(id:string,trigger:HTMLElement,action:string) {
+    if(action==="toggle") {
+      void this.control(()=>client(this.hass!).call("light/control",{target:{entity_id:[id]},action:"toggle"}));
+    } else if(action==="light-sheet") {
+      void this.control(async()=>{await import("./light-sheet");this.sheetFocus=trigger;this.lightSheet=id;});
+    }
+  }
+  private cancelHold() {
+    if(this.holdTimer!==undefined) clearTimeout(this.holdTimer);
+    this.holdTimer=undefined;
+    this.pointerStart=undefined;
+  }
+  private startHold(id:string,event:PointerEvent) {
+    if(this.readOnly||event.button!==0) return;
+    this.cancelHold();
+    this.heldLight="";
+    this.pointerStart={x:event.clientX,y:event.clientY};
+    const trigger=event.currentTarget as HTMLElement;
+    this.holdTimer=setTimeout(()=>{
+      this.heldLight=id;
+      this.lightAction(id,trigger,this.option("lights.hold_action","light-sheet"));
+      this.holdTimer=undefined;
+    },600);
   }
   render() {
     const hass = this.hass, target = this.target;
@@ -174,13 +202,17 @@ export class RoomView extends LitElement {
           @click=${()=>this.action({action:"scene-library",sl_action:this.option("dynamic",false)?"play":"activate",data:{speed:this.option("speed",3),brightness:this.option("brightness",100),brightness_mode:this.option("brightness_mode","scene")}},this.option("scene",""))}>
           <span class="scene-picture" style=${`background:${sceneBackground(this.catalog.get(this.option("scene",""))!)}`}></span>
           ${sceneName(this.catalog.get(this.option("scene",""))!,hass.locale.language)}</button>`:nothing}
-        ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .targets=${this.snapshot?.targets} .savedScenes=${this.snapshot?.savedScenes} .readOnly=${this.readOnly} .favourites=${this.snapshot?.favourites}></scene-library-gallery>`:nothing}
+        ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .targets=${this.snapshot?.targets} .savedScenes=${this.snapshot?.savedScenes} .readOnly=${this.readOnly} .favourites=${this.snapshot?.favourites} .config=${this.config}></scene-library-gallery>`:nothing}
         ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly}></scene-library-daylight-view>`:nothing}
         ${this.tab==="create"&&!this.readOnly?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene} @scene-saved=${()=>{this.tab="scenes";this.editScene="";}}></scene-library-create-view>`:nothing}
         ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}></scene-library-settings-view>`:nothing}
-        ${this.tab==="effects"?html`<div class="row">${this.effects.filter(effect=>!this.option("effects.items",[] as string[]).length||this.option("effects.items",[] as string[]).includes(effect.id)).map(effect=>html`<button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
+        ${this.tab==="effects"?html`<div class="row">${this.effects.filter(effect=>!this.option("effects.items",[] as string[]).length||this.option("effects.items",[] as string[]).includes(effect.id)).map(effect=>html`<div><button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
           target:target.target,effect:effect.id,base_colour:this.baseColour,speed:this.speed,brightness:this.brightness,
-        }))}><ha-icon icon="mdi:creation"></ha-icon>${effect.name[hass.locale.language.startsWith("nl")?"nl":"en"]}</button>`)}</div>
+        }))}><ha-icon icon="mdi:creation"></ha-icon>${effect.name[hass.locale.language.startsWith("nl")?"nl":"en"]}</button>
+        ${this.option("effects.show_variants",true)&&effect.variants.length?html`<details><summary>${label("variants")}</summary>${effect.variants.map(variant=>html`
+          <button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
+            target:target.target,effect:effect.id,variant,base_colour:this.baseColour,speed:this.speed,brightness:this.brightness,
+          }))}>${choiceName(hass.locale.language,variant)}</button>`)}</details>`:nothing}</div>`)}</div>
           ${!this.readOnly&&this.option("effects.show_base_colour",true)?html`<input type="color" aria-label=${label("colour")} .value=${this.baseColour} @input=${(event:Event)=>{this.baseColour=(event.target as HTMLInputElement).value;}}>`:nothing}
           ${!this.readOnly&&this.option("effects.show_speed",true)?html`<label>${label("speed")}<input type="range" min="1" max="5" .value=${String(this.speed)} @input=${(event:Event)=>{this.speed=Number((event.target as HTMLInputElement).value);}}></label>`:nothing}
           ${!this.readOnly&&this.option("effects.show_brightness",true)?html`<label>${label("brightness")}<input type="range" min="1" max="100" .value=${String(this.brightness)} @input=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);}}></label>`:nothing}`:nothing}
@@ -190,7 +222,11 @@ export class RoomView extends LitElement {
           const rgb = light.attributes.rgb_color;
           const colour = rgb ? `rgb(${rgb.join(",")})` : "var(--sl-accent)";
           return html`<button class="light" ?disabled=${this.readOnly} style=${`border:2px solid ${colour}`}
-            @click=${(event:Event)=>{const trigger=event.currentTarget as HTMLElement;void this.run(async()=>{await import("./light-sheet");this.sheetFocus=trigger;this.lightSheet=id;});}}><ha-icon icon="mdi:lightbulb-outline"></ha-icon>
+            @pointerdown=${(event:PointerEvent)=>this.startHold(id,event)}
+            @pointermove=${(event:PointerEvent)=>{if(this.pointerStart&&Math.hypot(event.clientX-this.pointerStart.x,event.clientY-this.pointerStart.y)>10)this.cancelHold();}}
+            @pointerup=${()=>this.cancelHold()} @pointercancel=${()=>{this.cancelHold();this.heldLight="";}}
+            @pointerleave=${()=>this.cancelHold()} @contextmenu=${(event:Event)=>event.preventDefault()}
+            @click=${(event:Event)=>{if(this.heldLight===id){this.heldLight="";return;}this.lightAction(id,event.currentTarget as HTMLElement,this.option("lights.tap_action","toggle"));}}><ha-icon icon="mdi:lightbulb-outline"></ha-icon>
             <span>${light.attributes.friendly_name ?? id}</span><span class="muted">${light.state}</span></button>`;
         })}</div>`:nothing}` : html`<ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>`}
       ${this.lightSheet&&!this.readOnly?html`<scene-library-light-sheet .hass=${hass} .entity=${this.lightSheet} .recent=${this.snapshot?.recentColours??[]} @sheet-close=${()=>{this.lightSheet="";this.sheetFocus?.focus();}}></scene-library-light-sheet>`:nothing}
