@@ -56,11 +56,16 @@ class Activator:
                 brightness=per_light.get("brightness", brightness),
                 transition=runtime.options["default_transition"] if transition is None else transition,
                 rgb_only=light in target.get("color-rgb-only", []),
-                effect=per_light.get("effect"),
+                effect=None,
             )
             affected.append(light)
             futures.append(runtime.limiter.submit(light,token,service,data))
         results = await asyncio.gather(*futures)
+        effect_lights = [light for light in affected if scene.get("lights",{}).get(light,{}).get("effect")]
+        if effect_lights:
+            runtime.runners.start_custom(target,scene,effect_lights,token)
+        colours = scene.get("palette",[])
+        runtime.store.data["recentColours"] = list(dict.fromkeys(colours+runtime.store.data["recentColours"]))[:8]
         runtime.store.data["recentScenes"] = [scene["id"]] + [
             item for item in runtime.store.data["recentScenes"] if item != scene["id"]
         ][:5]

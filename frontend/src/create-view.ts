@@ -1,0 +1,120 @@
+import { LitElement, html, css, nothing } from "lit";
+import type { Hass } from "./types";
+import { client, type Target } from "./ws-client";
+import { t } from "./i18n";
+import { theme } from "./theme";
+
+type LightSettings = {colour?:string;kelvin?:number;brightness:number;effect?:string};
+const effects=["candle","fireplace","sparkle","prism","opal","underwater","cosmos","thunderstorm","breathe","party-pulse","glisten","enchant","sunbeam","colour-loop","random"];
+
+export class CreateView extends LitElement {
+  static properties = { hass:{attribute:false},target:{attribute:false},name:{state:true},lights:{state:true},photo:{state:true},palette:{state:true},focusX:{state:true},focusY:{state:true},error:{state:true} };
+  static styles = [theme,css`
+    label { display:grid;gap:6px;margin:12px 0 } .light { display:grid;grid-template-columns:1fr 60px 1fr;gap:8px;align-items:center;margin:10px 0 }
+    canvas { width:100%;border-radius:16px } .dot { width:36px;height:36px;border-radius:50%;padding:0 }
+    input[type=color] { padding:2px;width:50px;height:38px } .lights { overflow:auto }
+  `];
+  hass?:Hass;
+  target?:Target;
+  name="";
+  lights:Record<string,LightSettings>={};
+  photo?:ImageBitmap;
+  palette:string[]=[];
+  focusX=.5;
+  focusY=.5;
+  error="";
+  private cropped?:HTMLCanvasElement;
+  protected updated(changed:Map<PropertyKey,unknown>) {
+    if (changed.has("target")) this.lights=Object.fromEntries((this.target?.lights??[]).map(light=>[light,{colour:"#ffb880",brightness:70}]));
+    if (this.photo && (changed.has("photo")||changed.has("focusX")||changed.has("focusY"))) this.crop();
+    if (this.hass) this.toggleAttribute("dark",this.hass.themes.darkMode);
+  }
+  disconnectedCallback() { super.disconnectedCallback();this.photo?.close(); }
+  private async run(work:()=>Promise<unknown>) {
+    try { await work();this.error=""; } catch(error) { this.error=String(error); }
+  }
+  private crop() {
+    const canvas=this.renderRoot.querySelector<HTMLCanvasElement>("canvas");
+    if (!canvas || !this.photo) return;
+    const context=canvas.getContext("2d",{willReadFrequently:true});
+    if (!context) throw new Error("Canvas unavailable");
+    const scale=Math.max(480/this.photo.width,300/this.photo.height);
+    const sw=480/scale,sh=300/scale;
+    context.drawImage(this.photo,(this.photo.width-sw)*this.focusX,(this.photo.height-sh)*this.focusY,sw,sh,0,0,480,300);
+    this.cropped=canvas;
+    const pixels=context.getImageData(0,0,480,300).data;
+    const bins=new Map<string,number>();
+    for(let index=0;index<pixels.length;index+=64) {
+      const rgb=[pixels[index],pixels[index+1],pixels[index+2]].map(value=>Math.min(255,Math.round(value/32)*32));
+      const key="#"+rgb.map(value=>value.toString(16).padStart(2,"0")).join("");
+      bins.set(key,(bins.get(key)??0)+1);
+    }
+    this.palette=[...bins].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([colour])=>colour);
+    this.assignPalette();
+  }
+  private assignPalette() {
+    this.lights=Object.fromEntries(Object.keys(this.lights).map((light,index)=>[light,{
+      ...this.lights[light],colour:this.palette[index%this.palette.length],
+    }]));
+  }
+  private async choose(event:Event) {
+    const file=(event.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size>20*1024*1024) throw new Error("JPEG / PNG / WebP, max 20 MB");
+    const bitmap=await createImageBitmap(file);
+    this.photo?.close();this.photo=bitmap;
+  }
+  private blob(canvas:HTMLCanvasElement) {
+    return new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("WebP unavailable")),"image/webp",.8));
+  }
+  private async save() {
+    if (!this.name.trim()) throw new Error(t(this.hass!.locale.language,"name"));
+    const uploads:Record<string,string>={};
+    if (this.cropped) {
+      for (const kind of ["card","thumb"]) {
+        const canvas=document.createElement("canvas");
+        canvas.width=kind==="card"?480:256;canvas.height=kind==="card"?300:256;
+        const context=canvas.getContext("2d");
+        if (!context) throw new Error("Canvas unavailable");
+        if(kind==="thumb") context.drawImage(this.cropped,90,0,300,300,0,0,256,256);
+        else context.drawImage(this.cropped,0,0);
+        const blob=await this.blob(canvas);
+        const response=await this.hass!.fetchWithAuth(`/api/scene_library/upload/${kind}`,{
+          method:"POST",headers:{"Content-Type":"image/webp"},body:blob,
+        });
+        if(!response.ok) throw new Error(await response.text());
+        uploads[kind]=(await response.json()).id;
+      }
+    }
+    await client(this.hass!).call("scene/save",{target:this.target!.target,custom:{
+      name:{en:this.name,nl:this.name},type:this.photo?"photo":"custom",lights:this.lights,uploads,
+    }});
+    this.dispatchEvent(new CustomEvent("scene-saved",{bubbles:true,composed:true}));
+  }
+  render() {
+    if(!this.hass||!this.target) return nothing;
+    const label=(key:Parameters<typeof t>[1])=>t(this.hass!.locale.language,key);
+    return html`
+      ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
+      <label>${label("name")}<input maxlength="80" .value=${this.name} @input=${(event:Event)=>{this.name=(event.target as HTMLInputElement).value;}}></label>
+      <label>${label("photo")}<input type="file" accept="image/jpeg,image/png,image/webp" @change=${(event:Event)=>void this.run(()=>this.choose(event))}></label>
+      ${this.photo?html`<canvas width="480" height="300"></canvas><div class="row">
+        <input aria-label="X" type="range" min="0" max="1" step=".01" .value=${String(this.focusX)} @input=${(event:Event)=>{this.focusX=Number((event.target as HTMLInputElement).value);}}>
+        <input aria-label="Y" type="range" min="0" max="1" step=".01" .value=${String(this.focusY)} @input=${(event:Event)=>{this.focusY=Number((event.target as HTMLInputElement).value);}}>
+      </div><div class="row">${this.palette.map((colour,index)=>html`<input type="color" aria-label=${`${label("colour")} ${index+1}`} .value=${colour} @change=${(event:Event)=>{
+        this.palette=this.palette.map((old,i)=>i===index?(event.target as HTMLInputElement).value:old);this.assignPalette();
+      }}>`)}</div>`:nothing}
+      <div class="lights">${Object.entries(this.lights).map(([light,settings])=>html`<div class="light"><span>${this.hass!.states[light]?.attributes.friendly_name??light}</span>
+        <input type="color" aria-label=${label("colour")} .value=${settings.colour??"#ffb880"} @input=${(event:Event)=>this.setLight(light,{colour:(event.target as HTMLInputElement).value,kelvin:undefined})}>
+        <input type="range" aria-label=${label("brightness")} min="0" max="100" .value=${String(settings.brightness)} @input=${(event:Event)=>this.setLight(light,{brightness:Number((event.target as HTMLInputElement).value)})}>
+        <ha-icon icon="mdi:thermometer"></ha-icon><input type="number" aria-label="Kelvin" min="1000" max="10000" .value=${String(settings.kelvin??3000)} @change=${(event:Event)=>this.setLight(light,{kelvin:Number((event.target as HTMLInputElement).value)})}>
+        <select aria-label=${label("effects")} .value=${settings.effect??""} @change=${(event:Event)=>this.setLight(light,{effect:(event.target as HTMLSelectElement).value||undefined})}>
+          <option value="">—</option>${effects.map(effect=>html`<option value=${effect}>${effect}</option>`)}</select>
+      </div>`)}</div>
+      <button aria-label=${label("save")} @click=${()=>void this.run(()=>this.save())}><ha-icon icon="mdi:content-save"></ha-icon></button>`;
+  }
+  private setLight(light:string,settings:Partial<LightSettings>) {
+    this.lights={...this.lights,[light]:{...this.lights[light],...settings}};
+  }
+}
+customElements.define("scene-library-create-view",CreateView);

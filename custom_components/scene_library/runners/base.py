@@ -98,6 +98,9 @@ class RunnerManager:
         self.tasks[key] = (task,token,lights)
         self.runtime.store.notify()
 
+    def start_custom(self,target,scene,lights,token):
+        self._start(target,scene["id"],lights,token,"custom",3,scene["brightness"],per_light=scene["lights"])
+
     async def _run(self,key,lights,token,mode,controls):
         runtime = self.runtime
         phases = {light:random.uniform(0,60) for light in lights}
@@ -128,7 +131,8 @@ class RunnerManager:
                         if classify(state.attributes) != "colour":
                             intent["kelvin"] = nearest_kelvin(average)
                     else:
-                        effect = controls["effect"]
+                        per_light = controls.get("per_light",{}).get(light,{})
+                        effect = per_light.get("effect",controls.get("effect"))
                         names = NATIVE.get(effect,(effect,))
                         matching = next((name for name in state.attributes.get("effect_list",[])
                                          if name.casefold() in names),None)
@@ -137,13 +141,13 @@ class RunnerManager:
                             sends.append(runtime.limiter.submit(light,token,service,data))
                             native.add(light)
                             continue
-                        base = controls.get("base_colour")
+                        base = per_light.get("colour",controls.get("base_colour"))
                         if controls.get("variant"):
                             variants = {"rose":"#ff71a5","ocean":"#3aafdc","forest":"#48ac78","blue-flame":"#479de1","emerald":"#35c990"}
                             base = variants.get(controls["variant"],base)
                         intent,sample_wait = sample(effect,time.monotonic()-started,phase=phases[light],
                                                    base_colour=hex_rgb(base) if base else None,
-                                                   speed=controls["speed"],brightness=controls["brightness"])
+                                                   speed=controls["speed"],brightness=per_light.get("brightness",controls["brightness"]))
                         wait = min(wait,sample_wait)
                         if effect=="sunbeam":
                             elapsed = time.monotonic()-started

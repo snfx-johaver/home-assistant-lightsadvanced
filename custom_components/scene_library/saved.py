@@ -2,6 +2,40 @@
 
 import hashlib
 import json
+from uuid import uuid4
+
+import voluptuous as vol
+
+from .engine.colour import hex_rgb
+from .runners.effects import NAMES
+
+
+def validate_custom(custom,allowed_lights,uploads):
+    schema = vol.Schema({
+        vol.Required("name"):{"en":vol.All(str,vol.Length(min=1,max=80)),"nl":vol.All(str,vol.Length(min=1,max=80))},
+        vol.Optional("type",default="custom"):vol.In(("custom","photo")),
+        vol.Required("lights"):{str:vol.Schema({
+            vol.Optional("colour"):str,vol.Optional("kelvin"):vol.All(int,vol.Range(min=1000,max=10000)),
+            vol.Optional("brightness",default=70):vol.All(vol.Coerce(float),vol.Range(min=0,max=100)),
+            vol.Optional("effect"):vol.In(NAMES),
+        })},
+        vol.Optional("uploads"):{vol.In(("thumb","card")):str},
+    })
+    result = schema(custom)
+    if not result["lights"] or set(result["lights"])-set(allowed_lights):
+        raise ValueError("Custom scene contains lights outside its target")
+    palette = []
+    for light in result["lights"].values():
+        if colour:=light.get("colour"):
+            hex_rgb(colour)
+            if colour not in palette:
+                palette.append(colour)
+    for kind,identifier in result.get("uploads",{}).items():
+        if uploads.get(identifier,{}).get("kind")!=kind:
+            raise ValueError("Unknown upload")
+    result.update(id=f"custom-{uuid4().hex}",brightness=70,palette=palette[:6] or ["#ffd5a1"],
+                  image={"files":{}},category="custom")
+    return result
 
 
 def target_key(target):

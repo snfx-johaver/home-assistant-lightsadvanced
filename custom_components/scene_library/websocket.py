@@ -113,16 +113,23 @@ def register(hass):
     register_command(hass,"scene/preview_end",{},preview_end)
 
     async def save(runtime, connection, msg):
-        from .saved import save_scene
-        return await save_scene(runtime,msg["target"],msg["scene"],name=msg.get("name"),
-                                dynamic=msg.get("dynamic",False))
+        from .saved import save_scene,validate_custom
+        custom = None
+        scene = msg.get("scene")
+        if "custom" in msg:
+            custom = validate_custom(msg["custom"],runtime.targets.resolve(msg["target"]),runtime.store.data["uploads"])
+            scene = custom["id"]
+        if not scene:
+            raise ValueError("Scene or custom scene is required")
+        return await save_scene(runtime,msg["target"],scene,name=msg.get("name"),
+                                dynamic=msg.get("dynamic",False),custom=custom)
 
     async def delete(runtime, connection, msg):
         from .saved import delete_scene
         await delete_scene(runtime,msg["scene"])
 
     register_command(hass,"scene/save",{
-        vol.Required("target"):dict,vol.Required("scene"):str,
+        vol.Required("target"):dict,vol.Optional("scene"):str,vol.Optional("custom"):dict,
         vol.Optional("name"):vol.All(str,vol.Length(min=1,max=80)),
         vol.Optional("dynamic"):bool,
     },save)
@@ -175,3 +182,17 @@ def register(hass):
         vol.Required("target"):dict,vol.Required("routine"):vol.In(("wake_up","wind_down")),
         vol.Optional("duration",default=30):vol.All(vol.Coerce(float),vol.Range(min=1,max=240)),
     },daylight_routine)
+
+    async def upload_sign(runtime,connection,msg):
+        from datetime import timedelta
+        from homeassistant.components.http.auth import async_sign_path
+        identifier = msg["image"]
+        if identifier not in runtime.store.data["uploads"]:
+            raise ValueError("Unknown image")
+        return {"url":async_sign_path(runtime.hass,f"/api/scene_library/image/{identifier}",timedelta(minutes=30))}
+
+    async def recent(runtime,connection,msg):
+        return {key:runtime.store.data[key] for key in ("recentColours","recentScenes")}
+
+    register_command(hass,"upload/sign",{vol.Required("image"):str},upload_sign)
+    register_command(hass,"recent/get",{},recent)
