@@ -1,6 +1,7 @@
 """Per-target daylight scheduling with sticky manual and coexistence ownership."""
 
 import asyncio
+from copy import deepcopy
 from datetime import datetime, timedelta
 import logging
 from zoneinfo import ZoneInfo
@@ -25,8 +26,8 @@ class DaylightManager:
         self.overrides = {}
 
     def profiles(self):
-        profiles = dict(self.runtime.store.data["daylightProfiles"])
-        profiles.update({key:profiles.get(key,{})|override for key,override in self.overrides.items()})
+        profiles = deepcopy(self.runtime.store.data["daylightProfiles"])
+        profiles.update({key:profiles.get(key,{})|deepcopy(override) for key,override in self.overrides.items()})
         return profiles
 
     def token(self,key):
@@ -36,12 +37,11 @@ class DaylightManager:
 
     def change(self,key,profile, *, persist=False):
         if persist:
-            from copy import deepcopy
-            self.runtime.store.data["daylightProfiles"][key] = profile
+            self.runtime.store.data["daylightProfiles"][key] = deepcopy(profile)
             self.overrides.pop(key,None)
             self.configuration[key] = deepcopy(profile)
         else:
-            self.overrides[key] = profile
+            self.overrides[key] = deepcopy(profile)
 
     def profile_for(self,light):
         for key,profile in self.profiles().items():
@@ -107,7 +107,7 @@ class DaylightManager:
         if not profile or self.managed_elsewhere(light) or profile.get("return_after_scene")=="never":
             return
         if profile["manual_control_on_external_turn_on"]:
-            self.runtime.owner.claim([light],"manual")
+            self.runtime.manual.take_control(light)
             return
         token = self.token(key)
         self.runtime.owner.claim([light],"daylight",token=token,only_from={"none","daylight"})
@@ -120,6 +120,10 @@ class DaylightManager:
         profile = self.profiles().get(key)
         if not profile:
             raise ValueError("Unknown Daylight profile")
+        brightness_enabled = adapt_brightness and profile["adapt_brightness"]
+        color_enabled = adapt_color and profile["adapt_color"]
+        if not brightness_enabled and not color_enabled:
+            return []
         if profile.get("schedule_entity") and not self.runtime.hass.states.is_state(profile["schedule_entity"],"on"):
             return []
         token = self.token(key)
@@ -155,12 +159,13 @@ class DaylightManager:
             service,data = command(state.attributes,
                                    rgb=values["rgb_color"] if sleep_rgb else None,
                                    kelvin=None if sleep_rgb else values["color_temp_kelvin"],
-                                   brightness=brightness,transition=profile["transition"] if transition is None else transition,
+                                   brightness=brightness if brightness_enabled else 100,
+                                   transition=profile["transition"] if transition is None else transition,
                                    rgb_only=profile["prefer_rgb_color"] if prefer_rgb_color is None else prefer_rgb_color,
                                    xy_for_kelvin=profile["use_xy_for_color_temp"])
-            if not adapt_brightness or not profile["adapt_brightness"]:
+            if not brightness_enabled:
                 data.pop("brightness_pct",None)
-            if not adapt_color or not profile["adapt_color"]:
+            if not color_enabled:
                 for field in ("color_temp_kelvin","rgb_color","rgbw_color","rgbww_color","hs_color","xy_color"):
                     data.pop(field,None)
             if profile["separate_turn_on_commands"] and "brightness_pct" in data and len(data)>1:
@@ -193,7 +198,10 @@ class DaylightManager:
             await asyncio.gather(old,return_exceptions=True)
         lights = [light for light in self.runtime.targets.resolve(target) if not self.managed_elsewhere(light)]
         token = self.runtime.owner.claim(lights,"routine",only_from={"daylight","none"})
-        self.routines[key] = asyncio.create_task(run_routine(self.runtime,target,lights,token,routine,duration))
+        profile = self.profiles().get(key,{})
+        lights_off = profile.get("wind_down",{}).get("lights_off",True)
+        self.routines[key] = asyncio.create_task(run_routine(self.runtime,target,lights,token,routine,duration,
+                                                             lights_off=lights_off))
         return {"applied_lights":[light for light in lights if self.runtime.owner.owns(light,token)]}
 
     async def start(self):
@@ -201,17 +209,17 @@ class DaylightManager:
         self.task = asyncio.create_task(self._loop())
 
     async def _loop(self):
-        try:
-            while True:
-                for key,profile in list(self.profiles().items()):
-                    if profile.get("enabled") and not profile["only_once"] and datetime.now().timestamp()-self.last_apply.get(key,0)>=profile["interval"]:
+        while True:
+            for key,profile in list(self.profiles().items()):
+                if profile.get("enabled") and not profile["only_once"] and datetime.now().timestamp()-self.last_apply.get(key,0)>=profile["interval"]:
+                    try:
                         await self.apply(key)
-                await asyncio.sleep(1)
-        except asyncio.CancelledError:
-            raise
-        except Exception:
-            _LOGGER.exception("Daylight scheduler stopped after an error")
-            self.runtime.hass.bus.async_fire("scene_library_daylight_error",{})
+                        self.last_apply[key] = datetime.now().timestamp()
+                    except Exception:
+                        self.last_apply[key] = datetime.now().timestamp()
+                        _LOGGER.exception("Daylight update failed for profile %s",key)
+                        self.runtime.hass.bus.async_fire("scene_library_daylight_error",{"profile":key})
+            await asyncio.sleep(1)
 
     async def close(self):
         tasks = [task for task in [self.task,*self.routines.values()] if task]

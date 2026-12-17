@@ -168,8 +168,11 @@ def register(hass):
                 for light in runtime.targets.resolve(runtime.daylight.profiles()[key]["target"])
             ))
         if call.data.get("manual_control",True):
-            runtime.owner.claim(lights,"manual")
+            for light in lights:
+                runtime.manual.take_control(light)
         else:
+            for light in lights:
+                runtime.manual.clear_reset(light)
             await runtime.daylight.resume({"entity_id":lights})
         await runtime.store.async_save()
 

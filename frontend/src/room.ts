@@ -19,6 +19,7 @@ export class RoomView extends LitElement {
     .scene { border:none;background:none;display:grid;justify-items:center;gap:6px;position:relative }
     .scene-picture { width:56px;height:56px;border-radius:50%;display:grid;place-items:center;outline:2px solid transparent;outline-offset:3px }
     .scene[aria-pressed=true] .scene-picture { outline-color:var(--sl-accent) }
+    main { display:flex; flex-direction:column } nav.tabs.bottom { order:10 }
     @container(max-width:299px) { .scenes,.lights,nav.tabs { display:none } }
     @container(min-width:900px) { main.side-by-side { display:grid;grid-template-columns:1fr 1fr;gap:16px } }
   `];
@@ -121,6 +122,13 @@ export class RoomView extends LitElement {
     const label = (key:Parameters<typeof t>[1]) => t(hass.locale.language,key);
     const view=this.option("view","full"),chipsOnly=view==="chips";
     const showScenes=["scenes","full","room","scene"].includes(view)&&["scenes","scene","room"].includes(this.tab);
+    const tabs=[
+      {id:"scenes",icon:"mdi:image-filter-hdr"},{id:"daylight",icon:"mdi:white-balance-sunny"},
+      {id:"effects",icon:"mdi:creation"},{id:"gallery",icon:"mdi:image-multiple"},
+      {id:"create",icon:"mdi:plus-circle"},{id:"lights",icon:"mdi:lightbulb-group"},
+    ] as const;
+    const tabItems=this.option("tabs.items",["scenes","daylight","effects","gallery","create","lights"]);
+    const included=this.option("lights.include",[] as string[]),excluded=this.option("lights.exclude",[] as string[]);
     return html`<main class=${this.option("side_by_side",false)?"side-by-side":""}>
       ${this.option("show_target_switcher","auto")!=="never"&&!Object.keys(this.option("target",{})).length?html`
       <nav aria-label=${label("target")}>${this.snapshot?.targets.map(room => html`
@@ -135,15 +143,16 @@ export class RoomView extends LitElement {
         </div>${!this.readOnly&&this.option("header.show_brightness",true)?html`<input type="range" min="1" max="100" aria-label=${label("brightness")} .value=${String(this.brightness)}
           @change=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);void this.control(()=>client(hass).call("light/control",{target:target.target,brightness:this.brightness}));}}>`:nothing}
         </header>`:nothing}
-        <div class="row">${Object.entries(this.snapshot?.runningState??{}).map(([id,running])=>html`
-          <button ?disabled=${this.readOnly} aria-label=${`${label("stop")} ${running.scene}`} @click=${()=>void this.control(()=>hass.callService("scene_library","stop",{target:running.target}))}>
-            <ha-icon icon="mdi:stop-circle"></ha-icon>${running.scene}</button>`)}</div>
-        ${!chipsOnly&&this.option("tabs.show",true)&&["full","room"].includes(view)?html`<nav class="tabs"><button aria-label=${label("scenes")} @click=${()=>{this.tab="scenes";}}><ha-icon icon="mdi:image-filter-hdr"></ha-icon></button>
-          <button aria-label=${label("effects")} @click=${()=>{this.tab="effects";}}><ha-icon icon="mdi:creation"></ha-icon></button>
-          <button aria-label=${label("lights")} @click=${()=>{this.tab="lights";}}><ha-icon icon="mdi:lightbulb-group"></ha-icon></button>
-          <button aria-label=${label("gallery")} @click=${()=>void this.run(()=>this.openGallery())}><ha-icon icon="mdi:image-multiple"></ha-icon></button>
-          ${!this.readOnly?html`<button aria-label=${label("settings")} @click=${()=>{this.tab="settings";}}><ha-icon icon="mdi:cog"></ha-icon></button>`:nothing}
-          <button aria-label=${label("daylight")} @click=${()=>void this.run(()=>this.openDaylight())}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button></nav>`:nothing}
+        <div class="row">${Object.values(this.snapshot?.runningState??{})
+          .filter(running=>this.option("now_playing.scope","target")==="home"||JSON.stringify(running.target)===JSON.stringify(target.target))
+          .map(running=>this.option("now_playing.show_stop",true)&&!this.readOnly?html`
+          <button aria-label=${`${label("stop")} ${running.scene}`} @click=${()=>void this.control(()=>hass.callService("scene_library","stop",{target:running.target}))}>
+            <ha-icon icon="mdi:stop-circle"></ha-icon>${running.scene}</button>`:html`<span>${running.scene}</span>`)}</div>
+        ${!chipsOnly&&this.option("tabs.show",true)&&["full","room"].includes(view)?html`<nav class=${`tabs ${this.option("tabs.position","top")}`}>
+          ${tabItems.map(id=>tabs.find(tab=>tab.id===id)).filter(tab=>tab&&(!this.readOnly||tab.id!=="create"))
+            .map(tab=>html`<button aria-label=${label(tab!.id)} aria-pressed=${this.tab===tab!.id}
+              @click=${()=>{this.tab=tab!.id;}}><ha-icon icon=${tab!.icon}></ha-icon></button>`)}
+          ${!this.readOnly?html`<button aria-label=${label("settings")} @click=${()=>{this.tab="settings";}}><ha-icon icon="mdi:cog"></ha-icon></button>`:nothing}</nav>`:nothing}
         ${!this.readOnly&&!chipsOnly&&this.option("create.allow_custom",true)&&["full","room"].includes(view)?html`<button aria-label=${label("create")} @click=${()=>void this.run(()=>this.openCreate())}><ha-icon icon="mdi:plus-circle"></ha-icon></button>`:nothing}
         ${showScenes?html`<div class="scenes" style=${`grid-template-columns:repeat(${this.option("scenes.columns",4)||4},minmax(0,1fr))`}>${!this.readOnly&&this.option("scenes.show_daylight_tile",true)?html`<button class="scene" aria-label=${label("daylight")}
           @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><span class="scene-picture" style="background:linear-gradient(140deg,#d9e8ff,#ffcc85)"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></span>${label("daylight")}</button>`:nothing}
@@ -169,13 +178,14 @@ export class RoomView extends LitElement {
         ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly}></scene-library-daylight-view>`:nothing}
         ${this.tab==="create"&&!this.readOnly?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene} @scene-saved=${()=>{this.tab="scenes";this.editScene="";}}></scene-library-create-view>`:nothing}
         ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}></scene-library-settings-view>`:nothing}
-        ${this.tab==="effects"?html`<div class="row">${this.effects.map(effect=>html`<button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
+        ${this.tab==="effects"?html`<div class="row">${this.effects.filter(effect=>!this.option("effects.items",[] as string[]).length||this.option("effects.items",[] as string[]).includes(effect.id)).map(effect=>html`<button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
           target:target.target,effect:effect.id,base_colour:this.baseColour,speed:this.speed,brightness:this.brightness,
         }))}><ha-icon icon="mdi:creation"></ha-icon>${effect.name[hass.locale.language.startsWith("nl")?"nl":"en"]}</button>`)}</div>
-          ${!this.readOnly?html`<input type="color" aria-label=${label("colour")} .value=${this.baseColour} @input=${(event:Event)=>{this.baseColour=(event.target as HTMLInputElement).value;}}>
-            <label>${label("speed")}<input type="range" min="1" max="5" .value=${String(this.speed)} @input=${(event:Event)=>{this.speed=Number((event.target as HTMLInputElement).value);}}></label>`:nothing}`:nothing}
+          ${!this.readOnly&&this.option("effects.show_base_colour",true)?html`<input type="color" aria-label=${label("colour")} .value=${this.baseColour} @input=${(event:Event)=>{this.baseColour=(event.target as HTMLInputElement).value;}}>`:nothing}
+          ${!this.readOnly&&this.option("effects.show_speed",true)?html`<label>${label("speed")}<input type="range" min="1" max="5" .value=${String(this.speed)} @input=${(event:Event)=>{this.speed=Number((event.target as HTMLInputElement).value);}}></label>`:nothing}
+          ${!this.readOnly&&this.option("effects.show_brightness",true)?html`<label>${label("brightness")}<input type="range" min="1" max="100" .value=${String(this.brightness)} @input=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);}}></label>`:nothing}`:nothing}
         ${(this.tab==="lights"||view==="room")&&this.option("lights.show",true)&&this.option("show_lights",true)?html`
-        <h3>${label("lights")}</h3><div class="lights">${target.lights.map(id => {
+        <h3>${label("lights")}</h3><div class="lights">${target.lights.filter(id=>(!included.length||included.includes(id))&&!excluded.includes(id)).map(id => {
           const light = hass.states[id]; if (!light) return nothing;
           const rgb = light.attributes.rgb_color;
           const colour = rgb ? `rgb(${rgb.join(",")})` : "var(--sl-accent)";

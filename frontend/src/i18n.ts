@@ -30,3 +30,47 @@ const tagNames:Record<string,[string,string]>={
   pastel:["Pastel","Pastel"],vivid:["Vivid","Levendig"],white:["White","Wit"],
 };
 export function tagName(language:string,tag:string){return tagNames[tag]?.[language.startsWith("nl")?1:0]??tag;}
+
+const daylightNames:Record<string,[string,string]>={
+  min_brightness:["Minimum brightness","Minimumhelderheid"],max_brightness:["Maximum brightness","Maximumhelderheid"],
+  min_color_temp:["Minimum temperature","Minimumkleurtemperatuur"],max_color_temp:["Maximum temperature","Maximumkleurtemperatuur"],
+  prefer_rgb_color:["Prefer RGB","RGB gebruiken"],use_xy_for_color_temp:["Use xy for temperature","Xy voor kleurtemperatuur"],
+  brightness_mode:["Brightness curve","Helderheidscurve"],brightness_mode_time_dark:["Brightness dark time","Helderheid donkere tijd"],
+  brightness_mode_time_light:["Brightness light time","Helderheid lichte tijd"],color_temp_mode:["Temperature curve","Kleurtemperatuurcurve"],
+  color_temp_mode_time_dark:["Temperature dark time","Kleurtemperatuur donkere tijd"],color_temp_mode_time_light:["Temperature light time","Kleurtemperatuur lichte tijd"],
+  curve_source:["Curve source","Curvebron"],auto_adjust_sunset:["Adjust to sunset","Aanpassen aan zonsondergang"],
+  sunrise_time:["Sunrise time","Tijd zonsopkomst"],min_sunrise_time:["Earliest sunrise","Vroegste zonsopkomst"],
+  max_sunrise_time:["Latest sunrise","Laatste zonsopkomst"],sunrise_offset:["Sunrise offset","Verschuiving zonsopkomst"],
+  sunset_time:["Sunset time","Tijd zonsondergang"],min_sunset_time:["Earliest sunset","Vroegste zonsondergang"],
+  max_sunset_time:["Latest sunset","Laatste zonsondergang"],sunset_offset:["Sunset offset","Verschuiving zonsondergang"],
+  sleep_brightness:["Sleep brightness","Slaaphelderheid"],sleep_rgb_or_color_temp:["Sleep colour type","Slaapkleurtype"],
+  sleep_color_temp:["Sleep temperature","Slaapkleurtemperatuur"],sleep_transition:["Sleep transition","Slaapovergang"],
+  transition_until_sleep:["Transition to sleep","Overgang naar slaap"],intensity_floor:["Intensity floor","Intensiteitsminimum"],
+  interval:["Interval","Interval"],transition:["Transition","Overgang"],initial_transition:["Initial transition","Eerste overgang"],
+  adapt_delay:["Adapt delay","Aanpassingsvertraging"],only_once:["Only once","Eenmalig"],
+  take_over_control:["Detect manual control","Handmatige bediening detecteren"],take_over_control_mode:["Manual control mode","Handmatige bedieningsmodus"],
+  detect_non_ha_changes:["Detect device changes","Apparaatwijzigingen detecteren"],detect_color_mode_changes:["Detect colour mode changes","Kleurmoduswijzigingen detecteren"],
+  autoreset_control_seconds:["Manual reset delay","Hersteltijd handmatige bediening"],adapt_only_on_bare_turn_on:["Adapt bare turn-on only","Alleen zonder extra instellingen"],
+  manual_control_on_external_turn_on:["Manual on external turn-on","Handmatig bij extern inschakelen"],
+  reset_manual_control_on_sleep_mode_change:["Reset on sleep change","Herstellen bij slaapwijziging"],
+  intercept:["Intercept turn-on","Inschakelen onderscheppen"],multi_light_intercept:["Intercept multiple lights","Meerdere lampen onderscheppen"],
+  separate_turn_on_commands:["Separate commands","Afzonderlijke opdrachten"],send_split_delay:["Split command delay","Pauze tussen opdrachten"],
+  skip_redundant_commands:["Skip redundant commands","Dubbele opdrachten overslaan"],include_config_in_attributes:["Show configuration","Configuratie tonen"],
+  expand_light_groups:["Expand light groups","Lampgroepen uitvouwen"],lux_sensor:["Lux sensor","Luxsensor"],
+  low_lux:["Low lux","Lage luxwaarde"],high_lux:["High lux","Hoge luxwaarde"],daylight_max_brightness:["Daylight brightness cap","Daglichthelderheidslimiet"],
+  weather_entity:["Weather entity","Weerentiteit"],cloudy_boost:["Cloudy boost","Extra bij bewolking"],brightness_offset:["Brightness offset","Helderheidscorrectie"],
+  kelvin_offset:["Temperature offset","Kleurtemperatuurcorrectie"],schedule_entity:["Schedule entity","Schema-entiteit"],turn_off_at_minimum:["Off at minimum","Uit op minimum"],
+  wake_up:["Wake up","Wakker worden"],wind_down:["Wind down","Tot rust komen"],
+};
+const daylightValues:Record<string,[string,string]>={
+  default:["Default","Standaard"],linear:["Linear","Lineair"],tanh:["Smooth","Geleidelijk"],
+  sun:["Sun","Zon"],timeslots:["Time slots","Tijdvakken"],color_temp:["Temperature","Kleurtemperatuur"],
+  rgb_color:["RGB colour","RGB-kleur"],sleep:["Sleep","Slaap"],minimum:["Minimum","Minimum"],
+  pause_all:["Pause all","Alles pauzeren"],pause_changed:["Pause changed","Wijzigingen pauzeren"],
+};
+export function daylightName(language:string,key:string) {
+  return daylightNames[key]?.[language.startsWith("nl")?1:0]??key.replaceAll("_"," ");
+}
+export function daylightValue(language:string,value:string) {
+  return daylightValues[value]?.[language.startsWith("nl")?1:0]??value;
+}

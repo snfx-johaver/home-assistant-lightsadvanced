@@ -1,6 +1,7 @@
 {
   "everyday-relax": {
-    "status": "missing"
+    "status": "blocked",
+    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
   },
   "sunsets-savanna-sunset": {
     "status": "missing"

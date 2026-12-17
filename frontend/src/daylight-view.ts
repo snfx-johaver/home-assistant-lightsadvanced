@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing } from "lit";
 import type { Hass } from "./types";
 import { client, type Target } from "./ws-client";
 import { theme } from "./theme";
-import { t } from "./i18n";
+import { t,daylightName,daylightValue } from "./i18n";
 import "./sun-dial";
 import type { CurveSample } from "./sun-dial";
 
@@ -55,7 +55,7 @@ export class DaylightView extends LitElement {
       ${!this.readOnly?html`<div class="row"><button aria-label=${label("daylight")} @click=${()=>void this.run(()=>this.hass!.callService("scene_library","activate",{target:this.target!.target,scene:"daylight-natural-light"}))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>
       <button aria-label=${label("sleep")} @click=${()=>void this.run(()=>this.hass!.callService("scene_library","activate",{target:this.target!.target,scene:"daylight-sleep"}))}><ha-icon icon="mdi:weather-night"></ha-icon></button>
       <button aria-label=${label("resume")} @click=${()=>void this.run(()=>client(this.hass!).call("daylight/resume",{target:this.target!.target}))}><ha-icon icon="mdi:hand-back-right-off"></ha-icon></button>
-      ${["wake_up","wind_down"].map(routine=>html`<button aria-label=${routine} @click=${()=>void this.run(()=>client(this.hass!).call("daylight/routine",{target:this.target!.target,routine,duration:30}))}><ha-icon icon=${routine==="wake_up"?"mdi:weather-sunset-up":"mdi:weather-sunset-down"}></ha-icon></button>`)}</div>`:nothing}
+      ${["wake_up","wind_down"].map(routine=>html`<button aria-label=${daylightName(this.hass!.locale.language,routine)} @click=${()=>void this.run(()=>client(this.hass!).call("daylight/routine",{target:this.target!.target,routine,duration:30}))}><ha-icon icon=${routine==="wake_up"?"mdi:weather-sunset-up":"mdi:weather-sunset-down"}></ha-icon></button>`)}</div>`:nothing}
       ${this.hass.user?.is_admin&&!this.readOnly?html`
         <label>${label("brightness")}<input type="range" min="0" max="100" .value=${String(this.profile.intensity??100)}
           @change=${(event:Event)=>this.change("intensity",Number((event.target as HTMLInputElement).value))}></label>
@@ -72,9 +72,10 @@ export class DaylightView extends LitElement {
       curve_source:["sun","timeslots"],sleep_rgb_or_color_temp:["color_temp","rgb_color"],
       intensity_floor:["sleep","minimum"],take_over_control_mode:["pause_all","pause_changed"],
     };
-    const name=key.replaceAll("_"," ");
+    const language=this.hass?.locale.language??"en";
+    const name=daylightName(language,key);
     return html`<label>${name}${enums[key]?html`<select .value=${String(value)} @change=${(event:Event)=>this.change(key,(event.target as HTMLSelectElement).value)}>
-      ${enums[key].map(option=>html`<option value=${option}>${option}</option>`)}</select>`:
+      ${enums[key].map(option=>html`<option value=${option}>${daylightValue(language,option)}</option>`)}</select>`:
       typeof value==="boolean"?html`<input type="checkbox" .checked=${value} @change=${(event:Event)=>this.change(key,(event.target as HTMLInputElement).checked)}>`:
       html`<input type=${typeof value==="number"?"number":key.endsWith("_time")?"time":"text"} .value=${value==null?"":String(value)}
         @change=${(event:Event)=>{const input=event.target as HTMLInputElement;this.change(key,typeof value==="number"?Number(input.value):input.value||null);}}>`}

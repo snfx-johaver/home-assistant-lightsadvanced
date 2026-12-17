@@ -1,4 +1,4 @@
-import { i as m, t as b, a as $, b as n, c as o, A as h, f as l } from "./room-Cnue44nJ.js";
+import { i as m, t as b, a as $, b as n, c as o, A as h, f as l } from "./room-C2-eLqn_.js";
 const c = class c extends m {
   constructor() {
     super(...arguments), this.lights = [], this.positions = {}, this.names = {}, this.dragging = "";
@@ -102,7 +102,7 @@ const p = class p extends m {
       </div>
       ${(s = this.hass.user) != null && s.is_admin ? n`
         <button aria-label="Adaptive Lighting" @click=${() => void this.run(async () => {
-      await import("./migration-view-Ep1Li9Ts.js"), this.migration = !this.migration;
+      await import("./migration-view-BWUbZvHY.js"), this.migration = !this.migration;
     })}><ha-icon icon="mdi:sun-compass"></ha-icon></button>
         ${this.migration ? n`<scene-library-migration-view .hass=${this.hass}></scene-library-migration-view>` : h}
         <label>${e ? "Pakket importeren" : "Import pack"}<input type="file" accept=".zip,application/zip" @change=${(i) => void this.run(() => this.importPack(i))}></label>

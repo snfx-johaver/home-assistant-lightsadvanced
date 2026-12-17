@@ -89,6 +89,12 @@ At this revision: **0 photo scenes, 218 fallback scenes, 0 MB thumbnails; no
 third-party image licence mix**. See [CREDITS.md](CREDITS.md) and
 `tools/review/state.json`.
 
+The latest retry exhausted the Commons search retry budget. A separate metadata
+check also showed that Commons now returns `thumb.wikimedia.org` URLs for some
+requested 640-pixel images, with 960-pixel renditions in the URL. The current
+tool deliberately rejects these rather than silently relaxing its host and
+resolution checks; no such images were downloaded.
+
 ```text
 pip install -r tools/requirements.txt pytest
 python -m pytest tools
@@ -130,6 +136,9 @@ saved badges and multi-room adds. Its main catalogue is paginated, **not yet
 virtualized**. Room settings include a keyboard/drag spatial plan; light sheets
 include a keyboard colour wheel, recent colours and effect variants. Photo
 thumbnails use signed URLs, and saved scenes support changing their image.
+The room card honours configured tab order/position, playback scope, light
+inclusion/exclusion and the effect list and basic effect-control visibility.
+Daylight settings now show English or Dutch labels.
 
 Remaining implementation work includes comprehensive card-option rendering,
 complete runtime/editor translations and polished picker/gesture behaviour.
@@ -141,6 +150,10 @@ default curves, anchored slots, intensity, sleep, routines, lux caps and an
 isolated reversible turn-on handler boundary. Full parity, partial/manual
 attribute control, all compatibility options and polar/DST edge cases require
 additional validation. See [NOTICE](NOTICE) for Adaptive Lighting attribution.
+Automatic manual-control reset and the pause-all takeover setting are supported;
+per-attribute takeover (`pause_changed`) is not yet implemented. A failed
+profile update is logged and emits a `scene_library_daylight_error` event
+without stopping updates for other profiles.
 
 The admin Settings migration screen detects Adaptive Lighting entries, previews
 the imported curve, journals original settings, can explicitly disable (never

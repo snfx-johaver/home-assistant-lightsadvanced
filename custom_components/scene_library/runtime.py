@@ -97,6 +97,7 @@ class Runtime:
         self.store.data["runningState"] = saved
         await self.timers.close()
         self.intercept.uninstall()
+        await self.manual.close()
         await self.daylight.close()
         await self.limiter.close()
         await self.store.async_save()

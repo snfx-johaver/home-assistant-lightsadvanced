@@ -1,4 +1,4 @@
-import { i as $, t as x, a as v, c as k, A as o, b as r, f as M } from "./room-Cnue44nJ.js";
+import { i as $, t as x, a as v, c as k, A as o, b as r, f as M } from "./room-C2-eLqn_.js";
 function y(f, i) {
   const e = i, s = e * (1 - Math.abs(f / 60 % 2 - 1)), a = 1 - e, h = Math.floor(f / 60) % 6;
   return "#" + [[e, s, 0], [s, e, 0], [0, e, s], [0, s, e], [s, 0, e], [e, 0, s]][h].map((l) => Math.round((l + a) * 255).toString(16).padStart(2, "0")).join("");

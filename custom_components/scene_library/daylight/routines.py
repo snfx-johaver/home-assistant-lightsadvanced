@@ -5,7 +5,7 @@ import time
 from ..engine.capabilities import command
 
 
-async def run_routine(runtime,target,lights,token,routine,duration):
+async def run_routine(runtime,target,lights,token,routine,duration, *, lights_off=True):
     start = time.monotonic()
     try:
         while True:
@@ -21,7 +21,7 @@ async def run_routine(runtime,target,lights,token,routine,duration):
                                            brightness=max(1,100*factor),transition=5)
                     await runtime.limiter.submit(light,token,service,data)
             if progress>=1:
-                if routine=="wind_down":
+                if routine=="wind_down" and lights_off:
                     for light in active:
                         await runtime.limiter.submit(light,token,"turn_off",{})
                 break

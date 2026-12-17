@@ -69,3 +69,94 @@ def test_colour_temperature_rgb_preference_overrides_native_ct():
     assert "rgb_color" in data and "color_temp_kelvin" not in data
     _,data=command(attributes,kelvin=3500,xy_for_kelvin=True)
     assert "xy_color" in data and "color_temp_kelvin" not in data
+
+
+async def test_colour_only_adaptation_does_not_turn_off_at_zero_brightness():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from custom_components.scene_library.daylight.manager import DaylightManager
+    from custom_components.scene_library.engine.owner import Ownership
+
+    profile=defaults()|{"target":{"entity_id":["light.a"]},"adapt_brightness":False}
+    light=SimpleNamespace(state="on",attributes={"supported_color_modes":["rgb"]})
+    runtime=SimpleNamespace(
+        store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},notify=lambda:None),
+        owner=Ownership(),targets=SimpleNamespace(resolve=lambda _:["light.a"]),
+        hass=SimpleNamespace(states=SimpleNamespace(get=lambda entity:light)),
+        limiter=SimpleNamespace(submit=AsyncMock(return_value=True)),
+    )
+    manager=DaylightManager(runtime)
+    manager.managed_elsewhere=lambda _:False
+    manager.attributes=lambda _:{"brightness_pct":0,"color_temp_kelvin":3500,"rgb_color":[255,180,120]}
+    assert await manager.apply("room")==["light.a"]
+    _,_,service,data=runtime.limiter.submit.await_args.args
+    assert service=="turn_on"
+    assert "brightness_pct" not in data
+    assert "rgb_color" in data
+    runtime.limiter.submit.reset_mock()
+    assert await manager.apply("room",adapt_color=False)==[]
+    runtime.limiter.submit.assert_not_awaited()
+
+
+def test_profile_reads_and_changes_do_not_mutate_stored_data():
+    from types import SimpleNamespace
+    from custom_components.scene_library.daylight.manager import DaylightManager
+
+    profile=defaults()|{"target":{"entity_id":["light.a"]}}
+    runtime=SimpleNamespace(store=SimpleNamespace(data={"daylightProfiles":{"room":profile}}))
+    manager=DaylightManager(runtime)
+    edited=manager.profiles()["room"]
+    edited["timeslots"][0]["brightness"]=10
+    assert profile["timeslots"][0]["brightness"]==100
+    manager.change("room",edited,persist=True)
+    edited["timeslots"][0]["brightness"]=20
+    assert manager.profiles()["room"]["timeslots"][0]["brightness"]==10
+    manager.change("room",edited)
+    edited["timeslots"][0]["brightness"]=30
+    transient=manager.profiles()["room"]
+    transient["timeslots"][0]["brightness"]=40
+    assert manager.profiles()["room"]["timeslots"][0]["brightness"]==20
+
+
+async def test_scheduler_continues_after_one_profile_fails(caplog):
+    import asyncio
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    from custom_components.scene_library.daylight.manager import DaylightManager
+
+    profile=defaults()|{"enabled":True}
+    runtime=SimpleNamespace(store=SimpleNamespace(data={"daylightProfiles":{"bad":profile,"good":profile}}),
+                            hass=SimpleNamespace(bus=SimpleNamespace(async_fire=Mock())))
+    manager=DaylightManager(runtime)
+    completed=asyncio.Event()
+    async def apply(key):
+        if key=="bad":
+            raise RuntimeError("lamp error")
+        completed.set()
+    manager.apply=apply
+    task=asyncio.create_task(manager._loop())
+    try:
+        await asyncio.wait_for(completed.wait(),timeout=1)
+    finally:
+        task.cancel()
+        await asyncio.gather(task,return_exceptions=True)
+    assert manager.last_apply["bad"]>0
+    runtime.hass.bus.async_fire.assert_called_once_with("scene_library_daylight_error",{"profile":"bad"})
+    assert "Daylight update failed for profile bad" in caplog.text
+
+
+async def test_wind_down_can_leave_lights_on(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from custom_components.scene_library.daylight import routines
+    from custom_components.scene_library.engine.owner import Ownership
+
+    now=iter((0,60))
+    monkeypatch.setattr(routines,"time",SimpleNamespace(monotonic=lambda:next(now)))
+    owner=Ownership()
+    token=owner.claim(["light.a"],"routine")
+    runtime=SimpleNamespace(owner=owner,limiter=SimpleNamespace(submit=AsyncMock(return_value=True)),
+                            hass=SimpleNamespace(states=SimpleNamespace(
+                                get=lambda _:SimpleNamespace(attributes={"supported_color_modes":["rgb"]}))))
+    await routines.run_routine(runtime,{},["light.a"],token,"wind_down",1,lights_off=False)
+    assert [call.args[2] for call in runtime.limiter.submit.await_args_list]==["turn_on"]
