@@ -7,7 +7,7 @@ import "./sun-dial";
 import type { CurveSample } from "./sun-dial";
 
 export class DaylightView extends LitElement {
-  static properties = { hass:{attribute:false},target:{attribute:false},profile:{state:true},samples:{state:true},error:{state:true} };
+  static properties = { hass:{attribute:false},target:{attribute:false},profile:{state:true},samples:{state:true},error:{state:true},readOnly:{type:Boolean} };
   static styles = [theme,css`
     label { display:grid; gap:6px; margin:12px 0 } .options { display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px }
     summary { cursor:pointer; padding:16px } details { border:1px solid var(--sl-divider);border-radius:var(--sl-radius);margin:12px 0;padding:0 12px }
@@ -17,6 +17,7 @@ export class DaylightView extends LitElement {
   profile:Record<string,unknown> = {};
   samples:CurveSample[] = [];
   error = "";
+  readOnly=false;
   protected updated(changed:Map<PropertyKey,unknown>) {
     if (this.hass && this.target && changed.has("target")) void this.run(()=>this.load());
     if (this.hass) this.toggleAttribute("dark",this.hass.themes.darkMode);
@@ -50,11 +51,11 @@ export class DaylightView extends LitElement {
     };
     return html`<scene-library-sun-dial .samples=${this.samples}></scene-library-sun-dial>
       ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
-      <div class="row"><button aria-label=${label("daylight")} @click=${()=>void this.run(()=>this.hass!.callService("scene_library","activate",{target:this.target!.target,scene:"daylight-natural-light"}))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>
+      ${!this.readOnly?html`<div class="row"><button aria-label=${label("daylight")} @click=${()=>void this.run(()=>this.hass!.callService("scene_library","activate",{target:this.target!.target,scene:"daylight-natural-light"}))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>
       <button aria-label=${label("sleep")} @click=${()=>void this.run(()=>this.hass!.callService("scene_library","activate",{target:this.target!.target,scene:"daylight-sleep"}))}><ha-icon icon="mdi:weather-night"></ha-icon></button>
       <button aria-label=${label("resume")} @click=${()=>void this.run(()=>client(this.hass!).call("daylight/resume",{target:this.target!.target}))}><ha-icon icon="mdi:hand-back-right-off"></ha-icon></button>
-      ${["wake_up","wind_down"].map(routine=>html`<button aria-label=${routine} @click=${()=>void this.run(()=>client(this.hass!).call("daylight/routine",{target:this.target!.target,routine,duration:30}))}><ha-icon icon=${routine==="wake_up"?"mdi:weather-sunset-up":"mdi:weather-sunset-down"}></ha-icon></button>`)}</div>
-      ${this.hass.user?.is_admin?html`
+      ${["wake_up","wind_down"].map(routine=>html`<button aria-label=${routine} @click=${()=>void this.run(()=>client(this.hass!).call("daylight/routine",{target:this.target!.target,routine,duration:30}))}><ha-icon icon=${routine==="wake_up"?"mdi:weather-sunset-up":"mdi:weather-sunset-down"}></ha-icon></button>`)}</div>`:nothing}
+      ${this.hass.user?.is_admin&&!this.readOnly?html`
         <label>${label("brightness")}<input type="range" min="0" max="100" .value=${String(this.profile.intensity??100)}
           @change=${(event:Event)=>this.change("intensity",Number((event.target as HTMLInputElement).value))}></label>
         ${Object.entries(groups).map(([icon,keys])=>html`<details><summary><ha-icon icon=${icon}></ha-icon></summary><div class="options">

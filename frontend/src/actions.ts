@@ -1,0 +1,47 @@
+import type { Hass } from "./types";
+import type { CardConfig } from "./card-schema";
+
+export const SL_ACTIONS=["activate","play","stop","edit","toggle-daylight","toggle-sleep","resume","open-panel","open-sheet","light-sheet","timer","random-scene"] as const;
+export interface ActionContext { hass:Hass;target:Record<string,unknown>;scene?:string;entity?:string;scenes?:string[];host:HTMLElement }
+export async function performAction(action:CardConfig,context:ActionContext) {
+  const {hass,target,host}=context;
+  if(action.confirmation && !window.confirm(typeof action.confirmation==="string"?action.confirmation:"Confirm / Bevestigen")) return;
+  const type=action.action;
+  if(type==="none"||type===undefined) return;
+  if(type==="more-info") {
+    host.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:action.entity??context.entity},bubbles:true,composed:true}));return;
+  }
+  if(type==="navigate") { history.pushState(null,"",String(action.navigation_path??"/scene-library"));window.dispatchEvent(new Event("location-changed"));return; }
+  if(type==="url") {
+    const url=new URL(String(action.url_path),location.href);
+    if(!["https:","http:"].includes(url.protocol)) throw new Error("Unsupported URL protocol");
+    window.open(url,"_blank","noopener,noreferrer");return;
+  }
+  if(type==="assist") { host.dispatchEvent(new CustomEvent("hass-start-voice-conversation",{bubbles:true,composed:true}));return; }
+  if(type==="toggle") { await hass.callService("homeassistant","toggle",{entity_id:action.entity??context.entity});return; }
+  if(type==="perform-action") {
+    const [domain,service]=String(action.perform_action??"").split(".");
+    if(!domain||!service) throw new Error("Expected domain.service");
+    await hass.callService(domain,service,{...(action.data as CardConfig??{}),...(action.target as CardConfig??{})});return;
+  }
+  if(type!=="scene-library") throw new Error("Unsupported action");
+  const sl=action.sl_action;
+  const scene=String(action.scene??context.scene??"");
+  if(sl==="activate"||sl==="play") { await hass.callService("scene_library",String(sl),{target,scene,...(action.data as CardConfig??{})});return; }
+  if(sl==="stop") { await hass.callService("scene_library","stop",{target});return; }
+  if(sl==="resume") { await hass.callWS({type:"scene_library/daylight/resume",target});return; }
+  if(sl==="timer") { await hass.callService("scene_library","light_timer",{target,minutes:action.minutes??15,end_action:action.end_action??"off"});return; }
+  if(sl==="toggle-daylight"||sl==="toggle-sleep") {
+    await hass.callService("scene_library","activate",{target,scene:sl==="toggle-sleep"?"daylight-sleep":"daylight-natural-light"});return;
+  }
+  if(sl==="open-panel") { history.pushState(null,"",String(action.path??"/scene-library"));window.dispatchEvent(new Event("location-changed"));return; }
+  if(sl==="random-scene") {
+    const ids=context.scenes??[];
+    if(!ids.length) throw new Error("No scenes available");
+    await hass.callService("scene_library","activate",{target,scene:ids[Math.floor(Math.random()*ids.length)]});return;
+  }
+  if(["edit","open-sheet","light-sheet"].includes(String(sl))) {
+    host.dispatchEvent(new CustomEvent("scene-library-sheet",{detail:{sheet:sl==="edit"?"scene":sl==="light-sheet"?"light":action.sheet,scene,entity:action.entity??context.entity},bubbles:true,composed:true}));return;
+  }
+  throw new Error("Unsupported Scene Library action");
+}

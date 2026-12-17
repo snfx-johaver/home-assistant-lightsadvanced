@@ -10,7 +10,7 @@ export class Gallery extends LitElement {
   static properties = {
     hass:{attribute:false}, target:{attribute:false}, favourites:{attribute:false},
     scenes:{state:true}, query:{state:true}, category:{state:true}, detail:{state:true},
-    error:{state:true}, page:{state:true}, recommended:{state:true},
+    error:{state:true}, page:{state:true}, recommended:{state:true},readOnly:{type:Boolean},
   };
   static styles = [theme, css`
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:14px; padding:16px 0 }
@@ -33,6 +33,7 @@ export class Gallery extends LitElement {
   category = "";
   detail?:CatalogScene;
   error = "";
+  readOnly=false;
   page = 0;
   private loaded = false;
   protected updated(changed:Map<PropertyKey,unknown>) {
@@ -49,7 +50,7 @@ export class Gallery extends LitElement {
     try { await work(); this.error = ""; } catch (error) { this.error = String(error); }
   }
   private activate(scene:CatalogScene, dynamic=false) {
-    if (!this.hass || !this.target) return;
+    if (!this.hass || !this.target || this.readOnly) return;
     void this.run(()=>this.hass!.callService("scene_library","activate",{
       target:this.target!.target,scene:scene.id,dynamic,
     }));
@@ -71,7 +72,7 @@ export class Gallery extends LitElement {
         <span class="picture" style=${`background:${sceneBackground(scene)}`}>
           ${scene.image.files.thumb ? nothing : html`<ha-icon icon=${scene.type==="effect"?"mdi:creation":scene.type==="daylight"?"mdi:white-balance-sunny":"mdi:palette"}></ha-icon>`}
         </span><span>${sceneName(scene,language)}</span>
-      </button>${scene.palette ? html`<button class="play" aria-label=${`${t(language,"play")} ${sceneName(scene,language)}`} @click=${()=>this.activate(scene,true)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}</div>
+      </button>${scene.palette&&!this.readOnly ? html`<button class="play" aria-label=${`${t(language,"play")} ${sceneName(scene,language)}`} @click=${()=>this.activate(scene,true)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}</div>
     `)}</div>`;
   }
   render() {
@@ -98,11 +99,11 @@ export class Gallery extends LitElement {
       ${scene.image.files.card?html`<img class="hero" loading="lazy" src=${`/scene_library/catalog/${scene.image.files.card}`} alt=${sceneName(scene,language)}>`:
         html`<div class="hero" style=${`background:${sceneBackground(scene)}`}></div>`}
       <h2>${sceneName(scene,language)}</h2><div>${scene.palette?.map(colour=>html`<span class="dot" style=${`background:${colour}`}></span>`)}</div>
-      <div class="row"><button aria-label=${label("play")} @click=${()=>this.activate(scene)}><ha-icon icon="mdi:power"></ha-icon></button>
+      ${!this.readOnly?html`<div class="row"><button aria-label=${label("play")} @click=${()=>this.activate(scene)}><ha-icon icon="mdi:power"></ha-icon></button>
       <button aria-label=${label("preview")} @click=${()=>void this.run(()=>client(this.hass!).call("scene/preview",{scene:scene.id,target:this.target?.target}))}><ha-icon icon="mdi:eye"></ha-icon></button>
       <button aria-label=${label("add")} @click=${()=>void this.run(()=>client(this.hass!).call("scene/save",{scene:scene.id,target:this.target?.target}))}><ha-icon icon="mdi:plus"></ha-icon></button>
       <button aria-label=${label("favourites")} aria-pressed=${this.favourites.includes(scene.id)}
-        @click=${()=>void this.run(()=>client(this.hass!).call("favourite/toggle",{scene:scene.id}))}><ha-icon icon="mdi:heart"></ha-icon></button></div>
+        @click=${()=>void this.run(()=>client(this.hass!).call("favourite/toggle",{scene:scene.id}))}><ha-icon icon="mdi:heart"></ha-icon></button></div>`:nothing}
       ${scene.image.credit?html`<p><a href=${scene.image.credit.page} target="_blank" rel="noopener noreferrer">${scene.image.credit.author}</a> · ${scene.image.credit.license}</p>`:nothing}
     </section>`;
   }

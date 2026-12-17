@@ -1,5 +1,5 @@
-import { i as m, t as p, a as g, w as d, b as r, c as n, A as c, e as b } from "./room-0NdxUOiF.js";
-const l = class l extends m {
+import { i as m, t as p, a as g, w as _, b as r, c as n, A as l, f as b } from "./room-jh_pCEfz.js";
+const h = class h extends m {
   constructor() {
     super(...arguments), this.samples = [], this.hour = (/* @__PURE__ */ new Date()).getHours() + (/* @__PURE__ */ new Date()).getMinutes() / 60;
   }
@@ -11,24 +11,24 @@ const l = class l extends m {
     return r`<svg viewBox="0 0 200 200" role="img" aria-label="Daylight 24h">
       ${this.samples.map((s) => {
       const e = t(s.hour, 82), a = t(s.hour + 0.25, 82);
-      return d`<path d=${`M${e.join(" ")} A82 82 0 0 1 ${a.join(" ")}`} fill="none"
+      return _`<path d=${`M${e.join(" ")} A82 82 0 0 1 ${a.join(" ")}`} fill="none"
           stroke=${`rgb(${s.rgb_color.join(",")})`} stroke-width=${4 + s.brightness_pct / 10}></path>`;
     })}
       ${[0, 6, 12, 18].map((s) => {
       const e = t(s, 62);
-      return d`<text x=${e[0]} y=${e[1]} text-anchor="middle" dominant-baseline="middle">${s}</text>`;
+      return _`<text x=${e[0]} y=${e[1]} text-anchor="middle" dominant-baseline="middle">${s}</text>`;
     })}
       <line x1="100" y1="100" x2=${i[0]} y2=${i[1]} stroke="var(--sl-accent)" stroke-width="2"></line>
       <circle cx="100" cy="100" r="5" fill="var(--sl-accent)"></circle>
     </svg>`;
   }
 };
-l.properties = { samples: { attribute: !1 }, hour: { type: Number } }, l.styles = [p, g`:host{display:block;max-width:380px;margin:auto}svg{width:100%;overflow:visible}text{fill:var(--sl-text);font:10px system-ui}`];
-let u = l;
+h.properties = { samples: { attribute: !1 }, hour: { type: Number } }, h.styles = [p, g`:host{display:block;max-width:380px;margin:auto}svg{width:100%;overflow:visible}text{fill:var(--sl-text);font:10px system-ui}`];
+let u = h;
 customElements.define("scene-library-sun-dial", u);
-const h = class h extends m {
+const c = class c extends m {
   constructor() {
-    super(...arguments), this.profile = {}, this.samples = [], this.error = "";
+    super(...arguments), this.profile = {}, this.samples = [], this.error = "", this.readOnly = !1;
   }
   updated(t) {
     this.hass && this.target && t.has("target") && this.run(() => this.load()), this.hass && this.toggleAttribute("dark", this.hass.themes.darkMode);
@@ -52,7 +52,7 @@ const h = class h extends m {
   }
   render() {
     var s;
-    if (!this.hass || !this.target) return c;
+    if (!this.hass || !this.target) return l;
     const t = (e) => b(this.hass.locale.language, e), i = {
       "mdi:thermometer": ["min_brightness", "max_brightness", "min_color_temp", "max_color_temp", "prefer_rgb_color", "use_xy_for_color_temp"],
       "mdi:chart-bell-curve": ["brightness_mode", "brightness_mode_time_dark", "brightness_mode_time_light", "color_temp_mode", "color_temp_mode_time_dark", "color_temp_mode_time_light", "curve_source", "auto_adjust_sunset"],
@@ -64,19 +64,19 @@ const h = class h extends m {
       "mdi:brightness-auto": ["lux_sensor", "low_lux", "high_lux", "daylight_max_brightness", "weather_entity", "cloudy_boost", "brightness_offset", "kelvin_offset", "schedule_entity", "turn_off_at_minimum"]
     };
     return r`<scene-library-sun-dial .samples=${this.samples}></scene-library-sun-dial>
-      ${this.error ? r`<div class="error" role="alert">${this.error}</div>` : c}
-      <div class="row"><button aria-label=${t("daylight")} @click=${() => void this.run(() => this.hass.callService("scene_library", "activate", { target: this.target.target, scene: "daylight-natural-light" }))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>
+      ${this.error ? r`<div class="error" role="alert">${this.error}</div>` : l}
+      ${this.readOnly ? l : r`<div class="row"><button aria-label=${t("daylight")} @click=${() => void this.run(() => this.hass.callService("scene_library", "activate", { target: this.target.target, scene: "daylight-natural-light" }))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>
       <button aria-label=${t("sleep")} @click=${() => void this.run(() => this.hass.callService("scene_library", "activate", { target: this.target.target, scene: "daylight-sleep" }))}><ha-icon icon="mdi:weather-night"></ha-icon></button>
       <button aria-label=${t("resume")} @click=${() => void this.run(() => n(this.hass).call("daylight/resume", { target: this.target.target }))}><ha-icon icon="mdi:hand-back-right-off"></ha-icon></button>
-      ${["wake_up", "wind_down"].map((e) => r`<button aria-label=${e} @click=${() => void this.run(() => n(this.hass).call("daylight/routine", { target: this.target.target, routine: e, duration: 30 }))}><ha-icon icon=${e === "wake_up" ? "mdi:weather-sunset-up" : "mdi:weather-sunset-down"}></ha-icon></button>`)}</div>
-      ${(s = this.hass.user) != null && s.is_admin ? r`
+      ${["wake_up", "wind_down"].map((e) => r`<button aria-label=${e} @click=${() => void this.run(() => n(this.hass).call("daylight/routine", { target: this.target.target, routine: e, duration: 30 }))}><ha-icon icon=${e === "wake_up" ? "mdi:weather-sunset-up" : "mdi:weather-sunset-down"}></ha-icon></button>`)}</div>`}
+      ${(s = this.hass.user) != null && s.is_admin && !this.readOnly ? r`
         <label>${t("brightness")}<input type="range" min="0" max="100" .value=${String(this.profile.intensity ?? 100)}
           @change=${(e) => this.change("intensity", Number(e.target.value))}></label>
         ${Object.entries(i).map(([e, a]) => r`<details><summary><ha-icon icon=${e}></ha-icon></summary><div class="options">
           ${a.map((o) => this.field(o))}
         </div></details>`)}
         <button aria-label=${t("save")} @click=${() => void this.run(() => n(this.hass).call("daylight/profiles", { action: "save", target: this.target.target, profile: this.profile }))}><ha-icon icon="mdi:content-save"></ha-icon></button>
-      ` : c}`;
+      ` : l}`;
   }
   field(t) {
     const i = this.profile[t], s = {
@@ -96,12 +96,12 @@ const h = class h extends m {
       </label>`;
   }
 };
-h.properties = { hass: { attribute: !1 }, target: { attribute: !1 }, profile: { state: !0 }, samples: { state: !0 }, error: { state: !0 } }, h.styles = [p, g`
+c.properties = { hass: { attribute: !1 }, target: { attribute: !1 }, profile: { state: !0 }, samples: { state: !0 }, error: { state: !0 }, readOnly: { type: Boolean } }, c.styles = [p, g`
     label { display:grid; gap:6px; margin:12px 0 } .options { display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px }
     summary { cursor:pointer; padding:16px } details { border:1px solid var(--sl-divider);border-radius:var(--sl-radius);margin:12px 0;padding:0 12px }
   `];
-let _ = h;
-customElements.define("scene-library-daylight-view", _);
+let d = c;
+customElements.define("scene-library-daylight-view", d);
 export {
-  _ as DaylightView
+  d as DaylightView
 };

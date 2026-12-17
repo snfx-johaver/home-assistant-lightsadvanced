@@ -5,28 +5,58 @@ import { t } from "./i18n";
 import { theme } from "./theme";
 import { sceneName,sceneBackground,type CatalogScene } from "./catalog-types";
 import type { SavedScene } from "./ws-client";
+import { getPath,type CardConfig } from "./card-schema";
+import { performAction } from "./actions";
+type OptionValue<T> = T extends string ? string : T extends number ? number : T extends boolean ? boolean : T;
 
 export class RoomView extends LitElement {
-  static properties = { hass:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true}, tab:{state:true} };
+  static properties = { hass:{attribute:false}, config:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true}, tab:{state:true},effects:{state:true},speed:{state:true},brightness:{state:true},baseColour:{state:true} };
   static styles = [theme, css`
-    main { padding:var(--sl-spacing) } header { padding:20px; border-radius:var(--sl-radius); background:var(--sl-tile) }
+    :host { container-type:inline-size } main { padding:var(--sl-spacing) } header { padding:20px; border-radius:var(--sl-radius); background:var(--sl-tile) }
     .lights { display:flex; gap:12px; overflow-x:auto; padding:16px 0 }
     .light { min-width:90px; max-width:140px; min-height:100px; border-radius:20px; display:grid; place-items:center }
     .scenes { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px 0 }
     .scene { border:none;background:none;display:grid;justify-items:center;gap:6px;position:relative }
     .scene-picture { width:56px;height:56px;border-radius:50%;display:grid;place-items:center;outline:2px solid transparent;outline-offset:3px }
     .scene[aria-pressed=true] .scene-picture { outline-color:var(--sl-accent) }
+    @container(max-width:299px) { .scenes,.lights,nav.tabs { display:none } }
+    @container(min-width:900px) { main.side-by-side { display:grid;grid-template-columns:1fr 1fr;gap:16px } }
   `];
   hass?:Hass;
+  config:CardConfig={};
   snapshot?:Snapshot;
   selected = "";
   error = "";
-  tab = "lights";
+  tab = "scenes";
+  effects:{id:string;name:{en:string;nl:string};variants:string[]}[]=[];
+  speed=3;
+  brightness=70;
+  baseColour="#ffaa66";
   private catalog?:Map<string,CatalogScene>;
   private unsubscribe?:()=>void;
   private subscription?:Hass["connection"];
-  get target():Target|undefined { return this.snapshot?.targets.find(value=>value.id === this.selected) ?? this.snapshot?.targets[0]; }
+  get target():Target|undefined {
+    const configured=this.option("target",{});
+    if(configured&&typeof configured==="object"&&Object.keys(configured).length) {
+      return this.snapshot?.targets.find(value=>JSON.stringify(value.target)===JSON.stringify(configured));
+    }
+    return this.snapshot?.targets.find(value=>value.id === this.selected) ?? this.snapshot?.targets[0];
+  }
+  private option<T>(path:string,fallback:T):OptionValue<T> { return (getPath(this.config,path)??fallback) as OptionValue<T>; }
+  private get readOnly(){return this.option("access.read_only",false);}
   protected updated(changed:Map<PropertyKey,unknown>) {
+    if(changed.has("config")) {
+      const view=this.option("view","full");
+      this.tab=["full","room"].includes(view)?this.option("tabs.default","scenes"):view;
+    }
+    if(changed.has("tab")) {
+      if(this.tab==="gallery") void import("./gallery");
+      if(this.tab==="daylight") void import("./daylight-view");
+      if(this.tab==="create") void import("./create-view");
+      if(this.tab==="effects"&&!this.effects.length) {
+        void this.run(async()=>{const response=await fetch("/scene_library/catalog/effects.json");if(!response.ok)throw new Error(`HTTP ${response.status}`);this.effects=await response.json();});
+      }
+    }
     if (changed.has("hass") && this.hass) {
       this.toggleAttribute("dark", this.hass.themes.darkMode);
       if (this.subscription !== this.hass.connection) {
@@ -47,6 +77,12 @@ export class RoomView extends LitElement {
   async run(work:()=>Promise<unknown>) {
     try { await work(); this.error = ""; } catch (error) { this.error = String(error); }
   }
+  private async control(work:()=>Promise<unknown>) { if(!this.readOnly) await this.run(work); }
+  private action(action:CardConfig,scene?:string) {
+    if(!this.hass||!this.target||this.readOnly) return;
+    void this.control(()=>performAction(action,{hass:this.hass!,target:this.target!.target,scene,host:this,
+      scenes:Object.values(this.snapshot?.savedScenes??{}).map(scene=>scene.id)}));
+  }
   private async openGallery() {
     await import("./gallery");
     this.tab = "gallery";
@@ -63,33 +99,58 @@ export class RoomView extends LitElement {
     const hass = this.hass, target = this.target;
     if (!hass) return nothing;
     const label = (key:Parameters<typeof t>[1]) => t(hass.locale.language,key);
-    return html`<main>
+    const view=this.option("view","full"),chipsOnly=view==="chips";
+    const showScenes=["scenes","full","room","scene"].includes(view)&&["scenes","scene","room"].includes(this.tab);
+    return html`<main class=${this.option("side_by_side",false)?"side-by-side":""}>
+      ${this.option("show_target_switcher","auto")!=="never"&&!Object.keys(this.option("target",{})).length?html`
       <nav aria-label=${label("target")}>${this.snapshot?.targets.map(room => html`
         <button aria-pressed=${room.id === target?.id} @click=${()=>{ this.selected = room.id; }}>${room.name}</button>`)}</nav>
+      `:nothing}
       ${this.error ? html`<div class="error" role="alert">${this.error}</div>` : nothing}
-      ${target ? html`<header><div class="row"><h2>${target.name}</h2></div></header>
+      ${target ? html`${this.option("header.show",true)&&this.option("show_header",true)?html`<header>
+        <div class="row"><ha-icon icon=${this.option("header.icon","mdi:lightbulb-group")||"mdi:lightbulb-group"}></ha-icon>
+        <h2 @click=${()=>this.action(this.option("header.tap_action",{action:"scene-library",sl_action:"open-panel"}))}>${this.option("header.name","")||target.name}</h2>
+        ${!this.readOnly&&this.option("header.show_daylight_button",true)?html`<button aria-label=${label("daylight")} @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>`:nothing}
+        ${!this.readOnly&&this.option("header.show_power",true)?html`<button aria-label="Power / Aan-uit" @click=${()=>void this.control(()=>hass.callService("light","toggle",{entity_id:target.lights}))}><ha-icon icon="mdi:power"></ha-icon></button>`:nothing}
+        </div>${!this.readOnly&&this.option("header.show_brightness",true)?html`<input type="range" min="1" max="100" aria-label=${label("brightness")} .value=${String(this.brightness)}
+          @change=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);void this.control(()=>hass.callService("light","turn_on",{entity_id:target.lights,brightness_pct:this.brightness}));}}>`:nothing}
+        </header>`:nothing}
         <div class="row">${Object.entries(this.snapshot?.runningState??{}).map(([id,running])=>html`
-          <button aria-label=${`${label("stop")} ${running.scene}`} @click=${()=>void this.run(()=>hass.callService("scene_library","stop",{target:running.target}))}>
+          <button ?disabled=${this.readOnly} aria-label=${`${label("stop")} ${running.scene}`} @click=${()=>void this.control(()=>hass.callService("scene_library","stop",{target:running.target}))}>
             <ha-icon icon="mdi:stop-circle"></ha-icon>${running.scene}</button>`)}</div>
-        <nav><button aria-label=${label("lights")} @click=${()=>{this.tab="lights";}}><ha-icon icon="mdi:lightbulb-group"></ha-icon></button>
+        ${!chipsOnly&&this.option("tabs.show",true)&&["full","room"].includes(view)?html`<nav class="tabs"><button aria-label=${label("scenes")} @click=${()=>{this.tab="scenes";}}><ha-icon icon="mdi:image-filter-hdr"></ha-icon></button>
+          <button aria-label=${label("effects")} @click=${()=>{this.tab="effects";}}><ha-icon icon="mdi:creation"></ha-icon></button>
+          <button aria-label=${label("lights")} @click=${()=>{this.tab="lights";}}><ha-icon icon="mdi:lightbulb-group"></ha-icon></button>
           <button aria-label=${label("gallery")} @click=${()=>void this.run(()=>this.openGallery())}><ha-icon icon="mdi:image-multiple"></ha-icon></button>
-          <button aria-label=${label("daylight")} @click=${()=>void this.run(()=>this.openDaylight())}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button></nav>
-        <button aria-label=${label("create")} @click=${()=>void this.run(()=>this.openCreate())}><ha-icon icon="mdi:plus-circle"></ha-icon></button>
-        <div class="scenes">${Object.values(this.snapshot?.savedScenes??{}).filter(scene=>JSON.stringify(scene.target)===JSON.stringify(target.target)).map(saved=>{
+          <button aria-label=${label("daylight")} @click=${()=>void this.run(()=>this.openDaylight())}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button></nav>`:nothing}
+        ${!this.readOnly&&!chipsOnly&&this.option("create.allow_custom",true)&&["full","room"].includes(view)?html`<button aria-label=${label("create")} @click=${()=>void this.run(()=>this.openCreate())}><ha-icon icon="mdi:plus-circle"></ha-icon></button>`:nothing}
+        ${showScenes?html`<div class="scenes" style=${`grid-template-columns:repeat(${this.option("scenes.columns",4)||4},minmax(0,1fr))`}>${!this.readOnly&&this.option("scenes.show_daylight_tile",true)?html`<button class="scene" aria-label=${label("daylight")}
+          @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><span class="scene-picture" style="background:linear-gradient(140deg,#d9e8ff,#ffcc85)"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></span>${label("daylight")}</button>`:nothing}
+          ${Object.values(this.snapshot?.savedScenes??{}).filter(scene=>JSON.stringify(scene.target)===JSON.stringify(target.target)).map(saved=>{
           const custom=(saved as SavedScene & {custom?:CatalogScene}).custom;
           const scene=custom??this.catalog?.get(saved.scene);
           if(!scene) return nothing;
-          return html`<button class="scene" aria-label=${saved.name??sceneName(scene,hass.locale.language)}
+          return html`<button class="scene" ?disabled=${this.readOnly} aria-label=${saved.name??sceneName(scene,hass.locale.language)}
             aria-pressed=${Object.values(this.snapshot?.runningState??{}).some(running=>running.scene===scene.id)}
-            @click=${()=>void this.run(()=>hass.callService("scene_library","activate",{target:target.target,scene:saved.id,dynamic:saved.dynamic??false}))}>
+            @click=${()=>this.action({action:"scene-library",sl_action:this.option("scenes.tap_action","activate")},saved.id)}
+            @dblclick=${()=>this.action({action:"scene-library",sl_action:this.option("scenes.double_tap_action","play")},saved.id)}>
             <span class="scene-picture" style=${`background:${sceneBackground(scene)}`}><ha-icon icon=${scene.type==="daylight"?"mdi:white-balance-sunny":"mdi:palette"}></ha-icon></span>
-            <span>${saved.name??sceneName(scene,hass.locale.language)}</span>
+            ${this.option("scenes.show_names",true)?html`<span>${saved.name??sceneName(scene,hass.locale.language)}</span>`:nothing}
           </button>`;
-        })}</div>
-        ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .favourites=${this.snapshot?.favourites}></scene-library-gallery>`:nothing}
-        ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target}></scene-library-daylight-view>`:nothing}
-        ${this.tab==="create"?html`<scene-library-create-view .hass=${hass} .target=${target} @scene-saved=${()=>{this.tab="lights";}}></scene-library-create-view>`:nothing}
-        ${this.tab==="lights"?html`
+        })}</div>`:nothing}
+        ${view==="scene"&&this.catalog?.get(this.option("scene",""))?html`<button class="scene" ?disabled=${this.readOnly}
+          @click=${()=>this.action({action:"scene-library",sl_action:this.option("dynamic",false)?"play":"activate",data:{speed:this.option("speed",3),brightness:this.option("brightness",100),brightness_mode:this.option("brightness_mode","scene")}},this.option("scene",""))}>
+          <span class="scene-picture" style=${`background:${sceneBackground(this.catalog.get(this.option("scene",""))!)}`}></span>
+          ${sceneName(this.catalog.get(this.option("scene",""))!,hass.locale.language)}</button>`:nothing}
+        ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .readOnly=${this.readOnly} .favourites=${this.snapshot?.favourites}></scene-library-gallery>`:nothing}
+        ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly}></scene-library-daylight-view>`:nothing}
+        ${this.tab==="create"&&!this.readOnly?html`<scene-library-create-view .hass=${hass} .target=${target} @scene-saved=${()=>{this.tab="scenes";}}></scene-library-create-view>`:nothing}
+        ${this.tab==="effects"?html`<div class="row">${this.effects.map(effect=>html`<button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
+          target:target.target,effect:effect.id,base_colour:this.baseColour,speed:this.speed,brightness:this.brightness,
+        }))}><ha-icon icon="mdi:creation"></ha-icon>${effect.name[hass.locale.language.startsWith("nl")?"nl":"en"]}</button>`)}</div>
+          ${!this.readOnly?html`<input type="color" aria-label=${label("colour")} .value=${this.baseColour} @input=${(event:Event)=>{this.baseColour=(event.target as HTMLInputElement).value;}}>
+            <label>${label("speed")}<input type="range" min="1" max="5" .value=${String(this.speed)} @input=${(event:Event)=>{this.speed=Number((event.target as HTMLInputElement).value);}}></label>`:nothing}`:nothing}
+        ${(this.tab==="lights"||view==="room")&&this.option("lights.show",true)&&this.option("show_lights",true)?html`
         <h3>${label("lights")}</h3><div class="lights">${target.lights.map(id => {
           const light = hass.states[id]; if (!light) return nothing;
           const rgb = light.attributes.rgb_color;
