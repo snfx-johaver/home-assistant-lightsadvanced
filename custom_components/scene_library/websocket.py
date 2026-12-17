@@ -256,3 +256,24 @@ def register(hass):
     register_command(hass,"pack/export",{vol.Required("scenes"):vol.All([str],vol.Length(min=1,max=256))},pack_export)
     register_command(hass,"pack/import",{vol.Required("target"):dict,vol.Required("pack"):str},pack_import,admin=True)
     register_command(hass,"blueprint/import",{vol.Required("blueprint"):vol.In(("mimic_presence","arrive_leave","sun_routine"))},blueprint_import,admin=True)
+
+    async def migration_preview(runtime,connection,msg):
+        return {"entries":runtime.migration.preview(),"journals":[
+            {"id":key,"status":journal["status"]} for key,journal in
+            runtime.store.data.get("migrationBackups",{}).items()
+        ]}
+
+    async def migration_apply(runtime,connection,msg):
+        return await runtime.migration.apply(msg["entry_id"],
+            acknowledge_unverified=msg["acknowledge_unverified"],disable_original=msg.get("disable_original",False),
+            adopt_entity_ids=msg.get("adopt_entity_ids",False))
+
+    async def migration_rollback(runtime,connection,msg):
+        return await runtime.migration.rollback(msg["journal"])
+
+    register_command(hass,"migration/preview",{},migration_preview,admin=True)
+    register_command(hass,"migration/apply",{
+        vol.Required("entry_id"):str,vol.Required("acknowledge_unverified"):bool,
+        vol.Optional("disable_original",default=False):bool,vol.Optional("adopt_entity_ids",default=False):bool,
+    },migration_apply,admin=True)
+    register_command(hass,"migration/rollback",{vol.Required("journal"):str},migration_rollback,admin=True)

@@ -119,6 +119,15 @@ isolated reversible turn-on handler boundary. Full parity, partial/manual
 attribute control, all compatibility options and polar/DST edge cases require
 additional validation. See [NOTICE](NOTICE) for Adaptive Lighting attribution.
 
+The admin Settings migration screen detects Adaptive Lighting entries, previews
+the imported curve, journals original settings, can explicitly disable (never
+delete) the old entry, and can adopt old switch entity IDs with rollback.
+**Import starts disabled unless you explicitly choose to disable the original.**
+It requires acknowledgement of the unverified parity warnings. Automatic
+automation/script rewriting is intentionally not enabled while service parity
+is incomplete. Coexistence skips Daylight commands for lights still configured
+in an enabled Adaptive Lighting entry.
+
 ## Manual acceptance checklist
 
 Unchecked items are deliberately **not claimed as verified**.

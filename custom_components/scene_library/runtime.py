@@ -11,6 +11,7 @@ from .runners.timers import LightTimers
 from .daylight.manual import ManualDetector
 from .daylight.manager import DaylightManager
 from .daylight.intercept import TurnOnInterceptor
+from .daylight.migrate import MigrationManager
 import logging
 
 _LOGGER = logging.getLogger(__name__)
@@ -34,6 +35,7 @@ class Runtime:
         self.resume_state = {}
         self.daylight = DaylightManager(self)
         self.intercept = TurnOnInterceptor(self)
+        self.migration = MigrationManager(self)
 
     def _owners_changed(self):
         self.store.data["lightOwner"] = self.owner.snapshot()
@@ -81,7 +83,8 @@ class Runtime:
         self.resume_state.clear()
 
     def snapshot(self):
-        return self.store.data | {"targets": self.targets.list(), "timers": self.timers.snapshot()}
+        public = {key:value for key,value in self.store.data.items() if key!="migrationBackups"}
+        return public | {"targets": self.targets.list(), "timers": self.timers.snapshot()}
 
     async def async_close(self):
         for unsubscribe in self.unsubscribers:

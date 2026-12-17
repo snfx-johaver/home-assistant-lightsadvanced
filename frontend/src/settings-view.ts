@@ -5,10 +5,11 @@ import { theme } from "./theme";
 import { t } from "./i18n";
 
 export class SettingsView extends LitElement {
-  static properties={hass:{attribute:false},target:{attribute:false},scenes:{attribute:false},error:{state:true},zoneName:{state:true},selectedLights:{state:true}};
+  static properties={hass:{attribute:false},target:{attribute:false},scenes:{attribute:false},error:{state:true},zoneName:{state:true},selectedLights:{state:true},migration:{state:true}};
   static styles=[theme,css`label{display:grid;gap:8px;margin:12px 0}.tiles{display:flex;flex-wrap:wrap;gap:12px}.tiles button{width:96px;height:80px;background:linear-gradient(140deg,var(--sl-tile),var(--sl-active))}`];
   hass?:Hass;target?:Target;scenes:Record<string,SavedScene>={};
   error="";zoneName="";selectedLights:string[]=[];
+  migration=false;
   private async run(work:()=>Promise<unknown>){try{await work();this.error="";}catch(error){this.error=String(error);}}
   private async exportPack(){
     const scenes=Object.values(this.scenes).filter(scene=>JSON.stringify(scene.target)===JSON.stringify(this.target?.target)).map(scene=>scene.id);
@@ -36,6 +37,8 @@ export class SettingsView extends LitElement {
         <button aria-label=${t(language,"credits")} @click=${()=>window.open("https://github.com/snfx-johaver/home-assistant-lightsadvanced/blob/main/CREDITS.md","_blank","noopener")}><ha-icon icon="mdi:information-outline"></ha-icon></button>
       </div>
       ${this.hass.user?.is_admin?html`
+        <button aria-label="Adaptive Lighting" @click=${()=>void this.run(async()=>{await import("./migration-view");this.migration=!this.migration;})}><ha-icon icon="mdi:sun-compass"></ha-icon></button>
+        ${this.migration?html`<scene-library-migration-view .hass=${this.hass}></scene-library-migration-view>`:nothing}
         <label>${nl?"Pakket importeren":"Import pack"}<input type="file" accept=".zip,application/zip" @change=${(event:Event)=>void this.run(()=>this.importPack(event))}></label>
         <div class="tiles">${["mimic_presence","arrive_leave","sun_routine"].map((blueprint,index)=>html`
           <button aria-label=${blueprint.replaceAll("_"," ")} @click=${()=>void this.run(()=>client(this.hass!).call("blueprint/import",{blueprint}))}>

@@ -975,7 +975,7 @@ const W = class W extends M {
       const s = this.option("view", "full");
       this.tab = ["full", "room"].includes(s) ? this.option("tabs.default", "scenes") : s;
     }
-    e.has("tab") && (this.tab === "gallery" && import("./gallery-CWhWdL8c.js"), this.tab === "daylight" && import("./daylight-view-DEUsZlwg.js"), this.tab === "create" && import("./create-view-CE0m0FdR.js"), this.tab === "settings" && import("./settings-view-C4IdAOvD.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
+    e.has("tab") && (this.tab === "gallery" && import("./gallery-C8Y-jY7D.js"), this.tab === "daylight" && import("./daylight-view-6V5qSOiK.js"), this.tab === "create" && import("./create-view-DkuTM666.js"), this.tab === "settings" && import("./settings-view-DI-ZRFn6.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
       const s = await fetch("/scene_library/catalog/effects.json");
       if (!s.ok) throw new Error(`HTTP ${s.status}`);
       this.effects = await s.json();
@@ -1020,13 +1020,13 @@ const W = class W extends M {
     });
   }
   async openGallery() {
-    await import("./gallery-CWhWdL8c.js"), this.tab = "gallery";
+    await import("./gallery-C8Y-jY7D.js"), this.tab = "gallery";
   }
   async openDaylight() {
-    await import("./daylight-view-DEUsZlwg.js"), this.tab = "daylight";
+    await import("./daylight-view-6V5qSOiK.js"), this.tab = "daylight";
   }
   async openCreate() {
-    await import("./create-view-CE0m0FdR.js"), this.tab = "create";
+    await import("./create-view-DkuTM666.js"), this.tab = "create";
   }
   render() {
     var l, a, u, m, g, _;
