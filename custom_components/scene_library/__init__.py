@@ -50,6 +50,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         embed_iframe=False,
     )
     await hass.config_entries.async_forward_entry_setups(entry,["scene","select","switch","number","sensor"])
+    if hass.is_running:
+        await runtime.async_resume()
+    else:
+        runtime.unsubscribers.append(hass.bus.async_listen_once("homeassistant_started",runtime.async_resume))
     entry.async_on_unload(entry.add_update_listener(_async_reload))
     return True
 

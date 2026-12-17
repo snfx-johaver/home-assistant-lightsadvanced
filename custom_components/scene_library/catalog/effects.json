@@ -1,0 +1,17 @@
+[
+  {"id":"candle","name":{"en":"Candle","nl":"Kaars"},"variants":["classic","rose","ocean","forest"]},
+  {"id":"fireplace","name":{"en":"Fireplace","nl":"Open haard"},"variants":["classic","blue-flame","emerald"]},
+  {"id":"sparkle","name":{"en":"Sparkle","nl":"Fonkel"},"variants":["classic","rose","ocean"]},
+  {"id":"prism","name":{"en":"Prism","nl":"Prisma"},"variants":["classic","rose","ocean"]},
+  {"id":"opal","name":{"en":"Opal","nl":"Opaal"},"variants":["classic","rose","ocean"]},
+  {"id":"underwater","name":{"en":"Underwater","nl":"Onderwater"},"variants":["classic","ocean","forest"]},
+  {"id":"cosmos","name":{"en":"Cosmos","nl":"Kosmos"},"variants":["classic","rose","ocean"]},
+  {"id":"thunderstorm","name":{"en":"Thunderstorm","nl":"Onweer"},"variants":["classic","ocean","forest"]},
+  {"id":"breathe","name":{"en":"Breathe","nl":"Ademen"},"variants":["classic","rose","ocean"]},
+  {"id":"party-pulse","name":{"en":"Party Pulse","nl":"Feestpuls"},"variants":["classic","rose","ocean"]},
+  {"id":"glisten","name":{"en":"Glisten","nl":"Glinsteren"},"variants":["classic","rose","ocean","forest"]},
+  {"id":"enchant","name":{"en":"Enchant","nl":"Betovering"},"variants":["classic","rose","ocean","forest"]},
+  {"id":"sunbeam","name":{"en":"Sunbeam","nl":"Zonnestraal"},"variants":["classic","rose","ocean","forest"]},
+  {"id":"colour-loop","name":{"en":"Colour loop","nl":"Kleurencyclus"},"variants":["classic","rose","ocean"]},
+  {"id":"random","name":{"en":"Random","nl":"Willekeurig"},"variants":["classic","rose","ocean"]}
+]

@@ -49,6 +49,9 @@ export class RoomView extends LitElement {
         <button aria-pressed=${room.id === target?.id} @click=${()=>{ this.selected = room.id; }}>${room.name}</button>`)}</nav>
       ${this.error ? html`<div class="error" role="alert">${this.error}</div>` : nothing}
       ${target ? html`<header><div class="row"><h2>${target.name}</h2></div></header>
+        <div class="row">${Object.entries(this.snapshot?.runningState??{}).map(([id,running])=>html`
+          <button aria-label=${`${label("stop")} ${running.scene}`} @click=${()=>void this.run(()=>hass.callService("scene_library","stop",{target:running.target}))}>
+            <ha-icon icon="mdi:stop-circle"></ha-icon>${running.scene}</button>`)}</div>
         <nav><button aria-label=${label("lights")} @click=${()=>{this.tab="lights";}}><ha-icon icon="mdi:lightbulb-group"></ha-icon></button>
           <button aria-label=${label("gallery")} @click=${()=>void this.run(()=>this.openGallery())}><ha-icon icon="mdi:image-multiple"></ha-icon></button></nav>
         ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .favourites=${this.snapshot?.favourites}></scene-library-gallery>`:nothing}

@@ -6,6 +6,12 @@ from .catalog import Catalog
 from .engine.owner import Ownership
 from .engine.limiter import CommandLimiter
 from .engine.activate import Activator
+from .runners.base import RunnerManager
+from .runners.timers import LightTimers
+from .daylight.manual import ManualDetector
+import logging
+
+_LOGGER = logging.getLogger(__name__)
 
 
 class Runtime:
@@ -19,25 +25,62 @@ class Runtime:
         self.owner = Ownership(self._owners_changed)
         self.limiter = CommandLimiter(self._send, self.owner, options["max_commands_per_second"])
         self.activator = Activator(self)
+        self.runners = RunnerManager(self)
+        self.timers = LightTimers(self)
+        self.manual = ManualDetector(self)
+        self.resume_state = {}
 
     def _owners_changed(self):
         self.store.data["lightOwner"] = self.owner.snapshot()
         self.store.notify()
 
     async def _send(self, light, token, service, data):
+        from homeassistant.core import Context
+
         if not self.owner.owns(light,token):
             return
-        await self.hass.services.async_call("light",service,{"entity_id":light,**data},blocking=True)
+        context = Context()
+        self.manual.sent(context,data.get("transition",0))
+        await self.hass.services.async_call("light",service,{"entity_id":light,**data},blocking=True,context=context)
+        if service == "turn_off":
+            self.owner.release([light],token)
 
     async def async_load(self):
         await self.store.async_load()
+        self.resume_state = dict(self.store.data["runningState"])
+        self.store.data["runningState"] = {}
         await self.hass.async_add_executor_job(self.catalog.load)
+        self.unsubscribers.append(self.hass.bus.async_listen("state_changed",self.manual.changed))
+
+    async def async_resume(self, event=None):
+        if not self.options["resume_after_restart"]:
+            return
+        for saved in self.resume_state.values():
+            try:
+                target = dict(saved["target"])
+                lights = self.targets.resolve(target)
+                target["exclude"] = [light for light in lights if not self.hass.states.is_state(light,"on")]
+                if saved["mode"] == "dynamic":
+                    await self.runners.play(target,self.activator.scene(saved["scene"]),
+                                            speed=saved["speed"],brightness=saved["brightness"],
+                                            brightness_mode="only_on")
+                elif saved["mode"] == "effect":
+                    await self.runners.effect(target,saved["effect"],
+                                              speed=saved["speed"],brightness=saved["brightness"],
+                                              base_colour=saved.get("base_colour"),variant=saved.get("variant"))
+            except (ValueError, KeyError):
+                _LOGGER.exception("Cannot resume removed or invalid saved runner")
+        self.resume_state.clear()
 
     def snapshot(self):
-        return self.store.data | {"targets": self.targets.list(), "timers": {}}
+        return self.store.data | {"targets": self.targets.list(), "timers": self.timers.snapshot()}
 
     async def async_close(self):
         for unsubscribe in self.unsubscribers:
             unsubscribe()
+        saved = dict(self.store.data["runningState"])
+        await self.runners.stop(preserve=True)
+        self.store.data["runningState"] = saved
+        await self.timers.close()
         await self.limiter.close()
         await self.store.async_save()

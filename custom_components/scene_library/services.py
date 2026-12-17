@@ -51,3 +51,37 @@ def register(hass):
         vol.Optional("name"):vol.All(str,vol.Length(min=1,max=80)),vol.Optional("dynamic"):bool,
     }),supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,"delete_scene",delete,schema=vol.Schema({vol.Required("scene"):str}))
+
+    async def play(call):
+        from .websocket import get_runtime
+        runtime = get_runtime(hass)
+        data = dict(call.data)
+        scene = runtime.activator.scene(data.pop("scene"))
+        data.pop("dynamic",None)
+        return await runtime.runners.play(scene=scene,**data)
+
+    async def stop(call):
+        from .websocket import get_runtime
+        await get_runtime(hass).runners.stop(call.data.get("target"))
+
+    async def effect(call):
+        from .websocket import get_runtime
+        return await get_runtime(hass).runners.effect(**call.data)
+
+    async def timer(call):
+        from .websocket import get_runtime
+        return await get_runtime(hass).timers.start(**call.data)
+
+    hass.services.async_register(DOMAIN,"play",play,schema=ACTIVATE_SCHEMA,supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN,"stop",stop,schema=vol.Schema({vol.Optional("target"):TARGET}))
+    hass.services.async_register(DOMAIN,"effect",effect,schema=vol.Schema({
+        vol.Required("target"):TARGET,vol.Required("effect"):str,vol.Optional("base_colour"):str,
+        vol.Optional("speed",default=3):vol.All(int,vol.Range(min=1,max=5)),
+        vol.Optional("brightness"):vol.All(vol.Coerce(float),vol.Range(min=1,max=100)),
+        vol.Optional("variant"):str,
+    }),supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register(DOMAIN,"light_timer",timer,schema=vol.Schema({
+        vol.Required("target"):TARGET,vol.Required("minutes"):vol.All(vol.Coerce(float),vol.Range(min=.01,max=1440)),
+        vol.Optional("end_action",default="off"):vol.In(("off","flash","scene","colour")),
+        vol.Optional("scene"):str,vol.Optional("colour"):str,
+    }),supports_response=SupportsResponse.OPTIONAL)

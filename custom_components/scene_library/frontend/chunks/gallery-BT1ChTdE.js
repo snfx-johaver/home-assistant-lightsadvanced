@@ -1,4 +1,4 @@
-import { i as m, t as $, a as f, c as n, A as l, b as s, d } from "./room-Bzz40SiA.js";
+import { i as m, t as $, a as f, c as n, A as l, b as s, d } from "./room-BHK07Qv3.js";
 function c(o, t) {
   return t.startsWith("nl") ? o.name.nl : o.name.en;
 }

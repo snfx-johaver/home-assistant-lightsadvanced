@@ -23,6 +23,8 @@ class Activator:
     async def activate(self, target, scene, *, brightness=None, brightness_mode="scene",
                        transition=None, kind="scene", token=None):
         runtime = self.runtime
+        if token is None:
+            await runtime.runners.stop(target)
         lights = runtime.targets.resolve(target)
         if brightness_mode == "only_on":
             lights = [light for light in lights if runtime.hass.states.is_state(light, "on")]

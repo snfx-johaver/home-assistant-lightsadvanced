@@ -1,7 +1,6 @@
 {
   "everyday-relax": {
-    "status": "error",
-    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+    "status": "missing"
   },
   "sunsets-savanna-sunset": {
     "status": "missing"
@@ -11,5 +10,30 @@
   },
   "cities-tokyo": {
     "status": "missing"
+  },
+  "everyday-energize": {
+    "status": "missing"
+  },
+  "everyday-concentrate": {
+    "status": "missing"
+  },
+  "everyday-read": {
+    "status": "missing"
+  },
+  "everyday-dimmed": {
+    "status": "missing"
+  },
+  "everyday-bright": {
+    "status": "missing"
+  },
+  "everyday-rest": {
+    "status": "missing"
+  },
+  "everyday-morning-coffee": {
+    "status": "missing"
+  },
+  "everyday-cooking": {
+    "status": "blocked",
+    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
   }
 }
