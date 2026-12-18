@@ -281,6 +281,9 @@ after changing the schema. `0` is the editor representation of auto rows/columns
 | `chips.show` | `true` | toggle | Show chips / Chips tonen |
 | `chips.alignment` | `"start"` | select | Alignment / Uitlijning |
 | `chips.items` | `["mode","now_playing"]` | list | Chips / Chips |
+| `chips.action.label` | `""` | text | Action chip label / Label actiechip |
+| `chips.action.icon` | `""` | text | Action chip icon / Pictogram actiechip |
+| `chips.action.tap_action` | `{"action":"none"}` | action | Action chip tap action / Tikactie actiechip |
 | `tabs.show` | `true` | toggle | Show tabs / Tabbladen tonen |
 | `tabs.style` | `"icons"` | select | Tab style / Tabbladstijl |
 | `tabs.position` | `"top"` | select | Tab position / Tabbladpositie |
