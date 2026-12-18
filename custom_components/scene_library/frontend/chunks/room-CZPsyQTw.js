@@ -1352,7 +1352,7 @@ const oe = class oe extends J {
       const l = this.option("view", "full");
       this.tab = ["full", "room"].includes(l) ? this.option("tabs.default", "scenes") : l, this.toggleAttribute("fill-container", this.option("fill_container", !1));
     }
-    e.has("tab") && (this.tab === "gallery" && import("./gallery-BHuhyCNp.js"), this.tab === "daylight" && import("./daylight-view-yFpZ8yqX.js"), this.tab === "create" && import("./create-view-BXxhJHK4.js"), this.tab === "settings" && import("./settings-view-gRRO2Q5U.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
+    e.has("tab") && (this.tab === "gallery" && import("./gallery-D9KaqSPe.js"), this.tab === "daylight" && import("./daylight-view-ByNnX-y7.js"), this.tab === "create" && import("./create-view-B27v6yqj.js"), this.tab === "settings" && import("./settings-view-D0k3ScOA.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
       const l = await fetch("/scene_library/catalog/effects.json");
       if (!l.ok) throw new Error(`HTTP ${l.status}`);
       this.effects = await l.json();
@@ -1397,17 +1397,17 @@ const oe = class oe extends J {
     });
   }
   async openGallery() {
-    await import("./gallery-BHuhyCNp.js"), this.tab = "gallery";
+    await import("./gallery-D9KaqSPe.js"), this.tab = "gallery";
   }
   async openDaylight() {
-    await import("./daylight-view-yFpZ8yqX.js"), this.tab = "daylight";
+    await import("./daylight-view-ByNnX-y7.js"), this.tab = "daylight";
   }
   async openCreate() {
-    await import("./create-view-BXxhJHK4.js"), this.tab = "create", this.editScene = "";
+    await import("./create-view-B27v6yqj.js"), this.tab = "create", this.editScene = "";
   }
   lightAction(e, t, i) {
     i === "toggle" ? this.control(() => A(this.hass).call("light/control", { target: { entity_id: [e] }, action: "toggle" })) : i === "light-sheet" && this.control(async () => {
-      await import("./light-sheet-CpCws0PH.js"), this.sheetFocus = t, this.lightSheet = e;
+      await import("./light-sheet-CUyqpO1G.js"), this.sheetFocus = t, this.lightSheet = e;
     });
   }
   controlsTemplate(e, t) {
@@ -1530,7 +1530,7 @@ const oe = class oe extends J {
             ${(Je = this.snapshot) != null && Je.favourites.includes(y.id) && this.option("scenes.show_favourite_badge", !0) ? d`
               <span class="favourite-badge" role="img" aria-label=${i("favourites")}><ha-icon icon="mdi:heart"></ha-icon></span>` : h}
             ${this.readOnly ? h : d`<button aria-label=${i("photo")} @click=${() => void this.run(async () => {
-        await import("./create-view-BXxhJHK4.js"), this.editScene = o.id, this.tab = "create";
+        await import("./create-view-B27v6yqj.js"), this.editScene = o.id, this.tab = "create";
       })}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`}</div>`;
     })}${ze ? d`<button class="scene" aria-label=${i("add")}
           @click=${() => void this.run(() => this.openGallery())}><span class="scene-picture" style="background:var(--sl-tile)"><ha-icon icon="mdi:plus"></ha-icon></span>${this.option("scenes.show_names", !0) ? d`<span>${i("add")}</span>` : h}</button>` : h}</div>` : h}

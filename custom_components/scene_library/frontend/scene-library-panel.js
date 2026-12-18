@@ -1,4 +1,4 @@
-import { i as e, t as i, b as r } from "./chunks/room-BDC2beyn.js";
+import { i as e, t as i, b as r } from "./chunks/room-CZPsyQTw.js";
 const s = class s extends e {
   render() {
     return r`<scene-library-room-view .hass=${this.hass}></scene-library-room-view>`;
