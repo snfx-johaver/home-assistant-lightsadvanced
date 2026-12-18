@@ -682,7 +682,10 @@ const ui = {
   blueprint_mimic: "Mimic presence",
   blueprint_arrive: "Arrive and leave",
   blueprint_sun: "Sun routine",
-  spatial_spread: "Spatial colour spread"
+  spatial_spread: "Spatial colour spread",
+  location_confirmation: "Confirm the Home Assistant home location for sunset-anchored time slots. Save the profile to apply.",
+  confirm_location: "Confirm home location",
+  location_missing: "Home location unavailable; sunset anchors are disabled."
 }, pi = {
   scenes: "Scènes",
   gallery: "Galerij",
@@ -755,7 +758,10 @@ const ui = {
   blueprint_mimic: "Aanwezigheid nabootsen",
   blueprint_arrive: "Aankomst en vertrek",
   blueprint_sun: "Zonroutine",
-  spatial_spread: "Ruimtelijke kleurverdeling"
+  spatial_spread: "Ruimtelijke kleurverdeling",
+  location_confirmation: "Bevestig de thuislocatie van Home Assistant voor tijdvakken gekoppeld aan zonsondergang. Sla het profiel op om toe te passen.",
+  confirm_location: "Thuislocatie bevestigen",
+  location_missing: "Thuislocatie niet beschikbaar; koppelingen aan zonsondergang zijn uitgeschakeld."
 };
 function S(n, e) {
   return (n != null && n.startsWith("nl") ? pi : ui)[e];
@@ -1368,7 +1374,7 @@ const pe = class pe extends se {
       const g = this.option("view", "full");
       this.tab = ["full", "room"].includes(g) ? this.option("tabs.default", "scenes") : g, this.toggleAttribute("fill-container", this.option("fill_container", !1));
     }
-    if (e.has("tab") && (this.tab === "gallery" && import("./gallery-CyuJHG6L.js"), this.tab === "daylight" && import("./daylight-view-C3QoJwcM.js"), this.tab === "create" && import("./create-view-f5TpC_Vf.js"), this.tab === "settings" && import("./settings-view-CoTJJ8Jy.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
+    if (e.has("tab") && (this.tab === "gallery" && import("./gallery-VR2_bzAj.js"), this.tab === "daylight" && import("./daylight-view-CRokMD1E.js"), this.tab === "create" && import("./create-view-BRfnx5Hd.js"), this.tab === "settings" && import("./settings-view-DKNtFMT1.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
       const g = await fetch("/scene_library/catalog/effects.json");
       if (!g.ok) throw new Error(`HTTP ${g.status}`);
       this.effects = await g.json();
@@ -1421,7 +1427,7 @@ const pe = class pe extends se {
     var i, s;
     if (this.readOnly || !this.hass || !this.canEditScene(e)) throw new Error(S((i = this.hass) == null ? void 0 : i.locale.language, "scene_edit_unavailable"));
     const t = JSON.stringify(this.target.target);
-    await import("./create-view-f5TpC_Vf.js"), !(!this.isConnected || this.readOnly || t !== JSON.stringify((s = this.target) == null ? void 0 : s.target) || !this.canEditScene(e)) && (this.editingTarget = t, this.editScene = e, this.tab = "create");
+    await import("./create-view-BRfnx5Hd.js"), !(!this.isConnected || this.readOnly || t !== JSON.stringify((s = this.target) == null ? void 0 : s.target) || !this.canEditScene(e)) && (this.editingTarget = t, this.editScene = e, this.tab = "create");
   }
   closeSceneEditor() {
     const e = this.editScene, t = this.editingTarget;
@@ -1491,17 +1497,17 @@ const pe = class pe extends se {
     return d`<div class=${`row chips ${this.option("chips.alignment", "start")}`}>${p}</div>`;
   }
   async openGallery() {
-    await import("./gallery-CyuJHG6L.js"), this.tab = "gallery";
+    await import("./gallery-VR2_bzAj.js"), this.tab = "gallery";
   }
   async openDaylight() {
-    await import("./daylight-view-C3QoJwcM.js"), this.tab = "daylight";
+    await import("./daylight-view-CRokMD1E.js"), this.tab = "daylight";
   }
   async openCreate() {
-    await import("./create-view-f5TpC_Vf.js"), this.tab = "create", this.editScene = "";
+    await import("./create-view-BRfnx5Hd.js"), this.tab = "create", this.editScene = "";
   }
   lightAction(e, t, i) {
     i === "toggle" ? this.control(() => E(this.hass).call("light/control", { target: { entity_id: [e] }, action: "toggle" })) : i === "light-sheet" && this.control(async () => {
-      await import("./light-sheet-D4SBL9Cq.js"), this.sheetFocus = t, this.lightSheet = e;
+      await import("./light-sheet-BbA6rv7g.js"), this.sheetFocus = t, this.lightSheet = e;
     });
   }
   controlsTemplate(e, t) {

@@ -1,4 +1,4 @@
-import { i as l, t as u, a as f, r as h, v as g, b as d } from "./chunks/room-DhbfzqhA.js";
+import { i as l, t as u, a as f, r as h, v as g, b as d } from "./chunks/room-DspJYopu.js";
 const r = class r extends l {
   constructor() {
     super(...arguments), this.config = {};
@@ -16,7 +16,7 @@ const r = class r extends l {
     return { columns: t, rows: s, min_columns: n, min_rows: a };
   }
   static async getConfigElement() {
-    return await import("./chunks/card-editor-KaLeTGGL.js"), document.createElement("scene-library-card-editor");
+    return await import("./chunks/card-editor-ByJJnEc5.js"), document.createElement("scene-library-card-editor");
   }
   static getStubConfig() {
     return { type: "custom:scene-library-card" };

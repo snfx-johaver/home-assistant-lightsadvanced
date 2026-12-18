@@ -1,4 +1,4 @@
-import { i as E, t as _, a as N, e as c, c as x, A as d, b as l, d as j } from "./room-DhbfzqhA.js";
+import { i as E, t as _, a as N, e as c, c as x, A as d, b as l, d as j } from "./room-DspJYopu.js";
 const C = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cosmos", "thunderstorm", "breathe", "party-pulse", "glisten", "enchant", "sunbeam", "colour-loop", "random"], v = class v extends E {
   constructor() {
     super(...arguments), this.name = "", this.editScene = "", this.dynamicSupported = !1, this.dynamic = !1, this.saving = !1, this.lights = {}, this.palette = [], this.focusX = 0.5, this.focusY = 0.5, this.error = "", this.room = "", this.initializedScene = "", this.lightsDirty = !1;
