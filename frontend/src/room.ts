@@ -186,7 +186,7 @@ export class RoomView extends LitElement {
           ${!this.readOnly?html`<button aria-label=${label("settings")} @click=${()=>{this.tab="settings";}}><ha-icon icon="mdi:cog"></ha-icon></button>`:nothing}</nav>`:nothing}
         ${!this.readOnly&&!chipsOnly&&this.option("create.allow_custom",true)&&["full","room"].includes(view)?html`<button aria-label=${label("create")} @click=${()=>void this.run(()=>this.openCreate())}><ha-icon icon="mdi:plus-circle"></ha-icon></button>`:nothing}
         ${showScenes?html`<div class="scenes" style=${`--scene-tile-size:${({small:40,medium:56,large:72} as const)[this.option("scenes.tile_size","medium") as "small"|"medium"|"large"]??56}px;grid-template-columns:repeat(${this.option("scenes.columns",4)||4},minmax(0,1fr))`}>${!this.readOnly&&this.option("scenes.show_daylight_tile",true)?html`<button class="scene" aria-label=${label("daylight")}
-          @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><span class="scene-picture" style="background:linear-gradient(140deg,#d9e8ff,#ffcc85)"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></span>${label("daylight")}</button>`:nothing}
+          @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><span class="scene-picture" style="background:linear-gradient(140deg,#d9e8ff,#ffcc85)"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></span>${this.option("scenes.show_names",true)?html`<span>${label("daylight")}</span>`:nothing}</button>`:nothing}
           ${Object.values(this.snapshot?.savedScenes??{}).filter(scene=>JSON.stringify(scene.target)===JSON.stringify(target.target)).map(saved=>{
           const custom=(saved as SavedScene & {custom?:CatalogScene}).custom;
           const scene=custom??this.catalog?.get(saved.scene);
@@ -205,7 +205,8 @@ export class RoomView extends LitElement {
             ${this.snapshot?.favourites.includes(scene.id)&&this.option("scenes.show_favourite_badge",true)?html`
               <span class="favourite-badge" role="img" aria-label=${label("favourites")}><ha-icon icon="mdi:heart"></ha-icon></span>`:nothing}
             ${!this.readOnly?html`<button aria-label=${label("photo")} @click=${()=>void this.run(async()=>{await import("./create-view");this.editScene=saved.id;this.tab="create";})}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`:nothing}</div>`;
-        })}</div>`:nothing}
+        })}${!this.readOnly&&this.option("scenes.show_add_tile",true)?html`<button class="scene" aria-label=${label("add")}
+          @click=${()=>void this.run(()=>this.openGallery())}><span class="scene-picture" style="background:var(--sl-tile)"><ha-icon icon="mdi:plus"></ha-icon></span>${this.option("scenes.show_names",true)?html`<span>${label("add")}</span>`:nothing}</button>`:nothing}</div>`:nothing}
         ${view==="scene"&&this.catalog?.get(this.option("scene",""))?html`<button class="scene" ?disabled=${this.readOnly}
           @click=${()=>this.action({action:"scene-library",sl_action:this.option("dynamic",false)?"play":"activate",data:{speed:this.option("speed",3),brightness:this.option("brightness",100),brightness_mode:this.option("brightness_mode","scene")}},this.option("scene",""))}>
           <span class="scene-picture" style=${`background:${sceneBackground(this.catalog.get(this.option("scene",""))!)}`}></span>

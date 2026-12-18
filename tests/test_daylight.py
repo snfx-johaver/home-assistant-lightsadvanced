@@ -267,6 +267,41 @@ def test_older_daylight_profiles_receive_new_defaults_without_mutating_storage()
     assert "take_over_control_mode" not in stored
 
 
+@pytest.mark.parametrize("include_config",[False,True])
+def test_daylight_attributes_include_only_requested_profile_configuration(include_config):
+    from types import SimpleNamespace
+    from custom_components.scene_library.daylight.manager import DaylightManager
+
+    target={"entity_id":["light.a"]}
+    profile=defaults()|{
+        "target":target,
+        "include_config_in_attributes":include_config,
+        "runtime_marker":"must not be exposed",
+    }
+    runtime=SimpleNamespace(
+        store=SimpleNamespace(data={"daylightProfiles":{"room":profile}}),
+        targets=SimpleNamespace(resolve=lambda _:target["entity_id"]),
+        owner=SimpleNamespace(owners={}),
+        manual=None,
+    )
+    manager=DaylightManager(runtime)
+    manager.samples=lambda _:(
+        datetime(2026,3,21,12,tzinfo=timezone.utc),events()
+    )
+
+    attributes=manager.attributes("room")
+
+    if include_config:
+        assert attributes["config"]==defaults()|{
+            "target":target,"include_config_in_attributes":True,
+        }
+        assert "runtime_marker" not in attributes["config"]
+    else:
+        assert "config" not in attributes
+    assert "last_apply" not in attributes
+    assert "runtime_marker" not in attributes
+
+
 async def test_scheduler_continues_after_one_profile_fails(caplog):
     import asyncio
     from types import SimpleNamespace

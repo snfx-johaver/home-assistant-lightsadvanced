@@ -51,7 +51,17 @@ export class Gallery extends LitElement {
   private loaded = false;
   private recommendationTarget="";
   private returnFocus?:HTMLElement;
+  private previewActive=false;
   disconnectedCallback(){super.disconnectedCallback();if(this.detail&&this.hass)void this.run(()=>this.close());}
+  protected willUpdate(changed:Map<PropertyKey,unknown>) {
+    if(changed.has("config")){
+      if(!this.option("gallery.show_search",true)&&this.query){
+        this.query="";
+        this.page=0;
+      }
+      if(!this.option("gallery.allow_multi_room_add",true))this.roomSheet=false;
+    }
+  }
   protected updated(changed:Map<PropertyKey,unknown>) {
     if (this.hass && !this.loaded) {
       this.loaded = true;
@@ -76,10 +86,18 @@ export class Gallery extends LitElement {
     }));
   }
   private async close() {
-    if (this.hass) await client(this.hass).call("scene/preview_end");
+    if (this.hass && (this.option("gallery.allow_preview",true)||this.previewActive)) {
+      await client(this.hass).call("scene/preview_end");
+      this.previewActive=false;
+    }
     this.detail = undefined;
     await this.updateComplete;
     this.returnFocus?.focus();
+  }
+  private async preview(scene:CatalogScene) {
+    if (!this.hass||this.readOnly||!this.option("gallery.allow_preview",true)) return;
+    await client(this.hass!).call("scene/preview",{scene:scene.id,target:this.target?.target});
+    this.previewActive=true;
   }
   private dialogKeys(event:KeyboardEvent){
     if(event.key==="Escape"){if(this.roomSheet)this.roomSheet=false;else void this.run(()=>this.close());return;}
@@ -178,7 +196,7 @@ export class Gallery extends LitElement {
       }
     }):nothing;
     return html`${this.option("gallery.show_search",true)?html`<input type="search" aria-label=${label("search")} placeholder=${label("search")} .value=${this.query}
-      @input=${(event:Event)=>{this.query=(event.target as HTMLInputElement).value;this.page=0;}}>`:nothing}
+      @input=${(event:Event)=>{if(!this.option("gallery.show_search",true))return;this.query=(event.target as HTMLInputElement).value;this.page=0;}}>`:nothing}
       <nav><button @click=${()=>{this.category="";this.mood="";this.styleFilter="";this.favouritesOnly=false;this.page=0;}}>${label("all")}</button>
         <button aria-label=${label("favourites")} aria-pressed=${this.favouritesOnly} @click=${()=>{this.favouritesOnly=!this.favouritesOnly;this.page=0;}}><ha-icon icon="mdi:heart"></ha-icon></button>
         ${!this.readOnly&&this.option("gallery.allow_add",true)?html`<button aria-label=${label("selected")} aria-pressed=${this.selecting} @click=${()=>{this.selecting=!this.selecting;}}><ha-icon icon="mdi:checkbox-multiple-marked-outline"></ha-icon></button>`:nothing}</nav>
@@ -205,7 +223,7 @@ export class Gallery extends LitElement {
         html`<div class="hero" style=${`background:${sceneBackground(scene)}`}></div>`}
       <h2>${sceneName(scene,language)}</h2><div>${scene.palette?.map(colour=>html`<span class="dot" style=${`background:${colour}`}></span>`)}</div>
       ${!this.readOnly?html`<div class="row"><button aria-label=${label("play")} @click=${()=>this.activate(scene)}><ha-icon icon="mdi:power"></ha-icon></button>
-      ${this.option("gallery.allow_preview",true)?html`<button aria-label=${label("preview")} @click=${()=>void this.run(()=>client(this.hass!).call("scene/preview",{scene:scene.id,target:this.target?.target}))}><ha-icon icon="mdi:eye"></ha-icon></button>`:nothing}
+      ${this.option("gallery.allow_preview",true)?html`<button aria-label=${label("preview")} @click=${()=>void this.run(()=>this.preview(scene))}><ha-icon icon="mdi:eye"></ha-icon></button>`:nothing}
       ${this.option("gallery.allow_add",true)?html`<button aria-label=${label("add")} ?disabled=${!this.target} @click=${()=>void this.run(async()=>{await this.close();this.selected=new Set([scene.id]);await this.chooseRooms();})}><ha-icon icon="mdi:plus"></ha-icon></button>`:nothing}
       <button aria-label=${label("favourites")} aria-pressed=${this.favourites.includes(scene.id)}
         @click=${()=>void this.run(()=>client(this.hass!).call("favourite/toggle",{scene:scene.id}))}><ha-icon icon="mdi:heart"></ha-icon></button>

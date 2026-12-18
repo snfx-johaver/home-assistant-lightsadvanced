@@ -17,6 +17,7 @@ _COLOR_FIELDS = {
     "color_temp_kelvin":"color_temp", "rgb_color":"rgb", "rgbw_color":"rgbw",
     "rgbww_color":"rgbww", "hs_color":"hs", "xy_color":"xy",
 }
+_PROFILE_CONFIG_FIELDS = frozenset(defaults()) | {"target", "anchors_confirmed"}
 
 
 def _redundant(state,service,data):
@@ -135,7 +136,10 @@ class DaylightManager:
         result.update(manual_control=manual_lights,manual_control_brightness=manual_brightness,
                       manual_control_color=manual_color,intensity_floor=profile["intensity_floor"])
         if profile["include_config_in_attributes"]:
-            result["config"] = profile
+            result["config"] = {
+                name: deepcopy(value) for name,value in profile.items()
+                if name in _PROFILE_CONFIG_FIELDS
+            }
         return result
 
     async def activate(self,target,scene):

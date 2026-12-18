@@ -39,6 +39,24 @@ describe("gallery card options",()=>{
     expect(root.querySelector('.detail button[aria-label="Voorbeeld"]')).toBeNull();
     expect(root.querySelector('.detail button[aria-label="Toevoegen"]')).toBeNull();
     expect(root.querySelector('[aria-label="Geselecteerd"]')).toBeNull();
+    root.querySelector<HTMLButtonElement>(".detail button")!.click();
+    await vi.waitFor(()=>expect(element.detail).toBeUndefined());
+    expect(element.hass!.callWS).not.toHaveBeenCalledWith(
+      expect.objectContaining({type:"scene_library/scene/preview_end"}),
+    );
+  });
+
+  it("clears an active search when search is hidden",async()=>{
+    const element=await gallery({gallery:{show_search:true,rows:["categories"]}});
+    element.detail=undefined;
+    element.query="no match";
+    await element.updateComplete;
+    element.config={gallery:{show_search:false,rows:["categories"]}};
+    await vi.waitFor(()=>expect(element.query).toBe(""));
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelector('input[type="search"]')).toBeNull();
+    expect(element.shadowRoot!.querySelectorAll(".grid .tile")).toHaveLength(1);
+    expect(element.shadowRoot!.querySelector('[data-gallery-row="categories"]')).not.toBeNull();
   });
 
   it("renders configured gallery rows in order and omits the others",async()=>{
@@ -105,6 +123,26 @@ describe("gallery card options",()=>{
     expect(element.selected.size).toBe(0);
   });
 
+  it("falls back to the current room if multiple-room adding is disabled while choosing rooms",async()=>{
+    const element=await gallery({});
+    element.shadowRoot!.querySelector<HTMLButtonElement>('.detail button[aria-label="Toevoegen"]')!.click();
+    await vi.waitFor(()=>expect(element.roomSheet).toBe(true));
+    await element.updateComplete;
+    element.shadowRoot!.querySelectorAll<HTMLInputElement>('.detail input[type="checkbox"]')[1].click();
+    element.config={gallery:{allow_multi_room_add:false}};
+    await element.updateComplete;
+
+    expect(element.roomSheet).toBe(false);
+    expect(element.shadowRoot!.querySelector('.detail input[type="checkbox"]')).toBeNull();
+    element.shadowRoot!.querySelector<HTMLButtonElement>(".sticky button")!.click();
+    await vi.waitFor(()=>expect(element.hass!.callWS).toHaveBeenCalledWith({
+      type:"scene_library/scene/save",scene:"example",target:target.target,
+    }));
+    expect(element.hass!.callWS).not.toHaveBeenCalledWith({
+      type:"scene_library/scene/save",scene:"example",target:{area_id:"bedroom"},
+    });
+  });
+
   it("keeps the room chooser when multiple-room adding is enabled",async()=>{
     const element=await gallery({});
     element.shadowRoot!.querySelector<HTMLButtonElement>('.detail button[aria-label="Toevoegen"]')!.click();
@@ -123,5 +161,17 @@ describe("gallery card options",()=>{
     expect(element.hass!.callWS).not.toHaveBeenCalledWith({
       type:"scene_library/scene/save",scene:"example",target:target.target,
     });
+  });
+
+  it("keeps preview enabled by default and ends it when the detail closes",async()=>{
+    const element=await gallery({});
+    element.shadowRoot!.querySelector<HTMLButtonElement>('.detail button[aria-label="Voorbeeld"]')!.click();
+    await vi.waitFor(()=>expect(element.hass!.callWS).toHaveBeenCalledWith(
+      expect.objectContaining({type:"scene_library/scene/preview",scene:"example"}),
+    ));
+    element.shadowRoot!.querySelector<HTMLButtonElement>(".detail button")!.click();
+    await vi.waitFor(()=>expect(element.hass!.callWS).toHaveBeenCalledWith(
+      expect.objectContaining({type:"scene_library/scene/preview_end"}),
+    ));
   });
 });

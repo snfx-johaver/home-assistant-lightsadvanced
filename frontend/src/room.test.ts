@@ -77,6 +77,60 @@ describe("room card options",()=>{
     expect(root.querySelector(".scenes")?.getAttribute("style")).toContain("--scene-tile-size:56px");
   });
 
+  it("shows scene tile names by default and hides them without losing accessible labels",async()=>{
+    const scene:CatalogScene={
+      id:"colourful",name:{en:"Colourful",nl:"Kleurrijk"},category:"ocean",type:"palette",
+      palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",
+      fanFavourite:false,roomFit:[],image:{query:"",files:{}},
+    };
+    const state:Snapshot={...snapshot,savedScenes:{saved:{id:"saved",scene:"colourful",name:"My scene",target:target.target}}};
+    const element=await room({view:"scenes"},state,[scene]);
+    const root=element.shadowRoot!;
+    await vi.waitFor(()=>expect(root.querySelector('.scenes [aria-label="My scene"]')).not.toBeNull());
+    const tiles=()=>["Daylight","My scene","Add"].map(name=>root.querySelector<HTMLButtonElement>(`.scenes button[aria-label="${name}"]`)!);
+    expect(tiles().map(button=>button.textContent?.trim())).toEqual(["Daylight","My scene","Add"]);
+
+    element.config={view:"scenes",scenes:{show_names:false}};
+    await element.updateComplete;
+    expect(tiles().map(button=>button.textContent?.trim())).toEqual(["","",""]);
+    expect(tiles().every(Boolean)).toBe(true);
+
+    element.config={view:"scenes",scenes:{show_names:true}};
+    await element.updateComplete;
+    expect(tiles().map(button=>button.textContent?.trim())).toEqual(["Daylight","My scene","Add"]);
+  });
+
+  it("independently controls the daylight and add tiles and retains their actions",async()=>{
+    const element=await room({view:"scenes"});
+    const root=element.shadowRoot!;
+    const tile=(name:string)=>root.querySelector<HTMLButtonElement>(`.scenes button[aria-label="${name}"]`);
+    expect(tile("Daylight")).not.toBeNull();
+    expect(tile("Add")).not.toBeNull();
+    tile("Daylight")!.click();
+    await vi.waitFor(()=>expect(element.hass!.callWS).toHaveBeenCalledWith({
+      type:"scene_library/daylight/toggle",target:target.target,control:"enabled",
+    }));
+
+    element.config={view:"scenes",scenes:{show_daylight_tile:false}};
+    await element.updateComplete;
+    expect(tile("Daylight")).toBeNull();
+    expect(tile("Add")).not.toBeNull();
+    element.config={view:"scenes",scenes:{show_add_tile:false}};
+    await element.updateComplete;
+    expect(tile("Daylight")).not.toBeNull();
+    expect(tile("Add")).toBeNull();
+    element.config={view:"scenes",scenes:{show_add_tile:true,show_daylight_tile:true}};
+    await element.updateComplete;
+    tile("Add")!.click();
+    await vi.waitFor(()=>expect(element.tab).toBe("gallery"));
+
+    element.config={view:"scenes",access:{read_only:true}};
+    await element.updateComplete;
+    await element.updateComplete;
+    expect(tile("Daylight")).toBeNull();
+    expect(tile("Add")).toBeNull();
+  });
+
   it("honours scene play-overlay and favourite-badge options",async()=>{
     const paletteScene:CatalogScene={
       id:"colourful",name:{en:"Colourful",nl:"Kleurrijk"},category:"ocean",type:"palette",
