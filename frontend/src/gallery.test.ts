@@ -45,6 +45,22 @@ afterEach(()=>{
 });
 
 describe("gallery card options",()=>{
+  it("switches gallery tiles to card images with a thumbnail fallback without changing detail quality",async()=>{
+    const element=await gallery({gallery:{rows:[]}});
+    const first={...scene,image:{query:"",files:{thumb:"first-thumb.webp",card:"first-card.webp"}}};
+    const second={...scene,id:"second",image:{query:"",files:{thumb:"second-thumb.webp"}}};
+    element.scenes=[first,second];
+    element.detail=first;
+    await element.updateComplete;
+    const root=element.shadowRoot!;
+    const tiles=()=>[...root.querySelectorAll<HTMLImageElement>(".virtual-grid img")].map(image=>image.getAttribute("src"));
+    expect(tiles()).toEqual(["/scene_library/catalog/first-thumb.webp","/scene_library/catalog/second-thumb.webp"]);
+    expect(root.querySelector("img.hero")?.getAttribute("src")).toBe("/scene_library/catalog/first-card.webp");
+    element.config={...element.config,appearance:{image_quality:"card"}};
+    await element.updateComplete;
+    expect(tiles()).toEqual(["/scene_library/catalog/first-card.webp","/scene_library/catalog/second-thumb.webp"]);
+  });
+
   it("plays and copies a gallery tile's adjusted speed and brightness without changing quick Play",async()=>{
     const writeText=vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator",{clipboard:{writeText}});
