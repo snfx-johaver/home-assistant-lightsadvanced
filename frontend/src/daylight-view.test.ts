@@ -29,7 +29,86 @@ async function setupSlots({admin=true,readOnly=false,settings=true}={}) {
   return {view,root:view.shadowRoot!,callWS};
 }
 
+function pointerOnDial(root:ShadowRoot,index:number) {
+  const dial=root.querySelector("scene-library-sun-dial")!.shadowRoot!;
+  const face=dial.querySelector("svg")!,handle=dial.querySelector<HTMLButtonElement>(`[data-slot-index="${index}"]`)!;
+  vi.spyOn(face,"getBoundingClientRect").mockReturnValue(new DOMRect(30,40,200,200));
+  const capture=vi.fn();
+  Object.defineProperty(handle,"setPointerCapture",{value:capture});
+  const point=(type:string,hour:number,pointerId=1)=>{
+    const angle=(hour/24*360-90)*Math.PI/180;
+    const event=new MouseEvent(type,{bubbles:true,clientX:130+82*Math.cos(angle),clientY:140+82*Math.sin(angle),detail:1});
+    Object.defineProperties(event,{isPrimary:{value:true},pointerId:{value:pointerId}});
+    handle.dispatchEvent(event);
+  };
+  return {dial,handle,capture,point};
+}
+
 describe("daylight card options",()=>{
+  it("drags across midnight, updates the profile only on release, and requires Save",async()=>{
+    const {view,root,callWS}=await setupSlots();
+    const sunset={anchor:"sunset",offset:-1800,kelvin:3000,brightness:50};
+    view.profile={...view.profile,timeslots:[defaultSlots[0],sunset,defaultSlots[1]]};
+    await view.updateComplete;
+    const {dial,handle,capture,point}=pointerOnDial(root,2);
+    callWS.mockClear();
+    point("pointerdown",23);
+    point("pointermove",23.5);
+    await vi.waitFor(()=>expect(dial.querySelector(".drag-time")?.textContent).toBe("23:30"));
+    expect(capture).toHaveBeenCalledExactlyOnceWith(1);
+    expect(callWS).not.toHaveBeenCalled();
+    expect(view.profile.timeslots).toEqual([defaultSlots[0],sunset,defaultSlots[1]]);
+    point("pointerup",24.25,2);
+    expect(callWS).not.toHaveBeenCalled();
+    point("pointerup",24.25);
+    point("lostpointercapture",24.25);
+    point("click",24.25);
+    await view.updateComplete;
+    const profile={target:target.target,curve_source:"timeslots",timeslots:[defaultSlots[0],sunset,{...defaultSlots[1],time:"00:15"}]};
+    expect(callWS).toHaveBeenCalledExactlyOnceWith({type:"scene_library/daylight/preview",profile});
+    expect(handle.getAttribute("aria-label")).toBe("Edit time slot 3: 00:15");
+    expect(root.querySelector(".dial-slot")).toBeNull();
+    root.querySelector<HTMLButtonElement>('[aria-label="Save"]')!.click();
+    expect(callWS).toHaveBeenLastCalledWith({type:"scene_library/daylight/profiles",action:"save",target:target.target,profile});
+  });
+
+  it.each(["pointercancel","lostpointercapture"])("does not commit a drag after %s and preserves pointer click",async(type)=>{
+    const {view,root,callWS}=await setupSlots();
+    const {dial,point}=pointerOnDial(root,0);
+    callWS.mockClear();
+    point("pointerdown",7);
+    point("pointermove",10);
+    await vi.waitFor(()=>expect(dial.querySelector(".drag-time")?.textContent).toBe("10:00"));
+    point(type,10);
+    point("pointerup",10);
+    await vi.waitFor(()=>expect(dial.querySelector(".drag-time")).toBeNull());
+    expect(callWS).not.toHaveBeenCalled();
+    expect(view.profile.timeslots).toEqual(defaultSlots);
+    point("pointerdown",7);
+    point("pointerup",7);
+    point("click",7);
+    await view.updateComplete;
+    expect(root.querySelector<HTMLInputElement>('.dial-slot [name="time"]')?.value).toBe("07:00");
+  });
+
+  it.each([
+    [defaultSlots,7,23,"already uses this time"],
+    [[{...defaultSlots[0],time:"00:00"}],0,6,"two distinct fixed times"],
+  ] as const)("validates an invalid drop against the current fixed slot schedule",async(slots,start,end,error)=>{
+    const {view,root,callWS}=await setupSlots();
+    view.profile={...view.profile,timeslots:slots};
+    await view.updateComplete;
+    const {point}=pointerOnDial(root,0);
+    callWS.mockClear();
+    point("pointerdown",start);
+    point("pointerup",end);
+    await view.updateComplete;
+    expect(root.querySelector(".slots")?.closest("details")?.open).toBe(true);
+    expect(root.querySelector(".slots [role=alert]")?.textContent).toContain(error);
+    expect(view.profile.timeslots).toEqual(slots);
+    expect(callWS).not.toHaveBeenCalled();
+  });
+
   it("edits a fixed time from its dial handle without editing sunset or saving until asked",async()=>{
     const {view,root,callWS}=await setupSlots();
     const sunset={anchor:"sunset",offset:-1800,kelvin:3000,brightness:50};

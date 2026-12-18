@@ -190,8 +190,9 @@ polar night; this does not establish parity for non-default profiles.
 Transitions and offsets use elapsed time across daylight saving changes. When
 both sunrise and sunset are fixed, an early-morning sunset can end the previous
 day's light period. Administrators can add, edit and remove fixed and sunset-relative
-slots in Daylight curve settings. The dial's fixed-time handles open a time input
-without dragging. Apply updates the preview; Save persists the profile.
+slots in Daylight curve settings. Drag a fixed-time handle around the dial and
+release to update the preview, or select a handle to open a time input and choose
+Apply. Save persists the profile.
 The editor keeps two distinct fixed times or a fixed slot at midnight
 so the curve still works without sunset data. Manual control honours `take_over_control` and
 `detect_non_ha_changes`; `pause_changed` pauses brightness and colour
