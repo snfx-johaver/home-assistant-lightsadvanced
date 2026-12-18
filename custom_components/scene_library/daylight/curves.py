@@ -62,25 +62,28 @@ def sun_events(day, latitude, longitude, zone, profile):
         def fixed_time(value):
             return datetime.combine(event_day,time.fromisoformat(value),tzinfo=tz).astimezone(timezone.utc)
 
+        offset = timedelta(seconds=profile.get(f"{event}_offset",0))
         fixed = profile.get(f"{event}_time")
         if fixed:
-            value = fixed_time(fixed)
+            value = fixed_time(fixed)+offset
         else:
             try:
-                value = getattr(astral.sun,event)(observer,event_day,tzinfo=tz).astimezone(timezone.utc)
+                value = getattr(astral.sun,event)(observer,event_day,tzinfo=tz).astimezone(timezone.utc)+offset
             except ValueError:
-                event_noon = astral.sun.noon(observer,event_day,tzinfo=tz)
-                event_midnight = astral.sun.midnight(observer,event_day,tzinfo=tz)
+                event_noon = astral.sun.noon(observer,event_day)
+                event_midnight = astral.sun.midnight(observer,event_day)
+                next_midnight = astral.sun.midnight(observer,event_day+timedelta(days=1))
+                is_sunrise = event=="sunrise"
                 polar_day = astral.sun.elevation(observer,event_noon)+astral.sun.elevation(observer,event_midnight)>0
+                half_hour = timedelta(minutes=30)
                 if polar_day:
-                    value = (
-                        event_midnight+timedelta(minutes=30) if event=="sunrise" else
-                        astral.sun.midnight(observer,event_day+timedelta(days=1),tzinfo=tz)-timedelta(minutes=30)
-                    )
+                    synthetic = event_midnight+half_hour if is_sunrise else next_midnight-half_hour
                 else:
-                    value = event_noon+timedelta(minutes=-30 if event=="sunrise" else 30)
-                value = value.astimezone(timezone.utc)
-        value += timedelta(seconds=profile.get(f"{event}_offset",0))
+                    synthetic = event_noon-half_hour if is_sunrise else event_noon+half_hour
+                lower,upper = (event_midnight,event_noon) if is_sunrise else (event_noon,next_midnight)
+                # Keep the synthetic horizon strictly between the solar extrema.
+                epsilon = timedelta(seconds=1)
+                value = min(max(synthetic+offset,lower+epsilon),upper-epsilon)
         for bound,operator in (("min",max),("max",min)):
             if configured := profile.get(f"{bound}_{event}_time"):
                 value = operator(value,fixed_time(configured))
@@ -89,12 +92,23 @@ def sun_events(day, latitude, longitude, zone, profile):
     sunrise,sunset = (horizon_time(event,day) for event in ("sunrise","sunset"))
     if any(profile.get(key) for key in ("sunrise_time","sunset_time","min_sunrise_time",
                                        "max_sunrise_time","min_sunset_time","max_sunset_time")):
-        if sunrise >= sunset:
-            raise ValueError("Sunrise must precede sunset in fixed-time profiles")
-        noon = sunrise+(sunset-sunrise)/2
-        # A fixed sunset can be paired with a moving sunrise or span a DST transition.
-        next_sunrise = horizon_time("sunrise",day+timedelta(days=1))
-        midnight = sunset+(next_sunrise-sunset)/2
+        next_day = day+timedelta(days=1)
+        if sunrise < sunset:
+            noon = sunrise+(sunset-sunrise)/2
+            # A fixed sunset can be paired with a moving sunrise or span a DST transition.
+            next_sunrise = horizon_time("sunrise",next_day)
+            if next_sunrise <= sunset:
+                raise ValueError("Sunset must precede the next sunrise")
+            midnight = sunset+(next_sunrise-sunset)/2
+        elif sunset < sunrise and profile.get("sunrise_time") and profile.get("sunset_time"):
+            # The sunset ends the previous day's light period. Keep it on its own date.
+            next_sunset = horizon_time("sunset",next_day)
+            if next_sunset <= sunrise:
+                raise ValueError("Sunrise must precede the next sunset")
+            midnight = sunset+(sunrise-sunset)/2
+            noon = sunrise+(next_sunset-sunrise)/2
+        else:
+            raise ValueError("Solar events overlap or are out of order")
     return {name:value.astimezone(tz) for name,value in (
         ("sunrise",sunrise),("sunset",sunset),("noon",noon),("midnight",midnight),
     )}
