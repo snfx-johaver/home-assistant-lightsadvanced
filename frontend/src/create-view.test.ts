@@ -276,4 +276,41 @@ describe("saved scene editor",()=>{
     expect(hass.fetchWithAuth).toHaveBeenCalledTimes(1);
     expect(hass.callWS).not.toHaveBeenCalled();
   });
+
+  it("saves the existing room-wide distribution setting without saving the scene draft",async()=>{
+    const hass={locale:{language:"en"},themes:{darkMode:false},states:{},
+      connection:{subscribeMessage:vi.fn()},callWS:vi.fn().mockResolvedValue({})} as unknown as Hass;
+    const editor=new CreateView();
+    editor.hass=hass;
+    editor.target={id:"living",name:"Living",target:{area_id:"living"},lights:[],
+      settings:{spatial_spread:false,positions:{"light.a":{x:.2,y:.5,h:.5}}}};
+    editor.editScene="saved";
+    editor.savedScene={id:"saved",scene:"one",target:{area_id:"living"},name:"Original"};
+    editor.spatialSupported=true;editor.shuffleSupported=true;editor.dynamicSupported=true;
+    document.body.append(editor);
+    await editor.updateComplete;
+    const root=editor.shadowRoot!;
+    expect(root.textContent).toContain("Smart shuffle is always used");
+    expect(root.textContent).toContain("Room-wide setting");
+    const checkbox=[...root.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')]
+      .find(input=>input.parentElement?.textContent?.includes("Spatial colour spread"))!;
+    const save=()=>[...root.querySelectorAll<HTMLButtonElement>("button")]
+      .find(button=>button.textContent?.trim()==="Save room distribution")!;
+    expect(checkbox.checked).toBe(false);expect(save().disabled).toBe(true);
+    editor.name="Unsaved draft";
+    checkbox.checked=true;checkbox.dispatchEvent(new Event("change",{bubbles:true}));
+    await editor.updateComplete;
+    await expect(editor["save"]()).rejects.toThrow("Save or undo the room distribution");
+    expect(hass.callWS).not.toHaveBeenCalled();
+    save().click();
+    await vi.waitFor(()=>expect(hass.callWS).toHaveBeenCalledWith({
+      type:"scene_library/target/save",target:{area_id:"living"},spatial_spread:true,
+    }));
+    await vi.waitFor(()=>expect(save().disabled).toBe(true));
+    expect(editor.name).toBe("Unsaved draft");
+    expect(hass.callWS).toHaveBeenCalledTimes(1);
+    editor.target={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
+    await editor.updateComplete;
+    await expect(editor["saveSpatial"]()).rejects.toThrow("not saved in the selected room");
+  });
 });

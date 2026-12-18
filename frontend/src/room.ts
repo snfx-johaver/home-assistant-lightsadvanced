@@ -435,6 +435,8 @@ export class RoomView extends LitElement {
     const dynamicSupported=editedDefinition?.type==="effect"||Boolean(editedDefinition?.palette?.length);
     const brightnessSupported=editedDefinition?.type!=="daylight"&&editedDefinition?.type!=="routine";
     const brightnessModeSupported=brightnessSupported&&editedDefinition?.type!=="effect";
+    const shuffleSupported=editedDefinition?.type!=="effect"&&Boolean(editedDefinition?.palette?.length);
+    const spatialSupported=shuffleSupported&&Boolean(editedDefinition?.spread);
     const switcher=this.option("show_target_switcher","auto");
     const switcherStyle=this.option("target_switcher_style","pills");
     const targets=this.snapshot?.targets??[];
@@ -523,6 +525,7 @@ export class RoomView extends LitElement {
         ${this.tab==="create"&&!this.readOnly&&(!this.editScene||(this.canEditScene(this.editScene)&&this.editingTarget===JSON.stringify(target.target)))?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene}
           .savedScene=${editedSaved} .sceneIds=${roomScenes.map(scene=>scene.id)} .dynamicSupported=${dynamicSupported}
           .brightnessSupported=${brightnessSupported} .brightnessModeSupported=${brightnessModeSupported}
+          .shuffleSupported=${shuffleSupported} .spatialSupported=${spatialSupported}
           @scene-edit-cancelled=${()=>this.closeSceneEditor()}
           @scene-deleted=${()=>this.closeSceneEditor()}
           @scene-saved=${()=>this.closeSceneEditor()}></scene-library-create-view>`:nothing}

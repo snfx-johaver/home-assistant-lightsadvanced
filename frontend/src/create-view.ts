@@ -10,7 +10,7 @@ type LightSettings = {colour?:string;kelvin?:number;brightness:number;effect?:st
 const effects=["candle","fireplace","sparkle","prism","opal","underwater","cosmos","thunderstorm","breathe","party-pulse","glisten","enchant","sunbeam","colour-loop","random"];
 
 export class CreateView extends LitElement {
-  static properties = { hass:{attribute:false},target:{attribute:false},editScene:{type:String},savedScene:{attribute:false},sceneIds:{attribute:false},dynamicSupported:{type:Boolean},brightnessSupported:{type:Boolean},brightnessModeSupported:{type:Boolean},name:{state:true},dynamic:{state:true},sceneBrightness:{state:true},brightnessMode:{state:true},sceneSpeed:{state:true},saving:{state:true},lights:{state:true},photo:{state:true},palette:{state:true},focusX:{state:true},focusY:{state:true},error:{state:true} };
+  static properties = { hass:{attribute:false},target:{attribute:false},editScene:{type:String},savedScene:{attribute:false},sceneIds:{attribute:false},dynamicSupported:{type:Boolean},brightnessSupported:{type:Boolean},brightnessModeSupported:{type:Boolean},shuffleSupported:{type:Boolean},spatialSupported:{type:Boolean},spatial:{state:true},spatialDirty:{state:true},name:{state:true},dynamic:{state:true},sceneBrightness:{state:true},brightnessMode:{state:true},sceneSpeed:{state:true},saving:{state:true},lights:{state:true},photo:{state:true},palette:{state:true},focusX:{state:true},focusY:{state:true},error:{state:true} };
   static styles = [theme,css`
     label { display:grid;gap:6px;margin:12px 0 } .light { display:grid;grid-template-columns:1fr 60px 1fr;gap:8px;align-items:center;margin:10px 0 }
     canvas { width:100%;border-radius:16px } .dot { width:36px;height:36px;border-radius:50%;padding:0 }
@@ -25,6 +25,10 @@ export class CreateView extends LitElement {
   dynamicSupported=false;
   brightnessSupported=true;
   brightnessModeSupported=true;
+  shuffleSupported=false;
+  spatialSupported=false;
+  spatial=false;
+  spatialDirty=false;
   dynamic=false;
   sceneBrightness:number|null=null;
   brightnessMode:"scene"|"keep"|"only_on"="scene";
@@ -41,7 +45,17 @@ export class CreateView extends LitElement {
   private initializedScene="";
   private lightsDirty=false;
   private removedLights:Record<string,LightSettings>={};
-  protected willUpdate() {
+  private spatialTarget="";
+  private spatialBaseline=false;
+  protected willUpdate(changed:Map<PropertyKey,unknown>) {
+    if(changed.has("target")) {
+      const target=JSON.stringify(this.target?.target);
+      const setting=this.target?.settings?.spatial_spread??false;
+      if(target!==this.spatialTarget||!this.spatialDirty) this.spatial=setting;
+      this.spatialTarget=target;
+      this.spatialBaseline=setting;
+      this.spatialDirty=this.spatial!==setting;
+    }
     if(!this.editScene) this.initializedScene="";
     else if(this.savedScene?.id===this.editScene&&this.initializedScene!==this.editScene) {
       this.initializedScene=this.editScene;
@@ -103,6 +117,16 @@ export class CreateView extends LitElement {
     if(this.isConnected&&this.editScene===scene&&JSON.stringify(this.target?.target)===JSON.stringify(target))
       this.dispatchEvent(new CustomEvent("scene-deleted",{bubbles:true,composed:true}));
   }
+  private async saveSpatial() {
+    const {scene,target}=this.editContext();
+    if(!this.spatialSupported) throw new Error(t(this.hass?.locale.language,"scene_edit_unavailable"));
+    const spatial=this.spatial;
+    await client(this.hass!).call("target/save",{target,spatial_spread:spatial});
+    if(this.isConnected&&this.editScene===scene&&JSON.stringify(this.target?.target)===JSON.stringify(target)) {
+      this.spatialBaseline=spatial;
+      this.spatialDirty=this.spatial!==spatial;
+    }
+  }
   private crop() {
     const canvas=this.renderRoot.querySelector<HTMLCanvasElement>("canvas");
     if (!canvas || !this.photo) return;
@@ -139,6 +163,8 @@ export class CreateView extends LitElement {
   }
   private async save() {
     if (!this.editScene&&!this.name.trim()) throw new Error(t(this.hass!.locale.language,"name"));
+    if(this.editScene&&this.spatialSupported&&this.spatialDirty)
+      throw new Error(t(this.hass!.locale.language,"save_room_distribution_first"));
     if(this.name.trim().length>80) throw new Error(t(this.hass!.locale.language,"name"));
     if(this.editScene&&this.dynamic&&!this.dynamicSupported) throw new Error(t(this.hass!.locale.language,"dynamic_unavailable"));
     if(this.editScene&&((this.brightnessSupported&&this.sceneBrightness!==null&&
@@ -212,6 +238,13 @@ export class CreateView extends LitElement {
           @change=${(event:Event)=>{this.dynamic=(event.target as HTMLInputElement).checked;}}>${label("dynamic")}</label>
         ${this.dynamicSupported?html`<label>${label("speed")}<input type="number" min="1" max="5" step="1" .value=${String(this.sceneSpeed)}
           @input=${(event:Event)=>{this.sceneSpeed=(event.target as HTMLInputElement).valueAsNumber;}}></label>`:nothing}
+        ${this.shuffleSupported?html`<p class="muted">${label("smart_shuffle_info")}</p>`:nothing}
+        ${this.spatialSupported?html`<section>
+          <label><input type="checkbox" .checked=${this.spatial} ?disabled=${this.saving}
+            @change=${(event:Event)=>{this.spatial=(event.target as HTMLInputElement).checked;this.spatialDirty=this.spatial!==this.spatialBaseline;}}>${label("spatial_spread")}</label>
+          <p class="muted">${label("spatial_spread_room_hint")}</p>
+          <button ?disabled=${this.saving||!this.spatialDirty} @click=${()=>void this.editorAction(()=>this.saveSpatial())}>${label("save_room_distribution")}</button>
+        </section>`:nothing}
         ${!this.dynamicSupported?html`<span class="muted">${label("dynamic_unavailable")}</span>`:nothing}`:nothing}
       <label>${label("photo")}<input type="file" accept="image/jpeg,image/png,image/webp" @change=${(event:Event)=>void this.run(()=>this.choose(event))}></label>
       ${this.photo?html`<canvas width="480" height="300"></canvas><div class="row">

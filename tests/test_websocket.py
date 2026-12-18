@@ -151,6 +151,21 @@ async def test_scene_reorder_and_delete_enforce_target(commands):
     assert "other" in scenes
 
 
+async def test_room_distribution_update_preserves_other_target_settings(commands):
+    from custom_components.scene_library.saved import target_key
+    hass,handlers=commands
+    target={"area_id":"living"}
+    original={"positions":{"light.a":{"x":.2,"y":.5,"h":.5}},"exclude":["light.b"],"spatial_spread":False}
+    store=SimpleNamespace(data={"targetSettings":{target_key(target):original}},async_save=AsyncMock())
+    hass.data["scene_library"]={"runtime":SimpleNamespace(store=store,targets=SimpleNamespace(resolve=Mock()))}
+    connection=SimpleNamespace(send_result=Mock(),send_error=Mock())
+    await handlers["scene_library/target/save"](hass,connection,{
+        "id":1,"target":target,"spatial_spread":True})
+    assert store.data["targetSettings"][target_key(target)] == original | {"spatial_spread":True}
+    store.async_save.assert_awaited_once()
+    connection.send_result.assert_called_once_with(1,{"spatial_spread":True})
+
+
 @pytest.mark.parametrize("speed", [0, 6])
 def test_runner_speed_rejects_out_of_range_values(commands, speed):
     _, handlers = commands

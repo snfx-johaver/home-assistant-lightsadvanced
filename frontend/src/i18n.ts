@@ -31,6 +31,9 @@ const en = {
   spatial_spread:"Spatial colour spread",
   location_confirmation:"Confirm the Home Assistant home location for sunset-anchored time slots. Save the profile to apply.",
   confirm_location:"Confirm home location",location_missing:"Home location unavailable; sunset anchors are disabled.",
+  spatial_spread_room_hint:"Room-wide setting. Set light positions in room settings; supported scenes use them for distribution.",
+  save_room_distribution_first:"Save or undo the room distribution change before saving the scene.",
+  save_room_distribution:"Save room distribution",smart_shuffle_info:"Smart shuffle is always used for dynamic palette playback.",
 };
 const nl:Record<keyof typeof en,string> = {
   scenes:"Scènes", gallery:"Galerij", lights:"Lampen", daylight:"Daglicht", effects:"Effecten",
@@ -65,6 +68,9 @@ const nl:Record<keyof typeof en,string> = {
   spatial_spread:"Ruimtelijke kleurverdeling",
   location_confirmation:"Bevestig de thuislocatie van Home Assistant voor tijdvakken gekoppeld aan zonsondergang. Sla het profiel op om toe te passen.",
   confirm_location:"Thuislocatie bevestigen",location_missing:"Thuislocatie niet beschikbaar; koppelingen aan zonsondergang zijn uitgeschakeld.",
+  spatial_spread_room_hint:"Kamerinstelling. Stel lampposities in bij kamerinstellingen; ondersteunde scènes gebruiken deze voor verdeling.",
+  save_room_distribution_first:"Sla de wijziging in kamerverdeling op of maak deze ongedaan voordat je de scène opslaat.",
+  save_room_distribution:"Kamerverdeling opslaan",smart_shuffle_info:"Slim schudden wordt altijd gebruikt voor dynamisch afspelen van paletten.",
 };
 export type TranslationKey = keyof typeof en;
 export function t(language:string|undefined, key:TranslationKey) {

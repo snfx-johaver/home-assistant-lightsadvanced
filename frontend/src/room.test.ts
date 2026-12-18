@@ -366,7 +366,7 @@ describe("room card options",()=>{
 
   it("opens the saved scene photo editor, restores focus on cancel, and closes it on target change",async()=>{
     const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
-      palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
+      palette:["#ff0000"],spread:{mode:"height"},brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
     const bedroom={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
     const state:Snapshot={...snapshot,targets:[target,bedroom],savedScenes:{one:{id:"saved",scene:"one",target:target.target}}};
     const element=await room({view:"room"},state,[scene]);
@@ -379,6 +379,8 @@ describe("room card options",()=>{
     const editor=element.shadowRoot!.querySelector("scene-library-create-view")!;
     await (editor as HTMLElement & {updateComplete:Promise<unknown>}).updateComplete;
     expect(editor.shadowRoot?.textContent).toContain("Edit scene");
+    expect(editor.shadowRoot?.textContent).toContain("Smart shuffle is always used");
+    expect(editor.shadowRoot?.textContent).toContain("Save room distribution");
     expect(editor.shadowRoot?.activeElement?.getAttribute("name")).toBe("scene-name");
     editor.dispatchEvent(new CustomEvent("scene-edit-cancelled",{bubbles:true,composed:true}));
     await element.updateComplete;

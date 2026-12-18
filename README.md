@@ -73,6 +73,9 @@ card scene lists retain their configured order.
 Custom-scene assignments can be added from the current target or removed in
 the editor; at least one is required. Unassigned target lights continue to use
 the scene palette rather than being excluded from playback.
+For scenes with position-aware spread, the editor also exposes the existing
+room-wide spatial setting, saved separately from the scene. Light positions are
+configured in room settings. Smart shuffle is always used for dynamic palettes.
 
 ```yaml
 action: scene_library.activate

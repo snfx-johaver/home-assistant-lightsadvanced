@@ -2,6 +2,7 @@ export interface CatalogScene {
   id:string; name:{en:string; nl:string}; category:string;
   type:"white"|"palette"|"effect"|"daylight"|"routine";
   palette?:string[]; kelvin?:number; brightness:number; effect?:string;
+  spread?:{mode:"gradient";angle:number}|{mode:"height"};
   moods:string[]; occasions:string[]; style:string; season?:string;
   fanFavourite:boolean; roomFit:string[];
   image:{ query:string; files:{thumb?:string;card?:string}; credit?:{title:string;author:string;license:string;page:string;license_url:string} };
