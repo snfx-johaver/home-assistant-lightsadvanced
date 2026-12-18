@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image
 import pytest
 
+import scene_images
 from scene_images import (
     Commons, candidate, encode, extract_palette, is_scaled_rendition, license_kind,
     prepare_rendition, write_outputs,
@@ -108,3 +109,28 @@ def test_output_catalog_and_credits(tmp_path):
                   root=tmp_path, catalog=tmp_path/"catalog")
     assert json.loads((tmp_path/"catalog"/"catalog.json").read_text()) == [scene]
     assert "CC BY 4.0" in (tmp_path/"CREDITS.md").read_text(encoding="utf-8")
+
+
+def test_resume_reads_review_state_as_utf8(tmp_path, monkeypatch):
+    tools = tmp_path / "tools"
+    review = tools / "review"
+    catalog = tmp_path / "catalog"
+    review.mkdir(parents=True)
+    catalog.mkdir()
+    scene = {"id":"one", "image":{"files":{}}}
+    (tools / "catalog_source.json").write_text(json.dumps([scene]), encoding="utf-8")
+    (tools / "picks.json").write_text("{}", encoding="utf-8")
+    state_path = review / "state.json"
+    state_path.write_text('{"one":{"status":"done","file":"Été"}}', encoding="utf-8")
+    monkeypatch.setattr(scene_images, "ROOT", tmp_path)
+    monkeypatch.setattr(scene_images, "CATALOG", catalog)
+    original_read_text = Path.read_text
+
+    def read_text(path, *args, **kwargs):
+        if path == state_path:
+            assert kwargs.get("encoding") == "utf-8"
+        return original_read_text(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    assert scene_images.main(["--contact", "test@example.com"]) == 0
+    assert json.loads(state_path.read_text(encoding="utf-8"))["one"]["file"] == "Été"

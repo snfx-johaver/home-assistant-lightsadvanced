@@ -281,7 +281,7 @@ def main(argv=None):
     scenes = json.loads((CATALOG / "catalog.json").read_text(encoding="utf-8")) if (CATALOG / "catalog.json").exists() else source
     picks = json.loads((ROOT / "tools" / "picks.json").read_text(encoding="utf-8"))
     state_path = ROOT / "tools" / "review" / "state.json"
-    state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
     credits_path = CATALOG / "credits.json"
     credits = json.loads(credits_path.read_text(encoding="utf-8")) if credits_path.exists() else {}
     only = set(filter(None, args.only.split(",")))
