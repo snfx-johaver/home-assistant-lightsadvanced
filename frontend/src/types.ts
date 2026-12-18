@@ -8,6 +8,7 @@ export interface LightState {
 }
 export interface Hass {
   states: Record<string, LightState>;
+  config?: { latitude?: number | null; longitude?: number | null };
   locale: { language: string };
   themes: { darkMode: boolean };
   user?: { is_admin: boolean };

@@ -117,12 +117,13 @@ def ramp(now, events, mode, dark, light, minimum, maximum):
 def timeslot(now, slots, events, transition_min=30, anchors=True):
     points = []
     for daily in events:
-        day = daily["sunset"].astimezone(now.tzinfo).date()
+        sunset = daily.get("sunset")
+        day = sunset.astimezone(now.tzinfo).date() if sunset else daily["date"]
         for slot in slots:
             if slot.get("anchor")=="sunset":
-                if not anchors:
+                if not anchors or sunset is None:
                     continue
-                instant = datetime.fromtimestamp(daily["sunset"].timestamp()+slot.get("offset",0),now.tzinfo)
+                instant = datetime.fromtimestamp(sunset.timestamp()+slot.get("offset",0),now.tzinfo)
             else:
                 instant = datetime.combine(day,time.fromisoformat(slot["time"]),tzinfo=now.tzinfo)
             points.append((instant.timestamp(),slot))
@@ -138,13 +139,15 @@ def timeslot(now, slots, events, transition_min=30, anchors=True):
 
 def evaluate(now, profile, events):
     p = defaults() | profile
-    position = sun_position(now,events)
+    position = sun_position(now,events) if all("sunset" in daily for daily in events) else None
     if p["sleep"]:
         brightness,kelvin = p["sleep_brightness"],p["sleep_color_temp"]
     elif p["curve_source"]=="timeslots":
         slot = timeslot(now,p["timeslots"],events,p["transition_min"],p.get("anchors_confirmed",False))
         brightness,kelvin = slot["brightness"],slot["kelvin"]
     else:
+        if position is None:
+            raise ValueError("Home location is required for sun-based daylight curves")
         brightness = p["max_brightness"] if position>0 else p["min_brightness"]+(p["max_brightness"]-p["min_brightness"])*(1+position)
         kelvin = p["min_color_temp"]+(p["max_color_temp"]-p["min_color_temp"])*max(0,position)
         if p["transition_until_sleep"] and position<0:

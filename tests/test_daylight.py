@@ -35,6 +35,35 @@ def test_timeslot_sunset_anchor_and_fade_then_hold():
     assert evaluate(now,profile,events())["brightness_pct"] == 1
 
 
+def test_missing_home_location_disables_anchors_even_if_confirmed():
+    from types import SimpleNamespace
+    from custom_components.scene_library.daylight.manager import DaylightManager
+
+    config=SimpleNamespace(time_zone="UTC",latitude=None,longitude=None)
+    manager=DaylightManager(SimpleNamespace(hass=SimpleNamespace(config=config)))
+    now=datetime(2026,3,21,18,30,tzinfo=timezone.utc)
+    profile=defaults()|{"curve_source":"timeslots","anchors_confirmed":True}
+    _,missing=manager.samples(profile,day=now)
+    result=evaluate(now,profile,missing)
+    assert result["color_temp_kelvin"] == 4300
+    assert result["brightness_pct"] == 100
+    assert result["sun_position"] is None
+    with pytest.raises(ValueError,match="Home location"):
+        evaluate(now,defaults(),missing)
+
+    config.latitude=0
+    config.longitude=0
+    _,available=manager.samples(profile,day=now)
+    assert all("sunset" in daily for daily in available)
+
+
+def test_sunset_anchors_require_confirmation():
+    now=datetime(2026,3,21,18,30,tzinfo=timezone.utc)
+    profile=defaults()|{"curve_source":"timeslots"}
+    assert evaluate(now,profile,events())["color_temp_kelvin"] == 4300
+    assert evaluate(now,profile|{"anchors_confirmed":True},events())["color_temp_kelvin"] == 2400
+
+
 def test_daylight_transitions_use_elapsed_time_during_dst_fallback():
     from zoneinfo import ZoneInfo
 

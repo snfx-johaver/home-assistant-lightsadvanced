@@ -4,6 +4,7 @@ import asyncio
 from copy import deepcopy
 from datetime import datetime, timedelta
 import logging
+import math
 from zoneinfo import ZoneInfo
 
 from ..engine.capabilities import command
@@ -111,8 +112,16 @@ class DaylightManager:
         hass = self.runtime.hass
         zone = hass.config.time_zone
         now = day or datetime.now(ZoneInfo(zone))
-        events = [sun_events(now.date()+timedelta(days=offset),hass.config.latitude,
-                             hass.config.longitude,zone,profile) for offset in (-1,0,1)]
+        latitude,longitude = hass.config.latitude,hass.config.longitude
+        location_available = all(
+            isinstance(value,(int,float)) and not isinstance(value,bool) and math.isfinite(value)
+            and abs(value)<=limit for value,limit in ((latitude,90),(longitude,180))
+        )
+        events = [
+            sun_events(now.date()+timedelta(days=offset),latitude,longitude,zone,profile)
+            if location_available else {"date":now.date()+timedelta(days=offset)}
+            for offset in (-1,0,1)
+        ]
         return now,events
 
     def attributes(self,key):

@@ -62,6 +62,9 @@ export class DaylightView extends LitElement {
   render() {
     if (!this.hass || !this.target) return nothing;
     const label=(key:Parameters<typeof t>[1])=>t(this.hass!.locale.language,key);
+    const latitude=this.hass.config?.latitude,longitude=this.hass.config?.longitude;
+    const locationAvailable=typeof latitude==="number"&&Number.isFinite(latitude)&&Math.abs(latitude)<=90
+      &&typeof longitude==="number"&&Number.isFinite(longitude)&&Math.abs(longitude)<=180;
     const groups:Record<string,string[]> = {
       "mdi:thermometer":["min_brightness","max_brightness","min_color_temp","max_color_temp","prefer_rgb_color","use_xy_for_color_temp"],
       "mdi:chart-bell-curve":["brightness_mode","brightness_mode_time_dark","brightness_mode_time_light","color_temp_mode","color_temp_mode_time_dark","color_temp_mode_time_light","curve_source","auto_adjust_sunset"],
@@ -74,6 +77,12 @@ export class DaylightView extends LitElement {
     };
     return html`<scene-library-sun-dial .samples=${this.samples}></scene-library-sun-dial>
       ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
+      ${this.profile.curve_source==="timeslots"&&!locationAvailable?html`<div role="status"><ha-icon icon="mdi:information-outline"></ha-icon> ${label("location_missing")}</div>`:
+        this.profile.curve_source==="timeslots"&&!this.profile.anchors_confirmed&&this.hass.user?.is_admin&&!this.readOnly?html`
+          <div role="status"><p>${label("location_confirmation")}</p>
+            <p>${latitude}, ${longitude}</p>
+            <button @click=${()=>this.change("anchors_confirmed",true)}>${label("confirm_location")}</button>
+          </div>`:nothing}
       ${!this.readOnly?html`<div class="row"><button aria-label=${label("daylight")} @click=${()=>void this.run(()=>this.hass!.callService("scene_library","activate",{target:this.target!.target,scene:"daylight-natural-light"}))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>
       <button aria-label=${label("sleep")} @click=${()=>void this.run(()=>this.hass!.callService("scene_library","activate",{target:this.target!.target,scene:"daylight-sleep"}))}><ha-icon icon="mdi:weather-night"></ha-icon></button>
       <button aria-label=${label("resume")} @click=${()=>void this.run(()=>client(this.hass!).call("daylight/resume",{target:this.target!.target}))}><ha-icon icon="mdi:hand-back-right-off"></ha-icon></button>

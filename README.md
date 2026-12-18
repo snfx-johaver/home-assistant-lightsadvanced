@@ -151,7 +151,11 @@ milestone claims.
 
 Daylight preserves the upstream option vocabulary and implements reference
 default curves, anchored slots, intensity, sleep, routines, lux caps and an
-isolated reversible turn-on handler boundary. Full parity, remaining
+isolated reversible turn-on handler boundary. For sunset-anchored time slots,
+an administrator must confirm the displayed Home Assistant home location and
+save the profile. Coordinates stay in Home Assistant and are not saved in the
+profile. If the home location is unavailable, sunset anchors are skipped and
+fixed slots remain active; sun-based curves require a home location. Full parity, remaining
 compatibility options and polar/DST edge cases require
 additional validation. Transitions and offsets use elapsed time across daylight
 saving changes. Manual control honours `take_over_control` and

@@ -11,6 +11,47 @@ const snapshot:Snapshot={targets:[target],savedScenes:{},favourites:[],lightOwne
 afterEach(()=>document.body.replaceChildren());
 
 describe("daylight card options",()=>{
+  it("requires explicit location confirmation and saves only the confirmation flag",async()=>{
+    const view=new DaylightView();
+    const callWS=vi.fn().mockImplementation(({type}:{type:string})=>Promise.resolve(
+      type==="scene_library/daylight/profiles" ? {profiles:{},defaults:{curve_source:"timeslots"}} : [],
+    ));
+    view.hass={
+      states:{},config:{latitude:52.37,longitude:4.9},locale:{language:"en"},themes:{darkMode:false},
+      user:{is_admin:true},connection:{subscribeMessage:vi.fn()},callWS,callService:vi.fn(),fetchWithAuth:vi.fn(),
+    } as unknown as Hass;
+    view.target=target;
+    document.body.append(view);
+    await vi.waitFor(()=>expect(view.shadowRoot?.textContent).toContain("52.37, 4.9"));
+    expect(view.profile.anchors_confirmed).toBeUndefined();
+    const confirm=[...view.shadowRoot!.querySelectorAll("button")].find(button=>button.textContent?.includes("Confirm home location"))!;
+    confirm.click();
+    await view.updateComplete;
+    expect(view.shadowRoot!.textContent).not.toContain("52.37, 4.9");
+    view.shadowRoot!.querySelector<HTMLButtonElement>('button[aria-label="Save"]')!.click();
+    await vi.waitFor(()=>expect(callWS).toHaveBeenCalledWith({
+      type:"scene_library/daylight/profiles",action:"save",target:target.target,
+      profile:{curve_source:"timeslots",target:target.target,anchors_confirmed:true},
+    }));
+    expect(JSON.stringify(callWS.mock.calls)).not.toContain("52.37");
+  });
+
+  it("shows a localized missing-location notice instead of confirmation",async()=>{
+    const view=new DaylightView();
+    view.hass={
+      states:{},config:{latitude:null,longitude:null},locale:{language:"nl"},themes:{darkMode:false},
+      user:{is_admin:true},connection:{subscribeMessage:vi.fn()},
+      callWS:vi.fn().mockImplementation(({type}:{type:string})=>Promise.resolve(
+        type==="scene_library/daylight/profiles" ? {profiles:{},defaults:{curve_source:"timeslots",anchors_confirmed:true}} : [],
+      )),callService:vi.fn(),fetchWithAuth:vi.fn(),
+    } as unknown as Hass;
+    view.target=target;
+    document.body.append(view);
+    await vi.waitFor(()=>expect(view.shadowRoot?.textContent).toContain("Thuislocatie niet beschikbaar"));
+    expect(view.shadowRoot!.querySelector('ha-icon[icon="mdi:information-outline"]')).not.toBeNull();
+    expect(view.shadowRoot!.textContent).not.toContain("Thuislocatie bevestigen");
+  });
+
   it("uses the configured routine duration",async()=>{
     const view=new DaylightView();
     const callWS=vi.fn().mockResolvedValue([]);

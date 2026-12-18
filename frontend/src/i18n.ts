@@ -21,6 +21,8 @@ const en = {
   migration_rewrite:"Automations and scripts are not rewritten until compatibility is verified.",
   blueprint_mimic:"Mimic presence",blueprint_arrive:"Arrive and leave",blueprint_sun:"Sun routine",
   spatial_spread:"Spatial colour spread",
+  location_confirmation:"Confirm the Home Assistant home location for sunset-anchored time slots. Save the profile to apply.",
+  confirm_location:"Confirm home location",location_missing:"Home location unavailable; sunset anchors are disabled.",
 };
 const nl:Record<keyof typeof en,string> = {
   scenes:"Scènes", gallery:"Galerij", lights:"Lampen", daylight:"Daglicht", effects:"Effecten",
@@ -45,6 +47,8 @@ const nl:Record<keyof typeof en,string> = {
   migration_rewrite:"Automatiseringen en scripts worden niet aangepast totdat compatibiliteit is gecontroleerd.",
   blueprint_mimic:"Aanwezigheid nabootsen",blueprint_arrive:"Aankomst en vertrek",blueprint_sun:"Zonroutine",
   spatial_spread:"Ruimtelijke kleurverdeling",
+  location_confirmation:"Bevestig de thuislocatie van Home Assistant voor tijdvakken gekoppeld aan zonsondergang. Sla het profiel op om toe te passen.",
+  confirm_location:"Thuislocatie bevestigen",location_missing:"Thuislocatie niet beschikbaar; koppelingen aan zonsondergang zijn uitgeschakeld.",
 };
 export type TranslationKey = keyof typeof en;
 export function t(language:string|undefined, key:TranslationKey) {
