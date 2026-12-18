@@ -1,4 +1,4 @@
-import { i as B, t as N, a as P, e as c, c as S, A as d, b as r, d as O } from "./room-DYVvA8hV.js";
+import { i as B, t as N, a as P, e as c, c as S, A as d, b as r, d as O } from "./room-DD-HBZkh.js";
 import { c as L } from "./copy-action-DaGKNTFy.js";
 const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cosmos", "thunderstorm", "breathe", "party-pulse", "glisten", "enchant", "sunbeam", "colour-loop", "random"], y = class y extends B {
   constructor() {
