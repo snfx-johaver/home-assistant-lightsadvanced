@@ -359,5 +359,31 @@
         "wind_down": "Wind down"
       }
     }
+  },
+  "device": {
+    "lighting": {
+      "name": "{room} lighting"
+    }
+  },
+  "entity": {
+    "number": {
+      "speed": {"name": "Speed"},
+      "brightness": {"name": "Brightness"},
+      "daylight_intensity": {"name": "Daylight intensity"}
+    },
+    "select": {
+      "scene": {"name": "Scene"}
+    },
+    "sensor": {
+      "active_scene": {"name": "Active scene"},
+      "light_timer": {"name": "Light timer"}
+    },
+    "switch": {
+      "dynamic": {"name": "Dynamic"},
+      "daylight": {"name": "Daylight"},
+      "sleep": {"name": "Sleep"},
+      "adapt_brightness": {"name": "Adapt brightness"},
+      "adapt_color": {"name": "Adapt color"}
+    }
   }
 }

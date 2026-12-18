@@ -26,8 +26,14 @@ class DaylightManager:
         self.overrides = {}
 
     def profiles(self):
-        profiles = deepcopy(self.runtime.store.data["daylightProfiles"])
-        profiles.update({key:profiles.get(key,{})|deepcopy(override) for key,override in self.overrides.items()})
+        profiles = {
+            key:defaults()|deepcopy(profile)
+            for key,profile in self.runtime.store.data["daylightProfiles"].items()
+        }
+        profiles.update({
+            key:profiles.get(key,defaults())|deepcopy(override)
+            for key,override in self.overrides.items()
+        })
         return profiles
 
     def token(self,key):
@@ -82,10 +88,22 @@ class DaylightManager:
             return {}
         now,events = self.samples(profile)
         result = evaluate(now,profile,events)
-        manual = [light for light in self.runtime.targets.resolve(profile["target"])
-                  if (owner:=self.runtime.owner.owners.get(light)) and owner.kind=="manual"]
-        result.update(manual_control=manual,manual_control_brightness=manual,
-                      manual_control_color=manual,intensity_floor=profile["intensity_floor"])
+        manual = getattr(self.runtime,"manual",None)
+        manual_lights = []
+        manual_brightness = []
+        manual_color = []
+        for light in self.runtime.targets.resolve(profile["target"]):
+            owner = self.runtime.owner.owners.get(light)
+            paused = manual.paused.get(light,set()) if manual else set()
+            fully_manual = owner and owner.kind=="manual"
+            if fully_manual or paused:
+                manual_lights.append(light)
+            if fully_manual or "brightness" in paused:
+                manual_brightness.append(light)
+            if fully_manual or "color" in paused:
+                manual_color.append(light)
+        result.update(manual_control=manual_lights,manual_control_brightness=manual_brightness,
+                      manual_control_color=manual_color,intensity_floor=profile["intensity_floor"])
         if profile["include_config_in_attributes"]:
             result["config"] = profile
         return result
@@ -142,12 +160,18 @@ class DaylightManager:
         allowed = self.runtime.targets.resolve(profile["target"])
         lights = [light for light in lights if light in allowed] if lights is not None else allowed
         values = self.attributes(key)
+        manual = getattr(self.runtime,"manual",None)
         result = []
         for light in lights:
             state = self.runtime.hass.states.get(light)
             if not state or state.state in ("unavailable","unknown") or self.managed_elsewhere(light):
                 continue
             if state.state=="off" and not turn_on_lights:
+                continue
+            paused = manual.paused.get(light,set()) if manual else set()
+            light_brightness_enabled = brightness_enabled and "brightness" not in paused
+            light_color_enabled = color_enabled and "color" not in paused
+            if not light_brightness_enabled and not light_color_enabled:
                 continue
             owner = self.runtime.owner.owners.get(light)
             if owner is None:
@@ -171,15 +195,17 @@ class DaylightManager:
             service,data = command(state.attributes,
                                    rgb=values["rgb_color"] if sleep_rgb else None,
                                    kelvin=None if sleep_rgb else values["color_temp_kelvin"],
-                                   brightness=brightness if brightness_enabled else 100,
+                                   brightness=brightness if light_brightness_enabled else 100,
                                    transition=profile["transition"] if transition is None else transition,
                                    rgb_only=profile["prefer_rgb_color"] if prefer_rgb_color is None else prefer_rgb_color,
                                    xy_for_kelvin=profile["use_xy_for_color_temp"])
-            if not brightness_enabled:
+            if not light_brightness_enabled:
                 data.pop("brightness_pct",None)
-            if not color_enabled:
+            if not light_color_enabled:
                 for field in ("color_temp_kelvin","rgb_color","rgbw_color","rgbww_color","hs_color","xy_color"):
                     data.pop(field,None)
+            if not data:
+                continue
             if profile["separate_turn_on_commands"] and "brightness_pct" in data and len(data)>1:
                 level = data.pop("brightness_pct")
                 await self.runtime.limiter.submit(light,token,service,{"brightness_pct":level})
@@ -193,7 +219,11 @@ class DaylightManager:
     async def resume(self,target):
         lights = self.runtime.targets.resolve(target)
         self.runtime.owner.release(lights)
+        manual = getattr(self.runtime,"manual",None)
         for light in lights:
+            if manual:
+                manual.clear_reset(light)
+                manual.paused.pop(light,None)
             key,profile = self.profile_for(light)
             if profile and not self.managed_elsewhere(light):
                 self.runtime.owner.claim([light],"daylight",token=self.token(key))

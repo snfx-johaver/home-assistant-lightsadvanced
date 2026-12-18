@@ -359,5 +359,31 @@
         "wind_down": "Tot rust komen"
       }
     }
+  },
+  "device": {
+    "lighting": {
+      "name": "{room} verlichting"
+    }
+  },
+  "entity": {
+    "number": {
+      "speed": {"name": "Snelheid"},
+      "brightness": {"name": "Helderheid"},
+      "daylight_intensity": {"name": "Daglichtintensiteit"}
+    },
+    "select": {
+      "scene": {"name": "Scène"}
+    },
+    "sensor": {
+      "active_scene": {"name": "Actieve scène"},
+      "light_timer": {"name": "Lamptimer"}
+    },
+    "switch": {
+      "dynamic": {"name": "Dynamisch"},
+      "daylight": {"name": "Daglicht"},
+      "sleep": {"name": "Slaap"},
+      "adapt_brightness": {"name": "Helderheid aanpassen"},
+      "adapt_color": {"name": "Kleur aanpassen"}
+    }
   }
 }

@@ -25,9 +25,11 @@ class TargetEntity(Entity):
         self.room = next((room["name"] for room in runtime.targets.list() if room["target"] == target),
                          target.get("area_id",target.get("zone_id","Lighting")))
         self._attr_unique_id = f"{key}_{suffix}"
-        self._attr_name = f"{self.room} {suffix.replace('_',' ')}"
+        self._attr_has_entity_name = True
+        self._attr_translation_key = suffix
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN,key)}, name=f"{self.room} lighting",
+            identifiers={(DOMAIN,key)}, translation_key="lighting",
+            translation_placeholders={"room":self.room},
             manufacturer="Scene Library", model="Room lighting", sw_version=VERSION,
             suggested_area=self.room if "area_id" in target else None,
         )

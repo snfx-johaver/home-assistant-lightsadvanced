@@ -8,6 +8,11 @@ import inspect
 import logging
 
 _LOGGER = logging.getLogger(__name__)
+ADAPTABLE_FIELDS = {
+    "entity_id","transition","brightness","brightness_pct","brightness_step","brightness_step_pct",
+    "rgb_color","rgbw_color","rgbww_color","hs_color","xy_color","color_temp","color_temp_kelvin",
+    "kelvin","color_name","white","white_value",
+}
 
 
 class TurnOnInterceptor:
@@ -45,7 +50,9 @@ class TurnOnInterceptor:
                 owner = self.runtime.owner.owners.get(light)
                 bare = set(data).issubset({"entity_id","transition"})
                 if (
-                    not profile or not profile["intercept"] or not bare
+                    not profile or not profile["intercept"]
+                    or (profile["adapt_only_on_bare_turn_on"] and not bare)
+                    or not set(data).issubset(ADAPTABLE_FIELDS)
                     or (len(ids)>1 and not profile["multi_light_intercept"])
                     or self.runtime.daylight.managed_elsewhere(light)
                     or (owner and owner.kind not in ("daylight",))

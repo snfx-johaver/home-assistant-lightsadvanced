@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
+from custom_components.scene_library.daylight.curves import defaults
 from custom_components.scene_library.daylight.intercept import TurnOnInterceptor
 from custom_components.scene_library.engine.owner import Ownership
 
@@ -23,3 +24,37 @@ async def test_interception_is_reversible_and_internal_commands_are_not_intercep
     original.assert_awaited_once_with(call)
     intercept.uninstall()
     assert services["light"]["turn_on"].job.target is original
+
+
+async def test_adapt_only_on_bare_turn_on_controls_non_bare_calls():
+    async def invoke(adapt_only_on_bare_turn_on):
+        original=AsyncMock()
+        services={"light":{"turn_on":SimpleNamespace(job=SimpleNamespace(target=original),
+                                                     schema=None,supports_response=None)}}
+        def register(domain,name,handler,**kwargs):
+            services[domain][name]=SimpleNamespace(job=SimpleNamespace(target=handler),**kwargs)
+        profile=defaults()|{"adapt_only_on_bare_turn_on":adapt_only_on_bare_turn_on}
+        daylight=SimpleNamespace(
+            profile_for=lambda _:("room",profile),managed_elsewhere=lambda _:False,
+            tokens={},apply=AsyncMock(return_value=["light.a"]),
+        )
+        runtime=SimpleNamespace(
+            hass=SimpleNamespace(services=SimpleNamespace(async_services=lambda:services,async_register=register)),
+            manual=SimpleNamespace(contexts={}),owner=Ownership(),daylight=daylight,command_contexts={},
+        )
+        interceptor=TurnOnInterceptor(runtime)
+        interceptor.install()
+        call=SimpleNamespace(
+            context=SimpleNamespace(id="external",parent_id=None,user_id=None),
+            data={"entity_id":["light.a"],"brightness_pct":45},domain="light",service="turn_on",
+            return_response=None,
+        )
+        await services["light"]["turn_on"].job.target(call)
+        return original,daylight.apply
+
+    original,apply=await invoke(True)
+    original.assert_awaited_once()
+    apply.assert_not_awaited()
+    original,apply=await invoke(False)
+    original.assert_not_awaited()
+    apply.assert_awaited_once()

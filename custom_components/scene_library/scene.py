@@ -14,8 +14,11 @@ class SavedScene(TargetEntity, Scene):
         super().__init__(runtime,target_key(saved["target"]),saved["target"],saved["id"])
         self.identifier = saved["id"]
         catalog = runtime.activator.scene(saved["id"])
-        self._attr_name = saved.get("name") or catalog["name"]["en"]
-        self.alias = catalog["name"].get("nl",self.name)
+        language = (runtime.hass.config.language or "en").split("-")[0].split("_")[0]
+        self._attr_name = saved.get("name") or catalog["name"].get(language,catalog["name"]["en"])
+        self._attr_has_entity_name = False
+        self._attr_translation_key = None
+        self.aliases = set(catalog["name"].values())-{self._attr_name}
 
     @property
     def extra_state_attributes(self):
@@ -26,7 +29,7 @@ class SavedScene(TargetEntity, Scene):
         await super().async_added_to_hass()
         registry = er.async_get(self.hass)
         if registered := registry.async_get(self.entity_id):
-            registry.async_update_entity(self.entity_id,aliases=registered.aliases|{self.alias})
+            registry.async_update_entity(self.entity_id,aliases=registered.aliases|self.aliases)
         exposed_entities.async_expose_entity(self.hass,"conversation",self.entity_id,
                                              self.runtime.options["expose_to_assist"])
 
