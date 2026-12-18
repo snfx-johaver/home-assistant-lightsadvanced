@@ -106,6 +106,26 @@ describe("room card options",()=>{
     expect(element.shadowRoot!.querySelector('input[max="100"]')).not.toBeNull();
   });
 
+  it("applies light style and badge visibility and hides recent colours in the light sheet",async()=>{
+    const state:Snapshot={...snapshot,lightOwner:{"light.a":{kind:"daylight",token:"one"}},recentColours:["#123456"]};
+    const element=await room({view:"room",lights:{style:"avatars",show_recent_colours:false}},state);
+    element.hass!.states["light.a"].attributes.supported_color_modes=["color_temp"];
+    element.requestUpdate();
+    await element.updateComplete;
+    const root=element.shadowRoot!;
+    expect(root.querySelector(".lights")?.classList.contains("avatars")).toBe(true);
+    expect(root.querySelector(".light-badge.owner")?.getAttribute("aria-label")).toBe("Owner: Daylight");
+    expect(root.querySelector(".light-badge.capability")?.getAttribute("aria-label")).toBe("Colour temperature");
+    element.lightSheet="light.a";
+    await element.updateComplete;
+    expect((root.querySelector("scene-library-light-sheet") as HTMLElement & {recent:string[]}).recent).toEqual([]);
+    element.config={view:"room",lights:{style:"mushroom",show_owner_badge:false,show_capability_badge:false,show_recent_colours:true}};
+    await element.updateComplete;
+    expect(root.querySelector(".lights")?.classList.contains("mushroom")).toBe(true);
+    expect(root.querySelector(".light-badge")).toBeNull();
+    expect((root.querySelector("scene-library-light-sheet") as HTMLElement & {recent:string[]}).recent).toEqual(["#123456"]);
+  });
+
   it("renders configured scene tile sizes",async()=>{
     const element=await room({view:"scenes",scenes:{tile_size:"small"}});
     const root=element.shadowRoot!;
@@ -116,6 +136,72 @@ describe("room card options",()=>{
     element.config={view:"scenes",scenes:{tile_size:"medium"}};
     await element.updateComplete;
     expect(root.querySelector(".scenes")?.getAttribute("style")).toContain("--scene-tile-size:56px");
+  });
+
+  it("filters and orders saved room scenes by favourites or pinned ids",async()=>{
+    const makeScene=(id:string):CatalogScene=>({
+      id,name:{en:id,nl:id},category:"ocean",type:"palette",palette:["#ff0000"],
+      brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}},
+    });
+    const state:Snapshot={...snapshot,favourites:["one"],savedScenes:{
+      a:{id:"saved-one",scene:"one",target:target.target},
+      b:{id:"saved-two",scene:"two",target:target.target},
+      c:{id:"other",scene:"one",target:{area_id:"bedroom"}},
+    }};
+    const element=await room({view:"room",scenes:{source:"favourites"}},state,[makeScene("one"),makeScene("two")]);
+    const names=()=>[...element.shadowRoot!.querySelectorAll(".scene-tile > .scene")].map(button=>button.getAttribute("aria-label"));
+    await vi.waitFor(()=>expect(names()).toEqual(["one"]));
+    element.config={view:"room",scenes:{source:"pinned",pinned:["two","one"]}};
+    await element.updateComplete;
+    expect(names()).toEqual(["two","one"]);
+    element.config={view:"room",scenes:{source:"pinned",pinned:["saved-one"]}};
+    await element.updateComplete;
+    expect(names()).toEqual(["one"]);
+    element.config={view:"room",scenes:{source:"pinned",pinned:[]}};
+    await element.updateComplete;
+    expect(names()).toEqual([]);
+  });
+
+  it("limits fixed scene grids and supports automatic columns and unlimited rows",async()=>{
+    const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
+      palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
+    const state:Snapshot={...snapshot,savedScenes:Object.fromEntries([1,2,3,4].map(number=>[String(number),
+      {id:String(number),scene:"one",name:`Scene ${number}`,target:target.target}]))};
+    const element=await room({view:"room",scenes:{columns:2,rows:1,show_add_tile:false}},state,[scene]);
+    const root=element.shadowRoot!;
+    await vi.waitFor(()=>expect(root.querySelectorAll(".scene-tile")).toHaveLength(1));
+    expect(root.querySelector('.scenes button[aria-label="Add"]')).toBeNull();
+    element.config={view:"room",scenes:{columns:2,rows:1}};
+    await element.updateComplete;
+    expect(root.querySelectorAll(".scene-tile")).toHaveLength(0);
+    expect(root.querySelector('.scenes button[aria-label="Add"]')).not.toBeNull();
+    element.config={view:"room",scenes:{columns:2,rows:0}};
+    await element.updateComplete;
+    expect(root.querySelectorAll(".scene-tile")).toHaveLength(4);
+    expect(root.querySelector('.scenes button[aria-label="Add"]')).not.toBeNull();
+    element.config={view:"room",scenes:{columns:0,rows:0}};
+    await element.updateComplete;
+    expect(root.querySelector(".scenes")?.getAttribute("style")).toContain("auto-fit");
+  });
+
+  it("applies room header icon, colour, layout and scene tile styles",async()=>{
+    const state:Snapshot={...snapshot,targets:[{...target,picture:"/local/living.jpg"}]};
+    const element=await room({view:"room",layout:"vertical",fill_container:true,
+      header:{icon_type:"photo",icon_color:"red"},scenes:{tile_style:"square"}},state);
+    const root=element.shadowRoot!;
+    expect(element.hasAttribute("fill-container")).toBe(true);
+    expect(root.querySelector(".header-content")?.classList.contains("vertical")).toBe(true);
+    expect(root.querySelector(".header-shape")?.getAttribute("style")).toContain("--rgb-red-color");
+    expect(root.querySelector(".header-shape")?.getAttribute("style")).toContain('/local/living.jpg');
+    expect(root.querySelector(".scenes")?.classList.contains("square")).toBe(true);
+    element.config={view:"room",header:{icon_type:"icon",icon:"mdi:home"},scenes:{tile_style:"mushroom"}};
+    await element.updateComplete;
+    expect(element.hasAttribute("fill-container")).toBe(false);
+    expect(root.querySelector(".header-shape ha-icon")?.getAttribute("icon")).toBe("mdi:home");
+    expect(root.querySelector(".scenes")?.classList.contains("mushroom")).toBe(true);
+    element.config={view:"room",header:{icon_type:"none"}};
+    await element.updateComplete;
+    expect(root.querySelector(".header-shape")).toBeNull();
   });
 
   it("renders configured room header information, backgrounds, and play action",async()=>{

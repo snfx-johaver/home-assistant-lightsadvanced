@@ -1,4 +1,4 @@
-import { LitElement, html } from "lit";
+import { LitElement, html, css } from "lit";
 import { theme } from "./theme";
 import type { Hass } from "./types";
 import "./room";
@@ -7,7 +7,7 @@ import { resolveConfig,validateConfig,type CardConfig } from "./card-schema";
 export class SceneLibraryCard extends LitElement {
   static properties = { hass:{attribute:false},config:{state:true} };
   static defaultView="full";
-  static styles = theme;
+  static styles = [theme,css`:host([fill-container]), :host([fill-container]) ha-card { height:100% }`];
   hass?:Hass;
   config:CardConfig={};
   setConfig(config: CardConfig) {
@@ -15,6 +15,7 @@ export class SceneLibraryCard extends LitElement {
     const errors=validateConfig(value);
     if(errors.length) throw new Error(`Scene Library: ${errors.join(", ")}`);
     this.config=value;
+    this.toggleAttribute("fill-container",value.fill_container===true);
   }
   getCardSize() { return this.getGridOptions().rows; }
   getGridOptions() {
