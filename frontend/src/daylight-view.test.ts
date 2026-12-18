@@ -30,6 +30,49 @@ async function setupSlots({admin=true,readOnly=false,settings=true}={}) {
 }
 
 describe("daylight card options",()=>{
+  it("edits a fixed time from its dial handle without editing sunset or saving until asked",async()=>{
+    const {view,root,callWS}=await setupSlots();
+    const sunset={anchor:"sunset",offset:-1800,kelvin:3000,brightness:50};
+    view.profile={...view.profile,timeslots:[defaultSlots[0],sunset,defaultSlots[1]]};
+    await view.updateComplete;
+    const dial=root.querySelector("scene-library-sun-dial")!;
+    const handles=()=>[...dial.shadowRoot!.querySelectorAll<HTMLButtonElement>(".handle")];
+    expect(handles().map(button=>button.getAttribute("aria-label"))).toEqual(["Edit time slot 1: 07:00","Edit time slot 3: 23:00"]);
+    expect(root.textContent).toContain("Confirm home location");
+    callWS.mockClear();
+    handles()[0].click();
+    await view.updateComplete;
+    const time=root.querySelector<HTMLInputElement>('.dial-slot [name="time"]')!;
+    const apply=root.querySelector<HTMLButtonElement>('.dial-slot button[type="submit"]')!;
+    const save=root.querySelector<HTMLButtonElement>('[aria-label="Save"]')!;
+    expect(root.activeElement).toBe(time);
+    expect(time.value).toBe("07:00");
+    expect(save.disabled).toBe(true);
+    time.value="23:00";
+    apply.click();
+    await view.updateComplete;
+    expect(root.querySelector(".dial-slot [role=alert]")?.textContent).toContain("already uses this time");
+    expect(callWS).not.toHaveBeenCalled();
+    time.value="08:30";
+    apply.click();
+    await view.updateComplete;
+    const profile={target:target.target,curve_source:"timeslots",timeslots:[{...defaultSlots[0],time:"08:30"},sunset,defaultSlots[1]]};
+    expect(callWS).toHaveBeenCalledExactlyOnceWith({type:"scene_library/daylight/preview",profile});
+    expect(handles()[0].getAttribute("aria-label")).toBe("Edit time slot 1: 08:30");
+    await vi.waitFor(()=>expect(dial.shadowRoot!.activeElement).toBe(handles()[0]));
+    handles()[1].click();
+    await view.updateComplete;
+    root.querySelector<HTMLInputElement>('.dial-slot [name="time"]')!.value="22:00";
+    root.querySelector<HTMLButtonElement>('.dial-slot button[type="button"]')!.click();
+    await view.updateComplete;
+    expect(callWS).toHaveBeenCalledTimes(1);
+    expect(handles()[1].getAttribute("aria-label")).toBe("Edit time slot 3: 23:00");
+    save.click();
+    expect(callWS).toHaveBeenLastCalledWith({
+      type:"scene_library/daylight/profiles",action:"save",target:target.target,profile,
+    });
+  });
+
   it("uses the Home Assistant exception translation for profile errors and retains the wire fallback",async()=>{
     const {view,root,callWS}=await setupSlots();
     const localize=vi.fn().mockReturnValue("Ongeldige daglichtinstelling");
@@ -128,7 +171,8 @@ describe("daylight card options",()=>{
   it.each([{admin:false},{readOnly:true},{settings:false}])("hides authoring with %o",async(options)=>{
     const {root}=await setupSlots(options);
     expect(root.querySelector(".slots")).toBeNull();
-    expect(root.querySelector("scene-library-sun-dial")).not.toBeNull();
+    const dial=root.querySelector("scene-library-sun-dial")!;
+    expect(dial.shadowRoot!.querySelector(".handle")).toBeNull();
   });
 
   it("applies Daylight controls and never grants profile editing to non-admins",async()=>{
