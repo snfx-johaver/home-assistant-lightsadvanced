@@ -27,6 +27,14 @@
       }
     }
   },
+  "exceptions": {
+    "unknown_scene_entity": {
+      "message": "Unknown Scene Library scene entity: {entity_id}"
+    },
+    "activate_palette_first": {
+      "message": "Activate a palette scene first."
+    }
+  },
   "services": {
     "activate": {
       "name": "Activate scene",

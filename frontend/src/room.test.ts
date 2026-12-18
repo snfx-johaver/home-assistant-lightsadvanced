@@ -63,6 +63,18 @@ describe("room card options",()=>{
     expect(element.shadowRoot!.querySelector('input[max="100"]')).not.toBeNull();
   });
 
+  it("renders configured scene tile sizes",async()=>{
+    const element=await room({view:"scenes",scenes:{tile_size:"small"}});
+    const root=element.shadowRoot!;
+    expect(root.querySelector(".scenes")?.getAttribute("style")).toContain("--scene-tile-size:40px");
+    element.config={view:"scenes",scenes:{tile_size:"large"}};
+    await element.updateComplete;
+    expect(root.querySelector(".scenes")?.getAttribute("style")).toContain("--scene-tile-size:72px");
+    element.config={view:"scenes",scenes:{tile_size:"medium"}};
+    await element.updateComplete;
+    expect(root.querySelector(".scenes")?.getAttribute("style")).toContain("--scene-tile-size:56px");
+  });
+
   it("uses the configured light tap action",async()=>{
     const element=await room({view:"room",lights:{tap_action:"toggle"}});
     const button=element.shadowRoot!.querySelector<HTMLButtonElement>(".light")!;

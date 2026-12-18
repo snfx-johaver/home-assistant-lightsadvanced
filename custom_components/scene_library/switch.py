@@ -1,6 +1,8 @@
 """Room dynamic playback switch."""
 
 from homeassistant.components.switch import SwitchEntity
+from homeassistant.exceptions import ServiceValidationError
+from .const import DOMAIN
 from .entity import TargetEntity, setup_target_platform
 
 
@@ -15,7 +17,11 @@ class DynamicSwitch(TargetEntity,SwitchEntity):
     async def async_turn_on(self,**kwargs):
         recent = self.runtime.store.data["recentScenes"]
         if not recent:
-            raise ValueError("Activate a palette scene first")
+            raise ServiceValidationError(
+                "Activate a palette scene first",
+                translation_domain=DOMAIN,
+                translation_key="activate_palette_first",
+            )
         await self.runtime.runners.play(self.target,self.runtime.activator.scene(recent[0]))
 
     async def async_turn_off(self,**kwargs):

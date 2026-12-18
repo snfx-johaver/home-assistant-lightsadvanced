@@ -20,6 +20,10 @@ def test_manifest_and_translations():
             translated["options"]["step"]["init"]["data"].keys()
             == source["options"]["step"]["init"]["data"].keys()
         )
+        for key in ("unknown_scene_entity", "activate_palette_first"):
+            message = translated["exceptions"][key]["message"]
+            assert message
+            assert ("{entity_id}" in message) == ("{entity_id}" in source["exceptions"][key]["message"])
 
 
 def test_actions_and_selector_options_are_translated():

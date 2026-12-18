@@ -58,3 +58,34 @@ async def test_adapt_only_on_bare_turn_on_controls_non_bare_calls():
     original,apply=await invoke(False)
     original.assert_not_awaited()
     apply.assert_awaited_once()
+
+
+async def test_manual_control_on_external_turn_on_bypasses_interception():
+    original=AsyncMock()
+    services={"light":{"turn_on":SimpleNamespace(job=SimpleNamespace(target=original),
+                                                 schema=None,supports_response=None)}}
+    def register(domain,name,handler,**kwargs):
+        services[domain][name]=SimpleNamespace(job=SimpleNamespace(target=handler),**kwargs)
+    profile=defaults()|{"manual_control_on_external_turn_on":True}
+    daylight=SimpleNamespace(
+        profile_for=lambda _:("room",profile),managed_elsewhere=lambda _:False,
+        tokens={},apply=AsyncMock(return_value=["light.a"]),
+    )
+    runtime=SimpleNamespace(
+        hass=SimpleNamespace(services=SimpleNamespace(async_services=lambda:services,async_register=register)),
+        manual=SimpleNamespace(contexts={}),owner=Ownership(),daylight=daylight,command_contexts={},
+    )
+    interceptor=TurnOnInterceptor(runtime)
+    interceptor.install()
+    call=SimpleNamespace(
+        context=SimpleNamespace(id="external",parent_id=None,user_id=None),
+        data={"entity_id":["light.a"]},domain="light",service="turn_on",return_response=None,
+    )
+
+    await services["light"]["turn_on"].job.target(call)
+
+    original.assert_awaited_once()
+    forwarded=original.await_args.args[0]
+    assert forwarded.data==call.data
+    assert forwarded.context is call.context
+    daylight.apply.assert_not_awaited()

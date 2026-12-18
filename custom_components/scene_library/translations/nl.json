@@ -27,6 +27,14 @@
       }
     }
   },
+  "exceptions": {
+    "unknown_scene_entity": {
+      "message": "Onbekende scène-entiteit van de scenebibliotheek: {entity_id}"
+    },
+    "activate_palette_first": {
+      "message": "Activeer eerst een paletscène."
+    }
+  },
   "services": {
     "activate": {
       "name": "Scène activeren",

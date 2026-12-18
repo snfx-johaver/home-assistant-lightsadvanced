@@ -18,7 +18,7 @@ export class RoomView extends LitElement {
     .light { min-width:90px; max-width:140px; min-height:100px; border-radius:20px; display:grid; place-items:center }
     .scenes { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px 0 }
     .scene { border:none;background:none;display:grid;justify-items:center;gap:6px;position:relative }
-    .scene-picture { width:56px;height:56px;border-radius:50%;display:grid;place-items:center;outline:2px solid transparent;outline-offset:3px }
+    .scene-picture { width:var(--scene-tile-size,56px);height:var(--scene-tile-size,56px);border-radius:50%;display:grid;place-items:center;outline:2px solid transparent;outline-offset:3px }
     .scene[aria-pressed=true] .scene-picture { outline-color:var(--sl-accent) }
     main { display:flex; flex-direction:column } nav.tabs.bottom { order:10 }
     @container(max-width:299px) { .scenes,.lights,nav.tabs { display:none } }
@@ -182,7 +182,7 @@ export class RoomView extends LitElement {
               @click=${()=>{this.tab=tab!.id;}}><ha-icon icon=${tab!.icon}></ha-icon></button>`)}
           ${!this.readOnly?html`<button aria-label=${label("settings")} @click=${()=>{this.tab="settings";}}><ha-icon icon="mdi:cog"></ha-icon></button>`:nothing}</nav>`:nothing}
         ${!this.readOnly&&!chipsOnly&&this.option("create.allow_custom",true)&&["full","room"].includes(view)?html`<button aria-label=${label("create")} @click=${()=>void this.run(()=>this.openCreate())}><ha-icon icon="mdi:plus-circle"></ha-icon></button>`:nothing}
-        ${showScenes?html`<div class="scenes" style=${`grid-template-columns:repeat(${this.option("scenes.columns",4)||4},minmax(0,1fr))`}>${!this.readOnly&&this.option("scenes.show_daylight_tile",true)?html`<button class="scene" aria-label=${label("daylight")}
+        ${showScenes?html`<div class="scenes" style=${`--scene-tile-size:${({small:40,medium:56,large:72} as const)[this.option("scenes.tile_size","medium") as "small"|"medium"|"large"]??56}px;grid-template-columns:repeat(${this.option("scenes.columns",4)||4},minmax(0,1fr))`}>${!this.readOnly&&this.option("scenes.show_daylight_tile",true)?html`<button class="scene" aria-label=${label("daylight")}
           @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><span class="scene-picture" style="background:linear-gradient(140deg,#d9e8ff,#ffcc85)"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></span>${label("daylight")}</button>`:nothing}
           ${Object.values(this.snapshot?.savedScenes??{}).filter(scene=>JSON.stringify(scene.target)===JSON.stringify(target.target)).map(saved=>{
           const custom=(saved as SavedScene & {custom?:CatalogScene}).custom;

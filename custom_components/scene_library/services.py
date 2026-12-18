@@ -2,7 +2,7 @@
 
 import voluptuous as vol
 from homeassistant.core import SupportsResponse
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from .const import DOMAIN
 
@@ -93,7 +93,12 @@ def register(hass):
             for entity in scenes:
                 state = hass.states.get(entity)
                 if not state or "scene_library_target" not in state.attributes:
-                    raise HomeAssistantError("Unknown Scene Library scene entity")
+                    raise ServiceValidationError(
+                        f"Unknown Scene Library scene entity: {entity}",
+                        translation_domain=DOMAIN,
+                        translation_key="unknown_scene_entity",
+                        translation_placeholders={"entity_id": entity},
+                    )
                 await runtime.runners.stop(state.attributes["scene_library_target"])
             if scenes:
                 lights = [entity for entity in entities if entity not in scenes]

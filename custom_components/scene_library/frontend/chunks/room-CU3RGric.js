@@ -286,7 +286,7 @@ H.elementStyles = [], H.shadowRootOptions = { mode: "open" }, H[U("elementProper
  */
 const I = globalThis, ke = (i) => i, q = I.trustedTypes, Ee = q ? q.createPolicy("lit-html", { createHTML: (i) => i }) : void 0, Ie = "$lit$", A = `lit$${Math.random().toFixed(9).slice(2)}$`, Be = "?" + A, nt = `<${Be}>`, j = document, K = () => j.createComment(""), V = (i) => i === null || typeof i != "object" && typeof i != "function", ce = Array.isArray, rt = (i) => ce(i) || typeof (i == null ? void 0 : i[Symbol.iterator]) == "function", ee = `[ 	
 \f\r]`, R = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, xe = /-->/g, Ce = />/g, x = RegExp(`>|${ee}(?:([^\\s"'>=/]+)(${ee}*=${ee}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), Oe = /'/g, Te = /"/g, Ke = /^(?:script|style|textarea|title)$/i, Ve = (i) => (e, ...t) => ({ _$litType$: i, strings: e, values: t }), u = Ve(1), kt = Ve(2), N = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), Pe = /* @__PURE__ */ new WeakMap(), T = j.createTreeWalker(j, 129);
+\f\r"'\`<>=]|("|')|))|$)`, "g"), Oe = /'/g, Te = /"/g, Ke = /^(?:script|style|textarea|title)$/i, Ve = (i) => (e, ...t) => ({ _$litType$: i, strings: e, values: t }), u = Ve(1), kt = Ve(2), z = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), Pe = /* @__PURE__ */ new WeakMap(), T = j.createTreeWalker(j, 129);
 function We(i, e) {
   if (!ce(i) || !i.hasOwnProperty("raw")) throw Error("invalid template strings array");
   return Ee !== void 0 ? Ee.createHTML(e) : e;
@@ -340,12 +340,12 @@ class W {
     return s.innerHTML = e, s;
   }
 }
-function z(i, e, t = i, s) {
+function N(i, e, t = i, s) {
   var a, l;
-  if (e === N) return e;
+  if (e === z) return e;
   let n = s !== void 0 ? (a = t._$Co) == null ? void 0 : a[s] : t._$Cl;
   const r = V(e) ? void 0 : e._$litDirective$;
-  return (n == null ? void 0 : n.constructor) !== r && ((l = n == null ? void 0 : n._$AO) == null || l.call(n, !1), r === void 0 ? n = void 0 : (n = new r(i), n._$AT(i, t, s)), s !== void 0 ? (t._$Co ?? (t._$Co = []))[s] = n : t._$Cl = n), n !== void 0 && (e = z(i, n._$AS(i, e.values), n, s)), e;
+  return (n == null ? void 0 : n.constructor) !== r && ((l = n == null ? void 0 : n._$AO) == null || l.call(n, !1), r === void 0 ? n = void 0 : (n = new r(i), n._$AT(i, t, s)), s !== void 0 ? (t._$Co ?? (t._$Co = []))[s] = n : t._$Cl = n), n !== void 0 && (e = N(i, n._$AS(i, e.values), n, s)), e;
 }
 class ot {
   constructor(e, t) {
@@ -395,7 +395,7 @@ class F {
     return this._$AB;
   }
   _$AI(e, t = this) {
-    e = z(this, e, t), V(e) ? e === h || e == null || e === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : e !== this._$AH && e !== N && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : rt(e) ? this.k(e) : this._(e);
+    e = N(this, e, t), V(e) ? e === h || e == null || e === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : e !== this._$AH && e !== z && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : rt(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -451,11 +451,11 @@ class Z {
   _$AI(e, t = this, s, n) {
     const r = this.strings;
     let a = !1;
-    if (r === void 0) e = z(this, e, t, 0), a = !V(e) || e !== this._$AH && e !== N, a && (this._$AH = e);
+    if (r === void 0) e = N(this, e, t, 0), a = !V(e) || e !== this._$AH && e !== z, a && (this._$AH = e);
     else {
       const l = e;
       let o, d;
-      for (e = r[0], o = 0; o < r.length - 1; o++) d = z(this, l[s + o], t, o), d === N && (d = this._$AH[o]), a || (a = !V(d) || d !== this._$AH[o]), d === h ? e = h : e !== h && (e += (d ?? "") + r[o + 1]), this._$AH[o] = d;
+      for (e = r[0], o = 0; o < r.length - 1; o++) d = N(this, l[s + o], t, o), d === z && (d = this._$AH[o]), a || (a = !V(d) || d !== this._$AH[o]), d === h ? e = h : e !== h && (e += (d ?? "") + r[o + 1]), this._$AH[o] = d;
     }
     a && !n && this.j(e);
   }
@@ -484,7 +484,7 @@ class ht extends Z {
     super(e, t, s, n, r), this.type = 5;
   }
   _$AI(e, t = this) {
-    if ((e = z(this, e, t, 0) ?? h) === N) return;
+    if ((e = N(this, e, t, 0) ?? h) === z) return;
     const s = this._$AH, n = e === h && s !== h || e.capture !== s.capture || e.once !== s.once || e.passive !== s.passive, r = e !== h && (s === h || n);
     n && this.element.removeEventListener(this.name, this, s), r && this.element.addEventListener(this.name, this, e), this._$AH = e;
   }
@@ -501,7 +501,7 @@ class dt {
     return this._$AM._$AU;
   }
   _$AI(e) {
-    z(this, e);
+    N(this, e);
   }
 }
 const te = I.litHtmlPolyfillSupport;
@@ -543,7 +543,7 @@ class B extends H {
     super.disconnectedCallback(), (e = this._$Do) == null || e.setConnected(!1);
   }
   render() {
-    return N;
+    return z;
   }
 }
 var Le;
@@ -1269,7 +1269,7 @@ const Me = {
   forest: ["Forest", "Bos"],
   "blue-flame": ["Blue flame", "Blauwe vlam"],
   emerald: ["Emerald", "Smaragd"]
-}, Ne = {
+}, ze = {
   layout: ["Layout", "Indeling"],
   header: ["Header", "Kop"],
   chips: ["Chips", "Chips"],
@@ -1285,7 +1285,7 @@ const Me = {
   timer: ["Timer", "Timer"],
   appearance: ["Appearance", "Uiterlijk"],
   access: ["Access", "Toegang"]
-}, ze = {
+}, Ne = {
   entity: ["Entity", "Entiteit"],
   scene: ["Scene", "Scène"],
   navigation_path: ["Navigation path", "Navigatiepad"],
@@ -1303,11 +1303,11 @@ function he(i, e) {
 function wt(i, e) {
   return Me[e] ? he(i, Me[e]) : e.replaceAll("_", " ").replaceAll("-", " ");
 }
-function Nt(i, e) {
-  return Ne[e] ? he(i, Ne[e]) : e;
-}
 function zt(i, e) {
   return ze[e] ? he(i, ze[e]) : e;
+}
+function Nt(i, e) {
+  return Ne[e] ? he(i, Ne[e]) : e;
 }
 const J = class J extends B {
   constructor() {
@@ -1342,7 +1342,7 @@ const J = class J extends B {
       const o = this.option("view", "full");
       this.tab = ["full", "room"].includes(o) ? this.option("tabs.default", "scenes") : o;
     }
-    e.has("tab") && (this.tab === "gallery" && import("./gallery-RNq-YqXH.js"), this.tab === "daylight" && import("./daylight-view-BsZmWf2s.js"), this.tab === "create" && import("./create-view-CeleY-Sd.js"), this.tab === "settings" && import("./settings-view-DlySFQ1y.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
+    e.has("tab") && (this.tab === "gallery" && import("./gallery-Bk9mZrh7.js"), this.tab === "daylight" && import("./daylight-view-DwQA_kgJ.js"), this.tab === "create" && import("./create-view-C2OukBDl.js"), this.tab === "settings" && import("./settings-view-CARJSArO.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
       const o = await fetch("/scene_library/catalog/effects.json");
       if (!o.ok) throw new Error(`HTTP ${o.status}`);
       this.effects = await o.json();
@@ -1387,17 +1387,17 @@ const J = class J extends B {
     });
   }
   async openGallery() {
-    await import("./gallery-RNq-YqXH.js"), this.tab = "gallery";
+    await import("./gallery-Bk9mZrh7.js"), this.tab = "gallery";
   }
   async openDaylight() {
-    await import("./daylight-view-BsZmWf2s.js"), this.tab = "daylight";
+    await import("./daylight-view-DwQA_kgJ.js"), this.tab = "daylight";
   }
   async openCreate() {
-    await import("./create-view-CeleY-Sd.js"), this.tab = "create", this.editScene = "";
+    await import("./create-view-C2OukBDl.js"), this.tab = "create", this.editScene = "";
   }
   lightAction(e, t, s) {
     s === "toggle" ? this.control(() => C(this.hass).call("light/control", { target: { entity_id: [e] }, action: "toggle" })) : s === "light-sheet" && this.control(async () => {
-      await import("./light-sheet-Cy_N2BnX.js"), this.sheetFocus = t, this.lightSheet = e;
+      await import("./light-sheet-VStgcluo.js"), this.sheetFocus = t, this.lightSheet = e;
     });
   }
   cancelHold() {
@@ -1453,7 +1453,7 @@ const J = class J extends B {
       this.tab = "settings";
     }}><ha-icon icon="mdi:cog"></ha-icon></button>`}</nav>` : h}
         ${!this.readOnly && !r && this.option("create.allow_custom", !0) && ["full", "room"].includes(n) ? u`<button aria-label=${s("create")} @click=${() => void this.run(() => this.openCreate())}><ha-icon icon="mdi:plus-circle"></ha-icon></button>` : h}
-        ${a ? u`<div class="scenes" style=${`grid-template-columns:repeat(${this.option("scenes.columns", 4) || 4},minmax(0,1fr))`}>${!this.readOnly && this.option("scenes.show_daylight_tile", !0) ? u`<button class="scene" aria-label=${s("daylight")}
+        ${a ? u`<div class="scenes" style=${`--scene-tile-size:${{ small: 40, medium: 56, large: 72 }[this.option("scenes.tile_size", "medium")] ?? 56}px;grid-template-columns:repeat(${this.option("scenes.columns", 4) || 4},minmax(0,1fr))`}>${!this.readOnly && this.option("scenes.show_daylight_tile", !0) ? u`<button class="scene" aria-label=${s("daylight")}
           @click=${() => this.action({ action: "scene-library", sl_action: "toggle-daylight" })}><span class="scene-picture" style="background:linear-gradient(140deg,#d9e8ff,#ffcc85)"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></span>${s("daylight")}</button>` : h}
           ${Object.values(((y = this.snapshot) == null ? void 0 : y.savedScenes) ?? {}).filter((c) => JSON.stringify(c.target) === JSON.stringify(t.target)).map((c) => {
       var fe, _e, be, ye, ve;
@@ -1467,7 +1467,7 @@ const J = class J extends B {
             <span class="scene-picture" style=${`background:${$}`}><ha-icon icon=${w.type === "daylight" ? "mdi:white-balance-sunny" : "mdi:palette"}></ha-icon></span>
             ${this.option("scenes.show_names", !0) ? u`<span>${c.name ?? ie(w, e.locale.language)}</span>` : h}
           </button>${this.readOnly ? h : u`<button aria-label=${s("photo")} @click=${() => void this.run(async () => {
-        await import("./create-view-CeleY-Sd.js"), this.editScene = c.id, this.tab = "create";
+        await import("./create-view-C2OukBDl.js"), this.editScene = c.id, this.tab = "create";
       })}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`}</div>`;
     })}</div>` : h}
         ${n === "scene" && ((E = this.catalog) != null && E.get(this.option("scene", ""))) ? u`<button class="scene" ?disabled=${this.readOnly}
@@ -1541,7 +1541,7 @@ J.properties = { hass: { attribute: !1 }, config: { attribute: !1 }, snapshot: {
     .light { min-width:90px; max-width:140px; min-height:100px; border-radius:20px; display:grid; place-items:center }
     .scenes { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px 0 }
     .scene { border:none;background:none;display:grid;justify-items:center;gap:6px;position:relative }
-    .scene-picture { width:56px;height:56px;border-radius:50%;display:grid;place-items:center;outline:2px solid transparent;outline-offset:3px }
+    .scene-picture { width:var(--scene-tile-size,56px);height:var(--scene-tile-size,56px);border-radius:50%;display:grid;place-items:center;outline:2px solid transparent;outline-offset:3px }
     .scene[aria-pressed=true] .scene-picture { outline-color:var(--sl-accent) }
     main { display:flex; flex-direction:column } nav.tabs.bottom { order:10 }
     @container(max-width:299px) { .scenes,.lights,nav.tabs { display:none } }
@@ -1559,11 +1559,11 @@ export {
   C as c,
   wt as d,
   O as e,
-  Nt as f,
+  zt as f,
   M as g,
   ie as h,
   B as i,
-  zt as j,
+  Nt as j,
   He as k,
   Ot as l,
   Et as m,
