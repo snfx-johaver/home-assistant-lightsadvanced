@@ -10,6 +10,76 @@ TARGET = vol.All(dict, vol.Length(min=1))
 SELECTORS = ("entity_id","area_id","device_id","floor_id","label_id")
 
 
+def translated_error(error):
+    """Convert service runtime failures to Home Assistant exception translations."""
+    if isinstance(error, (HomeAssistantError, ServiceValidationError)):
+        raise error
+    message = str(error)
+    key = "service_error"
+    placeholders = None
+    if isinstance(error, vol.Invalid):
+        key = "invalid_profile"
+    exact = {
+        "Unknown scene": ("unknown_scene", None),
+        "Unknown catalogue scene": ("unknown_catalogue_scene", None),
+        "Unknown saved scene": ("unknown_saved_scene", None),
+        "A target is required": ("target_required", None),
+        "Target has no lights": ("target_no_lights", None),
+        "Unknown upload": ("unknown_upload", None),
+        "Unknown Daylight switch": ("unknown_daylight_switch", None),
+        "Unknown Daylight profile": ("unknown_daylight_profile", None),
+        "Invalid routine": ("invalid_daylight_routine", None),
+        "Dynamic playback requires a palette": ("dynamic_palette_required", None),
+        "No runner is active in this room": ("no_active_runner", None),
+        "Unknown effect": ("unknown_effect", None),
+        "Scene is required": ("timer_scene_required", None),
+        "Invalid timer action": ("invalid_timer_action", None),
+        "Timer must be between 0 and 1440 minutes": ("invalid_timer_duration", None),
+        "Invalid base64 pack": ("invalid_base64_pack", None),
+        "Invalid pack": ("invalid_pack", None),
+        "Select at least one saved scene": ("pack_scene_required", None),
+        "Target has no lights": ("target_no_lights", None),
+        "Pack exceeds 20 MB": ("pack_too_large", None),
+        "Pack exceeds unpacked budget": ("pack_unpacked_too_large", None),
+        "Missing or duplicate pack manifest": ("invalid_pack_manifest", None),
+        "Unsafe pack path": ("unsafe_pack_path", None),
+        "Unexpected pack member": ("unexpected_pack_member", None),
+        "Oversized pack image": ("oversized_pack_image", None),
+        "Unsupported pack version": ("unsupported_pack_version", None),
+        "Invalid pack scenes/images": ("invalid_pack_scenes_images", None),
+        "Missing pack image": ("missing_pack_image", None),
+        "Unreferenced pack files": ("unreferenced_pack_files", None),
+        "Custom scene contains lights outside its target": ("custom_scene_target_mismatch", None),
+        "Nested zones are not supported": ("nested_zones_not_supported", None),
+    }
+    if message in exact:
+        key, placeholders = exact[message]
+    elif message.startswith("Unknown effect:"):
+        key = "unknown_effect"
+    elif message.startswith("Unknown zone:"):
+        key = "unknown_target"
+    elif message.startswith("Unknown pack image"):
+        key = "unknown_pack_image"
+    elif message.startswith("Invalid custom scene"):
+        key = "invalid_custom_scene"
+    elif message.startswith("Invalid scene"):
+        key = "invalid_scene"
+    elif message.startswith("Invalid image references"):
+        key = "invalid_pack_images"
+    elif message.startswith("Invalid scene name"):
+        key = "invalid_scene_name"
+    elif message.startswith("Invalid ") and "colour" in message.lower():
+        key = "invalid_colour"
+    elif message.startswith("Expected #RRGGBB colour"):
+        key = "invalid_colour"
+    raise ServiceValidationError(
+        message,
+        translation_domain=DOMAIN,
+        translation_key=key,
+        translation_placeholders=placeholders,
+    )
+
+
 def target_schema(fields, *, required=True):
     """Accept both service data.target and Home Assistant's native target block."""
     def normalize(data):
@@ -17,10 +87,18 @@ def target_schema(fields, *, required=True):
         for key in SELECTORS:
             if key in data:
                 if key in target and target[key]!=data[key]:
-                    raise vol.Invalid("Conflicting target selectors")
+                    raise ServiceValidationError(
+                        "Conflicting target selectors",
+                        translation_domain=DOMAIN,
+                        translation_key="conflicting_target_selectors",
+                    )
                 target[key] = data.pop(key)
         if required and not target:
-            raise vol.Invalid("A target is required")
+            raise ServiceValidationError(
+                "A target is required",
+                translation_domain=DOMAIN,
+                translation_key="target_required",
+            )
         if target:
             data["target"] = target
         return data
@@ -45,15 +123,15 @@ def register(hass):
 
         runtime = get_runtime(hass)
         data = dict(call.data)
-        scene = runtime.activator.scene(data.pop("scene"))
-        dynamic = data.pop("dynamic",False)
-        speed = data.pop("speed",3)
         try:
+            scene = runtime.activator.scene(data.pop("scene"))
+            dynamic = data.pop("dynamic",False)
+            speed = data.pop("speed",3)
             if dynamic:
                 return await runtime.runners.play(scene=scene,speed=speed,**data)
             return await runtime.activator.activate(scene=scene,**data)
-        except ValueError as err:
-            raise HomeAssistantError(str(err)) from err
+        except (ValueError, vol.Invalid) as err:
+            translated_error(err)
 
     hass.services.async_register(DOMAIN,"activate",activate,schema=ACTIVATE_SCHEMA,
                                  supports_response=SupportsResponse.OPTIONAL)
@@ -61,12 +139,18 @@ def register(hass):
     async def save(call):
         from .websocket import get_runtime
         from .saved import save_scene
-        return await save_scene(get_runtime(hass),**call.data)
+        try:
+            return await save_scene(get_runtime(hass),**call.data)
+        except (ValueError, vol.Invalid) as err:
+            translated_error(err)
 
     async def delete(call):
         from .websocket import get_runtime
         from .saved import delete_scene
-        await delete_scene(get_runtime(hass),call.data["scene"])
+        try:
+            await delete_scene(get_runtime(hass),call.data["scene"])
+        except (ValueError, vol.Invalid) as err:
+            translated_error(err)
 
     hass.services.async_register(DOMAIN,"save_scene",save,schema=vol.Schema({
         vol.Required("target"):TARGET,vol.Required("scene"):str,
@@ -78,9 +162,12 @@ def register(hass):
         from .websocket import get_runtime
         runtime = get_runtime(hass)
         data = dict(call.data)
-        scene = runtime.activator.scene(data.pop("scene"))
-        data.pop("dynamic",None)
-        return await runtime.runners.play(scene=scene,**data)
+        try:
+            scene = runtime.activator.scene(data.pop("scene"))
+            data.pop("dynamic",None)
+            return await runtime.runners.play(scene=scene,**data)
+        except (ValueError, vol.Invalid) as err:
+            translated_error(err)
 
     async def stop(call):
         from .websocket import get_runtime
@@ -109,11 +196,17 @@ def register(hass):
 
     async def effect(call):
         from .websocket import get_runtime
-        return await get_runtime(hass).runners.effect(**call.data)
+        try:
+            return await get_runtime(hass).runners.effect(**call.data)
+        except (ValueError, vol.Invalid) as err:
+            translated_error(err)
 
     async def timer(call):
         from .websocket import get_runtime
-        return await get_runtime(hass).timers.start(**call.data)
+        try:
+            return await get_runtime(hass).timers.start(**call.data)
+        except (ValueError, vol.Invalid) as err:
+            translated_error(err)
 
     hass.services.async_register(DOMAIN,"play",play,schema=ACTIVATE_SCHEMA,supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,"stop",stop,schema=target_schema({},required=False))
@@ -146,7 +239,11 @@ def register(hass):
             for key in runtime.daylight.profiles()
         }
         if requested-set(selected):
-            raise HomeAssistantError("Unknown Daylight switch")
+            raise ServiceValidationError(
+                "Unknown Daylight switch",
+                translation_domain=DOMAIN,
+                translation_key="unknown_daylight_switch",
+            )
         return [selected[entity] for entity in requested]
 
     async def daylight_apply(call):
@@ -194,7 +291,10 @@ def register(hass):
             current = runtime.daylight.profiles().get(key)
             resolved_target = target or current["target"]
             base = defaults() if mode=="factory" else runtime.daylight.configuration.get(key,defaults()) if mode=="configuration" else current or defaults()
-            profiles[key] = validate_profile(base|data|{"target":resolved_target})
+            try:
+                profiles[key] = validate_profile(base|data|{"target":resolved_target})
+            except (ValueError, vol.Invalid) as err:
+                translated_error(err)
         for key,profile in profiles.items():
             runtime.daylight.change(key,profile,persist=persist)
         if persist:
@@ -205,7 +305,10 @@ def register(hass):
 
     async def routine(call):
         from .websocket import get_runtime
-        return await get_runtime(hass).daylight.routine(**call.data)
+        try:
+            return await get_runtime(hass).daylight.routine(**call.data)
+        except (ValueError, vol.Invalid) as err:
+            translated_error(err)
 
     hass.services.async_register(DOMAIN,"daylight_apply",daylight_apply,schema=vol.Schema({
         vol.Optional("target"):TARGET,vol.Optional("entity_id"):vol.Any(str,[str]),
@@ -232,7 +335,10 @@ def register(hass):
     async def pack_export(call):
         from .packs import export_pack
         from .websocket import get_runtime
-        return await export_pack(get_runtime(hass),call.data["scenes"])
+        try:
+            return await export_pack(get_runtime(hass),call.data["scenes"])
+        except (ValueError, vol.Invalid) as err:
+            translated_error(err)
 
     async def pack_import(call):
         from .packs import import_pack
@@ -242,7 +348,10 @@ def register(hass):
             user = await hass.auth.async_get_user(call.context.user_id)
             if not user or not user.is_admin:
                 raise Unauthorized()
-        return await import_pack(get_runtime(hass),call.data["pack"],call.data["target"])
+        try:
+            return await import_pack(get_runtime(hass),call.data["pack"],call.data["target"])
+        except (ValueError, vol.Invalid) as err:
+            translated_error(err)
 
     hass.services.async_register(DOMAIN,"export_pack",pack_export,schema=vol.Schema({
         vol.Required("scenes"):vol.All([str],vol.Length(min=1,max=256)),
