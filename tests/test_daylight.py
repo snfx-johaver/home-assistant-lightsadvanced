@@ -156,6 +156,20 @@ async def test_group_option_false_respects_member_ownership(kind,caplog):
     assert "groups are still expanded" in caplog.text
 
 
+@pytest.mark.parametrize("wake_up",[
+    {"source":"fixed","duration":30},{"source":"sun","duration":0},
+    {"source":"sun","duration":30,"extra":True},
+])
+def test_profile_validates_wake_up_source_and_duration(wake_up):
+    with pytest.raises(Exception):
+        validate_profile({"wake_up":wake_up})
+
+
+def test_profile_merges_wake_up_defaults():
+    profile=validate_profile({"wake_up":{"duration":45}})
+    assert profile["wake_up"]=={"source":"sun","duration":45}
+
+
 def test_transient_settings_do_not_leak_into_persistent_store():
     from types import SimpleNamespace
     from custom_components.scene_library.daylight.manager import DaylightManager
@@ -303,17 +317,88 @@ async def test_routine_uses_profile_duration_unless_overridden(monkeypatch,routi
     from custom_components.scene_library.saved import target_key
 
     target={"entity_id":["light.a"]}
-    profile=defaults()|{"target":target,"wake_up":{"duration":11},"wind_down":{"duration":17,"lights_off":False}}
+    profile=defaults()|{"target":target,"sleep_rgb_or_color_temp":"rgb_color",
+                        "wake_up":{"duration":11},"wind_down":{"duration":17,"lights_off":False}}
     runtime=SimpleNamespace(store=SimpleNamespace(data={"daylightProfiles":{target_key(target):profile}}),
                             owner=Ownership(),targets=SimpleNamespace(resolve=lambda _:["light.a"]))
     manager=DaylightManager(runtime)
     manager.managed_elsewhere=lambda _:False
+    manager.samples=lambda _: (datetime(2026,3,21,12,tzinfo=timezone.utc),events())
     run=AsyncMock()
     monkeypatch.setattr(routines,"run_routine",run)
     await manager.routine(target,routine,override)
     await manager.routines[target_key(target)]
     assert run.await_args.args[5]==expected
     assert run.await_args.kwargs["lights_off"] is False
+    assert run.await_args.kwargs["start_brightness"]==(
+        profile["sleep_brightness"] if routine=="wake_up" else 100
+    )
+    assert run.await_args.kwargs["end_brightness"]==(
+        100 if routine=="wake_up" else profile["sleep_brightness"]
+    )
+    assert run.await_args.kwargs["start_kelvin"]==(
+        profile["sleep_color_temp"] if routine=="wake_up" else 5500
+    )
+    assert run.await_args.kwargs["end_kelvin"]==(
+        5500 if routine=="wake_up" else profile["sleep_color_temp"]
+    )
+    if routine=="wake_up":
+        assert run.await_args.kwargs["start_rgb"]==tuple(profile["sleep_rgb_color"])
+
+
+async def test_routine_ramps_between_profile_sleep_and_sun_values(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from custom_components.scene_library.daylight import routines
+    from custom_components.scene_library.engine.owner import Ownership
+
+    instants=iter((0,0,60))
+    monkeypatch.setattr(routines,"time",SimpleNamespace(monotonic=lambda:next(instants)))
+    monkeypatch.setattr(routines,"asyncio",SimpleNamespace(sleep=AsyncMock()))
+    owner=Ownership()
+    token=owner.claim(["light.a"],"routine")
+    runtime=SimpleNamespace(
+        owner=owner,limiter=SimpleNamespace(submit=AsyncMock(return_value=True)),
+        hass=SimpleNamespace(states=SimpleNamespace(get=lambda _:SimpleNamespace(attributes={
+            "supported_color_modes":["rgb"],"supported_features":32,
+        }))),
+    )
+    await routines.run_routine(runtime,{},["light.a"],token,"wake_up",1,
+                               start_brightness=4,end_brightness=80,
+                               start_kelvin=1800,end_kelvin=6000)
+    calls=runtime.limiter.submit.await_args_list
+    assert calls[0].args[3]["brightness_pct"]==4
+    assert calls[0].args[3]["rgb_color"]==list(routines.kelvin_rgb(1800))
+    assert calls[-1].args[3]["brightness_pct"]==80
+    assert calls[-1].args[3]["rgb_color"]==list(routines.kelvin_rgb(6000))
+
+
+async def test_wind_down_ramps_from_reported_light_values_to_sleep_profile(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from custom_components.scene_library.daylight import routines
+    from custom_components.scene_library.engine.owner import Ownership
+
+    instants=iter((0,0,60))
+    monkeypatch.setattr(routines,"time",SimpleNamespace(monotonic=lambda:next(instants)))
+    monkeypatch.setattr(routines,"asyncio",SimpleNamespace(sleep=AsyncMock()))
+    owner=Ownership()
+    token=owner.claim(["light.a"],"routine")
+    runtime=SimpleNamespace(
+        owner=owner,limiter=SimpleNamespace(submit=AsyncMock(return_value=True)),
+        hass=SimpleNamespace(states=SimpleNamespace(get=lambda _:SimpleNamespace(attributes={
+            "supported_color_modes":["rgb"],"supported_features":32,"brightness":128,
+            "color_mode":"rgb","rgb_color":[200,100,50],
+        }))),
+    )
+    await routines.run_routine(runtime,{},["light.a"],token,"wind_down",1,lights_off=False,
+                               start_brightness=80,end_brightness=5,
+                               start_kelvin=5000,end_kelvin=2200,end_rgb=(255,56,0))
+    calls=runtime.limiter.submit.await_args_list
+    assert calls[0].args[3]["brightness_pct"]==pytest.approx(128*100/255)
+    assert calls[0].args[3]["rgb_color"]==[200,100,50]
+    assert calls[-1].args[3]["brightness_pct"]==5
+    assert calls[-1].args[3]["rgb_color"]==[255,56,0]
 
 
 @pytest.mark.parametrize(("paused_attribute","omitted_field"),[

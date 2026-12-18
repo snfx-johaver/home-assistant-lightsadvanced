@@ -1,9 +1,9 @@
 """Per-target daylight scheduling with sticky manual and coexistence ownership."""
 
 import asyncio
+import logging
 from copy import deepcopy
 from datetime import datetime, timedelta
-import logging
 import math
 from zoneinfo import ZoneInfo
 
@@ -336,19 +336,39 @@ class DaylightManager:
         if routine not in ("wake_up","wind_down"):
             raise ValueError("Invalid routine")
         key = target_key(target)
-        profile = self.profiles().get(key,defaults())
+        profile = defaults()|self.profiles().get(key,{})|{"target":target}
+        wake_config = defaults()["wake_up"]|profile.get("wake_up",{})
+        wind_config = defaults()["wind_down"]|profile.get("wind_down",{})
         if duration is None:
-            duration = profile[routine].get("duration",defaults()[routine]["duration"])
+            duration = (wake_config if routine=="wake_up" else wind_config)["duration"]
         if not isinstance(duration,(int,float)) or isinstance(duration,bool) or not 1<=duration<=240:
             raise ValueError("Invalid routine duration")
+        if routine=="wake_up" and wake_config["source"]!="sun":
+            raise ValueError(f"Unsupported wake-up source: {wake_config['source']}")
+        now,events = self.samples(profile|{"sleep":False})
+        sun_values = evaluate(now,profile|{"sleep":False},events)
+        sleep_rgb = (tuple(profile["sleep_rgb_color"])
+                     if profile["sleep_rgb_or_color_temp"]=="rgb_color" else None)
+        if routine=="wake_up":
+            start_brightness,end_brightness = profile["sleep_brightness"],sun_values["brightness_pct"]
+            start_kelvin,end_kelvin = profile["sleep_color_temp"],sun_values["color_temp_kelvin"]
+            start_rgb,end_rgb = sleep_rgb,None
+        else:
+            start_brightness,end_brightness = sun_values["brightness_pct"],profile["sleep_brightness"]
+            start_kelvin,end_kelvin = sun_values["color_temp_kelvin"],profile["sleep_color_temp"]
+            start_rgb,end_rgb = None,sleep_rgb
         if old:=self.routines.pop(key,None):
             old.cancel()
             await asyncio.gather(old,return_exceptions=True)
         lights = [light for light in self.runtime.targets.resolve(target) if not self.managed_elsewhere(light)]
         token = self.runtime.owner.claim(lights,"routine",only_from={"daylight","none"})
-        lights_off = profile.get("wind_down",{}).get("lights_off",True)
+        lights_off = wind_config["lights_off"]
         self.routines[key] = asyncio.create_task(run_routine(self.runtime,target,lights,token,routine,duration,
-                                                             lights_off=lights_off))
+                                                             lights_off=lights_off,
+                                                             start_brightness=start_brightness,
+                                                             end_brightness=end_brightness,
+                                                             start_kelvin=start_kelvin,end_kelvin=end_kelvin,
+                                                             start_rgb=start_rgb,end_rgb=end_rgb))
         return {"applied_lights":[light for light in lights if self.runtime.owner.owns(light,token)]}
 
     async def start(self):

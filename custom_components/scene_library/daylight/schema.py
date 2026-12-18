@@ -37,6 +37,22 @@ def profile_schema():
 def validate_profile(profile):
     validated = profile_schema()(profile)
     merged = defaults()|validated
+    merged["wake_up"] = defaults()["wake_up"]|merged["wake_up"]
+    merged["wind_down"] = defaults()["wind_down"]|merged["wind_down"]
+    wake_up = merged["wake_up"]
+    if set(wake_up)-{"source","duration"}:
+        raise vol.Invalid("Unknown wake_up setting")
+    if wake_up.get("source")!="sun":
+        raise vol.Invalid("Unsupported wake_up source")
+    if (not isinstance(wake_up.get("duration"),(int,float)) or isinstance(wake_up["duration"],bool)
+            or not 1<=wake_up["duration"]<=240):
+        raise vol.Invalid("Invalid wake_up duration")
+    wind_down = merged["wind_down"]
+    if set(wind_down)-{"duration","lights_off"}:
+        raise vol.Invalid("Unknown wind_down setting")
+    if (not isinstance(wind_down.get("duration"),(int,float)) or isinstance(wind_down["duration"],bool)
+            or not 1<=wind_down["duration"]<=240 or not isinstance(wind_down.get("lights_off"),bool)):
+        raise vol.Invalid("Invalid wind_down settings")
     for minimum,maximum in (("min_brightness","max_brightness"),("min_color_temp","max_color_temp"),
                             ("low_lux","high_lux")):
         if merged[minimum]>merged[maximum] or (minimum=="low_lux" and merged[minimum]==merged[maximum]):

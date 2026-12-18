@@ -185,6 +185,12 @@ attribution. A failed profile update is logged and emits a
 For ownership safety, light groups are always expanded into individual lights,
 even when a migrated Daylight profile sets `expand_light_groups` to `false`.
 This option is preserved but direct group-command parity is not implemented.
+Wake Up currently supports the specified `sun` source: it ramps from the
+profile's sleep settings to the current Daylight curve over the configured
+duration. Wind Down ramps from each light's reported brightness and colour (or
+the current Daylight curve when unavailable) to the profile's sleep settings,
+then follows its `lights_off` setting. Other wake-up sources are rejected
+because the specification does not define them.
 
 The admin Settings migration screen detects Adaptive Lighting entries, previews
 the imported curve, journals original settings, can explicitly disable (never
