@@ -13,20 +13,16 @@ certified. Do not remove an existing lighting controller based on this preview.
 
 1. In Home Assistant, open **HACS → three-dot menu → Custom repositories**.
 2. Add `https://github.com/snfx-johaver/home-assistant-lightsadvanced`, category **Integration**.
-3. Find **Scene Library**, download it, and restart Home Assistant.
+3. Find **Scene Library**, download the `main` branch development preview, and restart Home Assistant.
 4. Open **Settings → Devices & services → Add integration → Scene Library**.
 5. Open **Scenes** in the sidebar. Dashboard card resources load automatically.
 6. In a dashboard's visual editor, add any **Scene Library** card.
 
-For this unmerged development branch, manually copy
-`custom_components/scene_library` into `/config/custom_components/scene_library`
-instead. HACS installs the default branch/released version, not an arbitrary PR.
-
-Before publishing through HACS, the repository must have appropriate topics
-(for example `home-assistant` and `hacs`) and GitHub must recognize the licence
-on its default branch. The preview PR includes `LICENSE`, but HACS's repository
-metadata checks cannot recognize it there until it reaches the default branch.
-These checks are not disabled in CI.
+There is no tagged release yet. To install without HACS, copy
+`custom_components/scene_library` from `main` into
+`/config/custom_components/scene_library`, restart Home Assistant, and continue
+from step 4. The integration code is [MIT-licensed](LICENSE); bundled photos
+have their own licences listed in [CREDITS.md](CREDITS.md).
 
 The integration is local and compatible with HA OS, Supervised, Container and
 Core. It requires Home Assistant 2025.4 or newer; development tests target
@@ -145,8 +141,9 @@ placeholder icons; it never contacts a Home Assistant installation. Its results
 do not establish device compatibility or live-dashboard acceptance.
 
 The gallery includes featured/seasonal/recipe rows, mood/style filters, counted
-saved badges and multi-room adds. Its main catalogue is paginated, **not yet
-virtualized**. Room settings include a keyboard/drag spatial plan; light sheets
+saved badges and multi-room adds. The main catalogue grid virtualizes its rows
+as you scroll; the featured rows remain separate. Room settings include a
+keyboard/drag spatial plan; light sheets
 include a keyboard colour wheel, recent colours and effect variants. Photo
 thumbnails use signed URLs, and saved scenes support changing their image.
 The room card honours configured tab order/position, playback scope, light

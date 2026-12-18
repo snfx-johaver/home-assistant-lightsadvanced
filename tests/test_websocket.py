@@ -128,11 +128,44 @@ async def test_scene_update_validates_target_and_preserves_saved_data(commands):
     connection=SimpleNamespace(send_result=Mock(),send_error=Mock())
     handler=handlers["scene_library/scene/update"]
     await handler(hass,connection,{"id":1,"scene":"saved","target":{"area_id":"other"},"name":"New","dynamic":True})
-    connection.send_error.assert_called_once()
+    connection.send_error.assert_called_once_with(
+        1, "invalid_request", "Saved scene belongs to a different target",
+        translation_domain="scene_library", translation_key="saved_scene_target_mismatch",
+        translation_placeholders=None,
+    )
     assert store.data["savedScenes"]["saved"] == original
     await handler(hass,connection,{"id":2,"scene":"saved","target":{"area_id":"living"},"name":"New","dynamic":True})
     assert store.data["savedScenes"]["saved"] == original | {"name":"New","dynamic":True}
     connection.send_result.assert_called_once_with(2,store.data["savedScenes"]["saved"])
+
+
+@pytest.mark.parametrize(
+    ("name", "extra", "key", "message"),
+    [
+        ("update", {"brightness": 101}, "invalid_scene_brightness",
+         "Brightness must be between 0 and 100"),
+        ("update", {"uploads": {"thumb": "photo"}}, "scene_photo_sizes_required",
+         "Both photo sizes are required"),
+        ("reorder", {"direction": "up"}, "scene_reorder_limit", "Scene cannot be moved further"),
+    ],
+)
+async def test_saved_scene_validation_sends_translatable_error(commands, name, extra, key, message):
+    hass, handlers = commands
+    target = {"area_id": "living"}
+    saved = {"id": "saved", "scene": "one", "target": target}
+    store = SimpleNamespace(data={"savedScenes": {"saved": saved}}, async_save=AsyncMock())
+    hass.data["scene_library"] = {"runtime": SimpleNamespace(store=store)}
+    connection = SimpleNamespace(send_result=Mock(), send_error=Mock(), require_admin=Mock())
+    changes = {"name": "", "dynamic": False} if name == "update" else {}
+    await handlers[f"scene_library/scene/{name}"](
+        hass, connection, {"id": 1, "scene": "saved", "target": target, **changes, **extra},
+    )
+    connection.send_error.assert_called_once_with(
+        1, "invalid_request", message, translation_domain="scene_library",
+        translation_key=key, translation_placeholders=None,
+    )
+    connection.send_result.assert_not_called()
+    store.async_save.assert_not_awaited()
 
 
 async def test_scene_reorder_and_delete_enforce_target(commands):
@@ -206,23 +239,23 @@ async def test_storage_and_downstream_errors_preserve_wire_contract(monkeypatch)
     assert error["translation_key"] == "example_error"
     assert error["translation_placeholders"] == {"name": "value"}
 
-    handler.side_effect = ValueError("Unrecognized runtime failure")
+    handler.side_effect = ValueError("Invalid scene cache entry")
     await handlers[0](hass, connection, {"id": 3})
     call = connection.send_error.call_args
     error = error_message(*call.args, **call.kwargs)["error"]
     assert error["code"] == "invalid_request"
     assert error == {
         "code": "invalid_request",
-        "message": "Unrecognized runtime failure",
+        "message": "Invalid scene cache entry",
     }
 
-    handler.side_effect = vol.Invalid("Unrelated validation failure")
+    handler.side_effect = vol.Invalid("Invalid scene")
     await handlers[0](hass, connection, {"id": 4})
     call = connection.send_error.call_args
     error = error_message(*call.args, **call.kwargs)["error"]
     assert error == {
         "code": "invalid_request",
-        "message": "Unrelated validation failure",
+        "message": "Invalid scene",
     }
 
     handler.side_effect = None
