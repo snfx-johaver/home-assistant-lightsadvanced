@@ -9,12 +9,13 @@ import type { SavedScene } from "./ws-client";
 import { DEFAULT_TIMER_COLOUR,TIMER_END_ACTIONS,getPath,type CardConfig } from "./card-schema";
 import { performAction } from "./actions";
 import { writeAction } from "./copy-action";
+import { tilePlayback,tilePlaybackStyles } from "./tile-playback";
 import { choiceName } from "./editor-i18n";
 type OptionValue<T> = T extends string ? string : T extends number ? number : T extends boolean ? boolean : T;
 
 export class RoomView extends LitElement {
   static properties = { hass:{attribute:false}, config:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true}, tab:{state:true},effects:{state:true},speed:{state:true},brightness:{state:true},baseColour:{state:true},images:{state:true},editScene:{state:true},lightSheet:{state:true},recommended:{state:true} };
-  static styles = [theme, css`
+  static styles = [theme,tilePlaybackStyles, css`
     :host { container-type:inline-size } main { padding:var(--sl-spacing) } header { padding:20px; border-radius:var(--sl-radius); background:var(--sl-tile) }
     header.room-header.photo { background-position:center; background-size:cover }
     .header-content { display:flex; align-items:center; gap:12px }
@@ -70,6 +71,7 @@ export class RoomView extends LitElement {
     .standalone-scene.picture .scene-picture { width:100%;height:auto;aspect-ratio:3/2;border-radius:var(--sl-radius) }
     .recent-scenes ul { margin-block:8px; padding:0; list-style:none; flex-wrap:wrap }
     .favourite-badge { position:absolute;top:0;right:0;display:grid;place-items:center;color:var(--sl-accent);background:var(--sl-surface);border-radius:50%;width:22px;height:22px }
+    .scene-tile > .tile-playback { inset-inline:4px auto }
     main { display:flex; flex-direction:column } nav.tabs { display:flex; gap:6px; align-items:center }
     .chips { display:flex; gap:6px; flex-wrap:wrap }
     .chip { display:inline-flex; align-items:center; gap:6px; min-height:var(--sl-chip-h); border-radius:var(--sl-chip-r); padding:0 10px; background:var(--sl-tile) }
@@ -639,6 +641,9 @@ export class RoomView extends LitElement {
           if(!scene) return nothing;
           const image=saved.uploads?.thumb??saved.custom?.uploads?.thumb;
           const background=image&&this.images[image]?`url(${JSON.stringify(this.images[image].url)}) center/cover`:sceneBackground(scene);
+          const name=saved.name??sceneName(scene,hass.locale.language);
+          // Explicit brightness overrides "keep", but must not turn on excluded lights.
+          const brightnessMode=saved.brightness_mode==="only_on"?"only_on":"scene";
           return html`<div class="scene-tile"><button class="scene" data-scene-id=${saved.id} ?disabled=${this.readOnly} aria-label=${saved.name??sceneName(scene,hass.locale.language)}
             aria-pressed=${Object.values(this.snapshot?.runningState??{}).some(running=>(running.scene===scene.id||running.scene===saved.id)&&JSON.stringify(running.target)===JSON.stringify(target.target))}
             @pointerdown=${(event:PointerEvent)=>this.startGesture(`scene:${saved.id}`,event,()=>this.savedSceneAction(this.option("scenes.hold_action","edit"),saved))}
@@ -653,7 +658,17 @@ export class RoomView extends LitElement {
           </button>${scene.palette?.length&&this.option("scenes.show_play_overlay",true)&&!this.readOnly?html`
             <button class="play-overlay" aria-label=${`${label("play")} ${saved.name??sceneName(scene,hass.locale.language)}`}
               @click=${()=>this.action({action:"scene-library",sl_action:"play"},saved.id)}><ha-icon icon="mdi:play"></ha-icon></button>
-            ${this.copyButton(`${label("copy_play")}: ${saved.name??sceneName(scene,hass.locale.language)}`,"scene_library.play",target,()=>({scene:saved.id}))}`:nothing}
+            ${this.copyButton(`${label("copy_play")}: ${name}`,"scene_library.play",target,()=>({scene:saved.id}))}
+            ${scene.palette.length>1?keyed(JSON.stringify([target.target,saved.id]),
+              tilePlayback(hass.locale.language,name,{speed:saved.speed??3,brightness:saved.brightness??scene.brightness},
+                playback=>{
+                  if(this.target?.id===target.id) this.action({action:"scene-library",sl_action:"play",
+                    data:{...playback,brightness_mode:brightnessMode}},saved.id);
+                },
+                playback=>{
+                  if(this.target?.id===target.id) void this.control(()=>writeAction("scene_library.play",target.target,
+                    {scene:saved.id,...playback,brightness_mode:brightnessMode}));
+                })):nothing}`:nothing}
             ${this.snapshot?.favourites.includes(scene.id)&&this.option("scenes.show_favourite_badge",true)?html`
               <span class="favourite-badge" role="img" aria-label=${label("favourites")}><ha-icon icon="mdi:heart"></ha-icon></span>`:nothing}
             ${!this.readOnly&&source!=="recommended"?html`<button aria-label=${label("photo")} @click=${()=>void this.run(()=>this.openSceneEditor(saved.id))}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`:nothing}</div>`;

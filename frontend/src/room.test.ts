@@ -721,7 +721,7 @@ describe("room card options",()=>{
     };
     const whiteScene:CatalogScene={...paletteScene,id:"white",name:{en:"White",nl:"Wit"},type:"white",palette:undefined};
     const state:Snapshot={...snapshot,favourites:["colourful"],savedScenes:{
-      saved:{id:"saved",scene:"colourful",target:target.target},
+      saved:{id:"saved",scene:"colourful",target:target.target,speed:4,brightness:75,brightness_mode:"only_on"},
       white:{id:"white-saved",scene:"white",target:target.target},
     }};
     const element=await room({view:"scenes"},state,[paletteScene,whiteScene]);
@@ -734,10 +734,22 @@ describe("room card options",()=>{
     await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledWith(
       "scene_library","play",{target:target.target,scene:"saved"},
     ));
+    expect(root.querySelectorAll(".tile-playback")).toHaveLength(1);
+    const dialog=root.querySelector<HTMLDialogElement>(".tile-playback-dialog")!;
+    dialog.close=vi.fn();
+    const speed=dialog.querySelector<HTMLInputElement>('[name="speed"]')!;
+    const brightness=dialog.querySelector<HTMLInputElement>('[name="brightness"]')!;
+    expect([speed.value,brightness.value]).toEqual(["4","75"]);
+    speed.value="2";brightness.value="0";
+    dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    expect(element.hass!.callService).toHaveBeenLastCalledWith(
+      "scene_library","play",{target:target.target,scene:"saved",speed:2,brightness:0,brightness_mode:"only_on"},
+    );
 
     element.config={view:"scenes",scenes:{show_play_overlay:false,show_favourite_badge:false}};
     await element.updateComplete;
     expect(root.querySelector(".play-overlay")).toBeNull();
+    expect(root.querySelector(".tile-playback")).toBeNull();
     expect(root.querySelector(".favourite-badge")).toBeNull();
   });
 
