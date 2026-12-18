@@ -42,6 +42,32 @@ afterEach(()=>{
 });
 
 describe("room card options",()=>{
+  it("only exposes an administrator notice when requested, not restricted room settings",async()=>{
+    const element=await room({view:"room"});
+    element.hass={...element.hass!,user:{is_admin:false},locale:{language:"nl"},
+      states:{"light.private":{state:"on",attributes:{friendly_name:"Privileged zone fixture"}}}};
+    await element.updateComplete;
+    const openSettings=()=>element.shadowRoot!.querySelector<HTMLButtonElement>('[aria-label="Instellingen"]')!.click();
+    openSettings();
+    const settings=()=>element.shadowRoot!.querySelector("scene-library-settings-view")?.shadowRoot;
+    await vi.waitFor(()=>expect(settings()?.querySelector("scene-library-spatial-plan")).toBeTruthy());
+    expect(settings()?.querySelector('[role="status"]')).toBeNull();
+    element.config={view:"room",access:{hide_admin_settings_for_non_admins:false}};
+    await element.updateComplete;
+    openSettings();
+    await vi.waitFor(()=>expect(settings()?.querySelector('[role="status"]')?.textContent)
+      .toBe("Voor deze instellingen is een Home Assistant-beheerder vereist."));
+    expect(settings()?.querySelector("input[type=file], select, [aria-label='Adaptive Lighting'], scene-library-migration-view")).toBeNull();
+    expect(settings()?.textContent).not.toContain("Privileged zone fixture");
+    expect(element.hass.callWS).not.toHaveBeenCalledWith({type:"scene_library/migration/preview"});
+    element.hass={...element.hass,user:{is_admin:true}};
+    await vi.waitFor(()=>expect(settings()?.querySelector("input[type=file]")).toBeTruthy());
+    expect(settings()?.querySelector('[role="status"]')).toBeNull();
+    element.config={view:"room",access:{hide_admin_settings_for_non_admins:false,read_only:true}};
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelector("scene-library-settings-view")).toBeNull();
+  });
+
   it("only renders or refreshes one plain-text template snapshot after an admin clicks",async()=>{
     const content="{{ states('sensor.test') }}";
     const element=await room({view:"chips"});

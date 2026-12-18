@@ -279,9 +279,21 @@ describe("daylight card options",()=>{
     await view.updateComplete;
     expect(root.querySelector('button[aria-label="Save"]')).toBeNull();
     expect(root.querySelector('button[aria-label="Sleep"]')).not.toBeNull();
+    const notice="These settings require a Home Assistant administrator.";
+    expect(root.textContent).not.toContain(notice);
+    const access={hide_admin_settings_for_non_admins:false};
+    view.config={daylight:{allow_settings:"everyone"},access};
+    await view.updateComplete;
+    expect(root.querySelector('[role="status"]')?.textContent).toBe(notice);
+    expect(root.querySelector('button[aria-label="Save"], input[type="range"]')).toBeNull();
+    view.config={daylight:{allow_settings:"never"},access};
+    await view.updateComplete;
+    expect(root.textContent).not.toContain(notice);
+    view.config={access};
     view.readOnly=true;
     await view.updateComplete;
     expect(root.querySelector("button")).toBeNull();
+    expect(root.textContent).not.toContain(notice);
   });
 
   it("requires explicit location confirmation and saves only the confirmation flag",async()=>{

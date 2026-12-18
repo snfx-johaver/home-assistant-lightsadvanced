@@ -170,6 +170,9 @@ target. Choose a preset or enter a custom duration from 0.01 to 1440 minutes;
 Start and Copy use the selected duration. The scene end action requires a scene
 selection. Read-only cards can display timer status but cannot schedule a timer. Daylight profile writes still
 require an administrator, regardless of the card's `allow_settings` value.
+By default, non-administrators do not see administrator-only settings.
+Setting `access.hide_admin_settings_for_non_admins` to `false` shows a notice
+instead of the restricted controls; it does not grant access.
 Daylight settings, card-editor choices, effect variants, migration warnings,
 Home Assistant action names, descriptions, selectors, device/entity names and
 saved-scene aliases have English and Dutch labels. Some backend error strings
@@ -205,11 +208,12 @@ that ownership remains current. Explicit brightness and colour in recorded
 turn-on calls are preserved on the initial adaptation; `adapt_only_on_bare_turn_on`
 also holds the specified attributes under manual control. Matching depends on the
 light integration retaining the service context in state updates. With non-HA
-change detection enabled, small untracked brightness and native Kelvin reports
-are compared with the relevant command sent successfully by the current Daylight
-owner. Explicit manual changes and reports without a reliable baseline retain
-their existing behavior. Upstream refresh/recheck and other colour-mode
-thresholds are not implemented.
+change detection enabled, small untracked brightness, native Kelvin and native
+RGB reports are compared with the relevant command sent successfully by the
+current Daylight owner. RGB comparison applies only to lights that advertise
+native RGB and stay in RGB mode. Explicit manual changes and reports without a
+reliable baseline retain their existing behavior. Upstream refresh/recheck and
+other colour-mode thresholds are not implemented.
 `return_after_scene: never` holds recorded at scene turn-off survive restart;
 live ownership and manual pauses are not restored. See [NOTICE](NOTICE) for Adaptive Lighting
 attribution. A failed profile update is logged and emits a

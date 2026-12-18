@@ -205,6 +205,48 @@ async def test_temperature_threshold_only_uses_comparable_current_owner_commands
         assert runtime.owner.owners[light].kind=="manual"
 
 
+@pytest.mark.parametrize("scenario",["native","translated","tracked","new_owner","mode_switch"])
+async def test_rgb_significance_requires_a_native_command_for_current_owner(scenario):
+    from custom_components.scene_library.runtime import Runtime
+
+    profile=defaults()|{"detect_non_ha_changes":True}
+    modes=["xy"] if scenario=="translated" else ["rgb","xy"]
+    state=SimpleNamespace(attributes={"supported_color_modes":modes})
+    runtime=SimpleNamespace(store=SimpleNamespace(data={},notify=lambda:None),command_contexts={},
+                            hass=SimpleNamespace(services=SimpleNamespace(async_call=AsyncMock()),
+                                                 states=SimpleNamespace(get=lambda _:state)),
+                            limiter=SimpleNamespace(last={}),
+                            daylight=SimpleNamespace(profile_for=lambda _:("room",profile)))
+    runtime.owner=Ownership(lambda:Runtime._owners_changed(runtime))
+    runtime.manual=ManualDetector(runtime)
+    light="light.a"
+    token=runtime.owner.claim([light],"daylight")
+    await Runtime._send(runtime,light,token,"turn_on",{"rgb_color":[255,160,100]})
+    if scenario=="new_owner":
+        runtime.owner.claim([light],"daylight",token=token)
+    if scenario=="tracked":
+        runtime.manual.record_turn_on(light,SimpleNamespace(id="external"),{"rgb_color":[255,154,100]})
+
+    async def report(before,after,mode="rgb"):
+        change=event(128,128,(255,before,100),(255,after,100),user_id=None)
+        change.data["old_state"].attributes.update(color_mode="rgb",xy_color=(.4,.4))
+        change.data["new_state"].attributes.update(color_mode=mode,xy_color=(.41,.4))
+        await runtime.manual.changed(change)
+
+    await report(160,154,"xy" if scenario=="mode_switch" else "rgb")
+    if scenario!="native":
+        assert runtime.owner.owners[light].kind=="manual"
+        return
+    assert runtime.owner.owns(light,token)
+    await Runtime._send(runtime,light,token,"turn_on",{"brightness_pct":50})
+    # Pinned upstream redmean distances from the original command are 40, 80 and 82.
+    for before,after in ((154,140),(140,120)):
+        await report(before,after)
+        assert runtime.owner.owns(light,token)
+    await report(120,119)
+    assert runtime.owner.owners[light].kind=="manual"
+
+
 @pytest.mark.parametrize(("detect_mode","rgb","paused"),[
     (True,(255,180,120),{"color"}),
     (False,(255,180,120),set()),

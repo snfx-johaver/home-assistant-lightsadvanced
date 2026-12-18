@@ -738,6 +738,7 @@ export class RoomView extends LitElement {
           @scene-deleted=${()=>this.closeSceneEditor()}
           @scene-saved=${()=>this.closeSceneEditor()}>${this.recentScenesTemplate(hass,target,false)}</scene-library-create-view>`:nothing}
         ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}
+          .hideAdminSettings=${this.option("access.hide_admin_settings_for_non_admins",true)!==false}
           .showCreditsLink=${this.option("appearance.show_credits_link",true)}></scene-library-settings-view>`:nothing}
         ${this.tab==="effects"?html`<div class="row">${this.effects.filter(effect=>!this.option("effects.items",[] as string[]).length||this.option("effects.items",[] as string[]).includes(effect.id)).map(effect=>{
           const name=effect.name[hass.locale.language.startsWith("nl")?"nl":"en"];

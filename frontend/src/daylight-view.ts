@@ -34,9 +34,12 @@ export class DaylightView extends LitElement {
   private slotError?:TranslationKey;
   private latestRun=0;
   private show(key:string) { return getPath(this.config,`daylight.show_${key}`)!==false; }
-  private get canEditSettings() {
+  private get settingsAvailable() {
     return !!this.target&&this.loadedTarget?.id===this.target.id&&!this.readOnly
-      &&this.hass?.user?.is_admin===true&&getPath(this.config,"daylight.allow_settings")!=="never";
+      &&getPath(this.config,"daylight.allow_settings")!=="never";
+  }
+  private get canEditSettings() {
+    return this.settingsAvailable&&this.hass?.user?.is_admin===true;
   }
   private control(work:()=>Promise<unknown>) {
     if(!this.readOnly) void this.run(work);
@@ -255,7 +258,9 @@ export class DaylightView extends LitElement {
           ${keys.map(key=>key==="curve_source"&&!this.show("curve_source")?nothing:this.field(key))}
         </div>${keys.includes("curve_source")&&this.profile.curve_source==="timeslots"?this.slotEditor(label):nothing}</details>`)}
         <button aria-label=${label("save")} ?disabled=${!!this.slotDraft} @click=${()=>{if(this.canEditSettings&&!this.slotDraft) this.control(()=>client(this.hass!).call("daylight/profiles",{action:"save",target:this.target!.target,profile:this.profile}));}}><ha-icon icon="mdi:content-save"></ha-icon></button>
-      `:nothing}`;
+      `:this.settingsAvailable&&this.hass.user?.is_admin===false
+        &&getPath(this.config,"access.hide_admin_settings_for_non_admins")===false
+        ?html`<p role="status">${label("admin_settings_required")}</p>`:nothing}`;
   }
   private field(key:string) {
     const value=this.profile[key];
