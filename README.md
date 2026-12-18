@@ -258,6 +258,10 @@ Unchecked items are deliberately **not claimed as verified**.
 - [x] English and Dutch Assist text commands activate a saved scene on a synthetic light.
 - [ ] Adaptive Lighting migrates without behaviour change; rollback restores it.
 
+On 0.1.11, clicking a fixed-time Daylight dial handle or pressing Enter opened
+its editor in Edge without writing a profile. Actual drag and touch behavior
+remain unverified in a live browser.
+
 ## Card options
 
 Generated from `frontend/src/card-schema.ts`; run `npm --prefix frontend run docs`
