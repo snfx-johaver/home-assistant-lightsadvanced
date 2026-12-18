@@ -74,6 +74,38 @@ def test_default_solar_curve_against_upstream_samples(zone,latitude,longitude,da
         assert result["color_temp_kelvin"] == kelvin, now
 
 
+# Same pinned upstream reference as the default-curve cases above.
+@pytest.mark.parametrize(("day","settings","event","expected_event","hour","brightness","kelvin"),[
+    pytest.param("2026-03-21",{"sunset_time":"19:00"},
+                 "midnight","2026-03-22T00:49:24.011986+01:00",20,68.918259790,2000,
+                 id="fixed-sunset-moving-sunrise"),
+    pytest.param("2026-10-24",{"sunrise_time":"07:00","sunset_time":"18:00"},
+                 "midnight","2026-10-25T01:00:00+02:00",23,9.081632653,2000,
+                 id="fixed-events-across-dst-fallback"),
+    pytest.param("2026-10-25",{"sunrise_time":"02:15","sunrise_offset":3600,
+                              "min_sunrise_time":"02:45","sunset_time":"18:00"},
+                 "sunrise","2026-10-25T02:15:00+01:00",3,100,2635,
+                 id="elapsed-offset-and-bound-in-repeated-hour"),
+    pytest.param("2026-12-21",{"min_sunrise_time":"08:30","max_sunrise_time":"09:00",
+                              "min_sunset_time":"15:00","max_sunset_time":"16:00",
+                              "sunrise_offset":-3600,"sunset_offset":3600},
+                 "sunset","2026-12-21T16:00:00+01:00",10,100,4240,
+                 id="signed-offsets-before-min-max-bounds"),
+])
+def test_solar_time_overrides_against_upstream(day,settings,event,expected_event,hour,brightness,kelvin):
+    profile = defaults()|settings
+    zone = "Europe/Amsterdam"
+    now = datetime.fromisoformat(day).replace(hour=hour,tzinfo=ZoneInfo(zone))
+    daily_events = [
+        sun_events(now.date()+timedelta(days=offset),52.37,4.90,zone,profile)
+        for offset in (-1,0,1)
+    ]
+    assert daily_events[1][event].isoformat() == expected_event
+    result = evaluate(now,profile,daily_events)
+    assert result["brightness_pct"] == pytest.approx(brightness,abs=1e-6)
+    assert result["color_temp_kelvin"] == kelvin
+
+
 def test_timeslot_sunset_anchor_and_fade_then_hold():
     profile = defaults()
     now = datetime(2026,3,21,17,15,tzinfo=timezone.utc)

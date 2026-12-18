@@ -9,6 +9,42 @@ import type {Hass} from "./types";
 afterEach(()=>document.body.replaceChildren());
 
 describe("card editor translations",()=>{
+  it("edits an action chip after adding it to the existing string list",async()=>{
+    const editor=new CardEditor();
+    editor.hass={locale:{language:"nl"},callWS:vi.fn().mockResolvedValue([]),connection:{}} as unknown as Hass;
+    editor.setConfig({chips:{items:["mode","target"]}});
+    const changed=vi.fn();
+    editor.addEventListener("config-changed",changed);
+    document.body.append(editor);
+    await editor.updateComplete;
+    const section=[...editor.shadowRoot!.querySelectorAll("details")].find(item=>item.querySelector("summary")?.textContent==="Chips")!;
+    expect(section.querySelector("fieldset")).toBeNull();
+    const add=section.querySelector<HTMLSelectElement>('select[aria-label="Toevoegen"]')!;
+    add.value="action";
+    add.dispatchEvent(new Event("change"));
+    await editor.updateComplete;
+    const labelInput=(label:string)=>[...section.querySelectorAll("label")].find(element=>element.textContent===label)!
+      .querySelector<HTMLInputElement>("input")!;
+    for(const [label,value] of [["Label actiechip","Avond"],["Pictogram actiechip","mdi:moon-waning-crescent"]]) {
+      const input=labelInput(label);
+      input.value=value;
+      input.dispatchEvent(new Event("input"));
+    }
+    await editor.updateComplete;
+    const action=section.querySelector<HTMLSelectElement>('fieldset select[aria-label="Actie"]')!;
+    action.value="scene-library";
+    action.dispatchEvent(new Event("change"));
+    await editor.updateComplete;
+    const scene=labelInput("Scène");
+    scene.value="daylight-sleep";
+    scene.dispatchEvent(new Event("change"));
+    await vi.waitFor(()=>expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({
+      detail:{config:{config_version:2,chips:{items:["mode","target","action"],action:{
+        label:"Avond",icon:"mdi:moon-waning-crescent",tap_action:{action:"scene-library",sl_action:"activate",scene:"daylight-sleep"},
+      }}}},
+    })));
+  });
+
   it("shows a localized colour picker only for the colour timer action and persists its value",async()=>{
     const editor=new CardEditor();
     editor.hass={locale:{language:"nl"},callWS:vi.fn().mockResolvedValue([]),connection:{}} as unknown as Hass;

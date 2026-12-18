@@ -1,5 +1,5 @@
-import { i as D, t as j, k as K, a as N, c as $, e as k, g as E, l as G, A as n, h as b, m as C, b as i, o as I, p as L, q as U, w as _, x as O } from "./room-DWR5jFwJ.js";
-const S = class S extends D {
+import { i as j, t as D, l as K, a as N, c as $, e as k, h as E, m as G, A as n, j as b, o as C, b as i, p as I, q as L, w as U, x as _, y as O } from "./room-DkcsPXvn.js";
+const S = class S extends j {
   constructor() {
     super(...arguments), this.favourites = [], this.scenes = [], this.recommended = [], this.query = "", this.category = "", this.error = "", this.readOnly = !1, this.config = {}, this.targets = [], this.savedScenes = {}, this.selected = /* @__PURE__ */ new Set(), this.selectedRooms = /* @__PURE__ */ new Set(), this.selecting = !1, this.roomSheet = !1, this.mood = "", this.styleFilter = "", this.favouritesOnly = !1, this.busy = !1, this.startRow = 0, this.visibleRows = 7, this.columns = 3, this.loaded = !1, this.recommendationTarget = "", this.previewActive = !1, this.tileRowHeight = 154;
   }
@@ -268,7 +268,7 @@ S.properties = {
   startRow: { state: !0 },
   visibleRows: { state: !0 },
   columns: { state: !0 }
-}, S.styles = [j, K, N`
+}, S.styles = [D, K, N`
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:14px; padding:16px 0 }
     .tile { display:grid; gap:6px; justify-items:center; background:none; border:none; position:relative }
     .picture { width:80px; height:80px; border-radius:50%; display:grid; place-items:center; color:#17212b }

@@ -333,9 +333,9 @@ export class RoomView extends LitElement {
     const manual=owners.filter(kind=>kind==="manual").length;
     const profile=Object.values(this.snapshot?.daylightProfiles??{}).find(value=>JSON.stringify(value.target)===JSON.stringify(target.target));
     const timers=Object.values(this.snapshot?.timers??{}).filter(value=>JSON.stringify(value.target)===JSON.stringify(target.target));
-    const button=(name:string,icon:string,action:()=>void,pressed?:boolean)=>this.readOnly
+    const button=(name:string,icon:string,action?:()=>void,pressed?:boolean)=>this.readOnly||!action
       ?html`<span class="chip"><ha-icon icon=${icon}></ha-icon>${name}</span>`
-      :html`<button class="chip" aria-pressed=${pressed===undefined?nothing:String(pressed)} @click=${action}><ha-icon icon=${icon}></ha-icon>${name}</button>`;
+      :html`<button type="button" class="chip" aria-pressed=${pressed===undefined?nothing:String(pressed)} @click=${action}><ha-icon icon=${icon}></ha-icon>${name}</button>`;
     const items=this.option("chips.items",["mode","now_playing"]).map(item=>{
       switch(item) {
         case "mode": return html`<span class="chip"><ha-icon icon="mdi:lightbulb-group"></ha-icon>${mode?choiceName(language,mode):t(language,"idle")}</span>`;
@@ -350,6 +350,12 @@ export class RoomView extends LitElement {
         case "daylight": return button(t(language,"daylight"),"mdi:white-balance-sunny",()=>this.action({action:"scene-library",sl_action:"toggle-daylight"}),profile?.enabled);
         case "sleep": return button(t(language,"sleep"),"mdi:weather-night",()=>this.action({action:"scene-library",sl_action:"toggle-sleep"}),profile?.sleep);
         case "effect": return button(t(language,"effects"),"mdi:creation",()=>{this.tab="effects";});
+        case "action": {
+          const label=this.option("chips.action.label","")||choiceName(language,"action");
+          const icon=this.option("chips.action.icon","")||"mdi:gesture-tap";
+          const action=this.option<CardConfig>("chips.action.tap_action",{action:"none"});
+          return button(label,icon,typeof action.action==="string"&&action.action!=="none"?()=>this.action(action):undefined);
+        }
         case "timer": return timers.map(timer=>html`<span class="chip"><ha-icon icon="mdi:timer-sand"></ha-icon>${choiceName(language,"timer")}: <time datetime=${timer.ends_at}>${new Date(timer.ends_at).toLocaleTimeString(language,{hour:"2-digit",minute:"2-digit"})}</time></span>`);
         case "lux": {
           const sensor=profile?.lux_sensor&&hass.states[profile.lux_sensor];
