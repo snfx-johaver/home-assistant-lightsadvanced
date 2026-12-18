@@ -77,3 +77,29 @@ async def test_queued_command_rechecks_ownership_and_service_errors_propagate():
     with pytest.raises(RuntimeError,match="light offline"):
         await limiter.submit("light.a",fresh,"turn_on",{})
     await limiter.close()
+
+
+async def test_limiter_refuses_group_at_submission_and_if_membership_changes_while_queued():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from custom_components.scene_library.runtime import Runtime
+
+    states = {"light.a":SimpleNamespace(attributes={}),
+              "light.group":SimpleNamespace(attributes={"entity_id":[]})}
+    runtime = SimpleNamespace(hass=SimpleNamespace(states=SimpleNamespace(get=states.get)))
+    gate = asyncio.Event()
+    async def sleep(_):
+        await gate.wait()
+    send = AsyncMock()
+    owner = Ownership()
+    token = owner.claim(["light.a","light.group"],"scene")
+    limiter = CommandLimiter(send,owner,sleep=sleep,
+                             can_send=lambda light:Runtime._individual_light(runtime,light))
+    assert not await limiter.submit("light.group",token,"turn_on",{})
+    task = asyncio.create_task(limiter.submit("light.a",token,"turn_on",{}))
+    await asyncio.sleep(0)
+    states["light.a"].attributes["entity_id"] = ["light.group"]
+    gate.set()
+    assert not await task
+    send.assert_not_awaited()
+    await limiter.close()

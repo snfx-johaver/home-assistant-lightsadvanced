@@ -1,5 +1,9 @@
 """Resolve registry targets deterministically, expanding groups without cycles."""
 
+import logging
+
+_LOGGER = logging.getLogger(__name__)
+
 
 def resolve(target, states, entities, devices, areas, zones):
     """Resolve selectors with union semantics, then apply order and exclusions."""
@@ -50,10 +54,14 @@ def resolve(target, states, entities, devices, areas, zones):
         if entity_id not in states:
             return
         attributes = states[entity_id]
-        members = attributes.get("entity_id", [])
-        if members:
+        if "entity_id" in attributes:
+            members = attributes["entity_id"]
+            if not isinstance(members, (list, tuple)):
+                _LOGGER.warning("Cannot expand light group %s: invalid member list", entity_id)
+                return
             for member in members:
-                expand(member)
+                if isinstance(member, str) and member.startswith("light."):
+                    expand(member)
         elif entity_id.startswith("light."):
             expanded.append(entity_id)
 

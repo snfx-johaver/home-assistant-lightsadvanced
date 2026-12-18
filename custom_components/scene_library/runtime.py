@@ -27,7 +27,8 @@ class Runtime:
         self.catalog = Catalog()
         self.unsubscribers = []
         self.owner = Ownership(self._owners_changed)
-        self.limiter = CommandLimiter(self._send, self.owner, options["max_commands_per_second"])
+        self.limiter = CommandLimiter(self._send, self.owner, options["max_commands_per_second"],
+                                      can_send=self._individual_light)
         self.activator = Activator(self)
         self.runners = RunnerManager(self)
         self.timers = LightTimers(self)
@@ -41,6 +42,13 @@ class Runtime:
     def _owners_changed(self):
         self.store.data["lightOwner"] = self.owner.snapshot()
         self.store.notify()
+
+    def _individual_light(self, light):
+        state = self.hass.states.get(light)
+        if state is None or "entity_id" in state.attributes:
+            _LOGGER.warning("Refusing light command for missing or group entity %s", light)
+            return False
+        return True
 
     async def _send(self, light, token, service, data):
         from homeassistant.core import Context

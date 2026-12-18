@@ -164,6 +164,9 @@ light integration retaining the service context in state updates. Scene-return
 holds are in memory and do not survive a restart. See [NOTICE](NOTICE) for Adaptive Lighting
 attribution. A failed profile update is logged and emits a
 `scene_library_daylight_error` event without stopping updates for other profiles.
+For ownership safety, light groups are always expanded into individual lights,
+even when a migrated Daylight profile sets `expand_light_groups` to `false`.
+This option is preserved but direct group-command parity is not implemented.
 
 The admin Settings migration screen detects Adaptive Lighting entries, previews
 the imported curve, journals original settings, can explicitly disable (never

@@ -92,6 +92,41 @@ def test_profile_rejects_bad_ranges():
         validate_profile({"min_color_temp":6000,"max_color_temp":2000})
 
 
+@pytest.mark.parametrize("kind",["manual","scene"])
+async def test_group_option_false_respects_member_ownership(kind,caplog):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from custom_components.scene_library.daylight.manager import DaylightManager
+    from custom_components.scene_library.engine.owner import Ownership
+    from custom_components.scene_library.targets import resolve
+
+    target = {"entity_id":["light.group"]}
+    profile = defaults()|{"target":target,"expand_light_groups":False}
+    attributes = {
+        "light.group":{"entity_id":["light.a","light.nested"]},
+        "light.nested":{"entity_id":["light.b"]},
+        "light.a":{"supported_color_modes":["brightness"]},
+        "light.b":{"supported_color_modes":["brightness"]},
+    }
+    states = {light:SimpleNamespace(state="on",attributes=value) for light,value in attributes.items()}
+    owner = Ownership()
+    owner.claim(["light.b"],kind)
+    limiter = SimpleNamespace(submit=AsyncMock(return_value=True))
+    runtime = SimpleNamespace(
+        store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},notify=lambda:None),
+        owner=owner,targets=SimpleNamespace(resolve=lambda target:resolve(target,attributes,{},{},{},{})),
+        hass=SimpleNamespace(states=SimpleNamespace(get=states.get)),
+        limiter=limiter,manual=SimpleNamespace(paused={}),
+    )
+    manager = DaylightManager(runtime)
+    manager.managed_elsewhere = lambda _:False
+    manager.attributes = lambda _:{"brightness_pct":50,"color_temp_kelvin":3500,"rgb_color":[255,180,120]}
+    assert await manager.apply("room") == ["light.a"]
+    assert [call.args[0] for call in limiter.submit.await_args_list] == ["light.a"]
+    assert owner.owners["light.b"].kind == kind
+    assert "groups are still expanded" in caplog.text
+
+
 def test_transient_settings_do_not_leak_into_persistent_store():
     from types import SimpleNamespace
     from custom_components.scene_library.daylight.manager import DaylightManager

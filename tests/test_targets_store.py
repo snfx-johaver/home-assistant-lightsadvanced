@@ -21,6 +21,13 @@ def test_empty_target_does_not_mean_every_light():
         resolve({}, {"light.a":{}},{},{},{},{})
 
 
+def test_empty_and_malformed_groups_are_not_resolved_as_individual_lights():
+    states = {"light.empty":{"entity_id":[]}, "light.invalid":{"entity_id":None},
+              "light.bad":{"entity_id":"light.a"}, "light.a":{}}
+    assert resolve({"entity_id":["light.empty","light.invalid","light.bad"]},
+                   states,{},{},{},{}) == []
+
+
 def test_storage_defaults_are_isolated_and_invalid_data_is_not_silently_discarded():
     first = migrate(None)
     first["favourites"].append("scene")

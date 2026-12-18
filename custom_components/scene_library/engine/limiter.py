@@ -6,13 +6,15 @@ import time
 
 
 class CommandLimiter:
-    def __init__(self, send, ownership, rate=10, *, clock=time.monotonic, sleep=asyncio.sleep):
+    def __init__(self, send, ownership, rate=10, *, clock=time.monotonic, sleep=asyncio.sleep,
+                 can_send=lambda light: True):
         if not 1 <= rate <= 50:
             raise ValueError("Command rate must be between 1 and 50")
         self.send = send
         self.ownership = ownership
         self.interval = 1/rate
         self.clock, self.sleep = clock, sleep
+        self.can_send = can_send
         self.pending = OrderedDict()
         self.last = {}
         self.worker = None
@@ -22,7 +24,7 @@ class CommandLimiter:
     async def submit(self, light, token, service, data):
         if self.closed:
             raise RuntimeError("Command limiter is closed")
-        if not self.ownership.owns(light, token):
+        if not self.ownership.owns(light, token) or not self.can_send(light):
             return False
         future = asyncio.get_running_loop().create_future()
         old = self.pending.get(light)
@@ -38,7 +40,7 @@ class CommandLimiter:
             while self.pending:
                 await self.sleep(max(0, self.last_sent+self.interval-self.clock()))
                 light, (token, service, data, future) = self.pending.popitem(last=False)
-                if not self.ownership.owns(light, token):
+                if not self.ownership.owns(light, token) or not self.can_send(light):
                     if not future.done():
                         future.set_result(False)
                     continue

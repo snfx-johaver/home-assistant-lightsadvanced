@@ -56,6 +56,7 @@ class DaylightManager:
         self.configuration = {}
         self.overrides = {}
         self.scene_holds = set()
+        self.group_warning = set()
 
     def profiles(self):
         profiles = {
@@ -215,6 +216,12 @@ class DaylightManager:
         profile = self.profiles().get(key)
         if not profile:
             raise ValueError("Unknown Daylight profile")
+        if not profile["expand_light_groups"] and key not in self.group_warning:
+            _LOGGER.warning(
+                "Daylight profile %s has expand_light_groups disabled; groups are still expanded "
+                "to preserve per-light ownership", key
+            )
+            self.group_warning.add(key)
         brightness_enabled = adapt_brightness and profile["adapt_brightness"]
         color_enabled = adapt_color and profile["adapt_color"]
         if not brightness_enabled and not color_enabled:
