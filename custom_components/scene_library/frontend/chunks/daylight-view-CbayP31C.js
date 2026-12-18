@@ -1,8 +1,8 @@
-import { i as y, t as x, a as S, g, c as u, A as h, b as o, x as b, y as $, e as w } from "./room-C3WEMv1E.js";
-import "./sun-dial-BKd9U4yE.js";
+import { i as y, t as x, a as S, g, c as u, A as h, b as o, y as b, z as $, e as w } from "./room-FWk0kLyp.js";
+import "./sun-dial-C_pFZaAl.js";
 const v = (m) => "anchor" in m ? `sunset:${m.offset ?? 0}` : m.time, d = class d extends y {
   constructor() {
-    super(...arguments), this.config = {}, this.profile = {}, this.samples = [], this.error = "", this.readOnly = !1, this.room = "";
+    super(...arguments), this.config = {}, this.profile = {}, this.samples = [], this.error = "", this.readOnly = !1, this.room = "", this.latestRun = 0;
   }
   show(t) {
     return g(this.config, `daylight.show_${t}`) !== !1;
@@ -18,11 +18,20 @@ const v = (m) => "anchor" in m ? `sunset:${m.offset ?? 0}` : m.time, d = class d
     this.hass && this.target && this.room !== this.target.id && (this.room = this.target.id, this.run(() => this.load())), this.hass && this.toggleAttribute("dark", this.hass.themes.darkMode);
   }
   async run(t) {
+    const e = ++this.latestRun;
     try {
-      await t(), this.error = "";
-    } catch (e) {
-      this.error = String(e);
+      await t(), e === this.latestRun && (this.error = "");
+    } catch (s) {
+      const i = await this.errorMessage(s);
+      e === this.latestRun && (this.error = i);
     }
+  }
+  async errorMessage(t) {
+    if (!t || typeof t != "object") return String(t);
+    const e = "message" in t && typeof t.message == "string" ? t.message : String(t), s = this.hass;
+    if (!(s != null && s.loadBackendTranslation) || !("translation_domain" in t) || t.translation_domain !== "scene_library" || !("translation_key" in t) || typeof t.translation_key != "string" || !t.translation_key.startsWith("daylight_profile_")) return e;
+    const i = "translation_placeholders" in t ? t.translation_placeholders : void 0, n = i && typeof i == "object" ? Object.fromEntries(Object.entries(i).filter(([, a]) => typeof a == "string")) : void 0, r = `component.scene_library.exceptions.${t.translation_key}.message`;
+    return s.loadBackendTranslation("exceptions", "scene_library").then((a) => a(r, n) || e, () => e);
   }
   async load() {
     var s;
@@ -30,13 +39,13 @@ const v = (m) => "anchor" in m ? `sunset:${m.offset ?? 0}` : m.time, d = class d
     !this.isConnected || ((s = this.target) == null ? void 0 : s.id) !== t.id || (this.loadedTarget = t, this.slotDraft = void 0, this.slotError = void 0, this.profile = Object.values(e.profiles).find((i) => JSON.stringify(i.target) === JSON.stringify(t.target)) ?? { ...e.defaults, target: t.target }, await this.preview());
   }
   async preview() {
-    var s, i, a;
+    var s, i, n;
     const t = this.profile, e = (s = this.target) == null ? void 0 : s.id;
     try {
-      const n = await u(this.hass).call("daylight/preview", { profile: t });
-      this.profile === t && ((i = this.target) == null ? void 0 : i.id) === e && (this.samples = n);
-    } catch (n) {
-      if (this.profile === t && ((a = this.target) == null ? void 0 : a.id) === e) throw n;
+      const r = await u(this.hass).call("daylight/preview", { profile: t });
+      this.profile === t && ((i = this.target) == null ? void 0 : i.id) === e && (this.samples = r);
+    } catch (r) {
+      if (this.profile === t && ((n = this.target) == null ? void 0 : n.id) === e) throw r;
     }
   }
   change(t, e) {
@@ -72,25 +81,25 @@ const v = (m) => "anchor" in m ? `sunset:${m.offset ?? 0}` : m.time, d = class d
     t.preventDefault();
     const e = t.currentTarget, s = this.slotDraft;
     if (!this.canEditSettings || !s || !e.reportValidity()) return;
-    const i = new FormData(e), a = { kelvin: Number(i.get("kelvin")), brightness: Number(i.get("brightness")) }, n = s.sunset ? { ...a, anchor: "sunset", offset: Number(i.get("offset")) * 60 } : { ...a, time: String(i.get("time")) };
-    if (this.slots.some((c, l) => l !== s.index && v(c) === v(n))) {
+    const i = new FormData(e), n = { kelvin: Number(i.get("kelvin")), brightness: Number(i.get("brightness")) }, r = s.sunset ? { ...n, anchor: "sunset", offset: Number(i.get("offset")) * 60 } : { ...n, time: String(i.get("time")) };
+    if (this.slots.some((c, l) => l !== s.index && v(c) === v(r))) {
       this.slotError = "duplicate_time_slot";
       return;
     }
-    const r = s.index < 0 ? [...this.slots, n] : this.slots.map((c, l) => l === s.index ? n : c);
-    this.updateSlots(r) && this.closeSlot(s.index < 0 ? r.length - 1 : s.index);
+    const a = s.index < 0 ? [...this.slots, r] : this.slots.map((c, l) => l === s.index ? r : c);
+    this.updateSlots(a) && this.closeSlot(s.index < 0 ? a.length - 1 : s.index);
   }
   slotEditor(t) {
     const e = this.slotDraft, s = e && this.slots[e.index];
     return o`<section class="slots" aria-labelledby="slot-heading">
       <h3 id="slot-heading">${t("time_slots")}</h3>
-      <ol>${this.slots.map((i, a) => o`<li>
+      <ol>${this.slots.map((i, n) => o`<li>
         <span>${"time" in i ? i.time : `${t("sunset_anchor")} (${(i.offset ?? 0) / 60} ${t("minutes")})`}
           &middot; ${i.kelvin} K &middot; ${i.brightness}%</span>
-        <button id="edit-slot-${a}" type="button" ?disabled=${!!e}
-          aria-label=${`${t("edit_time_slot")} ${a + 1}`} @click=${() => this.editSlot(a)}>${t("edit_time_slot")}</button>
-        <button type="button" ?disabled=${!!e} aria-label=${`${t("remove_time_slot")} ${a + 1}`}
-          @click=${() => this.removeSlot(a)}>${t("remove")}</button>
+        <button id="edit-slot-${n}" type="button" ?disabled=${!!e}
+          aria-label=${`${t("edit_time_slot")} ${n + 1}`} @click=${() => this.editSlot(n)}>${t("edit_time_slot")}</button>
+        <button type="button" ?disabled=${!!e} aria-label=${`${t("remove_time_slot")} ${n + 1}`}
+          @click=${() => this.removeSlot(n)}>${t("remove")}</button>
       </li>`)}</ol>
       ${e ? o`<form @submit=${this.submitSlot}><fieldset>
         <legend>${e.index < 0 ? t("add_time_slot") : `${t("edit_time_slot")} ${e.index + 1}`}</legend>
@@ -114,9 +123,9 @@ const v = (m) => "anchor" in m ? `sunset:${m.offset ?? 0}` : m.time, d = class d
     </section>`;
   }
   render() {
-    var r, c;
+    var a, c;
     if (!this.hass || !this.target) return h;
-    const t = (l) => w(this.hass.locale.language, l), e = (r = this.hass.config) == null ? void 0 : r.latitude, s = (c = this.hass.config) == null ? void 0 : c.longitude, i = typeof e == "number" && Number.isFinite(e) && Math.abs(e) <= 90 && typeof s == "number" && Number.isFinite(s) && Math.abs(s) <= 180, a = {
+    const t = (l) => w(this.hass.locale.language, l), e = (a = this.hass.config) == null ? void 0 : a.latitude, s = (c = this.hass.config) == null ? void 0 : c.longitude, i = typeof e == "number" && Number.isFinite(e) && Math.abs(e) <= 90 && typeof s == "number" && Number.isFinite(s) && Math.abs(s) <= 180, n = {
       "mdi:thermometer": ["min_brightness", "max_brightness", "min_color_temp", "max_color_temp", "prefer_rgb_color", "use_xy_for_color_temp"],
       "mdi:chart-bell-curve": ["brightness_mode", "brightness_mode_time_dark", "brightness_mode_time_light", "color_temp_mode", "color_temp_mode_time_dark", "color_temp_mode_time_light", "curve_source", "auto_adjust_sunset"],
       "mdi:weather-sunset": ["sunrise_time", "min_sunrise_time", "max_sunrise_time", "sunrise_offset", "sunset_time", "min_sunset_time", "max_sunset_time", "sunset_offset"],
@@ -125,8 +134,8 @@ const v = (m) => "anchor" in m ? `sunset:${m.offset ?? 0}` : m.time, d = class d
       "mdi:hand-back-right": ["take_over_control", "take_over_control_mode", "detect_non_ha_changes", "detect_color_mode_changes", "autoreset_control_seconds", "adapt_only_on_bare_turn_on", "manual_control_on_external_turn_on", "reset_manual_control_on_sleep_mode_change"],
       "mdi:tune": ["intercept", "multi_light_intercept", "separate_turn_on_commands", "send_split_delay", "skip_redundant_commands", "include_config_in_attributes", "expand_light_groups"],
       "mdi:brightness-auto": ["lux_sensor", "low_lux", "high_lux", "daylight_max_brightness", "weather_entity", "cloudy_boost", "brightness_offset", "kelvin_offset", "schedule_entity", "turn_off_at_minimum"]
-    }, n = g(this.config, "daylight.dial_size");
-    return o`<scene-library-sun-dial class=${n === "small" ? "dial-small" : n === "large" ? "dial-large" : ""} .samples=${this.samples}></scene-library-sun-dial>
+    }, r = g(this.config, "daylight.dial_size");
+    return o`<scene-library-sun-dial class=${r === "small" ? "dial-small" : r === "large" ? "dial-large" : ""} .samples=${this.samples}></scene-library-sun-dial>
       ${this.error ? o`<div class="error" role="alert">${this.error}</div>` : h}
       ${this.profile.curve_source === "timeslots" && !i ? o`<div role="status"><ha-icon icon="mdi:information-outline"></ha-icon> ${t("location_missing")}</div>` : this.profile.curve_source === "timeslots" && !this.profile.anchors_confirmed && this.canEditSettings ? o`
           <div role="status"><p>${t("location_confirmation")}</p>
@@ -140,7 +149,7 @@ const v = (m) => "anchor" in m ? `sunset:${m.offset ?? 0}` : m.time, d = class d
       ${this.canEditSettings ? o`
         ${this.show("intensity") ? o`<label>${t("brightness")}<input type="range" min="0" max="100" .value=${String(this.profile.intensity ?? 100)}
           @change=${(l) => this.change("intensity", Number(l.target.value))}></label>` : h}
-        ${Object.entries(a).map(([l, _]) => o`<details><summary><ha-icon icon=${l}></ha-icon>
+        ${Object.entries(n).map(([l, _]) => o`<details><summary><ha-icon icon=${l}></ha-icon>
           ${_.includes("curve_source") && this.profile.curve_source === "timeslots" ? t("time_slots") : h}</summary><div class="options">
           ${_.map((f) => f === "curve_source" && !this.show("curve_source") ? h : this.field(f))}
         </div>${_.includes("curve_source") && this.profile.curve_source === "timeslots" ? this.slotEditor(t) : h}</details>`)}
@@ -150,7 +159,7 @@ const v = (m) => "anchor" in m ? `sunset:${m.offset ?? 0}` : m.time, d = class d
       ` : h}`;
   }
   field(t) {
-    var n;
+    var r;
     const e = this.profile[t], s = {
       brightness_mode: ["default", "linear", "tanh"],
       color_temp_mode: ["default", "linear", "tanh"],
@@ -158,12 +167,12 @@ const v = (m) => "anchor" in m ? `sunset:${m.offset ?? 0}` : m.time, d = class d
       sleep_rgb_or_color_temp: ["color_temp", "rgb_color"],
       intensity_floor: ["sleep", "minimum"],
       take_over_control_mode: ["pause_all", "pause_changed"]
-    }, i = ((n = this.hass) == null ? void 0 : n.locale.language) ?? "en", a = b(i, t);
-    return o`<label>${a}${t === "curve_source" ? o`<select @change=${(r) => this.change(t, r.target.value)}>
-      ${s[t].map((r) => o`<option value=${r} .selected=${String(e) === r}>${$(i, r)}</option>`)}</select>` : s[t] ? o`<select .value=${String(e)} @change=${(r) => this.change(t, r.target.value)}>
-      ${s[t].map((r) => o`<option value=${r}>${$(i, r)}</option>`)}</select>` : typeof e == "boolean" ? o`<input type="checkbox" .checked=${e} @change=${(r) => this.change(t, r.target.checked)}>` : o`<input type=${typeof e == "number" ? "number" : t.endsWith("_time") ? "time" : "text"} .value=${e == null ? "" : String(e)}
-        @change=${(r) => {
-      const c = r.target;
+    }, i = ((r = this.hass) == null ? void 0 : r.locale.language) ?? "en", n = b(i, t);
+    return o`<label>${n}${t === "curve_source" ? o`<select @change=${(a) => this.change(t, a.target.value)}>
+      ${s[t].map((a) => o`<option value=${a} .selected=${String(e) === a}>${$(i, a)}</option>`)}</select>` : s[t] ? o`<select .value=${String(e)} @change=${(a) => this.change(t, a.target.value)}>
+      ${s[t].map((a) => o`<option value=${a}>${$(i, a)}</option>`)}</select>` : typeof e == "boolean" ? o`<input type="checkbox" .checked=${e} @change=${(a) => this.change(t, a.target.checked)}>` : o`<input type=${typeof e == "number" ? "number" : t.endsWith("_time") ? "time" : "text"} .value=${e == null ? "" : String(e)}
+        @change=${(a) => {
+      const c = a.target;
       this.change(t, typeof e == "number" ? Number(c.value) : c.value || null);
     }}>`}
       </label>`;

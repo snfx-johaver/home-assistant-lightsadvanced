@@ -251,7 +251,7 @@ def register(hass):
             runtime.owner.release([light for light in runtime.targets.resolve(target)
                                    if (owner:=runtime.owner.owners.get(light)) and owner.kind=="daylight"])
         else:
-            profile = validate_profile(msg.get("profile",{})|{"target":target})
+            profile = validate_profile(msg.get("profile",{})|{"target":target}, localize=True)
             runtime.daylight.change(key,profile,persist=True)
         await runtime.store.async_save()
         return runtime.daylight.profiles()
@@ -260,7 +260,7 @@ def register(hass):
         from .daylight.schema import validate_profile
         from .daylight.curves import evaluate
         from datetime import timedelta
-        profile = validate_profile(msg["profile"])
+        profile = validate_profile(msg["profile"], localize=True)
         now,events = runtime.daylight.samples(profile)
         midnight = now.replace(hour=0,minute=0,second=0,microsecond=0)
         return [{"hour":index/4,**evaluate(midnight+timedelta(minutes=15*index),profile,events)}

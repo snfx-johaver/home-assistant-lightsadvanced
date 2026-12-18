@@ -12,6 +12,9 @@ export interface Hass {
   locale: { language: string };
   themes: { darkMode: boolean };
   user?: { is_admin: boolean };
+  loadBackendTranslation?(
+    category: "exceptions", integration: string,
+  ): Promise<(key: string, placeholders?: Record<string, string>) => string>;
   callWS<T>(message: Record<string, unknown>): Promise<T>;
   callService(domain: string, service: string, data?: Record<string, unknown>): Promise<unknown>;
   fetchWithAuth(path: string, init?: RequestInit): Promise<Response>;

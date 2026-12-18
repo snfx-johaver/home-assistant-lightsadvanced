@@ -10,8 +10,17 @@ export interface CatalogScene {
 export function sceneName(scene:CatalogScene, language:string) {
   return language.startsWith("nl") ? scene.name.nl : scene.name.en;
 }
-export function sceneBackground(scene:CatalogScene) {
-  if (scene.image.files.thumb) return `url("/scene_library/catalog/${scene.image.files.thumb}") center/cover`;
+export type ImageQuality="thumb"|"card";
+export function imageVariant(files:Partial<Record<ImageQuality,string>>|undefined,quality:ImageQuality) {
+  return files?.[quality]||files?.[quality==="card"?"thumb":"card"];
+}
+export function sceneImageUrl(scene:CatalogScene,quality:ImageQuality) {
+  const file=imageVariant(scene.image.files,quality);
+  return file?`/scene_library/catalog/${file}`:undefined;
+}
+export function sceneBackground(scene:CatalogScene,quality:ImageQuality="thumb") {
+  const image=sceneImageUrl(scene,quality);
+  if (image) return `url(${JSON.stringify(image)}) center/cover`;
   const colours = scene.palette ?? (scene.kelvin && scene.kelvin > 4500 ? ["#dceaff","#b8d5ff"] : ["#ffe4b2","#e9ac62"]);
   return `linear-gradient(140deg,${colours.join(",")})`;
 }

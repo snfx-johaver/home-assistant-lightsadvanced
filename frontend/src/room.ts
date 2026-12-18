@@ -4,7 +4,7 @@ import type { Hass } from "./types";
 import { client, type Snapshot, type Target } from "./ws-client";
 import { t } from "./i18n";
 import { theme } from "./theme";
-import { sceneName,sceneBackground,type CatalogScene } from "./catalog-types";
+import { imageVariant,sceneName,sceneBackground,type CatalogScene,type ImageQuality } from "./catalog-types";
 import type { SavedScene } from "./ws-client";
 import { DEFAULT_TIMER_COLOUR,TIMER_END_ACTIONS,getPath,type CardConfig } from "./card-schema";
 import { performAction } from "./actions";
@@ -17,6 +17,7 @@ export class RoomView extends LitElement {
   static properties = { hass:{attribute:false}, config:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true}, tab:{state:true},effects:{state:true},speed:{state:true},brightness:{state:true},baseColour:{state:true},images:{state:true},editScene:{state:true},lightSheet:{state:true},recommended:{state:true} };
   static styles = [theme,tilePlaybackStyles, css`
     :host { container-type:inline-size } main { padding:var(--sl-spacing) } header { padding:20px; border-radius:var(--sl-radius); background:var(--sl-tile) }
+    :host([no-motion]) { --sl-button-transition:none; --sl-button-press-transform:none }
     header.room-header.photo { background-position:center; background-size:cover }
     .header-content { display:flex; align-items:center; gap:12px }
     .header-content.vertical { flex-direction:column; align-items:center; text-align:center }
@@ -124,6 +125,8 @@ export class RoomView extends LitElement {
   }
   private option<T>(path:string,fallback:T):OptionValue<T> { return (getPath(this.config,path)??fallback) as OptionValue<T>; }
   private get readOnly(){return this.option("access.read_only",false);}
+  private get imageQuality():ImageQuality {return this.option("appearance.image_quality","thumb")==="card"?"card":"thumb";}
+  private savedImage(scene:SavedScene) {return imageVariant(scene.uploads??scene.custom?.uploads,this.imageQuality);}
   private get canCreate(){return !this.readOnly&&(this.option("create.allow_custom",true)||this.option("create.allow_photo",true));}
   private get showTimer(){
     return !this.readOnly&&this.option("timer.show_button",true)&&["full","room","chips"].includes(this.option("view","full"));
@@ -139,14 +142,14 @@ export class RoomView extends LitElement {
         if(this.tab==="create") this.tab="scenes";
       }
     }
-    if(this.hass&&changed.has("snapshot")){
+    if(this.hass&&(changed.has("snapshot")||changed.has("config")||(changed.has("hass")&&!changed.get("hass")))){
       for(const saved of Object.values(this.snapshot?.savedScenes??{})){
-        const identifier=saved.uploads?.thumb??saved.custom?.uploads?.thumb;
+        const identifier=this.savedImage(saved);
         if(!identifier||this.signingImages.has(identifier)||(this.images[identifier]?.expires??0)>Date.now())continue;
         this.signingImages.add(identifier);
-        void this.run(async()=>{try{const result=await client(this.hass!).call<{url:string}>("upload/sign",{image:identifier!});
-          this.images={...this.images,[identifier!]:{url:result.url,expires:Date.now()+25*60000}};
-        }finally{this.signingImages.delete(identifier!);}});
+        void this.run(async()=>{try{const result=await client(this.hass!).call<{url:string}>("upload/sign",{image:identifier});
+          this.images={...this.images,[identifier]:{url:result.url,expires:Date.now()+25*60000}};
+        }finally{this.signingImages.delete(identifier);}});
       }
     }
     if(changed.has("config")) {
@@ -154,6 +157,7 @@ export class RoomView extends LitElement {
       const tab=["full","room"].includes(view)?this.option("tabs.default","scenes"):view;
       this.tab=tab==="create"&&!this.canCreate&&!this.editScene?"scenes":tab;
       this.toggleAttribute("fill-container",this.option("fill_container",false));
+      this.toggleAttribute("no-motion",!this.option("appearance.animate",true));
     }
     if(changed.has("tab")) {
       if(this.tab==="gallery") void import("./gallery");
@@ -273,7 +277,7 @@ export class RoomView extends LitElement {
     const activate=(sl_action:"play"|"activate")=>this.action({action:"scene-library",sl_action,data:playback},scene.id);
     return html`<div class=${`scene-tile standalone-scene ${tileStyle}${showPlay?" has-play":""}`}>
       <button class="scene" ?disabled=${this.readOnly} @click=${()=>activate(dynamic?"play":"activate")}>
-        <span class="scene-picture" style=${`background:${sceneBackground(scene)}`}></span><span>${name}</span>
+        <span class="scene-picture" style=${`background:${sceneBackground(scene,this.imageQuality)}`}></span><span>${name}</span>
       </button>
       ${showPlay?html`<button class="play-overlay" aria-label=${`${t(language,"play")} ${name}`}
         @click=${()=>activate("play")}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}
@@ -639,8 +643,8 @@ export class RoomView extends LitElement {
           const custom=(saved as SavedScene & {custom?:CatalogScene}).custom;
           const scene=custom??displayedCatalog?.get(saved.scene);
           if(!scene) return nothing;
-          const image=saved.uploads?.thumb??saved.custom?.uploads?.thumb;
-          const background=image&&this.images[image]?`url(${JSON.stringify(this.images[image].url)}) center/cover`:sceneBackground(scene);
+          const image=this.savedImage(saved);
+          const background=image&&this.images[image]?`url(${JSON.stringify(this.images[image].url)}) center/cover`:sceneBackground(scene,this.imageQuality);
           const name=saved.name??sceneName(scene,hass.locale.language);
           // Explicit brightness overrides "keep", but must not turn on excluded lights.
           const brightnessMode=saved.brightness_mode==="only_on"?"only_on":"scene";

@@ -20,8 +20,8 @@ export const theme = css`
   :host([dark]) { --sl-tile:rgba(255,255,255,.08); --sl-active:rgba(255,255,255,.16); --sl-scrim:rgba(0,0,0,.55); }
   * { box-sizing:border-box }
   button,input,select { font:inherit; color:inherit }
-  button { border:1px solid var(--sl-divider); background:var(--sl-tile); border-radius:var(--sl-control-r); padding:10px; cursor:pointer; transition:transform 180ms ease-out,background 180ms ease-out }
-  button:active { transform:scale(.97) }
+  button { border:1px solid var(--sl-divider); background:var(--sl-tile); border-radius:var(--sl-control-r); padding:10px; cursor:pointer; transition:var(--sl-button-transition,transform 180ms ease-out,background 180ms ease-out) }
+  button:active { transform:var(--sl-button-press-transform,scale(.97)) }
   button:focus-visible,input:focus-visible,select:focus-visible { outline:2px solid var(--sl-accent); outline-offset:3px }
   button[aria-pressed=true] { background:var(--sl-active); border-color:var(--sl-accent) }
   input,select { background:var(--sl-surface); border:1px solid var(--sl-divider); padding:10px; border-radius:var(--sl-control-r) }
@@ -30,5 +30,8 @@ export const theme = css`
   h2 { font-size:20px } h3 { font-size:16px }
   .error { color:var(--error-color,#b00020); padding:12px }
   .muted { color:var(--sl-text-2) }
-  @media(prefers-reduced-motion:reduce) { * { transition:none!important; animation:none!important } }
+  @media(prefers-reduced-motion:reduce) {
+    * { transition:none!important; animation:none!important }
+    button:active { transform:none }
+  }
 `;

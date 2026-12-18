@@ -3,7 +3,7 @@ import { keyed } from "lit/directives/keyed.js";
 import type { Hass } from "./types";
 import type { Target,SavedScene } from "./ws-client";
 import { client } from "./ws-client";
-import { sceneName, sceneBackground,inSeason, type CatalogScene } from "./catalog-types";
+import { sceneName,sceneImageUrl,sceneBackground,inSeason,type CatalogScene,type ImageQuality } from "./catalog-types";
 import { theme } from "./theme";
 import { t,tagName } from "./i18n";
 import { writeAction } from "./copy-action";
@@ -182,15 +182,18 @@ export class Gallery extends LitElement {
   private tiles(scenes:CatalogScene[],horizontal=false,virtualized=false,startIndex=0,navigationScenes=scenes) {
     const language = this.hass!.locale.language;
     const target=this.target;
+    const quality=this.option<ImageQuality>("appearance.image_quality","thumb");
     return html`<div class=${horizontal?"horizontal":virtualized?"virtual-grid":"grid"}
-      @keydown=${(event:KeyboardEvent)=>void this.tileKeys(event,horizontal,virtualized,navigationScenes,startIndex)}>${scenes.map((scene,index)=>html`
+      @keydown=${(event:KeyboardEvent)=>void this.tileKeys(event,horizontal,virtualized,navigationScenes,startIndex)}>${scenes.map((scene,index)=>{
+      const image=sceneImageUrl(scene,quality);
+      return html`
       <div class=${this.selected.has(scene.id)?"selected":""} style="position:relative"><button class="tile" data-scene-index=${startIndex+index}
         aria-label=${sceneName(scene,language)} aria-pressed=${this.selecting?String(this.selected.has(scene.id)):nothing} @click=${(event:Event)=>{
         if(this.selecting&&!this.readOnly&&this.option("gallery.allow_add",true)){const selected=new Set(this.selected);if(!selected.delete(scene.id))selected.add(scene.id);this.selected=selected;}else {this.returnFocus=event.currentTarget as HTMLElement;this.detail=scene;}
       }}>
-        <span class="picture" style=${scene.image.files.thumb?"":`background:${sceneBackground(scene)}`}>
-          ${scene.image.files.thumb
-            ?html`<img loading="lazy" src=${`/scene_library/catalog/${scene.image.files.thumb}`} alt="">`
+        <span class="picture" style=${image?nothing:`background:${sceneBackground(scene)}`}>
+          ${image
+            ?html`<img loading="lazy" src=${image} alt="">`
             :html`<ha-icon icon=${scene.type==="effect"?"mdi:creation":scene.type==="daylight"?"mdi:white-balance-sunny":"mdi:palette"}></ha-icon>`}
         </span><span>${sceneName(scene,language)}</span>
       </button>${Object.values(this.savedScenes).some(saved=>saved.scene===scene.id)?html`<span class="added">✓ ${Object.values(this.savedScenes).filter(saved=>saved.scene===scene.id).length}</span>`:nothing}
@@ -205,7 +208,7 @@ export class Gallery extends LitElement {
             if(!this.readOnly&&this.target?.id===target.id)
               void this.run(()=>writeAction("scene_library.play",target.target,{scene:scene.id,...playback}));
           })):nothing}</div>
-    `)}</div>`;
+    `;})}</div>`;
   }
   private async tileKeys(event:KeyboardEvent,horizontal:boolean,virtualized:boolean,scenes:CatalogScene[],startIndex:number){
     if(!["ArrowRight","ArrowLeft","ArrowUp","ArrowDown"].includes(event.key))return;

@@ -152,6 +152,52 @@ async def test_migration_validation_translates_unknown_options_without_writing(c
     store.async_save.assert_not_awaited()
 
 
+@pytest.mark.parametrize(
+    ("command", "profile", "key", "message", "placeholders"),
+    [
+        ("preview", {"curve_source": "unknown"}, "daylight_profile_field",
+         None, {"field": "curve_source"}),
+        ("preview", {"timeslots": [{"time": "12:00", "kelvin": "2700", "brightness": 40}]},
+         "daylight_profile_timeslot_range", "Invalid timeslot range", None),
+        ("profiles", {"sleep_brightness": 101}, "daylight_profile_brightness",
+         "Invalid sleep_brightness", {"field": "sleep_brightness"}),
+        ("profiles", {"not_a_profile_field": True}, None, None, None),
+    ],
+)
+async def test_profile_websocket_translates_only_expected_validation(
+    commands, command, profile, key, message, placeholders
+):
+    hass, handlers = commands
+    change, samples = Mock(), Mock()
+    store = SimpleNamespace(async_save=AsyncMock())
+    hass.data["scene_library"] = {"runtime": SimpleNamespace(
+        daylight=SimpleNamespace(change=change, samples=samples), store=store,
+    )}
+    connection = SimpleNamespace(
+        send_result=Mock(), send_error=Mock(), user=SimpleNamespace(is_admin=True),
+    )
+    fields = {"action": "save", "target": {"area_id": "living"}} if command == "profiles" else {}
+    await handlers[f"scene_library/daylight/{command}"](
+        hass, connection, {"id": 1, "profile": profile, **fields},
+    )
+    call = connection.send_error.call_args
+    error = error_message(*call.args, **call.kwargs)["error"]
+    assert error["code"] == "invalid_request"
+    if message:
+        assert error["message"] == message
+    if key:
+        assert error["translation_domain"] == "scene_library"
+        assert error["translation_key"] == key
+        assert error.get("translation_placeholders") == placeholders
+    else:
+        assert "not_a_profile_field" in error["message"]
+        assert "translation_key" not in error
+    connection.send_result.assert_not_called()
+    change.assert_not_called()
+    samples.assert_not_called()
+    store.async_save.assert_not_awaited()
+
+
 async def test_scene_update_validates_target_and_preserves_saved_data(commands):
     hass, handlers = commands
     original={"id":"saved","scene":"one","target":{"area_id":"living"},

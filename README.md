@@ -356,3 +356,7 @@ after changing the schema. `0` is the editor representation of auto rows/columns
 | `show_header` | `true` | toggle | Show header / Kop tonen |
 | `show_lights` | `true` | toggle | Show lights / Lampen tonen |
 <!-- card-options:end -->
+
+`appearance.image_quality` selects the preferred image for scene tiles in room, standalone scene, and gallery cards: `thumb` (default) or `card` for the larger image. Tiles fall back to the other available size, then the scene artwork. Gallery detail images keep their larger-image preference.
+
+Set `appearance.animate: false` to disable button transitions and press effects in the card and its sheets. The card respects the system reduced-motion preference regardless of this setting. This option does not change light or scene playback.

@@ -30,6 +30,27 @@ async function setupSlots({admin=true,readOnly=false,settings=true}={}) {
 }
 
 describe("daylight card options",()=>{
+  it("uses the Home Assistant exception translation for profile errors and retains the wire fallback",async()=>{
+    const {view,root,callWS}=await setupSlots();
+    const localize=vi.fn().mockReturnValue("Ongeldige daglichtinstelling");
+    const load=vi.fn().mockResolvedValue(localize);
+    view.hass!.loadBackendTranslation=load;
+    const error={code:"invalid_request",message:"Invalid sleep_brightness",translation_domain:"scene_library",
+      translation_key:"daylight_profile_brightness",translation_placeholders:{field:"sleep_brightness"}};
+    const save=root.querySelector<HTMLButtonElement>('[aria-label="Save"]')!;
+    callWS.mockRejectedValueOnce(error);
+    save.click();
+    await vi.waitFor(()=>expect(view.error).toBe("Ongeldige daglichtinstelling"));
+    expect(load).toHaveBeenCalledExactlyOnceWith("exceptions","scene_library");
+    expect(localize).toHaveBeenCalledExactlyOnceWith(
+      "component.scene_library.exceptions.daylight_profile_brightness.message",{field:"sleep_brightness"},
+    );
+    load.mockRejectedValueOnce(new Error("Translation lookup unavailable"));
+    callWS.mockRejectedValueOnce(error);
+    save.click();
+    await vi.waitFor(()=>expect(view.error).toBe("Invalid sleep_brightness"));
+  });
+
   it("adds a fixed slot, edits it to a sunset offset, and removes it using preview and save",async()=>{
     const {view,root,callWS}=await setupSlots();
     root.querySelector(".slots")!.closest("details")!.open=true;

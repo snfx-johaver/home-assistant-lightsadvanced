@@ -42,6 +42,31 @@ afterEach(()=>{
 });
 
 describe("room card options",()=>{
+  it("uses the configured image size for saved tiles and lets cards opt out of button motion",async()=>{
+    const scene:CatalogScene={
+      id:"ocean",name:{en:"Ocean",nl:"Oceaan"},category:"ocean",type:"palette",
+      palette:["#0077cc","#33aaff"],brightness:70,moods:[],occasions:[],style:"",
+      fanFavourite:false,roomFit:[],image:{query:"",files:{thumb:"ocean-thumb.webp",card:"ocean-card.webp"}},
+    };
+    const element=await room({view:"scenes"},snapshot,[scene]);
+    const callWS=vi.mocked(element.hass!.callWS);
+    callWS.mockResolvedValueOnce({url:"/signed/saved-thumb"}).mockResolvedValueOnce({url:"/signed/saved-card"});
+    element.snapshot={...snapshot,savedScenes:{saved:{
+      id:"saved",scene:"ocean",target:target.target,uploads:{thumb:"saved-thumb",card:"saved-card"},
+    }}};
+    const style=()=>element.shadowRoot!.querySelector('[data-scene-id="saved"] .scene-picture')?.getAttribute("style");
+    await vi.waitFor(()=>expect(style()).toContain("/signed/saved-thumb"));
+    expect(callWS).not.toHaveBeenCalledWith({type:"scene_library/upload/sign",image:"saved-card"});
+    expect(element.hasAttribute("no-motion")).toBe(false);
+    element.config={view:"scenes",appearance:{image_quality:"card",animate:false}};
+    await vi.waitFor(()=>expect(style()).toContain("/signed/saved-card"));
+    expect(element.hasAttribute("no-motion")).toBe(true);
+    element.config={view:"scene",scene:"ocean",appearance:{image_quality:"card"}};
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelector(".standalone-scene .scene-picture")?.getAttribute("style")).toContain("ocean-card.webp");
+    expect(element.hasAttribute("no-motion")).toBe(false);
+  });
+
   it("uses the chosen timer end colour without sending it for other actions or exposing a read-only picker",async()=>{
     const writeText=vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator",{clipboard:{writeText}});

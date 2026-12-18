@@ -31,6 +31,7 @@ export class DaylightView extends LitElement {
   private loadedTarget?:Target;
   private slotDraft?:{index:number;sunset:boolean};
   private slotError?:TranslationKey;
+  private latestRun=0;
   private show(key:string) { return getPath(this.config,`daylight.show_${key}`)!==false; }
   private get canEditSettings() {
     return !!this.target&&this.loadedTarget?.id===this.target.id&&!this.readOnly
@@ -44,7 +45,28 @@ export class DaylightView extends LitElement {
     if (this.hass) this.toggleAttribute("dark",this.hass.themes.darkMode);
   }
   private async run(work:()=>Promise<unknown>) {
-    try { await work();this.error=""; } catch(error) { this.error=String(error); }
+    const run=++this.latestRun;
+    try {
+      await work();
+      if(run===this.latestRun) this.error="";
+    } catch(error) {
+      const message=await this.errorMessage(error);
+      if(run===this.latestRun) this.error=message;
+    }
+  }
+  private async errorMessage(error:unknown) {
+    if(!error||typeof error!=="object") return String(error);
+    const fallback="message" in error&&typeof error.message==="string"?error.message:String(error);
+    const hass=this.hass;
+    if(!hass?.loadBackendTranslation||!("translation_domain" in error)||error.translation_domain!=="scene_library"
+      ||!("translation_key" in error)||typeof error.translation_key!=="string"
+      ||!error.translation_key.startsWith("daylight_profile_")) return fallback;
+    const values="translation_placeholders" in error?error.translation_placeholders:undefined;
+    const placeholders=values&&typeof values==="object"
+      ?Object.fromEntries(Object.entries(values).filter(([,value])=>typeof value==="string")):undefined;
+    const key=`component.scene_library.exceptions.${error.translation_key}.message`;
+    return hass.loadBackendTranslation("exceptions","scene_library")
+      .then(localize=>localize(key,placeholders)||fallback,()=>fallback);
   }
   private async load() {
     const target=this.target!;

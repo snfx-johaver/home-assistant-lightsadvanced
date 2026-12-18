@@ -1,5 +1,6 @@
 from datetime import datetime,timedelta,timezone
 import pytest
+import voluptuous as vol
 from custom_components.scene_library.daylight.curves import defaults,evaluate,ramp,timeslot,sun_events,sun_position
 from custom_components.scene_library.daylight.lux import LuxCap
 from custom_components.scene_library.daylight.schema import validate_profile
@@ -117,7 +118,7 @@ def test_lux_hysteresis_changes_brightness_only():
 
 
 def test_profile_rejects_bad_ranges():
-    with pytest.raises(Exception):
+    with pytest.raises(vol.Invalid, match="min_color_temp must be below max_color_temp"):
         validate_profile({"min_color_temp":6000,"max_color_temp":2000})
 
 
