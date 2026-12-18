@@ -115,6 +115,44 @@ def test_colour_temperature_rgb_preference_overrides_native_ct():
     assert "xy_color" in data and "color_temp_kelvin" not in data
 
 
+async def test_turn_off_at_minimum_honours_profile():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from custom_components.scene_library.daylight.manager import DaylightManager
+    from custom_components.scene_library.engine.owner import Ownership
+
+    profile=defaults()|{
+        "target":{"entity_id":["light.a"]},
+        "min_brightness":10,
+        "turn_off_at_minimum":True,
+    }
+    owner=Ownership()
+    runtime=SimpleNamespace(
+        store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},notify=lambda:None),
+        owner=owner,targets=SimpleNamespace(resolve=lambda _:["light.a"]),
+        hass=SimpleNamespace(states=SimpleNamespace(get=lambda _:SimpleNamespace(
+            state="on",attributes={"supported_color_modes":["rgb"]}
+        ))),
+        limiter=SimpleNamespace(submit=AsyncMock(return_value=True)),
+        manual=SimpleNamespace(paused={}),
+    )
+    manager=DaylightManager(runtime)
+    manager.managed_elsewhere=lambda _:False
+    manager.tokens["room"]=owner.claim([],"daylight")
+    owner.claim(["light.a"],"daylight",token=manager.tokens["room"])
+
+    manager.attributes=lambda _:{"brightness_pct":10,"color_temp_kelvin":3500,"rgb_color":[255,180,120]}
+    assert await manager.apply("room")==["light.a"]
+    _,_,service,data=runtime.limiter.submit.await_args.args
+    assert service=="turn_off"
+    assert data=={}
+
+    runtime.limiter.submit.reset_mock()
+    manager.attributes=lambda _:{"brightness_pct":11,"color_temp_kelvin":3500,"rgb_color":[255,180,120]}
+    assert await manager.apply("room")==["light.a"]
+    assert runtime.limiter.submit.await_args.args[2]=="turn_on"
+
+
 async def test_colour_only_adaptation_does_not_turn_off_at_zero_brightness():
     from types import SimpleNamespace
     from unittest.mock import AsyncMock

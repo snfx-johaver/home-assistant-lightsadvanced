@@ -28,6 +28,15 @@
     }
   },
   "exceptions": {
+    "not_loaded": {"message": "Scene Library is not loaded"},
+    "storage_error": {"message": "Storage operation failed"},
+    "unknown_target": {"message": "Unknown target"},
+    "unknown_scene": {"message": "Unknown scene"},
+    "preview_static_only": {"message": "Only static scenes support preview"},
+    "scene_required": {"message": "Scene or custom scene is required"},
+    "unknown_saved_scene": {"message": "Unknown saved scene"},
+    "unknown_upload": {"message": "Unknown upload"},
+    "unknown_image": {"message": "Unknown image"},
     "unknown_scene_entity": {
       "message": "Unknown Scene Library scene entity: {entity_id}"
     },

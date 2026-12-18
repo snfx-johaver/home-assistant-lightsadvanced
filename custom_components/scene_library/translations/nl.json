@@ -28,6 +28,15 @@
     }
   },
   "exceptions": {
+    "not_loaded": {"message": "De scenebibliotheek is niet geladen"},
+    "storage_error": {"message": "De opslagbewerking is mislukt"},
+    "unknown_target": {"message": "Onbekend doel"},
+    "unknown_scene": {"message": "Onbekende scène"},
+    "preview_static_only": {"message": "Alleen statische scènes kunnen worden voorvertoond"},
+    "scene_required": {"message": "Een scène of aangepaste scène is vereist"},
+    "unknown_saved_scene": {"message": "Onbekende opgeslagen scène"},
+    "unknown_upload": {"message": "Onbekende upload"},
+    "unknown_image": {"message": "Onbekende afbeelding"},
     "unknown_scene_entity": {
       "message": "Onbekende scène-entiteit van de scenebibliotheek: {entity_id}"
     },

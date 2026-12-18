@@ -72,7 +72,7 @@ for(const [key,en,nl] of [
   ["show_variants","Variants","Varianten"],["show_base_colour","Base colour","Basiskleur"],
   ["show_speed","Speed","Snelheid"],["show_brightness","Brightness","Helderheid"],
 ]) toggle(`effects.${key}`,true,en,nl);
-list("gallery.rows",["for_this_room","in_season","fan_favourites","recipes","moods","categories"],"Gallery rows","Galerijrijen",["for_this_room","in_season","fan_favourites","recipes","moods","occasions","styles","categories"]);
+list("gallery.rows",["for_this_room","in_season","fan_favourites","recipes","moods","occasions","styles","categories"],"Gallery rows","Galerijrijen",["for_this_room","in_season","fan_favourites","recipes","moods","occasions","styles","categories"]);
 list("gallery.categories",[],"Categories (empty = all)","Categorieën (leeg = alle)");
 for(const [key,en,nl] of [
   ["show_search","Search","Zoeken"],["allow_add","Add scenes","Scènes toevoegen"],

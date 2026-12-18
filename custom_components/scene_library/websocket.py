@@ -15,7 +15,11 @@ _LOGGER = logging.getLogger(__name__)
 def get_runtime(hass):
     runtime = hass.data.get(DOMAIN, {}).get("runtime")
     if runtime is None:
-        raise HomeAssistantError("Scene Library is not loaded")
+        raise HomeAssistantError(
+            "Scene Library is not loaded",
+            translation_domain=DOMAIN,
+            translation_key="not_loaded",
+        )
     return runtime
 
 
@@ -30,11 +34,21 @@ def register_command(hass, name, schema, handler, *, admin=False):
         try:
             result = await handler(get_runtime(hass), connection, msg)
             connection.send_result(msg["id"], result)
-        except (ValueError, KeyError, vol.Invalid, HomeAssistantError) as err:
+        except HomeAssistantError as err:
+            connection.send_error(
+                msg["id"], "invalid_request", str(err),
+                translation_key=err.translation_key,
+                translation_domain=err.translation_domain,
+                translation_placeholders=err.translation_placeholders,
+            )
+        except (ValueError, KeyError, vol.Invalid) as err:
             connection.send_error(msg["id"], "invalid_request", str(err))
         except OSError:
             _LOGGER.exception("Scene Library storage operation failed")
-            connection.send_error(msg["id"], "storage_error", "Storage operation failed")
+            connection.send_error(
+                msg["id"], "storage_error", "Storage operation failed",
+                translation_key="storage_error", translation_domain=DOMAIN,
+            )
 
     websocket_api.async_register_command(hass, command)
 
@@ -73,7 +87,9 @@ def register(hass):
 
         target = next((target for target in runtime.targets.list() if target["id"] == msg["target_id"]), None)
         if target is None:
-            raise ValueError("Unknown target")
+            raise HomeAssistantError(
+                "Unknown target", translation_domain=DOMAIN, translation_key="unknown_target"
+            )
         colour = sum(
             bool(set(runtime.hass.states.get(light).attributes.get("supported_color_modes", [])).intersection(
                 {"hs", "xy", "rgb", "rgbw", "rgbww"}
@@ -89,7 +105,9 @@ def register(hass):
     async def favourite(runtime, connection, msg):
         identifier = msg["scene"]
         if identifier not in runtime.catalog.by_id:
-            raise ValueError("Unknown scene")
+            raise HomeAssistantError(
+                "Unknown scene", translation_domain=DOMAIN, translation_key="unknown_scene"
+            )
         values = runtime.store.data["favourites"]
         if identifier in values:
             values.remove(identifier)
@@ -103,7 +121,10 @@ def register(hass):
     async def preview(runtime, connection, msg):
         scene = runtime.activator.scene(msg["scene"])
         if scene["type"] not in ("white","palette","custom","photo"):
-            raise ValueError("Only static scenes support preview")
+            raise HomeAssistantError(
+                "Only static scenes support preview",
+                translation_domain=DOMAIN, translation_key="preview_static_only",
+            )
         return await runtime.activator.preview(connection.user.id,msg["target"],scene)
 
     async def preview_end(runtime, connection, msg):
@@ -120,7 +141,10 @@ def register(hass):
             custom = validate_custom(msg["custom"],runtime.targets.resolve(msg["target"]),runtime.store.data["uploads"])
             scene = custom["id"]
         if not scene:
-            raise ValueError("Scene or custom scene is required")
+            raise HomeAssistantError(
+                "Scene or custom scene is required",
+                translation_domain=DOMAIN, translation_key="scene_required",
+            )
         return await save_scene(runtime,msg["target"],scene,name=msg.get("name"),
                                 dynamic=msg.get("dynamic",False),custom=custom)
 
@@ -138,10 +162,14 @@ def register(hass):
     async def scene_image(runtime,connection,msg):
         saved = runtime.store.data["savedScenes"].get(msg["scene"])
         if not saved:
-            raise ValueError("Unknown saved scene")
+            raise HomeAssistantError(
+                "Unknown saved scene", translation_domain=DOMAIN, translation_key="unknown_saved_scene"
+            )
         for kind,identifier in msg["uploads"].items():
             if runtime.store.data["uploads"].get(identifier,{}).get("kind")!=kind:
-                raise ValueError("Unknown upload")
+                raise HomeAssistantError(
+                    "Unknown upload", translation_domain=DOMAIN, translation_key="unknown_upload"
+                )
         saved["uploads"] = msg["uploads"]
         await runtime.store.async_save()
 
@@ -234,7 +262,9 @@ def register(hass):
         from homeassistant.components.http.auth import async_sign_path
         identifier = msg["image"]
         if identifier not in runtime.store.data["uploads"]:
-            raise ValueError("Unknown image")
+            raise HomeAssistantError(
+                "Unknown image", translation_domain=DOMAIN, translation_key="unknown_image"
+            )
         return {"url":async_sign_path(runtime.hass,f"/api/scene_library/image/{identifier}",timedelta(minutes=30))}
 
     async def recent(runtime,connection,msg):

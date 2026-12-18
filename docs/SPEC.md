@@ -168,7 +168,7 @@ tabs: show true, style icons|icons_label_active|icons_labels|segmented, position
 scenes: source my_scenes|favourites|pinned|recommended, pinned [], show_daylight_tile, show_recipes, show_add_tile (true), tile_style round|square|mushroom, tile_size small|medium|large (40|56|72 px), columns 4 (2–8|auto), rows 2 (1–6|auto), show_names, show_play_overlay, show_favourite_badge, tap_action activate, hold_action edit, double_tap_action play
 daylight: dial_size small|medium|large, show_sleep, show_intensity, show_routines, show_resume, show_curve_source, allow_settings admin|everyone|never
 effects: items all|[ids], show_variants, show_base_colour, show_speed, show_brightness
-gallery: rows [for_this_room, in_season, fan_favourites, recipes, moods, categories], categories all, show_search, allow_add, allow_multi_room_add, allow_preview
+gallery: rows [for_this_room, in_season, fan_favourites, recipes, moods, occasions, styles, categories], categories all, show_search, allow_add, allow_multi_room_add, allow_preview
 create: allow_custom, allow_photo, allow_effects_per_light
 lights: show, style cards|avatars|mushroom, include [], exclude [], show_owner_badge, show_capability_badge, show_recent_colours, tap_action toggle, hold_action light-sheet
 controls: show, collapsible_controls true, items [brightness, color_temp, color, speed], slider_style pill|mushroom|hue

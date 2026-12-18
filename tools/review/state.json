@@ -779,5 +779,41 @@
   "ocean-coral-reef": {
     "status": "blocked",
     "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+  },
+  "ocean-deep-sea": {
+    "status": "done",
+    "score": -1.4,
+    "file": "File:Aqua (Unsplash).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Aqua (Unsplash).jpg",
+        "score": -1.4
+      },
+      {
+        "file": "File:Physeter macrocephalus (sperm whale) (Wrightsville Beach, North Carolina, USA) 4 (31202885562).jpg",
+        "score": -10.02
+      },
+      {
+        "file": "File:Physeter macrocephalus (sperm whale) (Wrightsville Beach, North Carolina, USA) 2 (31232080981).jpg",
+        "score": -10.14
+      },
+      {
+        "file": "File:Physeter macrocephalus (sperm whale) (Wrightsville Beach, North Carolina, USA) 8 (30539470163).jpg",
+        "score": -12.84
+      },
+      {
+        "file": "File:Physeter macrocephalus (sperm whale) (Wrightsville Beach, North Carolina, USA) 14 (31347087815).jpg",
+        "score": -14.28
+      },
+      {
+        "file": "File:Bahamas (MODIS 2022-01-03).jpg",
+        "score": -16.98
+      }
+    ]
+  },
+  "forest-emerald-isle": {
+    "status": "blocked",
+    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
   }
 }

@@ -135,28 +135,49 @@ export class Gallery extends LitElement {
   render() {
     if (!this.hass) return nothing;
     const language = this.hass.locale.language, label=(key:Parameters<typeof t>[1])=>t(language,key);
+    const defaultRows=["for_this_room","in_season","fan_favourites","recipes","moods","occasions","styles","categories"];
+    const configuredRows=this.option<unknown>("gallery.rows",defaultRows);
+    const rows=Array.isArray(configuredRows)?configuredRows.filter((row):row is string=>typeof row==="string"):defaultRows;
     const filtered = this.scenes.filter(scene=>(!this.category || scene.category===this.category)
       &&(!this.mood||scene.moods.includes(this.mood))&&(!this.styleFilter||scene.style===this.styleFilter)
       &&(!this.favouritesOnly||this.favourites.includes(scene.id))
       && Object.values(scene.name).some(name=>name.toLowerCase().includes(this.query.toLowerCase())));
     const home=!this.query&&!this.category&&!this.mood&&!this.styleFilter&&!this.favouritesOnly;
     const seasonal=this.scenes.filter(scene=>inSeason(scene)).slice(0,12);
+    const galleryRows=home?rows.map(row=>{
+      switch(row){
+        case "for_this_room": return html`<section class="gallery-row" data-gallery-row=${row}><h3>${label("recommended")}</h3>${this.tiles(this.recommended,true)}</section>`;
+        case "in_season": return seasonal.length?html`<section class="gallery-row" data-gallery-row=${row}><h3>${label("seasons")}</h3>${this.tiles(seasonal,true)}</section>`:nothing;
+        case "fan_favourites": {
+          const scenes=this.scenes.filter(scene=>scene.fanFavourite);
+          return scenes.length?html`<section class="gallery-row" data-gallery-row=${row}><h3>${label("fan_favourites")}</h3>${this.tiles(scenes,true)}</section>`:nothing;
+        }
+        case "recipes": {
+          const scenes=this.scenes.filter(scene=>scene.category==="everyday");
+          return scenes.length?html`<section class="gallery-row" data-gallery-row=${row}><h3>${label("recipes")}</h3>${this.tiles(scenes,true)}</section>`:nothing;
+        }
+        case "moods": return html`<section class="gallery-row" data-gallery-row=${row}><h3>${label("moods")}</h3><nav>${Object.entries({cozy:"sofa",party:"party-popper",calm:"leaf",energize:"lightning-bolt",focus:"target",romantic:"heart",playful:"balloon",dreamy:"weather-night"}).map(([mood,icon])=>html`
+          <button aria-label=${tagName(language,mood)} @click=${()=>{this.mood=mood;this.page=0;}}><ha-icon icon=${`mdi:${icon}`}></ha-icon></button>`)}</nav></section>`;
+        case "occasions": {
+          const scenes=this.scenes.filter(scene=>scene.category==="holidays");
+          return scenes.length?html`<section class="gallery-row" data-gallery-row=${row}><h3>${label("occasions")}</h3><nav>${scenes.map(scene=>html`<button @click=${()=>{this.query=scene.name[language.startsWith("nl")?"nl":"en"];this.page=0;}}>${sceneName(scene,language)}</button>`)}</nav></section>`:nothing;
+        }
+        case "styles": {
+          const styles=[...new Set(this.scenes.map(scene=>scene.style))];
+          return styles.length?html`<section class="gallery-row" data-gallery-row=${row}><h3>${label("styles")}</h3><nav>${styles.map(style=>html`<button @click=${()=>{this.styleFilter=style;this.page=0;}}>${tagName(language,style)}</button>`)}</nav></section>`:nothing;
+        }
+        case "categories": return html`<section class="gallery-row" data-gallery-row=${row}><nav>${[...new Set(this.scenes.map(scene=>scene.category))].map(category=>html`<button aria-pressed=${this.category===category}
+          @click=${()=>{this.category=category;this.page=0;}}>${tagName(language,category)}</button>`)}</nav></section>`;
+        default: return nothing;
+      }
+    }):nothing;
     return html`${this.option("gallery.show_search",true)?html`<input type="search" aria-label=${label("search")} placeholder=${label("search")} .value=${this.query}
       @input=${(event:Event)=>{this.query=(event.target as HTMLInputElement).value;this.page=0;}}>`:nothing}
       <nav><button @click=${()=>{this.category="";this.mood="";this.styleFilter="";this.favouritesOnly=false;this.page=0;}}>${label("all")}</button>
         <button aria-label=${label("favourites")} aria-pressed=${this.favouritesOnly} @click=${()=>{this.favouritesOnly=!this.favouritesOnly;this.page=0;}}><ha-icon icon="mdi:heart"></ha-icon></button>
-        ${!this.readOnly&&this.option("gallery.allow_add",true)?html`<button aria-label=${label("selected")} aria-pressed=${this.selecting} @click=${()=>{this.selecting=!this.selecting;}}><ha-icon icon="mdi:checkbox-multiple-marked-outline"></ha-icon></button>`:nothing}
-        ${[...new Set(this.scenes.map(scene=>scene.category))].map(category=>html`<button aria-pressed=${this.category===category}
-          @click=${()=>{this.category=category;this.page=0;}}>${tagName(language,category)}</button>`)}</nav>
+        ${!this.readOnly&&this.option("gallery.allow_add",true)?html`<button aria-label=${label("selected")} aria-pressed=${this.selecting} @click=${()=>{this.selecting=!this.selecting;}}><ha-icon icon="mdi:checkbox-multiple-marked-outline"></ha-icon></button>`:nothing}</nav>
       ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
-      ${home?html`<h3>${label("recommended")}</h3>${this.tiles(this.recommended,true)}
-        ${seasonal.length?html`<h3>${label("seasons")}</h3>${this.tiles(seasonal,true)}`:nothing}
-        <h3>${label("fan_favourites")}</h3>${this.tiles(this.scenes.filter(scene=>scene.fanFavourite),true)}
-        <h3>${label("recipes")}</h3>${this.tiles(this.scenes.filter(scene=>scene.category==="everyday"),true)}
-        <h3>${label("moods")}</h3><nav>${Object.entries({cozy:"sofa",party:"party-popper",calm:"leaf",energize:"lightning-bolt",focus:"target",romantic:"heart",playful:"balloon",dreamy:"weather-night"}).map(([mood,icon])=>html`
-          <button aria-label=${tagName(language,mood)} @click=${()=>{this.mood=mood;this.page=0;}}><ha-icon icon=${`mdi:${icon}`}></ha-icon></button>`)}</nav>
-        <h3>${label("occasions")}</h3><nav>${this.scenes.filter(scene=>scene.category==="holidays").map(scene=>html`<button @click=${()=>{this.query=scene.name[language.startsWith("nl")?"nl":"en"];this.page=0;}}>${sceneName(scene,language)}</button>`)}</nav>
-        <h3>${label("styles")}</h3><nav>${[...new Set(this.scenes.map(scene=>scene.style))].map(style=>html`<button @click=${()=>{this.styleFilter=style;this.page=0;}}>${tagName(language,style)}</button>`)}</nav>`:nothing}
+      ${galleryRows}
       ${this.tiles(filtered.slice(this.page*48,(this.page+1)*48))}
       <nav>${Array.from({length:Math.ceil(filtered.length/48)},(_,page)=>html`<button aria-label=${String(page+1)}
         aria-pressed=${page===this.page} @click=${()=>{this.page=page;}}>${page+1}</button>`)}</nav>

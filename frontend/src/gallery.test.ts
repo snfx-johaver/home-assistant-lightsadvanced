@@ -41,6 +41,28 @@ describe("gallery card options",()=>{
     expect(root.querySelector('[aria-label="Geselecteerd"]')).toBeNull();
   });
 
+  it("renders configured gallery rows in order and omits the others",async()=>{
+    const element=await gallery({gallery:{rows:["moods","recipes","categories"]}});
+    element.detail=undefined;
+    await element.updateComplete;
+    const root=element.shadowRoot!;
+    expect([...root.querySelectorAll<HTMLElement>("[data-gallery-row]")].map(row=>row.dataset.galleryRow))
+      .toEqual(["moods","recipes","categories"]);
+    expect(root.querySelector('[data-gallery-row="moods"] h3')?.textContent).toBe("Stemmingen");
+    expect(root.querySelector('[data-gallery-row="recipes"] h3')?.textContent).toBe("Lichtrecepten");
+    expect(root.querySelector('[data-gallery-row="fan_favourites"]')).toBeNull();
+  });
+
+  it("keeps configured occasion and style rows in the default gallery",async()=>{
+    const element=await gallery({});
+    element.detail=undefined;
+    element.scenes=[scene,{...scene,id:"holiday",category:"holidays",name:{en:"Holiday",nl:"Vakantie"}}];
+    await element.updateComplete;
+    const root=element.shadowRoot!;
+    expect(root.querySelector('[data-gallery-row="occasions"]')).not.toBeNull();
+    expect(root.querySelector('[data-gallery-row="styles"]')).not.toBeNull();
+  });
+
   it("adds directly to the current room when multiple-room adding is disabled",async()=>{
     const element=await gallery({gallery:{allow_multi_room_add:false}});
     element.shadowRoot!.querySelector<HTMLButtonElement>('[aria-label="Toevoegen"]')!.click();

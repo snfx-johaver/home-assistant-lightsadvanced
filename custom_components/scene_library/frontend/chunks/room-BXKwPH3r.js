@@ -948,7 +948,7 @@ for (const [i, e, t] of [
   ["show_speed", "Speed", "Snelheid"],
   ["show_brightness", "Brightness", "Helderheid"]
 ]) f(`effects.${i}`, !0, e, t);
-S("gallery.rows", ["for_this_room", "in_season", "fan_favourites", "recipes", "moods", "categories"], "Gallery rows", "Galerijrijen", ["for_this_room", "in_season", "fan_favourites", "recipes", "moods", "occasions", "styles", "categories"]);
+S("gallery.rows", ["for_this_room", "in_season", "fan_favourites", "recipes", "moods", "occasions", "styles", "categories"], "Gallery rows", "Galerijrijen", ["for_this_room", "in_season", "fan_favourites", "recipes", "moods", "occasions", "styles", "categories"]);
 S("gallery.categories", [], "Categories (empty = all)", "Categorieën (leeg = alle)");
 for (const [i, e, t] of [
   ["show_search", "Search", "Zoeken"],
@@ -1342,7 +1342,7 @@ const J = class J extends B {
       const o = this.option("view", "full");
       this.tab = ["full", "room"].includes(o) ? this.option("tabs.default", "scenes") : o;
     }
-    e.has("tab") && (this.tab === "gallery" && import("./gallery-Bk9mZrh7.js"), this.tab === "daylight" && import("./daylight-view-DwQA_kgJ.js"), this.tab === "create" && import("./create-view-C2OukBDl.js"), this.tab === "settings" && import("./settings-view-CARJSArO.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
+    e.has("tab") && (this.tab === "gallery" && import("./gallery-CZWg8zS5.js"), this.tab === "daylight" && import("./daylight-view-OsxnaV2R.js"), this.tab === "create" && import("./create-view-8FmOm3ul.js"), this.tab === "settings" && import("./settings-view-BeCja2tx.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
       const o = await fetch("/scene_library/catalog/effects.json");
       if (!o.ok) throw new Error(`HTTP ${o.status}`);
       this.effects = await o.json();
@@ -1387,17 +1387,17 @@ const J = class J extends B {
     });
   }
   async openGallery() {
-    await import("./gallery-Bk9mZrh7.js"), this.tab = "gallery";
+    await import("./gallery-CZWg8zS5.js"), this.tab = "gallery";
   }
   async openDaylight() {
-    await import("./daylight-view-DwQA_kgJ.js"), this.tab = "daylight";
+    await import("./daylight-view-OsxnaV2R.js"), this.tab = "daylight";
   }
   async openCreate() {
-    await import("./create-view-C2OukBDl.js"), this.tab = "create", this.editScene = "";
+    await import("./create-view-8FmOm3ul.js"), this.tab = "create", this.editScene = "";
   }
   lightAction(e, t, s) {
     s === "toggle" ? this.control(() => C(this.hass).call("light/control", { target: { entity_id: [e] }, action: "toggle" })) : s === "light-sheet" && this.control(async () => {
-      await import("./light-sheet-VStgcluo.js"), this.sheetFocus = t, this.lightSheet = e;
+      await import("./light-sheet-DO6-YInW.js"), this.sheetFocus = t, this.lightSheet = e;
     });
   }
   cancelHold() {
@@ -1467,7 +1467,7 @@ const J = class J extends B {
             <span class="scene-picture" style=${`background:${$}`}><ha-icon icon=${w.type === "daylight" ? "mdi:white-balance-sunny" : "mdi:palette"}></ha-icon></span>
             ${this.option("scenes.show_names", !0) ? u`<span>${c.name ?? ie(w, e.locale.language)}</span>` : h}
           </button>${this.readOnly ? h : u`<button aria-label=${s("photo")} @click=${() => void this.run(async () => {
-        await import("./create-view-C2OukBDl.js"), this.editScene = c.id, this.tab = "create";
+        await import("./create-view-8FmOm3ul.js"), this.editScene = c.id, this.tab = "create";
       })}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`}</div>`;
     })}</div>` : h}
         ${n === "scene" && ((E = this.catalog) != null && E.get(this.option("scene", ""))) ? u`<button class="scene" ?disabled=${this.readOnly}

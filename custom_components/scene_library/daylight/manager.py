@@ -191,6 +191,10 @@ class DaylightManager:
             weather = self.runtime.hass.states.get(profile["weather_entity"]) if profile["weather_entity"] else None
             if weather and weather.state in ("cloudy","rainy","pouring"):
                 brightness = min(100,brightness+profile["cloudy_boost"])
+            if profile["turn_off_at_minimum"] and state.state=="on" and brightness<=profile["min_brightness"]:
+                if await self.runtime.limiter.submit(light,token,"turn_off",{}):
+                    result.append(light)
+                continue
             sleep_rgb = profile["sleep"] and profile["sleep_rgb_or_color_temp"]=="rgb_color"
             service,data = command(state.attributes,
                                    rgb=values["rgb_color"] if sleep_rgb else None,

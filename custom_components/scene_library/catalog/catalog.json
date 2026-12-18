@@ -2150,14 +2150,29 @@
     ],
     "image": {
       "query": "deep blue ocean underwater",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/ocean-deep-sea.webp",
+        "card": "images/card/ocean-deep-sea.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Aqua (Unsplash).jpg",
+        "author": "Chen Irene irexwz",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAqua_%28Unsplash%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#3468a3",
+      "#175093",
+      "#021146",
+      "#093476",
+      "#041c66"
+    ],
     "palette": [
       "#174b85",
       "#12336c",
