@@ -61,9 +61,14 @@ export class Gallery extends LitElement {
   private previewActive=false;
   private galleryResizeObserver?:ResizeObserver;
   private readonly tileRowHeight=154;
+  connectedCallback(){
+    super.connectedCallback();
+    this.observeGallery();
+  }
   disconnectedCallback(){
     super.disconnectedCallback();
     this.galleryResizeObserver?.disconnect();
+    this.galleryResizeObserver=undefined;
     if(this.detail&&this.hass)void this.run(()=>this.close());
   }
   protected willUpdate(changed:Map<PropertyKey,unknown>) {
@@ -77,10 +82,7 @@ export class Gallery extends LitElement {
   }
   protected updated(changed:Map<PropertyKey,unknown>) {
     const scroll=this.shadowRoot?.querySelector<HTMLElement>(".gallery-scroll");
-    if(scroll&&!this.galleryResizeObserver&&typeof ResizeObserver!=="undefined"){
-      this.galleryResizeObserver=new ResizeObserver(()=>this.measureGallery());
-      this.galleryResizeObserver.observe(scroll);
-    }
+    this.observeGallery();
     if(["scenes","query","category","mood","styleFilter","favouritesOnly","favourites"].some(key=>changed.has(key))){
       if(scroll)scroll.scrollTop=0;
       this.startRow=0;
@@ -97,6 +99,13 @@ export class Gallery extends LitElement {
     if (this.hass) this.toggleAttribute("dark",this.hass.themes.darkMode);
     if((changed.has("detail")&&this.detail)||(changed.has("roomSheet")&&this.roomSheet)){
       this.shadowRoot?.querySelector<HTMLButtonElement>(".detail button")?.focus();
+    }
+  }
+  private observeGallery(){
+    const scroll=this.shadowRoot?.querySelector<HTMLElement>(".gallery-scroll");
+    if(scroll&&!this.galleryResizeObserver&&typeof ResizeObserver!=="undefined"){
+      this.galleryResizeObserver=new ResizeObserver(()=>this.measureGallery());
+      this.galleryResizeObserver.observe(scroll);
     }
   }
   private measureGallery(){
@@ -271,7 +280,7 @@ export class Gallery extends LitElement {
         ${!this.readOnly&&this.option("gallery.allow_add",true)?html`<button aria-label=${label("selected")} aria-pressed=${this.selecting} @click=${()=>{this.selecting=!this.selecting;}}><ha-icon icon="mdi:checkbox-multiple-marked-outline"></ha-icon></button>`:nothing}</nav>
       ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
       ${galleryRows}
-      <div class="gallery-scroll" role="region" aria-label=${label("gallery")} @scroll=${()=>this.measureGallery()}>
+      <div class="gallery-scroll" role="region" aria-label=${label("gallery")} tabindex="0" @scroll=${()=>this.measureGallery()}>
         <div class="virtual-spacer" aria-hidden="true" style=${`height:${topHeight}px`}></div>
         ${this.tiles(visibleScenes,false,true,startIndex,filtered)}
         <div class="virtual-spacer" aria-hidden="true" style=${`height:${bottomHeight}px`}></div>

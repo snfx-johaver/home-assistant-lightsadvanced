@@ -11,6 +11,16 @@ const scene:CatalogScene={
   image:{query:"",files:{}},
 };
 
+class TestResizeObserver implements ResizeObserver {
+  static instances:TestResizeObserver[]=[];
+  observed:Element[]=[];
+  disconnected=false;
+  constructor(_callback:ResizeObserverCallback){TestResizeObserver.instances.push(this);}
+  observe(target:Element){this.observed.push(target);}
+  unobserve(_target:Element){}
+  disconnect(){this.disconnected=true;}
+}
+
 async function gallery(config:Record<string,unknown>) {
   const element=new Gallery();
   element.config=config;
@@ -29,7 +39,10 @@ async function gallery(config:Record<string,unknown>) {
   return element;
 }
 
-afterEach(()=>document.body.replaceChildren());
+afterEach(()=>{
+  document.body.replaceChildren();
+  vi.unstubAllGlobals();
+});
 
 describe("gallery card options",()=>{
   it("hides search, preview and adding when disabled",async()=>{
@@ -210,5 +223,27 @@ describe("gallery card options",()=>{
         "Scène 2","Scène 20","Scène 21","Scène 22","Scène 23","Scène 24",
         "Scène 25","Scène 26","Scène 27","Scène 28","Scène 29",
       ]);
+  });
+
+  it("reconnects its resize observer and makes the scroll region keyboard-focusable",async()=>{
+    TestResizeObserver.instances=[];
+    vi.stubGlobal("ResizeObserver",TestResizeObserver);
+    const element=await gallery({});
+    element.detail=undefined;
+    await element.updateComplete;
+    const root=element.shadowRoot!;
+    const scroll=root.querySelector<HTMLElement>(".gallery-scroll")!;
+    expect(scroll.tabIndex).toBe(0);
+    scroll.focus();
+    expect(root.activeElement).toBe(scroll);
+    expect(TestResizeObserver.instances).toHaveLength(1);
+    const previousObserver=TestResizeObserver.instances[0];
+    expect(previousObserver.observed).toContain(scroll);
+
+    element.remove();
+    expect(previousObserver.disconnected).toBe(true);
+    document.body.append(element);
+    await vi.waitFor(()=>expect(TestResizeObserver.instances).toHaveLength(2));
+    expect(TestResizeObserver.instances[1].observed).toContain(scroll);
   });
 });
