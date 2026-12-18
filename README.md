@@ -157,8 +157,11 @@ additional validation. Transitions and offsets use elapsed time across daylight
 saving changes. Manual control honours `take_over_control` and
 `detect_non_ha_changes`; `pause_changed` pauses brightness and colour
 independently while retaining Daylight ownership. Autoreset resumes only while
-that ownership remains current. The turn-on interceptor honours
-`adapt_only_on_bare_turn_on`. See [NOTICE](NOTICE) for Adaptive Lighting
+that ownership remains current. Explicit brightness and colour in recorded
+turn-on calls are preserved on the initial adaptation; `adapt_only_on_bare_turn_on`
+also holds the specified attributes under manual control. Matching depends on the
+light integration retaining the service context in state updates. Scene-return
+holds are in memory and do not survive a restart. See [NOTICE](NOTICE) for Adaptive Lighting
 attribution. A failed profile update is logged and emits a
 `scene_library_daylight_error` event without stopping updates for other profiles.
 

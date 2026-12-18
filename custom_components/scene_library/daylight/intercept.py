@@ -8,11 +8,7 @@ import inspect
 import logging
 
 _LOGGER = logging.getLogger(__name__)
-ADAPTABLE_FIELDS = {
-    "entity_id","transition","brightness","brightness_pct","brightness_step","brightness_step_pct",
-    "rgb_color","rgbw_color","rgbww_color","hs_color","xy_color","color_temp","color_temp_kelvin",
-    "kelvin","color_name","white","white_value",
-}
+BARE_FIELDS = {"entity_id","transition"}
 
 
 class TurnOnInterceptor:
@@ -48,15 +44,15 @@ class TurnOnInterceptor:
             for light in ids:
                 key,profile = self.runtime.daylight.profile_for(light)
                 owner = self.runtime.owner.owners.get(light)
-                bare = set(data).issubset({"entity_id","transition"})
+                bare = set(data).issubset(BARE_FIELDS)
                 if (
                     not profile or not profile["intercept"]
                     or hass.states.is_state(light,"on")
                     or profile["manual_control_on_external_turn_on"]
-                    or (profile["adapt_only_on_bare_turn_on"] and not bare)
-                    or not set(data).issubset(ADAPTABLE_FIELDS)
+                    or not bare
                     or (len(ids)>1 and not profile["multi_light_intercept"])
                     or self.runtime.daylight.managed_elsewhere(light)
+                    or self.runtime.daylight.scene_held(light,profile)
                     or (owner and owner.kind not in ("daylight",))
                 ):
                     remaining.append(light)
@@ -71,12 +67,19 @@ class TurnOnInterceptor:
                 if token is None:
                     token = self.runtime.daylight.tokens[key] = self.runtime.owner.claim([],"daylight")
                 self.runtime.owner.claim([light],"daylight",token=token)
-                self.runtime.command_contexts[light] = (token,context)
-                applied = await self.runtime.daylight.apply(key,lights=[light],turn_on_lights=True,
-                                                            transition=data.get("transition",profile["initial_transition"]))
+                origin = (token,context)
+                self.runtime.command_contexts[light] = origin
+                try:
+                    applied = await self.runtime.daylight.apply(key,lights=[light],turn_on_lights=True,
+                                                                transition=data.get("transition",profile["initial_transition"]))
+                finally:
+                    if self.runtime.command_contexts.get(light) is origin:
+                        self.runtime.command_contexts.pop(light)
                 if light not in applied:
                     remaining.append(light)
             if remaining:
+                for light in remaining:
+                    self.runtime.manual.record_turn_on(light,context,data)
                 from homeassistant.core import ServiceCall
                 modified = ServiceCall(hass,call.domain,call.service,
                                        {**data,"entity_id":remaining},context,call.return_response)

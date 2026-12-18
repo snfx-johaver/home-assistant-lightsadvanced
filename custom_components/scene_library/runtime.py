@@ -51,7 +51,8 @@ class Runtime:
         context = Context(user_id=origin[1].user_id,parent_id=origin[1].id) if origin and origin[0]==token else Context()
         self.manual.sent(context,data.get("transition",0))
         await self.hass.services.async_call("light",service,{"entity_id":light,**data},blocking=True,context=context)
-        if service == "turn_off":
+        if service == "turn_off" and self.owner.owns(light,token):
+            self.daylight.turned_off(light,self.owner.owners.get(light))
             self.owner.release([light],token)
 
     async def async_load(self):

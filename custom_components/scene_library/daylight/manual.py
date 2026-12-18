@@ -8,6 +8,9 @@ COLOUR_ATTRIBUTES = {
     "color_temp","color_temp_kelvin","rgb_color","hs_color","xy_color","rgbw_color","rgbww_color",
     "white","white_value","effect",
 }
+TURN_ON_BRIGHTNESS = {"brightness","brightness_pct","brightness_step","brightness_step_pct"}
+TURN_ON_COLOR = COLOUR_ATTRIBUTES | {"kelvin","color_name"}
+TURN_ON_OTHER = {"entity_id","transition"} | TURN_ON_BRIGHTNESS | TURN_ON_COLOR
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -17,6 +20,7 @@ class ManualDetector:
         self.contexts = {}
         self.resets = {}
         self.paused = {}
+        self.turn_ons = {}
 
     def clear_reset(self,light):
         task = self.resets.pop(light,None)
@@ -29,7 +33,7 @@ class ManualDetector:
         owner = self.runtime.owner.owners.get(light)
         _,profile = daylight.profile_for(light) if daylight else (None,None)
         if (fields and owner and owner.kind=="daylight" and profile
-                and profile["take_over_control"] and profile["take_over_control_mode"]=="pause_changed"):
+                and profile["take_over_control_mode"]=="pause_changed"):
             self.paused.setdefault(light,set()).update(fields)
             token = owner.token
         else:
@@ -65,12 +69,23 @@ class ManualDetector:
     async def close(self):
         tasks = list(self.resets.values())
         self.resets.clear()
+        self.turn_ons.clear()
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks,return_exceptions=True)
 
     def sent(self,context,transition=0):
         self.contexts[context.id] = time.monotonic()+max(10,transition+5)
+
+    def record_turn_on(self,light,context,data):
+        now = time.monotonic()
+        self.turn_ons = {key:value for key,value in self.turn_ons.items() if value[0]>now}
+        fields = set()
+        if TURN_ON_BRIGHTNESS.intersection(data):
+            fields.add("brightness")
+        if TURN_ON_COLOR.intersection(data):
+            fields.add("color")
+        self.turn_ons[(light,context.id)] = (now+30,fields,bool(set(data)-TURN_ON_OTHER))
 
     async def changed(self,event):
         light = event.data.get("entity_id","")
@@ -80,10 +95,12 @@ class ManualDetector:
         if new is None:
             self.clear_reset(light)
             self.paused.pop(light,None)
+            self.turn_ons = {key:value for key,value in self.turn_ons.items() if key[0]!=light}
             self.runtime.owner.release([light])
             return
         now = time.monotonic()
         self.contexts = {key:expiry for key,expiry in self.contexts.items() if expiry>now}
+        self.turn_ons = {key:value for key,value in self.turn_ons.items() if value[0]>now}
         internal = new.context.id in self.contexts or new.context.parent_id in self.contexts
         if internal:
             return
@@ -91,11 +108,29 @@ class ManualDetector:
         if new.state=="off":
             self.clear_reset(light)
             self.paused.pop(light,None)
+            self.turn_ons = {key:value for key,value in self.turn_ons.items() if key[0]!=light}
+            daylight = getattr(self.runtime,"daylight",None)
+            if daylight and hasattr(daylight,"turned_off"):
+                daylight.turned_off(light,self.runtime.owner.owners.get(light))
             self.runtime.owner.release([light])
         elif old and old.state=="off" and new.state=="on":
             if hasattr(self.runtime,"daylight"):
-                await self.runtime.daylight.turned_on(light)
+                pending = None
+                for context_id in (new.context.id,new.context.parent_id):
+                    if context_id:
+                        pending = self.turn_ons.pop((light,context_id),None)
+                        if pending:
+                            break
+                if pending and pending[0]>now:
+                    await self.runtime.daylight.turned_on(
+                        light,service_call=True,fields=pending[1],unsupported=pending[2]
+                    )
+                else:
+                    await self.runtime.daylight.turned_on(light)
         elif old and old.state=="on" and new.state=="on":
+            recorded = False
+            for context_id in (new.context.id,new.context.parent_id):
+                recorded = bool(self.turn_ons.pop((light,context_id),None)) or recorded
             changed = set()
             if old.attributes.get("brightness")!=new.attributes.get("brightness"):
                 changed.add("brightness")
@@ -107,12 +142,17 @@ class ManualDetector:
                     _,profile = self.runtime.daylight.profile_for(light)
                     context = new.context
                     if (profile and not profile["detect_non_ha_changes"]
-                            and not context.user_id and not context.parent_id):
+                            and not recorded and not context.user_id and not context.parent_id):
                         return
                     if profile and profile["detect_color_mode_changes"] and old.attributes.get("color_mode")!=new.attributes.get("color_mode"):
                         changed.add("color")
                     if profile and not profile["take_over_control"]:
                         return
+                    if profile:
+                        if not profile["adapt_brightness"]:
+                            changed.discard("brightness")
+                        if not profile["adapt_color"]:
+                            changed.discard("color")
                     if profile and profile["take_over_control_mode"]=="pause_changed":
                         if changed:
                             self.take_control(light,changed)
