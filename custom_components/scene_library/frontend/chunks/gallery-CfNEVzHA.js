@@ -1,4 +1,4 @@
-import { i as D, t as j, k as K, a as N, c as $, e as k, g as E, l as G, A as n, h as b, m as C, b as i, o as I, p as L, q as U, w as _, x as O } from "./room-FWk0kLyp.js";
+import { i as D, t as j, k as K, a as N, c as $, e as k, g as E, l as G, A as n, h as b, m as C, b as i, o as I, p as L, q as U, w as _, x as O } from "./room-DWR5jFwJ.js";
 const S = class S extends D {
   constructor() {
     super(...arguments), this.favourites = [], this.scenes = [], this.recommended = [], this.query = "", this.category = "", this.error = "", this.readOnly = !1, this.config = {}, this.targets = [], this.savedScenes = {}, this.selected = /* @__PURE__ */ new Set(), this.selectedRooms = /* @__PURE__ */ new Set(), this.selecting = !1, this.roomSheet = !1, this.mood = "", this.styleFilter = "", this.favouritesOnly = !1, this.busy = !1, this.startRow = 0, this.visibleRows = 7, this.columns = 3, this.loaded = !1, this.recommendationTarget = "", this.previewActive = !1, this.tileRowHeight = 154;
