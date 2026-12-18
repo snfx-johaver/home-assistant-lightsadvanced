@@ -331,7 +331,7 @@ async def test_forwarded_light_group_records_members_without_changing_target():
     def register(domain,name,handler,**kwargs):
         services[domain][name]=SimpleNamespace(job=SimpleNamespace(target=handler),**kwargs)
     states={
-        "light.group":SimpleNamespace(attributes={"entity_id":["light.a","light.nested","switch.x"]}),
+        "light.group":SimpleNamespace(attributes={"entity_id":{"light.a","light.nested","switch.x"}}),
         "light.nested":SimpleNamespace(attributes={"entity_id":["light.group","light.b"]}),
         "light.a":SimpleNamespace(attributes={}),"light.b":SimpleNamespace(attributes={}),
     }

@@ -163,6 +163,10 @@ The room card honours configured tab order/position, playback scope, light
 inclusion/exclusion, light tap/hold actions, and the effect list, variants and
 basic effect-control visibility. The gallery honours search, preview, add and
 multi-room add visibility options.
+Scene Library expands group members exposed by Home Assistant, including Hue
+groups that report members as sets. Unreadable member lists are skipped, with
+at most one warning per group per integration load. Scene Library never sends
+commands directly to a group.
 Custom and photo creation can be enabled independently; disabling photo or
 per-light effect controls preserves existing saved photos and effects. The
 timer button in full, room and chips views replaces the current timer for the

@@ -40,7 +40,7 @@ async def test_stop_unknown_scene_entity_has_translatable_error():
 
 async def test_dynamic_switch_without_recent_scene_has_translatable_error():
     runtime = SimpleNamespace(
-        targets=SimpleNamespace(list=lambda: []),
+        targets=SimpleNamespace(name=lambda target: "Room"),
         store=SimpleNamespace(data={"recentScenes":[]}),
     )
     switch = DynamicSwitch(runtime, "room", {"area_id":"room"})

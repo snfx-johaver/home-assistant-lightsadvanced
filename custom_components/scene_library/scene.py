@@ -31,7 +31,12 @@ class SavedScene(TargetEntity, Scene):
         self.async_on_remove(self.runtime.store.subscribe(self._refresh_name))
         registry = er.async_get(self.hass)
         if registered := registry.async_get(self.entity_id):
-            registry.async_update_entity(self.entity_id,aliases=registered.aliases|self.aliases)
+            existing = registered.aliases
+            missing = self.aliases.difference(existing)
+            if missing:
+                # Older Core versions use a set; newer versions preserve alias order.
+                aliases = [*existing, *sorted(missing)] if isinstance(existing, list) else set(existing) | missing
+                registry.async_update_entity(self.entity_id,aliases=aliases)
         exposed_entities.async_expose_entity(self.hass,"conversation",self.entity_id,
                                              self.runtime.options["expose_to_assist"])
 
