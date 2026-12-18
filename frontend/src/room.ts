@@ -110,9 +110,13 @@ export class RoomView extends LitElement {
   protected updated(changed:Map<PropertyKey,unknown>) {
     if(this.editScene&&(!this.canEditScene(this.editScene)||this.editingTarget!==JSON.stringify(this.target?.target)
       ||this.readOnly||this.tab!=="create")) {
-      this.editScene="";
-      this.editingTarget="";
-      if(this.tab==="create") this.tab="scenes";
+      if(this.tab==="create"&&!this.readOnly&&this.editingTarget===JSON.stringify(this.target?.target))
+        this.closeSceneEditor();
+      else {
+        this.editScene="";
+        this.editingTarget="";
+        if(this.tab==="create") this.tab="scenes";
+      }
     }
     if(this.hass&&changed.has("snapshot")){
       for(const saved of Object.values(this.snapshot?.savedScenes??{})){
@@ -208,8 +212,9 @@ export class RoomView extends LitElement {
     this.tab="scenes";
     void this.updateComplete.then(()=>{
       if(target!==JSON.stringify(this.target?.target)) return;
-      [...this.renderRoot.querySelectorAll<HTMLButtonElement>(".scene[data-scene-id]")]
-        .find(button=>button.dataset.sceneId===scene)?.focus();
+      const previous=[...this.renderRoot.querySelectorAll<HTMLButtonElement>(".scene[data-scene-id]")]
+        .find(button=>button.dataset.sceneId===scene);
+      (previous??this.renderRoot.querySelector<HTMLElement>(".scene[data-scene-id], .header-identity, nav.tabs button"))?.focus();
     });
   }
   private action(action:CardConfig,scene?:string) {
@@ -399,10 +404,12 @@ export class RoomView extends LitElement {
     const included=this.option("lights.include",[] as string[]),excluded=this.option("lights.exclude",[] as string[]);
     const source=this.option("scenes.source","my_scenes");
     const pinned=this.option("scenes.pinned",[] as string[]);
+    const roomScenes=Object.values(this.snapshot?.savedScenes??{})
+      .filter(scene=>JSON.stringify(scene.target)===JSON.stringify(target?.target))
+      .sort((a,b)=>(a.order??Infinity)-(b.order??Infinity));
     const savedScenes:SavedScene[]=source==="recommended"
       ?(this.recommendationTarget===target?.id?this.recommended:[]).map(scene=>({id:scene.id,scene:scene.id,target:target!.target}))
-      :Object.values(this.snapshot?.savedScenes??{})
-      .filter(scene=>JSON.stringify(scene.target)===JSON.stringify(target?.target))
+      :roomScenes
       .filter(scene=>source==="favourites"?this.snapshot?.favourites.includes(scene.scene)||this.snapshot?.favourites.includes(scene.id)
         :source==="pinned"?pinned.includes(scene.scene)||pinned.includes(scene.id):true)
       .filter(scene=>Boolean(scene.custom||this.catalog?.has(scene.scene)));
@@ -514,9 +521,10 @@ export class RoomView extends LitElement {
         ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .targets=${this.snapshot?.targets} .savedScenes=${this.snapshot?.savedScenes} .readOnly=${this.readOnly} .favourites=${this.snapshot?.favourites} .config=${this.config}></scene-library-gallery>`:nothing}
         ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly}></scene-library-daylight-view>`:nothing}
         ${this.tab==="create"&&!this.readOnly&&(!this.editScene||(this.canEditScene(this.editScene)&&this.editingTarget===JSON.stringify(target.target)))?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene}
-          .savedScene=${editedSaved} .dynamicSupported=${dynamicSupported}
+          .savedScene=${editedSaved} .sceneIds=${roomScenes.map(scene=>scene.id)} .dynamicSupported=${dynamicSupported}
           .brightnessSupported=${brightnessSupported} .brightnessModeSupported=${brightnessModeSupported}
           @scene-edit-cancelled=${()=>this.closeSceneEditor()}
+          @scene-deleted=${()=>this.closeSceneEditor()}
           @scene-saved=${()=>this.closeSceneEditor()}></scene-library-create-view>`:nothing}
         ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}></scene-library-settings-view>`:nothing}
         ${this.tab==="effects"?html`<div class="row">${this.effects.filter(effect=>!this.option("effects.items",[] as string[]).length||this.option("effects.items",[] as string[]).includes(effect.id)).map(effect=>html`<div><button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{

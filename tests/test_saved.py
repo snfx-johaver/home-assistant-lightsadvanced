@@ -1,7 +1,7 @@
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 import pytest
-from custom_components.scene_library.saved import save_scene, delete_scene, target_key, update_scene
+from custom_components.scene_library.saved import save_scene, delete_scene, reorder_scene, target_key, update_scene
 
 
 async def test_save_is_idempotent_and_only_explicitly_saved_scenes_are_created():
@@ -14,9 +14,10 @@ async def test_save_is_idempotent_and_only_explicitly_saved_scenes_are_created()
     saved = await save_scene(runtime,{"area_id":"living"},"cities-tokyo",dynamic=True)
     assert len(runtime.store.data["savedScenes"]) == 1
     assert saved["dynamic"]
-    saved.update(brightness=25,brightness_mode="only_on",speed=4)
+    saved.update(brightness=25,brightness_mode="only_on",speed=4,order=2)
     saved=await save_scene(runtime,{"area_id":"living"},"cities-tokyo")
     assert (saved["brightness"],saved["brightness_mode"],saved["speed"]) == (25,"only_on",4)
+    assert saved["order"] == 2
     await delete_scene(runtime,saved["id"])
     assert not runtime.store.data["savedScenes"]
     with pytest.raises(ValueError):
@@ -25,6 +26,27 @@ async def test_save_is_idempotent_and_only_explicitly_saved_scenes_are_created()
 
 def test_target_key_is_order_independent():
     assert target_key({"entity_id":["light.b","light.a"]}) == target_key({"entity_id":["light.a","light.b"]})
+
+
+async def test_reorder_and_delete_are_target_scoped():
+    living={"area_id":"living"};other={"area_id":"bedroom"}
+    scenes={key:{"id":key,"scene":key,"target":target} for key,target in
+            [("a",living),("outside",other),("b",living),("c",living)]}
+    runtime=SimpleNamespace(store=SimpleNamespace(data={"savedScenes":scenes},async_save=AsyncMock()))
+    await reorder_scene(runtime,"c",living,"up")
+    assert [scenes[key]["order"] for key in ("a","c","b")] == [0,1,2]
+    assert "order" not in scenes["outside"]
+    await reorder_scene(runtime,"c",living,"up")
+    assert [scenes[key]["order"] for key in ("c","a","b")] == [0,1,2]
+    before={key:value.copy() for key,value in scenes.items()}
+    for identifier,target,direction in (("outside",living,"up"),("c",living,"up"),("a",living,"invalid")):
+        with pytest.raises(ValueError):
+            await reorder_scene(runtime,identifier,target,direction)
+    with pytest.raises(ValueError):
+        await delete_scene(runtime,"outside",target=living)
+    assert scenes == before
+    await delete_scene(runtime,"c",target=living)
+    assert "c" not in scenes and "outside" in scenes
 
 
 async def test_update_preserves_identity_custom_data_and_photo():

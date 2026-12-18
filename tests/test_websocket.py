@@ -135,6 +135,22 @@ async def test_scene_update_validates_target_and_preserves_saved_data(commands):
     connection.send_result.assert_called_once_with(2,store.data["savedScenes"]["saved"])
 
 
+async def test_scene_reorder_and_delete_enforce_target(commands):
+    hass,handlers=commands
+    scenes={key:{"id":key,"scene":key,"target":target} for key,target in (
+        ("a",{"area_id":"living"}),("b",{"area_id":"living"}),("other",{"area_id":"bedroom"}))}
+    store=SimpleNamespace(data={"savedScenes":scenes},async_save=AsyncMock())
+    hass.data["scene_library"]={"runtime":SimpleNamespace(store=store)}
+    connection=SimpleNamespace(send_result=Mock(),send_error=Mock())
+    await handlers["scene_library/scene/reorder"](hass,connection,{
+        "id":1,"scene":"b","target":{"area_id":"living"},"direction":"up"})
+    assert scenes["b"]["order"]==0 and scenes["a"]["order"]==1
+    await handlers["scene_library/scene/delete"](hass,connection,{
+        "id":2,"scene":"other","target":{"area_id":"living"}})
+    connection.send_error.assert_called_once()
+    assert "other" in scenes
+
+
 @pytest.mark.parametrize("speed", [0, 6])
 def test_runner_speed_rejects_out_of_range_values(commands, speed):
     _, handlers = commands

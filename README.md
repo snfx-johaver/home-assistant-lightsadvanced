@@ -67,6 +67,9 @@ Saved-scene editing supports a brightness override, brightness mode and dynamic
 speed where the scene type supports them. Services using a saved-scene ID use
 those settings unless the service call supplies its own values. In `keep` mode,
 the saved brightness override is retained but not applied.
+In the saved-scene editor, moving a scene or confirming deletion takes effect
+immediately; copying an action uses the saved scene, not unsaved edits. Pinned
+card scene lists retain their configured order.
 
 ```yaml
 action: scene_library.activate

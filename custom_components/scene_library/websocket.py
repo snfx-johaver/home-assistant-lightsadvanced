@@ -172,7 +172,7 @@ def register(hass):
 
     async def delete(runtime, connection, msg):
         from .saved import delete_scene
-        await delete_scene(runtime,msg["scene"])
+        await delete_scene(runtime,msg["scene"],target=msg.get("target"))
 
     register_command(hass,"scene/save",{
         vol.Required("target"):dict,vol.Optional("scene"):str,vol.Optional("custom"):dict,
@@ -193,7 +193,15 @@ def register(hass):
         vol.Optional("brightness"):vol.Any(None, int, float),
         vol.Optional("brightness_mode"):str,vol.Optional("speed"):int,
     },update)
-    register_command(hass,"scene/delete",{vol.Required("scene"):str},delete)
+    register_command(hass,"scene/delete",{vol.Required("scene"):str,vol.Optional("target"):dict},delete)
+
+    async def reorder(runtime, connection, msg):
+        from .saved import reorder_scene
+        await reorder_scene(runtime,msg["scene"],msg["target"],msg["direction"])
+
+    register_command(hass,"scene/reorder",{
+        vol.Required("scene"):str,vol.Required("target"):dict,vol.Required("direction"):vol.In(("up","down")),
+    },reorder)
 
     async def scene_image(runtime,connection,msg):
         saved = runtime.store.data["savedScenes"].get(msg["scene"])

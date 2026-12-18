@@ -90,7 +90,7 @@ async def save_scene(runtime, target, scene, *, name=None, dynamic=False, custom
     identifier = f"{target_key(target)}-{scene}"
     value = {"id":identifier,"scene":scene,"target":target,"dynamic":dynamic}
     existing = runtime.store.data["savedScenes"].get(identifier,{})
-    value.update({key:existing[key] for key in ("brightness","brightness_mode","speed") if key in existing})
+    value.update({key:existing[key] for key in ("brightness","brightness_mode","speed","order") if key in existing})
     if name:
         value["name"] = name
     if custom:
@@ -152,8 +152,31 @@ async def update_scene(runtime, identifier, target, *, name, dynamic, uploads=No
     return updated
 
 
-async def delete_scene(runtime, identifier):
-    if identifier not in runtime.store.data["savedScenes"]:
+async def delete_scene(runtime, identifier, *, target=None):
+    saved = runtime.store.data["savedScenes"].get(identifier)
+    if saved is None:
         raise ValueError("Unknown saved scene")
+    if target is not None and target_key(saved["target"]) != target_key(target):
+        raise ValueError("Saved scene belongs to a different target")
     del runtime.store.data["savedScenes"][identifier]
+    await runtime.store.async_save()
+
+
+async def reorder_scene(runtime, identifier, target, direction):
+    scenes = runtime.store.data["savedScenes"]
+    selected = scenes.get(identifier)
+    key = target_key(target)
+    if selected is None or target_key(selected["target"]) != key:
+        raise ValueError("Scene is not saved in this target")
+    if direction not in ("up", "down"):
+        raise ValueError("Invalid reorder direction")
+    ordered = [scene for scene in scenes.values() if target_key(scene["target"]) == key]
+    ordered.sort(key=lambda scene: scene.get("order", float("inf")))
+    index = next(index for index, scene in enumerate(ordered) if scene["id"] == identifier)
+    other = index + (-1 if direction == "up" else 1)
+    if not 0 <= other < len(ordered):
+        raise ValueError("Scene cannot be moved further")
+    ordered[index], ordered[other] = ordered[other], ordered[index]
+    for position, scene in enumerate(ordered):
+        scene["order"] = position
     await runtime.store.async_save()

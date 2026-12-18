@@ -223,13 +223,16 @@ describe("room card options",()=>{
       brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}},
     });
     const state:Snapshot={...snapshot,favourites:["one"],savedScenes:{
-      a:{id:"saved-one",scene:"one",target:target.target},
-      b:{id:"saved-two",scene:"two",target:target.target},
+      a:{id:"saved-one",scene:"one",target:target.target,order:1},
+      b:{id:"saved-two",scene:"two",target:target.target,order:0},
       c:{id:"other",scene:"one",target:{area_id:"bedroom"}},
     }};
     const element=await room({view:"room",scenes:{source:"favourites"}},state,[makeScene("one"),makeScene("two")]);
     const names=()=>[...element.shadowRoot!.querySelectorAll(".scene-tile > .scene")].map(button=>button.getAttribute("aria-label"));
     await vi.waitFor(()=>expect(names()).toEqual(["one"]));
+    element.config={view:"room",scenes:{source:"my_scenes"}};
+    await element.updateComplete;
+    expect(names()).toEqual(["two","one"]);
     element.config={view:"room",scenes:{source:"pinned",pinned:["two","one"]}};
     await element.updateComplete;
     expect(names()).toEqual(["two","one"]);
@@ -397,6 +400,20 @@ describe("room card options",()=>{
     await vi.waitFor(()=>expect(element.shadowRoot!.querySelector(".error")?.textContent)
       .toContain("not saved in the selected room"));
     expect(element.shadowRoot!.querySelector("scene-library-create-view")).toBeNull();
+  });
+
+  it("closes the editor and restores focus when its saved scene disappears",async()=>{
+    const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
+      palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
+    const state:Snapshot={...snapshot,savedScenes:{one:{id:"saved",scene:"one",target:target.target}}};
+    const element=await room({view:"room"},state,[scene]);
+    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector('.scene[aria-label="One"]')).not.toBeNull());
+    element.dispatchEvent(new CustomEvent("scene-library-sheet",{detail:{sheet:"scene",scene:"saved"},bubbles:true,composed:true}));
+    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector("scene-library-create-view")).not.toBeNull());
+    element.snapshot={...state,savedScenes:{}};
+    await vi.waitFor(()=>expect(element.editScene).toBe(""));
+    await element.updateComplete;
+    await vi.waitFor(()=>expect(element.shadowRoot!.activeElement?.classList.contains("header-identity")).toBe(true));
   });
 
   it("keeps taps on different scenes independent and cancels holds on scroll",async()=>{

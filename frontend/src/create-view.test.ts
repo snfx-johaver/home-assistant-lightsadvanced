@@ -3,7 +3,7 @@ import {afterEach,describe,expect,it,vi} from "vitest";
 import {CreateView} from "./create-view";
 import type {Hass} from "./types";
 
-afterEach(()=>{document.body.replaceChildren();vi.restoreAllMocks();});
+afterEach(()=>{document.body.replaceChildren();vi.restoreAllMocks();vi.unstubAllGlobals();});
 
 describe("saved scene editor",()=>{
   it("edits name and dynamic without replacing the existing photo",async()=>{
@@ -106,6 +106,64 @@ describe("saved scene editor",()=>{
     expect(hass.callWS).toHaveBeenCalledWith({
       type:"scene_library/scene/update",scene:"saved",target:{area_id:"living"},name:"",dynamic:false,
     });
+  });
+
+  it("reorders and copies only the selected saved scene",async()=>{
+    const writeText=vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator",{clipboard:{writeText}});
+    const hass={locale:{language:"en"},themes:{darkMode:false},states:{},
+      connection:{subscribeMessage:vi.fn()},callWS:vi.fn().mockResolvedValue({})} as unknown as Hass;
+    const editor=new CreateView();
+    editor.hass=hass;
+    editor.target={id:"living",name:"Living",target:{area_id:"living"},lights:[]};
+    editor.editScene="saved";
+    editor.savedScene={id:"saved",scene:"one",target:{area_id:"living"}};
+    editor.sceneIds=["first","saved"];
+    document.body.append(editor);
+    await editor.updateComplete;
+    const buttons=[...editor.shadowRoot!.querySelectorAll<HTMLButtonElement>("button")];
+    expect(buttons.find(button=>button.textContent?.trim()==="Move scene down")?.disabled).toBe(true);
+    buttons.find(button=>button.textContent?.trim()==="Move scene up")!.click();
+    await vi.waitFor(()=>expect(hass.callWS).toHaveBeenCalledWith({
+      type:"scene_library/scene/reorder",scene:"saved",target:{area_id:"living"},direction:"up",
+    }));
+    await vi.waitFor(()=>expect(editor.saving).toBe(false));
+    buttons.find(button=>button.textContent?.trim()==="Copy saved action")!.click();
+    await vi.waitFor(()=>expect(writeText).toHaveBeenCalledWith(
+      'action: scene_library.activate\ntarget: {"area_id":"living"}\ndata:\n  "scene": "saved"\n'));
+    await vi.waitFor(()=>expect(editor.saving).toBe(false));
+    editor.target={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
+    await expect(editor["reorder"]("up")).rejects.toThrow("not saved in the selected room");
+    expect(hass.callWS).toHaveBeenCalledTimes(1);
+  });
+
+  it("confirms deletion and does not delete after a target change",async()=>{
+    const hass={locale:{language:"en"},themes:{darkMode:false},states:{},
+      connection:{subscribeMessage:vi.fn()},callWS:vi.fn().mockResolvedValue({})} as unknown as Hass;
+    const editor=new CreateView();
+    editor.hass=hass;
+    editor.target={id:"living",name:"Living",target:{area_id:"living"},lights:[]};
+    editor.editScene="saved";
+    editor.savedScene={id:"saved",scene:"one",target:{area_id:"living"}};
+    document.body.append(editor);
+    await editor.updateComplete;
+    const confirm=vi.spyOn(window,"confirm").mockReturnValue(false);
+    const deleted=vi.fn();editor.addEventListener("scene-deleted",deleted);
+    await editor["deleteSaved"]();
+    expect(hass.callWS).not.toHaveBeenCalled();
+    confirm.mockImplementationOnce(()=>{
+      editor.target={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
+      return true;
+    });
+    await expect(editor["deleteSaved"]()).rejects.toThrow();
+    expect(hass.callWS).not.toHaveBeenCalled();
+    editor.target={id:"living",name:"Living",target:{area_id:"living"},lights:[]};
+    confirm.mockReturnValue(true);
+    await editor["deleteSaved"]();
+    expect(hass.callWS).toHaveBeenCalledWith({
+      type:"scene_library/scene/delete",scene:"saved",target:{area_id:"living"},
+    });
+    expect(deleted).toHaveBeenCalledOnce();
   });
 
   it("writes both photo sizes to the selected saved scene",async()=>{

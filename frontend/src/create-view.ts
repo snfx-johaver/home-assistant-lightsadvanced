@@ -4,12 +4,13 @@ import { client, type Target, type SavedScene } from "./ws-client";
 import { t } from "./i18n";
 import { theme } from "./theme";
 import { choiceName } from "./editor-i18n";
+import { copyAction } from "./copy-action";
 
 type LightSettings = {colour?:string;kelvin?:number;brightness:number;effect?:string};
 const effects=["candle","fireplace","sparkle","prism","opal","underwater","cosmos","thunderstorm","breathe","party-pulse","glisten","enchant","sunbeam","colour-loop","random"];
 
 export class CreateView extends LitElement {
-  static properties = { hass:{attribute:false},target:{attribute:false},editScene:{type:String},savedScene:{attribute:false},dynamicSupported:{type:Boolean},brightnessSupported:{type:Boolean},brightnessModeSupported:{type:Boolean},name:{state:true},dynamic:{state:true},sceneBrightness:{state:true},brightnessMode:{state:true},sceneSpeed:{state:true},saving:{state:true},lights:{state:true},photo:{state:true},palette:{state:true},focusX:{state:true},focusY:{state:true},error:{state:true} };
+  static properties = { hass:{attribute:false},target:{attribute:false},editScene:{type:String},savedScene:{attribute:false},sceneIds:{attribute:false},dynamicSupported:{type:Boolean},brightnessSupported:{type:Boolean},brightnessModeSupported:{type:Boolean},name:{state:true},dynamic:{state:true},sceneBrightness:{state:true},brightnessMode:{state:true},sceneSpeed:{state:true},saving:{state:true},lights:{state:true},photo:{state:true},palette:{state:true},focusX:{state:true},focusY:{state:true},error:{state:true} };
   static styles = [theme,css`
     label { display:grid;gap:6px;margin:12px 0 } .light { display:grid;grid-template-columns:1fr 60px 1fr;gap:8px;align-items:center;margin:10px 0 }
     canvas { width:100%;border-radius:16px } .dot { width:36px;height:36px;border-radius:50%;padding:0 }
@@ -20,6 +21,7 @@ export class CreateView extends LitElement {
   name="";
   editScene="";
   savedScene?:SavedScene;
+  sceneIds:string[]=[];
   dynamicSupported=false;
   brightnessSupported=true;
   brightnessModeSupported=true;
@@ -69,6 +71,35 @@ export class CreateView extends LitElement {
     if(this.saving) return;
     this.saving=true;
     try { await this.run(()=>this.save()); } finally { this.saving=false; }
+  }
+  private editContext() {
+    if(!this.isConnected||!this.hass||!this.target||!this.editScene||this.savedScene?.id!==this.editScene
+      ||JSON.stringify(this.savedScene.target)!==JSON.stringify(this.target.target))
+      throw new Error(t(this.hass?.locale.language,"scene_edit_unavailable"));
+    return {scene:this.editScene,target:structuredClone(this.target.target)};
+  }
+  private async editorAction(work:()=>Promise<void>) {
+    if(this.saving) return;
+    this.saving=true;
+    try { await this.run(work); } finally { this.saving=false; }
+  }
+  private async copySavedAction() {
+    const {scene,target}=this.editContext();
+    await navigator.clipboard.writeText(copyAction("scene_library.activate",target,{scene}));
+  }
+  private async reorder(direction:"up"|"down") {
+    const {scene,target}=this.editContext();
+    await client(this.hass!).call("scene/reorder",{scene,target,direction});
+  }
+  private async deleteSaved() {
+    const {scene,target}=this.editContext();
+    if(!window.confirm(t(this.hass?.locale.language,"confirm_delete_scene"))) return;
+    const current=this.editContext();
+    if(current.scene!==scene||JSON.stringify(current.target)!==JSON.stringify(target))
+      throw new Error(t(this.hass?.locale.language,"target_unavailable"));
+    await client(this.hass!).call("scene/delete",{scene,target});
+    if(this.isConnected&&this.editScene===scene&&JSON.stringify(this.target?.target)===JSON.stringify(target))
+      this.dispatchEvent(new CustomEvent("scene-deleted",{bubbles:true,composed:true}));
   }
   private crop() {
     const canvas=this.renderRoot.querySelector<HTMLCanvasElement>("canvas");
@@ -191,7 +222,13 @@ export class CreateView extends LitElement {
           <option value="">—</option>${effects.map(effect=>html`<option value=${effect}>${choiceName(this.hass!.locale.language,effect)}</option>`)}</select>
       </div>`)}</div>`:nothing}
       <button aria-label=${label("save")} ?disabled=${this.saving} @click=${()=>void this.submit()}><ha-icon icon="mdi:content-save"></ha-icon></button>
-      ${this.editScene?html`<button @click=${()=>this.dispatchEvent(new CustomEvent("scene-edit-cancelled",{bubbles:true,composed:true}))}>${label("cancel")}</button>`:nothing}`;
+      ${this.editScene?html`<button ?disabled=${this.saving} @click=${()=>this.dispatchEvent(new CustomEvent("scene-edit-cancelled",{bubbles:true,composed:true}))}>${label("cancel")}</button>
+        <div class="row"><button ?disabled=${this.saving||this.sceneIds.indexOf(this.editScene)<=0}
+          @click=${()=>void this.editorAction(()=>this.reorder("up"))}>${label("move_scene_up")}</button>
+        <button ?disabled=${this.saving||this.sceneIds.indexOf(this.editScene)<0||this.sceneIds.indexOf(this.editScene)>=this.sceneIds.length-1}
+          @click=${()=>void this.editorAction(()=>this.reorder("down"))}>${label("move_scene_down")}</button>
+        <button ?disabled=${this.saving} @click=${()=>void this.editorAction(()=>this.copySavedAction())}>${label("copy_saved_action")}</button>
+        <button ?disabled=${this.saving} @click=${()=>void this.editorAction(()=>this.deleteSaved())}>${label("delete")}</button></div>`:nothing}`;
   }
   private setLight(light:string,settings:Partial<LightSettings>) {
     this.lights={...this.lights,[light]:{...this.lights[light],...settings}};
