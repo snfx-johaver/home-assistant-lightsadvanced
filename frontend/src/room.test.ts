@@ -349,6 +349,18 @@ describe("room card options",()=>{
     } finally { vi.useRealTimers(); }
   });
 
+  it("uses a saved scene's dynamic setting when activating from a card",async()=>{
+    const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
+      palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
+    const state:Snapshot={...snapshot,savedScenes:{one:{id:"saved",scene:"one",target:target.target,dynamic:true}}};
+    const element=await room({view:"room",scenes:{double_tap_action:"none"}},state,[scene]);
+    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector('.scene[aria-label="One"]')).not.toBeNull());
+    element.shadowRoot!.querySelector<HTMLButtonElement>('.scene[aria-label="One"]')!.click();
+    await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledWith(
+      "scene_library","activate",{target:target.target,scene:"saved",dynamic:true},
+    ));
+  });
+
   it("opens the saved scene photo editor, restores focus on cancel, and closes it on target change",async()=>{
     const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
       palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
@@ -363,8 +375,8 @@ describe("room card options",()=>{
     await vi.waitFor(()=>expect(element.shadowRoot!.querySelector("scene-library-create-view")).not.toBeNull());
     const editor=element.shadowRoot!.querySelector("scene-library-create-view")!;
     await (editor as HTMLElement & {updateComplete:Promise<unknown>}).updateComplete;
-    expect(editor.shadowRoot?.textContent).toContain("Edit scene photo");
-    expect(editor.shadowRoot?.activeElement?.getAttribute("type")).toBe("file");
+    expect(editor.shadowRoot?.textContent).toContain("Edit scene");
+    expect(editor.shadowRoot?.activeElement?.getAttribute("name")).toBe("scene-name");
     editor.dispatchEvent(new CustomEvent("scene-edit-cancelled",{bubbles:true,composed:true}));
     await element.updateComplete;
     await Promise.resolve();

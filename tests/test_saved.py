@@ -1,7 +1,7 @@
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 import pytest
-from custom_components.scene_library.saved import save_scene, delete_scene, target_key
+from custom_components.scene_library.saved import save_scene, delete_scene, target_key, update_scene
 
 
 async def test_save_is_idempotent_and_only_explicitly_saved_scenes_are_created():
@@ -22,3 +22,87 @@ async def test_save_is_idempotent_and_only_explicitly_saved_scenes_are_created()
 
 def test_target_key_is_order_independent():
     assert target_key({"entity_id":["light.b","light.a"]}) == target_key({"entity_id":["light.a","light.b"]})
+
+
+async def test_update_preserves_identity_custom_data_and_photo():
+    original={"id":"saved","scene":"custom-1","target":{"area_id":"living"},
+              "name":"Old","dynamic":False,"custom":{"lights":{"light.a":{"brightness":35}},"palette":["#ffd5a1"]},
+              "uploads":{"thumb":"old-thumb","card":"old-card"}}
+    runtime=SimpleNamespace(activator=SimpleNamespace(scene=lambda identifier:{"palette":["#123456"]}),store=SimpleNamespace(
+        data={"savedScenes":{"saved":original},"uploads":{
+            "new-thumb":{"kind":"thumb"},"new-card":{"kind":"card"}}},async_save=AsyncMock()))
+    updated=await update_scene(runtime,"saved",{"area_id":"living"},name="  New name  ",dynamic=True)
+    assert updated == original | {"name":"New name","dynamic":True}
+    assert runtime.store.data["savedScenes"]["saved"] is updated
+    runtime.store.async_save.assert_awaited_once()
+    updated=await update_scene(runtime,"saved",{"area_id":"living"},name=" ",dynamic=False,
+                               uploads={"thumb":"new-thumb","card":"new-card"})
+    assert "name" not in updated
+    assert updated["uploads"] == {"thumb":"new-thumb","card":"new-card"}
+    assert updated["custom"] == original["custom"]
+
+
+@pytest.mark.parametrize(("target","name","dynamic","uploads"),[
+    ({"area_id":"other"},"Valid",False,None),
+    ({"area_id":"living"},"x"*81,False,None),
+    ({"area_id":"living"},"Valid","yes",None),
+    ({"area_id":"living"},"Valid",False,{"thumb":"missing","card":"missing"}),
+])
+async def test_invalid_update_leaves_saved_scene_unchanged(target,name,dynamic,uploads):
+    original={"id":"saved","scene":"one","target":{"area_id":"living"},"name":"Old"}
+    runtime=SimpleNamespace(store=SimpleNamespace(
+        data={"savedScenes":{"saved":original.copy()},"uploads":{}},async_save=AsyncMock()))
+    with pytest.raises(ValueError):
+        await update_scene(runtime,"saved",target,name=name,dynamic=dynamic,uploads=uploads)
+    assert runtime.store.data["savedScenes"]["saved"] == original
+    runtime.store.async_save.assert_not_awaited()
+
+
+async def test_dynamic_update_rejects_scenes_without_playable_palette():
+    original={"id":"saved","scene":"one","target":{"area_id":"living"}}
+    runtime=SimpleNamespace(activator=SimpleNamespace(scene=lambda identifier:{"type":"white"}),
+        store=SimpleNamespace(data={"savedScenes":{"saved":original},"uploads":{}},async_save=AsyncMock()))
+    with pytest.raises(ValueError,match="requires a palette"):
+        await update_scene(runtime,"saved",{"area_id":"living"},name="Name",dynamic=True)
+    assert runtime.store.data["savedScenes"]["saved"] == original
+    runtime.store.async_save.assert_not_awaited()
+
+
+async def test_custom_light_update_preserves_identity_and_validates_target():
+    original={"id":"saved","scene":"custom-1","target":{"area_id":"living"},
+              "custom":{"id":"custom-1","type":"custom","name":{"en":"Custom","nl":"Eigen"},
+                        "lights":{"light.a":{"brightness":50}},"palette":["#ffd5a1"]}}
+    runtime=SimpleNamespace(targets=SimpleNamespace(resolve=lambda target:["light.a"]),
+        store=SimpleNamespace(data={"savedScenes":{"saved":original},"uploads":{}},async_save=AsyncMock()))
+    with pytest.raises(ValueError):
+        await update_scene(runtime,"saved",{"area_id":"living"},name="New",dynamic=False,
+                           lights={"light.other":{"colour":"#abcdef","brightness":50}})
+    assert runtime.store.data["savedScenes"]["saved"] == original
+    runtime.store.async_save.assert_not_awaited()
+    result=await update_scene(runtime,"saved",{"area_id":"living"},name="New",dynamic=True,
+                              lights={"light.a":{"colour":"#abcdef","brightness":37,"effect":"candle"}})
+    assert result["custom"] == original["custom"] | {
+        "lights":{"light.a":{"colour":"#abcdef","brightness":37,"effect":"candle"}},
+        "palette":["#abcdef"]}
+    assert result["scene"] == "custom-1"
+
+
+def test_saved_entity_refreshes_edited_name_without_losing_default():
+    from custom_components.scene_library.scene import SavedScene
+
+    saved={"id":"saved","scene":"one","target":{"area_id":"living"},"name":"Old"}
+    runtime=SimpleNamespace(
+        targets=SimpleNamespace(list=lambda:[]),
+        activator=SimpleNamespace(scene=lambda identifier:{"name":{"en":"Default","nl":"Standaard"}}),
+        hass=SimpleNamespace(config=SimpleNamespace(language="en")),
+        store=SimpleNamespace(data={"savedScenes":{"saved":saved}}),
+    )
+    entity=SavedScene(runtime,saved)
+    entity.async_write_ha_state=Mock()
+    runtime.store.data["savedScenes"]["saved"]={**saved,"name":"New"}
+    entity._refresh_name()
+    assert entity._attr_name == "New"
+    entity.async_write_ha_state.assert_called_once()
+    runtime.store.data["savedScenes"]["saved"].pop("name")
+    entity._refresh_name()
+    assert entity._attr_name == "Default"

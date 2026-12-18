@@ -217,6 +217,10 @@ export class RoomView extends LitElement {
     void this.control(()=>performAction(action,{hass:this.hass!,target:this.target!.target,scene,host:this,
       scenes:Object.values(this.snapshot?.savedScenes??{}).map(scene=>scene.id)}));
   }
+  private savedSceneAction(action:string,saved:SavedScene) {
+    this.action({action:"scene-library",sl_action:action,
+      ...(action==="activate"&&saved.dynamic?{data:{dynamic:true}}:{})},saved.id);
+  }
   private chipsTemplate(hass:Hass,target:Target,activeScene:string|undefined) {
     if(!this.option("chips.show",true)) return nothing;
     const language=hass.locale.language;
@@ -417,6 +421,10 @@ export class RoomView extends LitElement {
     const iconColourStyle=iconColour!=="auto"&&/^[a-z][a-z0-9_-]*$/i.test(iconColour)
       ?`--header-icon-rgb:var(--rgb-${iconColour}-color, var(--rgb-primary-color, 3, 169, 244));--header-icon-color:rgb(var(--header-icon-rgb));`:"";
     const iconPhoto=iconType==="photo"&&target?.picture?`background-image:url(${JSON.stringify(target.picture)});`:"";
+    const editedSaved=Object.values(this.snapshot?.savedScenes??{}).find(scene=>scene.id===this.editScene);
+    const editedDefinition=(editedSaved as (SavedScene & {custom?:CatalogScene})|undefined)?.custom
+      ??(editedSaved?this.catalog?.get(editedSaved.scene):undefined);
+    const dynamicSupported=editedDefinition?.type==="effect"||Boolean(editedDefinition?.palette?.length);
     const switcher=this.option("show_target_switcher","auto");
     const switcherStyle=this.option("target_switcher_style","pills");
     const targets=this.snapshot?.targets??[];
@@ -479,13 +487,13 @@ export class RoomView extends LitElement {
           const background=image&&this.images[image]?`url(${JSON.stringify(this.images[image].url)}) center/cover`:sceneBackground(scene);
           return html`<div class="scene-tile"><button class="scene" data-scene-id=${saved.id} ?disabled=${this.readOnly} aria-label=${saved.name??sceneName(scene,hass.locale.language)}
             aria-pressed=${Object.values(this.snapshot?.runningState??{}).some(running=>(running.scene===scene.id||running.scene===saved.id)&&JSON.stringify(running.target)===JSON.stringify(target.target))}
-            @pointerdown=${(event:PointerEvent)=>this.startGesture(`scene:${saved.id}`,event,()=>this.action({action:"scene-library",sl_action:this.option("scenes.hold_action","edit")},saved.id))}
+            @pointerdown=${(event:PointerEvent)=>this.startGesture(`scene:${saved.id}`,event,()=>this.savedSceneAction(this.option("scenes.hold_action","edit"),saved))}
             @pointermove=${(event:PointerEvent)=>this.moveGesture(event)}
             @pointerup=${()=>this.cancelGestureHold()} @pointerleave=${()=>this.cancelGestureHold()}
             @pointercancel=${()=>{this.cancelGestureHold();this.suppressedGesture="";}}
             @contextmenu=${(event:Event)=>event.preventDefault()}
-            @click=${(event:MouseEvent)=>this.clickGesture(`scene:${saved.id}`,event,()=>this.action({action:"scene-library",sl_action:this.option("scenes.tap_action","activate")},saved.id),this.option("scenes.double_tap_action","play")!=="none")}
-            @dblclick=${()=>this.doubleGesture(`scene:${saved.id}`,()=>this.action({action:"scene-library",sl_action:this.option("scenes.double_tap_action","play")},saved.id))}>
+            @click=${(event:MouseEvent)=>this.clickGesture(`scene:${saved.id}`,event,()=>this.savedSceneAction(this.option("scenes.tap_action","activate"),saved),this.option("scenes.double_tap_action","play")!=="none")}
+            @dblclick=${()=>this.doubleGesture(`scene:${saved.id}`,()=>this.savedSceneAction(this.option("scenes.double_tap_action","play"),saved))}>
             <span class="scene-picture" style=${`background:${background}`}><ha-icon icon=${scene.type==="daylight"?"mdi:white-balance-sunny":"mdi:palette"}></ha-icon></span>
             ${this.option("scenes.show_names",true)?html`<span>${saved.name??sceneName(scene,hass.locale.language)}</span>`:nothing}
           </button>${scene.palette?.length&&this.option("scenes.show_play_overlay",true)&&!this.readOnly?html`
@@ -503,6 +511,7 @@ export class RoomView extends LitElement {
         ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .targets=${this.snapshot?.targets} .savedScenes=${this.snapshot?.savedScenes} .readOnly=${this.readOnly} .favourites=${this.snapshot?.favourites} .config=${this.config}></scene-library-gallery>`:nothing}
         ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly}></scene-library-daylight-view>`:nothing}
         ${this.tab==="create"&&!this.readOnly&&(!this.editScene||(this.canEditScene(this.editScene)&&this.editingTarget===JSON.stringify(target.target)))?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene}
+          .savedScene=${editedSaved} .dynamicSupported=${dynamicSupported}
           @scene-edit-cancelled=${()=>this.closeSceneEditor()}
           @scene-saved=${()=>this.closeSceneEditor()}></scene-library-create-view>`:nothing}
         ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}></scene-library-settings-view>`:nothing}

@@ -118,6 +118,23 @@ async def test_runner_speed_updates_only_the_requested_target(commands):
     assert error["translation_domain"] == "scene_library"
 
 
+async def test_scene_update_validates_target_and_preserves_saved_data(commands):
+    hass, handlers = commands
+    original={"id":"saved","scene":"one","target":{"area_id":"living"},
+              "custom":{"lights":{},"palette":["#123456"]},"uploads":{"thumb":"old","card":"old"}}
+    store=SimpleNamespace(data={"savedScenes":{"saved":original},"uploads":{}},async_save=AsyncMock())
+    hass.data["scene_library"]={"runtime":SimpleNamespace(store=store,
+        activator=SimpleNamespace(scene=lambda identifier:{"palette":["#123456"]}))}
+    connection=SimpleNamespace(send_result=Mock(),send_error=Mock())
+    handler=handlers["scene_library/scene/update"]
+    await handler(hass,connection,{"id":1,"scene":"saved","target":{"area_id":"other"},"name":"New","dynamic":True})
+    connection.send_error.assert_called_once()
+    assert store.data["savedScenes"]["saved"] == original
+    await handler(hass,connection,{"id":2,"scene":"saved","target":{"area_id":"living"},"name":"New","dynamic":True})
+    assert store.data["savedScenes"]["saved"] == original | {"name":"New","dynamic":True}
+    connection.send_result.assert_called_once_with(2,store.data["savedScenes"]["saved"])
+
+
 @pytest.mark.parametrize("speed", [0, 6])
 def test_runner_speed_rejects_out_of_range_values(commands, speed):
     _, handlers = commands

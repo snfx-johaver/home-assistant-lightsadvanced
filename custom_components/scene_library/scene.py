@@ -16,6 +16,7 @@ class SavedScene(TargetEntity, Scene):
         catalog = runtime.activator.scene(saved["id"])
         language = (runtime.hass.config.language or "en").split("-")[0].split("_")[0]
         self._attr_name = saved.get("name") or catalog["name"].get(language,catalog["name"]["en"])
+        self.default_name = catalog["name"].get(language,catalog["name"]["en"])
         self._attr_has_entity_name = False
         self._attr_translation_key = None
         self.aliases = set(catalog["name"].values())-{self._attr_name}
@@ -27,11 +28,20 @@ class SavedScene(TargetEntity, Scene):
 
     async def async_added_to_hass(self):
         await super().async_added_to_hass()
+        self.async_on_remove(self.runtime.store.subscribe(self._refresh_name))
         registry = er.async_get(self.hass)
         if registered := registry.async_get(self.entity_id):
             registry.async_update_entity(self.entity_id,aliases=registered.aliases|self.aliases)
         exposed_entities.async_expose_entity(self.hass,"conversation",self.entity_id,
                                              self.runtime.options["expose_to_assist"])
+
+    def _refresh_name(self):
+        saved = self.runtime.store.data["savedScenes"].get(self.identifier)
+        if saved is not None:
+            name = saved.get("name") or self.default_name
+            if name != self._attr_name:
+                self._attr_name = name
+                self.async_write_ha_state()
 
     async def async_activate(self, **kwargs):
         saved = self.runtime.store.data["savedScenes"][self.identifier]

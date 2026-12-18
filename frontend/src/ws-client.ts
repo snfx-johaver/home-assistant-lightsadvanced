@@ -12,7 +12,11 @@ export interface Snapshot {
   daylightProfiles?:Record<string,{target?:Record<string,string>;enabled?:boolean;sleep?:boolean;lux_sensor?:string}>;
   recentColours?:string[];
 }
-export interface SavedScene { id:string; scene:string; target:Record<string,string>; name?:string; dynamic?:boolean; uploads?:{thumb:string;card:string};custom?:{uploads?:{thumb?:string;card?:string}} }
+export interface SavedScene {
+  id:string; scene:string; target:Record<string,string>; name?:string; dynamic?:boolean;
+  uploads?:{thumb:string;card:string};
+  custom?:{uploads?:{thumb?:string;card?:string};lights?:Record<string,{colour?:string;kelvin?:number;brightness:number;effect?:string}>};
+}
 
 class Client {
   snapshot?: Snapshot;

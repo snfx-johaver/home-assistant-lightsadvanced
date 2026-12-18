@@ -179,6 +179,17 @@ def register(hass):
         vol.Optional("name"):vol.All(str,vol.Length(min=1,max=80)),
         vol.Optional("dynamic"):bool,
     },save)
+    async def update(runtime, connection, msg):
+        from .saved import update_scene
+        return await update_scene(runtime,msg["scene"],msg["target"],name=msg["name"],
+                                  dynamic=msg["dynamic"],uploads=msg.get("uploads"),lights=msg.get("lights"))
+
+    register_command(hass,"scene/update",{
+        vol.Required("scene"):str,vol.Required("target"):dict,
+        vol.Required("name"):vol.All(str,vol.Length(max=80)),vol.Required("dynamic"):bool,
+        vol.Optional("uploads"):{vol.Required("thumb"):str,vol.Required("card"):str},
+        vol.Optional("lights"):dict,
+    },update)
     register_command(hass,"scene/delete",{vol.Required("scene"):str},delete)
 
     async def scene_image(runtime,connection,msg):
