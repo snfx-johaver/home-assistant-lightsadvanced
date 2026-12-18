@@ -3,18 +3,18 @@
  * Copyright 2019 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const ce = globalThis, Te = ce.ShadowRoot && (ce.ShadyCSS === void 0 || ce.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Ne = Symbol(), et = /* @__PURE__ */ new WeakMap();
-let bt = class {
+const de = globalThis, je = de.ShadowRoot && (de.ShadyCSS === void 0 || de.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, Pe = Symbol(), at = /* @__PURE__ */ new WeakMap();
+let wt = class {
   constructor(e, t, i) {
-    if (this._$cssResult$ = !0, i !== Ne) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+    if (this._$cssResult$ = !0, i !== Pe) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
     this.cssText = e, this.t = t;
   }
   get styleSheet() {
     let e = this.o;
     const t = this.t;
-    if (Te && e === void 0) {
+    if (je && e === void 0) {
       const i = t !== void 0 && t.length === 1;
-      i && (e = et.get(t)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), i && et.set(t, e));
+      i && (e = at.get(t)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), i && at.set(t, e));
     }
     return e;
   }
@@ -22,33 +22,33 @@ let bt = class {
     return this.cssText;
   }
 };
-const Ut = (n) => new bt(typeof n == "string" ? n : n + "", void 0, Ne), yt = (n, ...e) => {
+const Ft = (n) => new wt(typeof n == "string" ? n : n + "", void 0, Pe), St = (n, ...e) => {
   const t = n.length === 1 ? n[0] : e.reduce((i, s, r) => i + ((o) => {
     if (o._$cssResult$ === !0) return o.cssText;
     if (typeof o == "number") return o;
     throw Error("Value passed to 'css' function must be a 'css' function result: " + o + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
   })(s) + n[r + 1], n[0]);
-  return new bt(t, n, Ne);
-}, Gt = (n, e) => {
-  if (Te) n.adoptedStyleSheets = e.map((t) => t instanceof CSSStyleSheet ? t : t.styleSheet);
+  return new wt(t, n, Pe);
+}, Wt = (n, e) => {
+  if (je) n.adoptedStyleSheets = e.map((t) => t instanceof CSSStyleSheet ? t : t.styleSheet);
   else for (const t of e) {
-    const i = document.createElement("style"), s = ce.litNonce;
+    const i = document.createElement("style"), s = de.litNonce;
     s !== void 0 && i.setAttribute("nonce", s), i.textContent = t.cssText, n.appendChild(i);
   }
-}, tt = Te ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((e) => {
+}, rt = je ? (n) => n : (n) => n instanceof CSSStyleSheet ? ((e) => {
   let t = "";
   for (const i of e.cssRules) t += i.cssText;
-  return Ut(t);
+  return Ft(t);
 })(n) : n;
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const { is: It, defineProperty: Bt, getOwnPropertyDescriptor: Vt, getOwnPropertyNames: Kt, getOwnPropertySymbols: Ft, getPrototypeOf: Wt } = Object, j = globalThis, it = j.trustedTypes, Jt = it ? it.emptyScript : "", Se = j.reactiveElementPolyfillSupport, Q = (n, e) => n, Ee = { toAttribute(n, e) {
+const { is: Jt, defineProperty: qt, getOwnPropertyDescriptor: Zt, getOwnPropertyNames: Xt, getOwnPropertySymbols: Yt, getPrototypeOf: Qt } = Object, P = globalThis, ot = P.trustedTypes, ei = ot ? ot.emptyScript : "", Ae = P.reactiveElementPolyfillSupport, te = (n, e) => n, Oe = { toAttribute(n, e) {
   switch (e) {
     case Boolean:
-      n = n ? Jt : null;
+      n = n ? ei : null;
       break;
     case Object:
     case Array:
@@ -73,23 +73,23 @@ const { is: It, defineProperty: Bt, getOwnPropertyDescriptor: Vt, getOwnProperty
       }
   }
   return t;
-} }, _t = (n, e) => !It(n, e), st = { attribute: !0, type: String, converter: Ee, reflect: !1, useDefault: !1, hasChanged: _t };
-Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), j.litPropertyMetadata ?? (j.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
-let U = class extends HTMLElement {
+} }, kt = (n, e) => !Jt(n, e), lt = { attribute: !0, type: String, converter: Oe, reflect: !1, useDefault: !1, hasChanged: kt };
+Symbol.metadata ?? (Symbol.metadata = Symbol("metadata")), P.litPropertyMetadata ?? (P.litPropertyMetadata = /* @__PURE__ */ new WeakMap());
+let I = class extends HTMLElement {
   static addInitializer(e) {
     this._$Ei(), (this.l ?? (this.l = [])).push(e);
   }
   static get observedAttributes() {
     return this.finalize(), this._$Eh && [...this._$Eh.keys()];
   }
-  static createProperty(e, t = st) {
+  static createProperty(e, t = lt) {
     if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
       const i = Symbol(), s = this.getPropertyDescriptor(e, i, t);
-      s !== void 0 && Bt(this.prototype, e, s);
+      s !== void 0 && qt(this.prototype, e, s);
     }
   }
   static getPropertyDescriptor(e, t, i) {
-    const { get: s, set: r } = Vt(this.prototype, e) ?? { get() {
+    const { get: s, set: r } = Zt(this.prototype, e) ?? { get() {
       return this[t];
     }, set(o) {
       this[t] = o;
@@ -100,17 +100,17 @@ let U = class extends HTMLElement {
     }, configurable: !0, enumerable: !0 };
   }
   static getPropertyOptions(e) {
-    return this.elementProperties.get(e) ?? st;
+    return this.elementProperties.get(e) ?? lt;
   }
   static _$Ei() {
-    if (this.hasOwnProperty(Q("elementProperties"))) return;
-    const e = Wt(this);
+    if (this.hasOwnProperty(te("elementProperties"))) return;
+    const e = Qt(this);
     e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
   }
   static finalize() {
-    if (this.hasOwnProperty(Q("finalized"))) return;
-    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(Q("properties"))) {
-      const t = this.properties, i = [...Kt(t), ...Ft(t)];
+    if (this.hasOwnProperty(te("finalized"))) return;
+    if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(te("properties"))) {
+      const t = this.properties, i = [...Xt(t), ...Yt(t)];
       for (const s of i) this.createProperty(s, t[s]);
     }
     const e = this[Symbol.metadata];
@@ -129,8 +129,8 @@ let U = class extends HTMLElement {
     const t = [];
     if (Array.isArray(e)) {
       const i = new Set(e.flat(1 / 0).reverse());
-      for (const s of i) t.unshift(tt(s));
-    } else e !== void 0 && t.push(tt(e));
+      for (const s of i) t.unshift(rt(s));
+    } else e !== void 0 && t.push(rt(e));
     return t;
   }
   static _$Eu(e, t) {
@@ -159,7 +159,7 @@ let U = class extends HTMLElement {
   }
   createRenderRoot() {
     const e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-    return Gt(e, this.constructor.elementStyles), e;
+    return Wt(e, this.constructor.elementStyles), e;
   }
   connectedCallback() {
     var e;
@@ -184,7 +184,7 @@ let U = class extends HTMLElement {
     var r;
     const i = this.constructor.elementProperties.get(e), s = this.constructor._$Eu(e, i);
     if (s !== void 0 && i.reflect === !0) {
-      const o = (((r = i.converter) == null ? void 0 : r.toAttribute) !== void 0 ? i.converter : Ee).toAttribute(t, i.type);
+      const o = (((r = i.converter) == null ? void 0 : r.toAttribute) !== void 0 ? i.converter : Oe).toAttribute(t, i.type);
       this._$Em = e, o == null ? this.removeAttribute(s) : this.setAttribute(s, o), this._$Em = null;
     }
   }
@@ -192,7 +192,7 @@ let U = class extends HTMLElement {
     var r, o;
     const i = this.constructor, s = i._$Eh.get(e);
     if (s !== void 0 && this._$Em !== s) {
-      const l = i.getPropertyOptions(s), c = typeof l.converter == "function" ? { fromAttribute: l.converter } : ((r = l.converter) == null ? void 0 : r.fromAttribute) !== void 0 ? l.converter : Ee;
+      const l = i.getPropertyOptions(s), c = typeof l.converter == "function" ? { fromAttribute: l.converter } : ((r = l.converter) == null ? void 0 : r.fromAttribute) !== void 0 ? l.converter : Oe;
       this._$Em = s;
       const g = c.fromAttribute(t, l.type);
       this[s] = g ?? ((o = this._$Ej) == null ? void 0 : o.get(s)) ?? g, this._$Em = null;
@@ -202,7 +202,7 @@ let U = class extends HTMLElement {
     var o;
     if (e !== void 0) {
       const l = this.constructor;
-      if (s === !1 && (r = this[e]), i ?? (i = l.getPropertyOptions(e)), !((i.hasChanged ?? _t)(r, t) || i.useDefault && i.reflect && r === ((o = this._$Ej) == null ? void 0 : o.get(e)) && !this.hasAttribute(l._$Eu(e, i)))) return;
+      if (s === !1 && (r = this[e]), i ?? (i = l.getPropertyOptions(e)), !((i.hasChanged ?? kt)(r, t) || i.useDefault && i.reflect && r === ((o = this._$Ej) == null ? void 0 : o.get(e)) && !this.hasAttribute(l._$Eu(e, i)))) return;
       this.C(e, t, i);
     }
     this.isUpdatePending === !1 && (this._$ES = this._$EP());
@@ -278,59 +278,59 @@ let U = class extends HTMLElement {
   firstUpdated(e) {
   }
 };
-U.elementStyles = [], U.shadowRootOptions = { mode: "open" }, U[Q("elementProperties")] = /* @__PURE__ */ new Map(), U[Q("finalized")] = /* @__PURE__ */ new Map(), Se == null || Se({ ReactiveElement: U }), (j.reactiveElementVersions ?? (j.reactiveElementVersions = [])).push("2.1.2");
+I.elementStyles = [], I.shadowRootOptions = { mode: "open" }, I[te("elementProperties")] = /* @__PURE__ */ new Map(), I[te("finalized")] = /* @__PURE__ */ new Map(), Ae == null || Ae({ ReactiveElement: I }), (P.reactiveElementVersions ?? (P.reactiveElementVersions = [])).push("2.1.2");
 /**
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const ee = globalThis, nt = (n) => n, he = ee.trustedTypes, at = he ? he.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, vt = "$lit$", P = `lit$${Math.random().toFixed(9).slice(2)}$`, $t = "?" + P, qt = `<${$t}>`, D = document, ie = () => D.createComment(""), se = (n) => n === null || typeof n != "object" && typeof n != "function", Pe = Array.isArray, Zt = (n) => Pe(n) || typeof (n == null ? void 0 : n[Symbol.iterator]) == "function", ke = `[ 	
-\f\r]`, Z = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, rt = /-->/g, ot = />/g, z = RegExp(`>|${ke}(?:([^\\s"'>=/]+)(${ke}*=${ke}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), lt = /'/g, ct = /"/g, wt = /^(?:script|style|textarea|title)$/i, St = (n) => (e, ...t) => ({ _$litType$: n, strings: e, values: t }), d = St(1), mi = St(2), I = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), ht = /* @__PURE__ */ new WeakMap(), M = D.createTreeWalker(D, 129);
-function kt(n, e) {
-  if (!Pe(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
-  return at !== void 0 ? at.createHTML(e) : e;
+const ie = globalThis, ct = (n) => n, ue = ie.trustedTypes, ht = ue ? ue.createPolicy("lit-html", { createHTML: (n) => n }) : void 0, At = "$lit$", j = `lit$${Math.random().toFixed(9).slice(2)}$`, xt = "?" + j, ti = `<${xt}>`, D = document, ne = () => D.createComment(""), ae = (n) => n === null || typeof n != "object" && typeof n != "function", He = Array.isArray, ii = (n) => He(n) || typeof (n == null ? void 0 : n[Symbol.iterator]) == "function", xe = `[ 	
+\f\r]`, Y = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, dt = /-->/g, ut = />/g, z = RegExp(`>|${xe}(?:([^\\s"'>=/]+)(${xe}*=${xe}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), pt = /'/g, gt = /"/g, Et = /^(?:script|style|textarea|title)$/i, Ct = (n) => (e, ...t) => ({ _$litType$: n, strings: e, values: t }), d = Ct(1), $i = Ct(2), V = Symbol.for("lit-noChange"), h = Symbol.for("lit-nothing"), mt = /* @__PURE__ */ new WeakMap(), M = D.createTreeWalker(D, 129);
+function Ot(n, e) {
+  if (!He(n) || !n.hasOwnProperty("raw")) throw Error("invalid template strings array");
+  return ht !== void 0 ? ht.createHTML(e) : e;
 }
-const Xt = (n, e) => {
+const si = (n, e) => {
   const t = n.length - 1, i = [];
-  let s, r = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", o = Z;
+  let s, r = e === 2 ? "<svg>" : e === 3 ? "<math>" : "", o = Y;
   for (let l = 0; l < t; l++) {
     const c = n[l];
     let g, u, p = -1, f = 0;
-    for (; f < c.length && (o.lastIndex = f, u = o.exec(c), u !== null); ) f = o.lastIndex, o === Z ? u[1] === "!--" ? o = rt : u[1] !== void 0 ? o = ot : u[2] !== void 0 ? (wt.test(u[2]) && (s = RegExp("</" + u[2], "g")), o = z) : u[3] !== void 0 && (o = z) : o === z ? u[0] === ">" ? (o = s ?? Z, p = -1) : u[1] === void 0 ? p = -2 : (p = o.lastIndex - u[2].length, g = u[1], o = u[3] === void 0 ? z : u[3] === '"' ? ct : lt) : o === ct || o === lt ? o = z : o === rt || o === ot ? o = Z : (o = z, s = void 0);
+    for (; f < c.length && (o.lastIndex = f, u = o.exec(c), u !== null); ) f = o.lastIndex, o === Y ? u[1] === "!--" ? o = dt : u[1] !== void 0 ? o = ut : u[2] !== void 0 ? (Et.test(u[2]) && (s = RegExp("</" + u[2], "g")), o = z) : u[3] !== void 0 && (o = z) : o === z ? u[0] === ">" ? (o = s ?? Y, p = -1) : u[1] === void 0 ? p = -2 : (p = o.lastIndex - u[2].length, g = u[1], o = u[3] === void 0 ? z : u[3] === '"' ? gt : pt) : o === gt || o === pt ? o = z : o === dt || o === ut ? o = Y : (o = z, s = void 0);
     const w = o === z && n[l + 1].startsWith("/>") ? " " : "";
-    r += o === Z ? c + qt : p >= 0 ? (i.push(g), c.slice(0, p) + vt + c.slice(p) + P + w) : c + P + (p === -2 ? l : w);
+    r += o === Y ? c + ti : p >= 0 ? (i.push(g), c.slice(0, p) + At + c.slice(p) + j + w) : c + j + (p === -2 ? l : w);
   }
-  return [kt(n, r + (n[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), i];
+  return [Ot(n, r + (n[t] || "<?>") + (e === 2 ? "</svg>" : e === 3 ? "</math>" : "")), i];
 };
-class ne {
+class re {
   constructor({ strings: e, _$litType$: t }, i) {
     let s;
     this.parts = [];
     let r = 0, o = 0;
-    const l = e.length - 1, c = this.parts, [g, u] = Xt(e, t);
-    if (this.el = ne.createElement(g, i), M.currentNode = this.el.content, t === 2 || t === 3) {
+    const l = e.length - 1, c = this.parts, [g, u] = si(e, t);
+    if (this.el = re.createElement(g, i), M.currentNode = this.el.content, t === 2 || t === 3) {
       const p = this.el.content.firstChild;
       p.replaceWith(...p.childNodes);
     }
     for (; (s = M.nextNode()) !== null && c.length < l; ) {
       if (s.nodeType === 1) {
-        if (s.hasAttributes()) for (const p of s.getAttributeNames()) if (p.endsWith(vt)) {
-          const f = u[o++], w = s.getAttribute(p).split(P), v = /([.?@])?(.*)/.exec(f);
-          c.push({ type: 1, index: r, name: v[2], strings: w, ctor: v[1] === "." ? Qt : v[1] === "?" ? ei : v[1] === "@" ? ti : ue }), s.removeAttribute(p);
-        } else p.startsWith(P) && (c.push({ type: 6, index: r }), s.removeAttribute(p));
-        if (wt.test(s.tagName)) {
-          const p = s.textContent.split(P), f = p.length - 1;
+        if (s.hasAttributes()) for (const p of s.getAttributeNames()) if (p.endsWith(At)) {
+          const f = u[o++], w = s.getAttribute(p).split(j), v = /([.?@])?(.*)/.exec(f);
+          c.push({ type: 1, index: r, name: v[2], strings: w, ctor: v[1] === "." ? ai : v[1] === "?" ? ri : v[1] === "@" ? oi : ge }), s.removeAttribute(p);
+        } else p.startsWith(j) && (c.push({ type: 6, index: r }), s.removeAttribute(p));
+        if (Et.test(s.tagName)) {
+          const p = s.textContent.split(j), f = p.length - 1;
           if (f > 0) {
-            s.textContent = he ? he.emptyScript : "";
-            for (let w = 0; w < f; w++) s.append(p[w], ie()), M.nextNode(), c.push({ type: 2, index: ++r });
-            s.append(p[f], ie());
+            s.textContent = ue ? ue.emptyScript : "";
+            for (let w = 0; w < f; w++) s.append(p[w], ne()), M.nextNode(), c.push({ type: 2, index: ++r });
+            s.append(p[f], ne());
           }
         }
-      } else if (s.nodeType === 8) if (s.data === $t) c.push({ type: 2, index: r });
+      } else if (s.nodeType === 8) if (s.data === xt) c.push({ type: 2, index: r });
       else {
         let p = -1;
-        for (; (p = s.data.indexOf(P, p + 1)) !== -1; ) c.push({ type: 7, index: r }), p += P.length - 1;
+        for (; (p = s.data.indexOf(j, p + 1)) !== -1; ) c.push({ type: 7, index: r }), p += j.length - 1;
       }
       r++;
     }
@@ -340,14 +340,14 @@ class ne {
     return i.innerHTML = e, i;
   }
 }
-function B(n, e, t = n, i) {
+function K(n, e, t = n, i) {
   var o, l;
-  if (e === I) return e;
+  if (e === V) return e;
   let s = i !== void 0 ? (o = t._$Co) == null ? void 0 : o[i] : t._$Cl;
-  const r = se(e) ? void 0 : e._$litDirective$;
-  return (s == null ? void 0 : s.constructor) !== r && ((l = s == null ? void 0 : s._$AO) == null || l.call(s, !1), r === void 0 ? s = void 0 : (s = new r(n), s._$AT(n, t, i)), i !== void 0 ? (t._$Co ?? (t._$Co = []))[i] = s : t._$Cl = s), s !== void 0 && (e = B(n, s._$AS(n, e.values), s, i)), e;
+  const r = ae(e) ? void 0 : e._$litDirective$;
+  return (s == null ? void 0 : s.constructor) !== r && ((l = s == null ? void 0 : s._$AO) == null || l.call(s, !1), r === void 0 ? s = void 0 : (s = new r(n), s._$AT(n, t, i)), i !== void 0 ? (t._$Co ?? (t._$Co = []))[i] = s : t._$Cl = s), s !== void 0 && (e = K(n, s._$AS(n, e.values), s, i)), e;
 }
-class Yt {
+class ni {
   constructor(e, t) {
     this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
   }
@@ -364,7 +364,7 @@ class Yt {
     for (; c !== void 0; ) {
       if (o === c.index) {
         let g;
-        c.type === 2 ? g = new ae(r, r.nextSibling, this, e) : c.type === 1 ? g = new c.ctor(r, c.name, c.strings, this, e) : c.type === 6 && (g = new ii(r, this, e)), this._$AV.push(g), c = i[++l];
+        c.type === 2 ? g = new oe(r, r.nextSibling, this, e) : c.type === 1 ? g = new c.ctor(r, c.name, c.strings, this, e) : c.type === 6 && (g = new li(r, this, e)), this._$AV.push(g), c = i[++l];
       }
       o !== (c == null ? void 0 : c.index) && (r = M.nextNode(), o++);
     }
@@ -375,7 +375,7 @@ class Yt {
     for (const i of this._$AV) i !== void 0 && (i.strings !== void 0 ? (i._$AI(e, i, t), t += i.strings.length - 2) : i._$AI(e[t])), t++;
   }
 }
-class ae {
+class oe {
   get _$AU() {
     var e;
     return ((e = this._$AM) == null ? void 0 : e._$AU) ?? this._$Cv;
@@ -395,7 +395,7 @@ class ae {
     return this._$AB;
   }
   _$AI(e, t = this) {
-    e = B(this, e, t), se(e) ? e === h || e == null || e === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : e !== this._$AH && e !== I && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : Zt(e) ? this.k(e) : this._(e);
+    e = K(this, e, t), ae(e) ? e === h || e == null || e === "" ? (this._$AH !== h && this._$AR(), this._$AH = h) : e !== this._$AH && e !== V && this._(e) : e._$litType$ !== void 0 ? this.$(e) : e.nodeType !== void 0 ? this.T(e) : ii(e) ? this.k(e) : this._(e);
   }
   O(e) {
     return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -404,33 +404,33 @@ class ae {
     this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
   }
   _(e) {
-    this._$AH !== h && se(this._$AH) ? this._$AA.nextSibling.data = e : this.T(D.createTextNode(e)), this._$AH = e;
+    this._$AH !== h && ae(this._$AH) ? this._$AA.nextSibling.data = e : this.T(D.createTextNode(e)), this._$AH = e;
   }
   $(e) {
     var r;
-    const { values: t, _$litType$: i } = e, s = typeof i == "number" ? this._$AC(e) : (i.el === void 0 && (i.el = ne.createElement(kt(i.h, i.h[0]), this.options)), i);
+    const { values: t, _$litType$: i } = e, s = typeof i == "number" ? this._$AC(e) : (i.el === void 0 && (i.el = re.createElement(Ot(i.h, i.h[0]), this.options)), i);
     if (((r = this._$AH) == null ? void 0 : r._$AD) === s) this._$AH.p(t);
     else {
-      const o = new Yt(s, this), l = o.u(this.options);
+      const o = new ni(s, this), l = o.u(this.options);
       o.p(t), this.T(l), this._$AH = o;
     }
   }
   _$AC(e) {
-    let t = ht.get(e.strings);
-    return t === void 0 && ht.set(e.strings, t = new ne(e)), t;
+    let t = mt.get(e.strings);
+    return t === void 0 && mt.set(e.strings, t = new re(e)), t;
   }
   k(e) {
-    Pe(this._$AH) || (this._$AH = [], this._$AR());
+    He(this._$AH) || (this._$AH = [], this._$AR());
     const t = this._$AH;
     let i, s = 0;
-    for (const r of e) s === t.length ? t.push(i = new ae(this.O(ie()), this.O(ie()), this, this.options)) : i = t[s], i._$AI(r), s++;
+    for (const r of e) s === t.length ? t.push(i = new oe(this.O(ne()), this.O(ne()), this, this.options)) : i = t[s], i._$AI(r), s++;
     s < t.length && (this._$AR(i && i._$AB.nextSibling, s), t.length = s);
   }
   _$AR(e = this._$AA.nextSibling, t) {
     var i;
     for ((i = this._$AP) == null ? void 0 : i.call(this, !1, !0, t); e !== this._$AB; ) {
-      const s = nt(e).nextSibling;
-      nt(e).remove(), e = s;
+      const s = ct(e).nextSibling;
+      ct(e).remove(), e = s;
     }
   }
   setConnected(e) {
@@ -438,7 +438,7 @@ class ae {
     this._$AM === void 0 && (this._$Cv = e, (t = this._$AP) == null || t.call(this, e));
   }
 }
-class ue {
+class ge {
   get tagName() {
     return this.element.tagName;
   }
@@ -451,11 +451,11 @@ class ue {
   _$AI(e, t = this, i, s) {
     const r = this.strings;
     let o = !1;
-    if (r === void 0) e = B(this, e, t, 0), o = !se(e) || e !== this._$AH && e !== I, o && (this._$AH = e);
+    if (r === void 0) e = K(this, e, t, 0), o = !ae(e) || e !== this._$AH && e !== V, o && (this._$AH = e);
     else {
       const l = e;
       let c, g;
-      for (e = r[0], c = 0; c < r.length - 1; c++) g = B(this, l[i + c], t, c), g === I && (g = this._$AH[c]), o || (o = !se(g) || g !== this._$AH[c]), g === h ? e = h : e !== h && (e += (g ?? "") + r[c + 1]), this._$AH[c] = g;
+      for (e = r[0], c = 0; c < r.length - 1; c++) g = K(this, l[i + c], t, c), g === V && (g = this._$AH[c]), o || (o = !ae(g) || g !== this._$AH[c]), g === h ? e = h : e !== h && (e += (g ?? "") + r[c + 1]), this._$AH[c] = g;
     }
     o && !s && this.j(e);
   }
@@ -463,7 +463,7 @@ class ue {
     e === h ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
   }
 }
-class Qt extends ue {
+class ai extends ge {
   constructor() {
     super(...arguments), this.type = 3;
   }
@@ -471,7 +471,7 @@ class Qt extends ue {
     this.element[this.name] = e === h ? void 0 : e;
   }
 }
-class ei extends ue {
+class ri extends ge {
   constructor() {
     super(...arguments), this.type = 4;
   }
@@ -479,12 +479,12 @@ class ei extends ue {
     this.element.toggleAttribute(this.name, !!e && e !== h);
   }
 }
-class ti extends ue {
+class oi extends ge {
   constructor(e, t, i, s, r) {
     super(e, t, i, s, r), this.type = 5;
   }
   _$AI(e, t = this) {
-    if ((e = B(this, e, t, 0) ?? h) === I) return;
+    if ((e = K(this, e, t, 0) ?? h) === V) return;
     const i = this._$AH, s = e === h && i !== h || e.capture !== i.capture || e.once !== i.once || e.passive !== i.passive, r = e !== h && (i === h || s);
     s && this.element.removeEventListener(this.name, this, i), r && this.element.addEventListener(this.name, this, e), this._$AH = e;
   }
@@ -493,7 +493,7 @@ class ti extends ue {
     typeof this._$AH == "function" ? this._$AH.call(((t = this.options) == null ? void 0 : t.host) ?? this.element, e) : this._$AH.handleEvent(e);
   }
 }
-class ii {
+class li {
   constructor(e, t, i) {
     this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = i;
   }
@@ -501,17 +501,17 @@ class ii {
     return this._$AM._$AU;
   }
   _$AI(e) {
-    B(this, e);
+    K(this, e);
   }
 }
-const Ae = ee.litHtmlPolyfillSupport;
-Ae == null || Ae(ne, ae), (ee.litHtmlVersions ?? (ee.litHtmlVersions = [])).push("3.3.3");
-const si = (n, e, t) => {
+const Ee = ie.litHtmlPolyfillSupport;
+Ee == null || Ee(re, oe), (ie.litHtmlVersions ?? (ie.litHtmlVersions = [])).push("3.3.3");
+const ci = (n, e, t) => {
   const i = (t == null ? void 0 : t.renderBefore) ?? e;
   let s = i._$litPart$;
   if (s === void 0) {
     const r = (t == null ? void 0 : t.renderBefore) ?? null;
-    i._$litPart$ = s = new ae(e.insertBefore(ie(), r), r, void 0, t ?? {});
+    i._$litPart$ = s = new oe(e.insertBefore(ne(), r), r, void 0, t ?? {});
   }
   return s._$AI(n), s;
 };
@@ -521,7 +521,7 @@ const si = (n, e, t) => {
  * SPDX-License-Identifier: BSD-3-Clause
  */
 const L = globalThis;
-class te extends U {
+class se extends I {
   constructor() {
     super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
   }
@@ -532,7 +532,7 @@ class te extends U {
   }
   update(e) {
     const t = this.render();
-    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = si(t, this.renderRoot, this.renderOptions);
+    this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = ci(t, this.renderRoot, this.renderOptions);
   }
   connectedCallback() {
     var e;
@@ -543,15 +543,15 @@ class te extends U {
     super.disconnectedCallback(), (e = this._$Do) == null || e.setConnected(!1);
   }
   render() {
-    return I;
+    return V;
   }
 }
-var ft;
-te._$litElement$ = !0, te.finalized = !0, (ft = L.litElementHydrateSupport) == null || ft.call(L, { LitElement: te });
-const xe = L.litElementPolyfillSupport;
-xe == null || xe({ LitElement: te });
+var $t;
+se._$litElement$ = !0, se.finalized = !0, ($t = L.litElementHydrateSupport) == null || $t.call(L, { LitElement: se });
+const Ce = L.litElementPolyfillSupport;
+Ce == null || Ce({ LitElement: se });
 (L.litElementVersions ?? (L.litElementVersions = [])).push("4.2.2");
-const ni = yt`
+const hi = St`
   :host {
     display:block; color:var(--primary-text-color);
     --sl-bg:var(--primary-background-color);
@@ -583,7 +583,7 @@ const ni = yt`
   .muted { color:var(--sl-text-2) }
   @media(prefers-reduced-motion:reduce) { * { transition:none!important; animation:none!important } }
 `;
-class ai {
+class di {
   constructor(e) {
     this.hass = e, this.listeners = /* @__PURE__ */ new Set();
   }
@@ -605,12 +605,12 @@ class ai {
     return this.hass.callWS({ ...t, type: `scene_library/${e}` });
   }
 }
-const dt = /* @__PURE__ */ new WeakMap();
+const ft = /* @__PURE__ */ new WeakMap();
 function E(n) {
-  let e = dt.get(n.connection);
-  return e || (e = new ai(n), dt.set(n.connection, e)), e.update(n), e;
+  let e = ft.get(n.connection);
+  return e || (e = new di(n), ft.set(n.connection, e)), e.update(n), e;
 }
-const ri = {
+const ui = {
   scenes: "Scenes",
   gallery: "Gallery",
   lights: "Lights",
@@ -671,7 +671,11 @@ const ri = {
   unsupported_sl_action: "Unsupported Scene Library action",
   target_unavailable: "Selected room is unavailable",
   scene_edit_unavailable: "This scene is not saved in the selected room",
-  edit_scene_photo: "Edit scene photo",
+  edit_scene: "Edit scene",
+  dynamic: "Dynamic",
+  default_scene_name: "Leave blank to use the original scene name",
+  dynamic_unavailable: "Dynamic playback requires a palette or effect",
+  invalid_light_settings: "Check the per-light colour, temperature and brightness",
   migration_partial: "Partial brightness and colour control is not equivalent yet.",
   migration_compatibility: "Compatibility, sun, daylight saving time and polar cases still need testing.",
   migration_rewrite: "Automations and scripts are not rewritten until compatibility is verified.",
@@ -679,7 +683,7 @@ const ri = {
   blueprint_arrive: "Arrive and leave",
   blueprint_sun: "Sun routine",
   spatial_spread: "Spatial colour spread"
-}, oi = {
+}, pi = {
   scenes: "Scènes",
   gallery: "Galerij",
   lights: "Lampen",
@@ -740,7 +744,11 @@ const ri = {
   unsupported_sl_action: "Niet-ondersteunde actie van Scenebibliotheek",
   target_unavailable: "Geselecteerde kamer is niet beschikbaar",
   scene_edit_unavailable: "Deze scène is niet opgeslagen in de geselecteerde kamer",
-  edit_scene_photo: "Scenefoto bewerken",
+  edit_scene: "Scène bewerken",
+  dynamic: "Dynamisch",
+  default_scene_name: "Laat leeg om de oorspronkelijke scenenaam te gebruiken",
+  dynamic_unavailable: "Dynamisch afspelen vereist een palet of effect",
+  invalid_light_settings: "Controleer de kleur, kleurtemperatuur en helderheid per lamp",
   migration_partial: "Gedeeltelijke helderheids- en kleurregeling werkt nog niet hetzelfde.",
   migration_compatibility: "Compatibiliteit, zon, zomer- en wintertijd en poolgebieden moeten nog worden getest.",
   migration_rewrite: "Automatiseringen en scripts worden niet aangepast totdat compatibiliteit is gecontroleerd.",
@@ -750,9 +758,9 @@ const ri = {
   spatial_spread: "Ruimtelijke kleurverdeling"
 };
 function S(n, e) {
-  return (n != null && n.startsWith("nl") ? oi : ri)[e];
+  return (n != null && n.startsWith("nl") ? pi : ui)[e];
 }
-const li = {
+const gi = {
   everyday: ["Everyday", "Dagelijks"],
   daylight: ["Daylight", "Daglicht"],
   effects: ["Effects", "Effecten"],
@@ -784,11 +792,11 @@ const li = {
   vivid: ["Vivid", "Levendig"],
   white: ["White", "Wit"]
 };
-function fi(n, e) {
+function wi(n, e) {
   var t;
-  return ((t = li[e]) == null ? void 0 : t[n.startsWith("nl") ? 1 : 0]) ?? e;
+  return ((t = gi[e]) == null ? void 0 : t[n.startsWith("nl") ? 1 : 0]) ?? e;
 }
-const ci = {
+const mi = {
   min_brightness: ["Minimum brightness", "Minimumhelderheid"],
   max_brightness: ["Maximum brightness", "Maximumhelderheid"],
   min_color_temp: ["Minimum temperature", "Minimumkleurtemperatuur"],
@@ -849,7 +857,7 @@ const ci = {
   turn_off_at_minimum: ["Off at minimum", "Uit op minimum"],
   wake_up: ["Wake up", "Wakker worden"],
   wind_down: ["Wind down", "Tot rust komen"]
-}, hi = {
+}, fi = {
   default: ["Default", "Standaard"],
   linear: ["Linear", "Lineair"],
   tanh: ["Smooth", "Geleidelijk"],
@@ -862,28 +870,28 @@ const ci = {
   pause_all: ["Pause all", "Alles pauzeren"],
   pause_changed: ["Pause changed", "Wijzigingen pauzeren"]
 };
-function bi(n, e) {
+function Si(n, e) {
   var t;
-  return ((t = ci[e]) == null ? void 0 : t[n.startsWith("nl") ? 1 : 0]) ?? e.replaceAll("_", " ");
+  return ((t = mi[e]) == null ? void 0 : t[n.startsWith("nl") ? 1 : 0]) ?? e.replaceAll("_", " ");
 }
-function yi(n, e) {
+function ki(n, e) {
   var t;
-  return ((t = hi[e]) == null ? void 0 : t[n.startsWith("nl") ? 1 : 0]) ?? e;
+  return ((t = fi[e]) == null ? void 0 : t[n.startsWith("nl") ? 1 : 0]) ?? e;
 }
-function le(n, e) {
+function he(n, e) {
   return e.startsWith("nl") ? n.name.nl : n.name.en;
 }
-function ut(n) {
+function bt(n) {
   return n.image.files.thumb ? `url("/scene_library/catalog/${n.image.files.thumb}") center/cover` : `linear-gradient(140deg,${(n.palette ?? (n.kelvin && n.kelvin > 4500 ? ["#dceaff", "#b8d5ff"] : ["#ffe4b2", "#e9ac62"])).join(",")})`;
 }
-function _i(n, e = /* @__PURE__ */ new Date()) {
+function Ai(n, e = /* @__PURE__ */ new Date()) {
   if (!n.season) return !1;
   const [t, i] = n.season.split("/"), s = `${String(e.getMonth() + 1).padStart(2, "0")}-${String(e.getDate()).padStart(2, "0")}`;
   return t <= i ? t <= s && s <= i : s >= t || s <= i;
 }
-const At = [];
+const Tt = [];
 function A(n, e, t, i, s, r, o, l) {
-  At.push({
+  Tt.push({
     path: n,
     section: n.includes(".") ? n.split(".")[0] : "layout",
     type: typeof e,
@@ -895,7 +903,7 @@ function A(n, e, t, i, s, r, o, l) {
     max: l
   });
 }
-const m = (n, e, t, i, s) => A(n, e, "select", i, s, t), _ = (n, e, t, i) => A(n, e, "toggle", t, i), T = (n, e, t, i, s) => A(n, e, "list", t, i, s), pe = (n, e, t, i = "") => A(n, i, "text", e, t), Ce = ["scenes", "daylight", "effects", "gallery", "create", "lights"];
+const m = (n, e, t, i, s) => A(n, e, "select", i, s, t), _ = (n, e, t, i) => A(n, e, "toggle", t, i), T = (n, e, t, i, s) => A(n, e, "list", t, i, s), me = (n, e, t, i = "") => A(n, i, "text", e, t), Te = ["scenes", "daylight", "effects", "gallery", "create", "lights"];
 A("target", {}, "target", "Target", "Doel");
 m("show_target_switcher", "auto", ["auto", "always", "never"], "Target switcher", "Kamerkeuze");
 m("target_switcher_style", "pills", ["pills", "dropdown", "avatars"], "Switcher style", "Keuzestijl");
@@ -905,10 +913,10 @@ _("fill_container", !1, "Fill container", "Container vullen");
 m("density", "comfortable", ["compact", "comfortable", "spacious"], "Density", "Dichtheid");
 _("side_by_side", !1, "Side by side", "Naast elkaar");
 _("header.show", !0, "Show header", "Kop tonen");
-pe("header.name", "Name", "Naam");
-pe("header.icon", "Icon", "Pictogram");
+me("header.name", "Name", "Naam");
+me("header.icon", "Icon", "Pictogram");
 m("header.icon_type", "photo", ["photo", "icon", "none"], "Icon type", "Pictogramtype");
-pe("header.icon_color", "Icon colour", "Pictogramkleur", "auto");
+me("header.icon_color", "Icon colour", "Pictogramkleur", "auto");
 m("header.primary_info", "name", ["name", "scene", "none"], "Primary information", "Hoofdinformatie");
 m("header.secondary_info", "scene_state", ["scene_state", "owner", "brightness", "kelvin", "lights_on", "none"], "Secondary information", "Extra informatie");
 m("header.background", "gradient", ["gradient", "tint", "photo", "none"], "Background", "Achtergrond");
@@ -927,8 +935,8 @@ T("chips.items", ["mode", "now_playing"], "Chips", "Chips", ["mode", "now_playin
 _("tabs.show", !0, "Show tabs", "Tabbladen tonen");
 m("tabs.style", "icons", ["icons", "icons_label_active", "icons_labels", "segmented"], "Tab style", "Tabbladstijl");
 m("tabs.position", "top", ["top", "bottom"], "Tab position", "Tabbladpositie");
-m("tabs.default", "scenes", Ce, "Default tab", "Starttabblad");
-T("tabs.items", Ce, "Tabs", "Tabbladen", Ce);
+m("tabs.default", "scenes", Te, "Default tab", "Starttabblad");
+T("tabs.items", Te, "Tabs", "Tabbladen", Te);
 m("scenes.source", "my_scenes", ["my_scenes", "favourites", "pinned", "recommended"], "Scene source", "Scenebron");
 A("scenes.pinned", [], "scene", "Pinned scenes", "Vastgezette scènes");
 for (const [n, e, t] of [
@@ -996,7 +1004,7 @@ _("timer.show_button", !0, "Timer button", "Timerknop");
 T("timer.presets", [5, 15, 30, 60], "Timer minutes", "Timerminuten");
 m("timer.end_action", "flash", ["flash", "off", "scene"], "Timer end action", "Timereindactie");
 m("appearance.theme_tokens", "auto", ["auto", "mushroom", "ha"], "Theme tokens", "Themawaarden");
-pe("appearance.corner_radius", "Corner radius", "Hoekstraal", "theme");
+me("appearance.corner_radius", "Corner radius", "Hoekstraal", "theme");
 m("appearance.shape", "circle", ["circle", "rounded_square"], "Shape", "Vorm");
 _("appearance.animate", !0, "Animation", "Animatie");
 m("appearance.image_quality", "thumb", ["thumb", "card"], "Image quality", "Beeldkwaliteit");
@@ -1012,7 +1020,7 @@ m("brightness_mode", "scene", ["scene", "keep", "only_on"], "Brightness mode", "
 m("tile_style", "round", ["round", "mushroom", "picture"], "Scene tile", "Scenetegel");
 _("show_header", !0, "Show header", "Kop tonen");
 _("show_lights", !0, "Show lights", "Lampen tonen");
-const ge = At, vi = {
+const fe = Tt, xi = {
   full: { view: "full" },
   room: { view: "room" },
   scenes: { view: "scenes", header: { show: !1 } },
@@ -1020,7 +1028,7 @@ const ge = At, vi = {
   chips: { view: "chips", header: { show: !1 } },
   wall: { view: "full", side_by_side: !0, density: "spacious", fill_container: !0 }
 };
-function G(n, e) {
+function B(n, e) {
   let t = n;
   for (const i of e.split(".")) {
     if (!t || typeof t != "object" || Array.isArray(t)) return;
@@ -1028,7 +1036,7 @@ function G(n, e) {
   }
   return t;
 }
-function Y(n, e, t) {
+function ee(n, e, t) {
   const i = e.split("."), s = structuredClone(n);
   let r = s;
   for (const o of i.slice(0, -1)) {
@@ -1037,25 +1045,25 @@ function Y(n, e, t) {
   }
   return r[i.at(-1)] = t, s;
 }
-function xt(n) {
+function Nt(n) {
   let e = structuredClone(n);
-  if (Array.isArray(e.tabs) && (e.tabs = { items: e.tabs }), e.columns !== void 0 && (e = Y(e, "scenes.columns", e.columns), delete e.columns), e.show_now_playing !== void 0) {
-    const t = G(e, "chips.items"), i = Array.isArray(t) ? t : ["mode"];
-    e = Y(e, "chips.items", e.show_now_playing ? [.../* @__PURE__ */ new Set([...i, "now_playing"])] : i.filter((s) => s !== "now_playing")), delete e.show_now_playing;
+  if (Array.isArray(e.tabs) && (e.tabs = { items: e.tabs }), e.columns !== void 0 && (e = ee(e, "scenes.columns", e.columns), delete e.columns), e.show_now_playing !== void 0) {
+    const t = B(e, "chips.items"), i = Array.isArray(t) ? t : ["mode"];
+    e = ee(e, "chips.items", e.show_now_playing ? [.../* @__PURE__ */ new Set([...i, "now_playing"])] : i.filter((s) => s !== "now_playing")), delete e.show_now_playing;
   }
-  return G(e, "scenes.columns") === "auto" && (e = Y(e, "scenes.columns", 0)), G(e, "scenes.rows") === "auto" && (e = Y(e, "scenes.rows", 0)), e.config_version = 2, e;
+  return B(e, "scenes.columns") === "auto" && (e = ee(e, "scenes.columns", 0)), B(e, "scenes.rows") === "auto" && (e = ee(e, "scenes.rows", 0)), e.config_version = 2, e;
 }
-function $i(n) {
-  let e = xt(n);
-  for (const t of ge) G(e, t.path) === void 0 && (e = Y(e, t.path, structuredClone(t.default)));
+function Ei(n) {
+  let e = Nt(n);
+  for (const t of fe) B(e, t.path) === void 0 && (e = ee(e, t.path, structuredClone(t.default)));
   return e;
 }
-function wi(n) {
-  const e = xt(n);
+function Ci(n) {
+  const e = Nt(n);
   function t(i, s = "") {
     const r = {};
     for (const [o, l] of Object.entries(i)) {
-      const c = s ? `${s}.${o}` : o, g = ge.find((u) => u.path === c);
+      const c = s ? `${s}.${o}` : o, g = fe.find((u) => u.path === c);
       if (!(g && JSON.stringify(l) === JSON.stringify(g.default)))
         if (!g && l && typeof l == "object" && !Array.isArray(l)) {
           const u = t(l, c);
@@ -1066,21 +1074,21 @@ function wi(n) {
   }
   return t(e);
 }
-function di(n, e = "") {
+function bi(n, e = "") {
   return Object.entries(n).flatMap(([t, i]) => {
     const s = e ? `${e}.${t}` : t;
-    return ["type", "config_version", "visibility", "grid_options"].includes(s) || ge.some((r) => r.path === s) ? [] : i && typeof i == "object" && !Array.isArray(i) ? di(i, s) : [s];
+    return ["type", "config_version", "visibility", "grid_options"].includes(s) || fe.some((r) => r.path === s) ? [] : i && typeof i == "object" && !Array.isArray(i) ? bi(i, s) : [s];
   });
 }
-function Si(n) {
-  return ge.flatMap((e) => {
+function Oi(n) {
+  return fe.flatMap((e) => {
     var i;
-    const t = G(n, e.path);
+    const t = B(n, e.path);
     return t === void 0 ? [] : e.control === "select" && !((i = e.options) != null && i.includes(String(t))) ? [e.path] : e.control === "toggle" && typeof t != "boolean" ? [e.path] : e.control === "number" && (typeof t != "number" || !Number.isFinite(t) || t < (e.min ?? -1 / 0) || t > (e.max ?? 1 / 0)) ? [e.path] : [];
   });
 }
-const ki = ["activate", "play", "stop", "edit", "toggle-daylight", "toggle-sleep", "resume", "open-panel", "open-sheet", "light-sheet", "timer", "random-scene"];
-async function ui(n, e) {
+const Ti = ["activate", "play", "stop", "edit", "toggle-daylight", "toggle-sleep", "resume", "open-panel", "open-sheet", "light-sheet", "timer", "random-scene"];
+async function yi(n, e) {
   var g;
   const { hass: t, target: i, host: s } = e, r = (g = t.locale) == null ? void 0 : g.language;
   if (n.confirmation && !window.confirm(typeof n.confirmation == "string" ? n.confirmation : S(r, "confirm_action"))) return;
@@ -1152,7 +1160,7 @@ async function ui(n, e) {
   }
   throw new Error(S(r, "unsupported_sl_action"));
 }
-const pt = {
+const yt = {
   action: ["Action", "Actie"],
   activate: ["Activate", "Activeren"],
   admin: ["Administrators", "Beheerders"],
@@ -1283,7 +1291,7 @@ const pt = {
   forest: ["Forest", "Bos"],
   "blue-flame": ["Blue flame", "Blauwe vlam"],
   emerald: ["Emerald", "Smaragd"]
-}, gt = {
+}, _t = {
   layout: ["Layout", "Indeling"],
   header: ["Header", "Kop"],
   chips: ["Chips", "Chips"],
@@ -1299,7 +1307,7 @@ const pt = {
   timer: ["Timer", "Timer"],
   appearance: ["Appearance", "Uiterlijk"],
   access: ["Access", "Toegang"]
-}, mt = {
+}, vt = {
   entity: ["Entity", "Entiteit"],
   scene: ["Scene", "Scène"],
   navigation_path: ["Navigation path", "Navigatiepad"],
@@ -1311,19 +1319,19 @@ const pt = {
   end_action: ["End action", "Eindactie"],
   confirmation: ["Confirmation", "Bevestiging"]
 };
-function je(n, e) {
+function ze(n, e) {
   return e[n.startsWith("nl") ? 1 : 0];
 }
-function X(n, e) {
-  return pt[e] ? je(n, pt[e]) : e.replaceAll("_", " ").replaceAll("-", " ");
+function Q(n, e) {
+  return yt[e] ? ze(n, yt[e]) : e.replaceAll("_", " ").replaceAll("-", " ");
 }
-function Ai(n, e) {
-  return gt[e] ? je(n, gt[e]) : e;
+function Ni(n, e) {
+  return _t[e] ? ze(n, _t[e]) : e;
 }
-function xi(n, e) {
-  return mt[e] ? je(n, mt[e]) : e;
+function ji(n, e) {
+  return vt[e] ? ze(n, vt[e]) : e;
 }
-const de = class de extends te {
+const pe = class pe extends se {
   constructor() {
     super(...arguments), this.config = {}, this.selected = "", this.error = "", this.tab = "scenes", this.effects = [], this.speed = 3, this.brightness = 70, this.baseColour = "#ffaa66", this.images = {}, this.editScene = "", this.editingTarget = "", this.recommended = [], this.recommendationTarget = "", this.recommendationVersion = 0, this.gestureClicks = /* @__PURE__ */ new Map(), this.suppressedGesture = "", this.lightSheet = "", this.heldLight = "", this.signingImages = /* @__PURE__ */ new Set(), this.usedTarget = "", this.onSheet = (e) => {
       if (e.composedPath()[0] !== this) return;
@@ -1337,7 +1345,7 @@ const de = class de extends te {
     return e && typeof e == "object" && Object.keys(e).length ? (t = this.snapshot) == null ? void 0 : t.targets.find((r) => JSON.stringify(r.target) === JSON.stringify(e)) : ((i = this.snapshot) == null ? void 0 : i.targets.find((r) => r.id === this.selected)) ?? ((s = this.snapshot) == null ? void 0 : s.targets[0]);
   }
   option(e, t) {
-    return G(this.config, e) ?? t;
+    return B(this.config, e) ?? t;
   }
   get readOnly() {
     return this.option("access.read_only", !1);
@@ -1360,7 +1368,7 @@ const de = class de extends te {
       const g = this.option("view", "full");
       this.tab = ["full", "room"].includes(g) ? this.option("tabs.default", "scenes") : g, this.toggleAttribute("fill-container", this.option("fill_container", !1));
     }
-    if (e.has("tab") && (this.tab === "gallery" && import("./gallery-DUbgRkab.js"), this.tab === "daylight" && import("./daylight-view-CO-Nt_Zc.js"), this.tab === "create" && import("./create-view-Ds7Zy3xA.js"), this.tab === "settings" && import("./settings-view-DMk2WzxI.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
+    if (e.has("tab") && (this.tab === "gallery" && import("./gallery-CyuJHG6L.js"), this.tab === "daylight" && import("./daylight-view-C3QoJwcM.js"), this.tab === "create" && import("./create-view-f5TpC_Vf.js"), this.tab === "settings" && import("./settings-view-CoTJJ8Jy.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
       const g = await fetch("/scene_library/catalog/effects.json");
       if (!g.ok) throw new Error(`HTTP ${g.status}`);
       this.effects = await g.json();
@@ -1413,7 +1421,7 @@ const de = class de extends te {
     var i, s;
     if (this.readOnly || !this.hass || !this.canEditScene(e)) throw new Error(S((i = this.hass) == null ? void 0 : i.locale.language, "scene_edit_unavailable"));
     const t = JSON.stringify(this.target.target);
-    await import("./create-view-Ds7Zy3xA.js"), !(!this.isConnected || this.readOnly || t !== JSON.stringify((s = this.target) == null ? void 0 : s.target) || !this.canEditScene(e)) && (this.editingTarget = t, this.editScene = e, this.tab = "create");
+    await import("./create-view-f5TpC_Vf.js"), !(!this.isConnected || this.readOnly || t !== JSON.stringify((s = this.target) == null ? void 0 : s.target) || !this.canEditScene(e)) && (this.editingTarget = t, this.editScene = e, this.tab = "create");
   }
   closeSceneEditor() {
     const e = this.editScene, t = this.editingTarget;
@@ -1425,7 +1433,7 @@ const de = class de extends te {
   action(e, t) {
     !this.hass || !this.target || this.readOnly || this.control(() => {
       var i;
-      return ui(e, {
+      return yi(e, {
         hass: this.hass,
         target: this.target.target,
         scene: t,
@@ -1434,23 +1442,30 @@ const de = class de extends te {
       });
     });
   }
+  savedSceneAction(e, t) {
+    this.action({
+      action: "scene-library",
+      sl_action: e,
+      ...e === "activate" && t.dynamic ? { data: { dynamic: !0 } } : {}
+    }, t.id);
+  }
   chipsTemplate(e, t, i) {
     var f, w;
     if (!this.option("chips.show", !0)) return h;
     const s = e.locale.language, r = t.lights.map((v) => {
       var k, b;
       return (b = (k = this.snapshot) == null ? void 0 : k.lightOwner[v]) == null ? void 0 : b.kind;
-    }).filter((v) => !!v), o = r.reduce((v, k) => r.filter((b) => b === k).length > r.filter((b) => b === v).length ? k : v, ""), l = r.filter((v) => v === "manual").length, c = Object.values(((f = this.snapshot) == null ? void 0 : f.daylightProfiles) ?? {}).find((v) => JSON.stringify(v.target) === JSON.stringify(t.target)), g = Object.values(((w = this.snapshot) == null ? void 0 : w.timers) ?? {}).filter((v) => JSON.stringify(v.target) === JSON.stringify(t.target)), u = (v, k, b, V) => this.readOnly ? d`<span class="chip"><ha-icon icon=${k}></ha-icon>${v}</span>` : d`<button class="chip" aria-pressed=${V === void 0 ? h : String(V)} @click=${b}><ha-icon icon=${k}></ha-icon>${v}</button>`, p = this.option("chips.items", ["mode", "now_playing"]).map((v) => {
+    }).filter((v) => !!v), o = r.reduce((v, k) => r.filter((b) => b === k).length > r.filter((b) => b === v).length ? k : v, ""), l = r.filter((v) => v === "manual").length, c = Object.values(((f = this.snapshot) == null ? void 0 : f.daylightProfiles) ?? {}).find((v) => JSON.stringify(v.target) === JSON.stringify(t.target)), g = Object.values(((w = this.snapshot) == null ? void 0 : w.timers) ?? {}).filter((v) => JSON.stringify(v.target) === JSON.stringify(t.target)), u = (v, k, b, F) => this.readOnly ? d`<span class="chip"><ha-icon icon=${k}></ha-icon>${v}</span>` : d`<button class="chip" aria-pressed=${F === void 0 ? h : String(F)} @click=${b}><ha-icon icon=${k}></ha-icon>${v}</button>`, p = this.option("chips.items", ["mode", "now_playing"]).map((v) => {
       var k;
       switch (v) {
         case "mode":
-          return d`<span class="chip"><ha-icon icon="mdi:lightbulb-group"></ha-icon>${o ? X(s, o) : S(s, "idle")}</span>`;
+          return d`<span class="chip"><ha-icon icon="mdi:lightbulb-group"></ha-icon>${o ? Q(s, o) : S(s, "idle")}</span>`;
         case "now_playing":
           return Object.values(((k = this.snapshot) == null ? void 0 : k.runningState) ?? {}).filter((b) => this.option("now_playing.scope", "target") === "home" || JSON.stringify(b.target) === JSON.stringify(t.target)).map((b) => this.option("now_playing.show_stop", !0) && !this.readOnly ? d`
             <button aria-label=${`${S(s, "stop")} ${b.scene}`} @click=${() => void this.control(() => e.callService("scene_library", "stop", { target: b.target }))}>
               <ha-icon icon="mdi:stop-circle"></ha-icon>${b.scene}</button>` : d`<span class="chip">${b.scene}</span>`);
         case "manual":
-          return l ? u(`${X(s, "manual")} ${l}`, "mdi:hand-back-right", () => this.action({ action: "scene-library", sl_action: "resume" })) : h;
+          return l ? u(`${Q(s, "manual")} ${l}`, "mdi:hand-back-right", () => this.action({ action: "scene-library", sl_action: "resume" })) : h;
         case "scene":
           return i ? d`<span class="chip"><ha-icon icon="mdi:palette"></ha-icon>${i}</span>` : h;
         case "target":
@@ -1464,7 +1479,7 @@ const de = class de extends te {
             this.tab = "effects";
           });
         case "timer":
-          return g.map((b) => d`<span class="chip"><ha-icon icon="mdi:timer-sand"></ha-icon>${X(s, "timer")}: <time datetime=${b.ends_at}>${new Date(b.ends_at).toLocaleTimeString(s, { hour: "2-digit", minute: "2-digit" })}</time></span>`);
+          return g.map((b) => d`<span class="chip"><ha-icon icon="mdi:timer-sand"></ha-icon>${Q(s, "timer")}: <time datetime=${b.ends_at}>${new Date(b.ends_at).toLocaleTimeString(s, { hour: "2-digit", minute: "2-digit" })}</time></span>`);
         case "lux": {
           const b = (c == null ? void 0 : c.lux_sensor) && e.states[c.lux_sensor];
           return b ? d`<span class="chip"><ha-icon icon="mdi:brightness-auto"></ha-icon>${b.state} ${String(b.attributes.unit_of_measurement ?? "lx")}</span>` : h;
@@ -1476,17 +1491,17 @@ const de = class de extends te {
     return d`<div class=${`row chips ${this.option("chips.alignment", "start")}`}>${p}</div>`;
   }
   async openGallery() {
-    await import("./gallery-DUbgRkab.js"), this.tab = "gallery";
+    await import("./gallery-CyuJHG6L.js"), this.tab = "gallery";
   }
   async openDaylight() {
-    await import("./daylight-view-CO-Nt_Zc.js"), this.tab = "daylight";
+    await import("./daylight-view-C3QoJwcM.js"), this.tab = "daylight";
   }
   async openCreate() {
-    await import("./create-view-Ds7Zy3xA.js"), this.tab = "create", this.editScene = "";
+    await import("./create-view-f5TpC_Vf.js"), this.tab = "create", this.editScene = "";
   }
   lightAction(e, t, i) {
     i === "toggle" ? this.control(() => E(this.hass).call("light/control", { target: { entity_id: [e] }, action: "toggle" })) : i === "light-sheet" && this.control(async () => {
-      await import("./light-sheet-Df86oitz.js"), this.sheetFocus = t, this.lightSheet = e;
+      await import("./light-sheet-D4SBL9Cq.js"), this.sheetFocus = t, this.lightSheet = e;
     });
   }
   controlsTemplate(e, t) {
@@ -1566,66 +1581,66 @@ const de = class de extends te {
     }, 600);
   }
   render() {
-    var Ie, Be, Ve, Ke, Fe, We, Je, qe, Ze, Xe, Ye, Qe;
+    var Ve, Ke, Fe, We, Je, qe, Ze, Xe, Ye, Qe, et, tt, it, st, nt;
     const e = this.hass, t = this.target;
     if (!e) return h;
-    const i = (a) => S(e.locale.language, a), s = this.option("view", "full"), r = s === "chips", o = ["scenes", "full", "room", "scene"].includes(s) && ["scenes", "scene", "room"].includes(this.tab), l = Object.values(((Ie = this.snapshot) == null ? void 0 : Ie.runningState) ?? {}).find((a) => JSON.stringify(a.target) === JSON.stringify(t == null ? void 0 : t.target)), c = l && Object.values(((Be = this.snapshot) == null ? void 0 : Be.savedScenes) ?? {}).find((a) => a.id === l.scene || a.scene === l.scene), g = c == null ? void 0 : c.custom, u = l && (g ?? ((Ve = this.catalog) == null ? void 0 : Ve.get((c == null ? void 0 : c.scene) ?? l.scene))), p = l && ((c == null ? void 0 : c.name) ?? (u == null ? void 0 : u.name[e.locale.language.startsWith("nl") ? "nl" : "en"]) ?? l.scene), f = ((t == null ? void 0 : t.lights) ?? []).map((a) => e.states[a]).filter((a) => a), w = this.option("header.secondary_info", "scene_state"), v = [...new Set(((t == null ? void 0 : t.lights) ?? []).map((a) => {
+    const i = (a) => S(e.locale.language, a), s = this.option("view", "full"), r = s === "chips", o = ["scenes", "full", "room", "scene"].includes(s) && ["scenes", "scene", "room"].includes(this.tab), l = Object.values(((Ve = this.snapshot) == null ? void 0 : Ve.runningState) ?? {}).find((a) => JSON.stringify(a.target) === JSON.stringify(t == null ? void 0 : t.target)), c = l && Object.values(((Ke = this.snapshot) == null ? void 0 : Ke.savedScenes) ?? {}).find((a) => a.id === l.scene || a.scene === l.scene), g = c == null ? void 0 : c.custom, u = l && (g ?? ((Fe = this.catalog) == null ? void 0 : Fe.get((c == null ? void 0 : c.scene) ?? l.scene))), p = l && ((c == null ? void 0 : c.name) ?? (u == null ? void 0 : u.name[e.locale.language.startsWith("nl") ? "nl" : "en"]) ?? l.scene), f = ((t == null ? void 0 : t.lights) ?? []).map((a) => e.states[a]).filter((a) => a), w = this.option("header.secondary_info", "scene_state"), v = [...new Set(((t == null ? void 0 : t.lights) ?? []).map((a) => {
       var y, $;
       return ($ = (y = this.snapshot) == null ? void 0 : y.lightOwner[a]) == null ? void 0 : $.kind;
-    }).filter((a) => !!a))], k = f.map((a) => Number(a.attributes.brightness)).filter((a) => Number.isFinite(a)), b = f.map((a) => Number(a.attributes.color_temp_kelvin)).filter((a) => Number.isFinite(a)), V = w === "scene_state" ? i(l ? "playing" : "idle") : w === "owner" ? v.join(", ") : w === "brightness" && k.length ? `${Math.round(k.reduce((a, y) => a + y, 0) / k.length / 255 * 100)}%` : w === "kelvin" && b.length ? `${Math.round(b.reduce((a, y) => a + y, 0) / b.length)} K` : w === "lights_on" ? `${f.filter((a) => a.state === "on").length}/${f.length} ${i("lights_on")}` : "", K = this.option("header.background", "gradient"), F = (Ke = f.find((a) => Array.isArray(a.attributes.rgb_color))) == null ? void 0 : Ke.attributes.rgb_color, Et = (F == null ? void 0 : F.length) === 3 && F.every((a) => Number.isFinite(a) && a >= 0 && a <= 255) ? `rgba(${F.join(",")},0.24)` : "var(--sl-tile)", Ct = t != null && t.picture ? `background-image:linear-gradient(140deg,rgba(0,0,0,.24),rgba(0,0,0,.08)),url(${JSON.stringify(t.picture)});` : "", Ot = (u == null ? void 0 : u.palette) ?? (u != null && u.kelvin && u.kelvin > 4500 ? ["#dceaff", "#b8d5ff"] : ["#ffe4b2", "#e9ac62"]), Tt = K === "gradient" && u ? `background:linear-gradient(140deg,${Ot.join(",")});` : K === "tint" ? `background:linear-gradient(140deg,${Et},var(--sl-tile));` : K === "photo" ? Ct : K === "none" ? "background:none;" : "", Nt = [
+    }).filter((a) => !!a))], k = f.map((a) => Number(a.attributes.brightness)).filter((a) => Number.isFinite(a)), b = f.map((a) => Number(a.attributes.color_temp_kelvin)).filter((a) => Number.isFinite(a)), F = w === "scene_state" ? i(l ? "playing" : "idle") : w === "owner" ? v.join(", ") : w === "brightness" && k.length ? `${Math.round(k.reduce((a, y) => a + y, 0) / k.length / 255 * 100)}%` : w === "kelvin" && b.length ? `${Math.round(b.reduce((a, y) => a + y, 0) / b.length)} K` : w === "lights_on" ? `${f.filter((a) => a.state === "on").length}/${f.length} ${i("lights_on")}` : "", W = this.option("header.background", "gradient"), J = (We = f.find((a) => Array.isArray(a.attributes.rgb_color))) == null ? void 0 : We.attributes.rgb_color, jt = (J == null ? void 0 : J.length) === 3 && J.every((a) => Number.isFinite(a) && a >= 0 && a <= 255) ? `rgba(${J.join(",")},0.24)` : "var(--sl-tile)", Pt = t != null && t.picture ? `background-image:linear-gradient(140deg,rgba(0,0,0,.24),rgba(0,0,0,.08)),url(${JSON.stringify(t.picture)});` : "", Ht = (u == null ? void 0 : u.palette) ?? (u != null && u.kelvin && u.kelvin > 4500 ? ["#dceaff", "#b8d5ff"] : ["#ffe4b2", "#e9ac62"]), zt = W === "gradient" && u ? `background:linear-gradient(140deg,${Ht.join(",")});` : W === "tint" ? `background:linear-gradient(140deg,${jt},var(--sl-tile));` : W === "photo" ? Pt : W === "none" ? "background:none;" : "", Mt = [
       { id: "scenes", icon: "mdi:image-filter-hdr" },
       { id: "daylight", icon: "mdi:white-balance-sunny" },
       { id: "effects", icon: "mdi:creation" },
       { id: "gallery", icon: "mdi:image-multiple" },
       { id: "create", icon: "mdi:plus-circle" },
       { id: "lights", icon: "mdi:lightbulb-group" }
-    ], Pt = this.option("tabs.items", ["scenes", "daylight", "effects", "gallery", "create", "lights"]), me = this.option("tabs.style", "icons"), He = this.option("lights.include", []), jt = this.option("lights.exclude", []), R = this.option("scenes.source", "my_scenes"), fe = this.option("scenes.pinned", []), ze = R === "recommended" ? (this.recommendationTarget === (t == null ? void 0 : t.id) ? this.recommended : []).map((a) => ({ id: a.id, scene: a.id, target: t.target })) : Object.values(((Fe = this.snapshot) == null ? void 0 : Fe.savedScenes) ?? {}).filter((a) => JSON.stringify(a.target) === JSON.stringify(t == null ? void 0 : t.target)).filter((a) => {
+    ], Lt = this.option("tabs.items", ["scenes", "daylight", "effects", "gallery", "create", "lights"]), be = this.option("tabs.style", "icons"), Me = this.option("lights.include", []), Dt = this.option("lights.exclude", []), R = this.option("scenes.source", "my_scenes"), ye = this.option("scenes.pinned", []), Le = R === "recommended" ? (this.recommendationTarget === (t == null ? void 0 : t.id) ? this.recommended : []).map((a) => ({ id: a.id, scene: a.id, target: t.target })) : Object.values(((Je = this.snapshot) == null ? void 0 : Je.savedScenes) ?? {}).filter((a) => JSON.stringify(a.target) === JSON.stringify(t == null ? void 0 : t.target)).filter((a) => {
       var y, $;
-      return R === "favourites" ? ((y = this.snapshot) == null ? void 0 : y.favourites.includes(a.scene)) || (($ = this.snapshot) == null ? void 0 : $.favourites.includes(a.id)) : R === "pinned" ? fe.includes(a.scene) || fe.includes(a.id) : !0;
+      return R === "favourites" ? ((y = this.snapshot) == null ? void 0 : y.favourites.includes(a.scene)) || (($ = this.snapshot) == null ? void 0 : $.favourites.includes(a.id)) : R === "pinned" ? ye.includes(a.scene) || ye.includes(a.id) : !0;
     }).filter((a) => {
       var y;
       return !!(a.custom || (y = this.catalog) != null && y.has(a.scene));
-    }), be = R === "recommended" ? new Map(this.recommended.map((a) => [a.id, a])) : this.catalog;
-    R === "pinned" && ze.sort((a, y) => {
+    }), _e = R === "recommended" ? new Map(this.recommended.map((a) => [a.id, a])) : this.catalog;
+    R === "pinned" && Le.sort((a, y) => {
       const $ = (N) => Math.min(...[N.id, N.scene].map((H) => {
-        const O = fe.indexOf(H);
+        const O = ye.indexOf(H);
         return O < 0 ? 1 / 0 : O;
       }));
       return $(a) - $(y);
     });
-    const re = this.option("scenes.columns", 4), Me = this.option("scenes.rows", 2), Le = re > 0 && Me > 0 ? re * Me : 1 / 0, ye = !this.readOnly && this.option("scenes.show_daylight_tile", !0), De = !this.readOnly && this.option("scenes.show_add_tile", !0) && Number(ye) < Le, Ht = ze.slice(0, Math.max(0, Le - Number(ye) - Number(De))), Re = this.option("header.icon_type", "photo"), _e = this.option("header.icon_color", "auto"), zt = _e !== "auto" && /^[a-z][a-z0-9_-]*$/i.test(_e) ? `--header-icon-rgb:var(--rgb-${_e}-color, var(--rgb-primary-color, 3, 169, 244));--header-icon-color:rgb(var(--header-icon-rgb));` : "", ve = Re === "photo" && (t != null && t.picture) ? `background-image:url(${JSON.stringify(t.picture)});` : "", Ue = this.option("show_target_switcher", "auto"), $e = this.option("target_switcher_style", "pills"), we = ((We = this.snapshot) == null ? void 0 : We.targets) ?? [], Mt = !Object.keys(this.option("target", {})).length && (Ue === "always" || Ue === "auto" && we.length > 1), Ge = () => this.action(this.option("header.tap_action", { action: "scene-library", sl_action: "open-panel" })), Lt = () => this.action(this.option("header.hold_action", { action: "more-info" })), Dt = () => this.action(this.option("header.double_tap_action", { action: "scene-library", sl_action: "toggle-daylight" })), Rt = this.option("header.double_tap_action", { action: "scene-library", sl_action: "toggle-daylight" }).action !== "none";
+    const le = this.option("scenes.columns", 4), De = this.option("scenes.rows", 2), Re = le > 0 && De > 0 ? le * De : 1 / 0, ve = !this.readOnly && this.option("scenes.show_daylight_tile", !0), Ue = !this.readOnly && this.option("scenes.show_add_tile", !0) && Number(ve) < Re, Rt = Le.slice(0, Math.max(0, Re - Number(ve) - Number(Ue))), Ge = this.option("header.icon_type", "photo"), $e = this.option("header.icon_color", "auto"), Ut = $e !== "auto" && /^[a-z][a-z0-9_-]*$/i.test($e) ? `--header-icon-rgb:var(--rgb-${$e}-color, var(--rgb-primary-color, 3, 169, 244));--header-icon-color:rgb(var(--header-icon-rgb));` : "", we = Ge === "photo" && (t != null && t.picture) ? `background-image:url(${JSON.stringify(t.picture)});` : "", U = Object.values(((qe = this.snapshot) == null ? void 0 : qe.savedScenes) ?? {}).find((a) => a.id === this.editScene), G = (U == null ? void 0 : U.custom) ?? (U ? (Ze = this.catalog) == null ? void 0 : Ze.get(U.scene) : void 0), Gt = (G == null ? void 0 : G.type) === "effect" || !!((Xe = G == null ? void 0 : G.palette) != null && Xe.length), Ie = this.option("show_target_switcher", "auto"), Se = this.option("target_switcher_style", "pills"), ke = ((Ye = this.snapshot) == null ? void 0 : Ye.targets) ?? [], It = !Object.keys(this.option("target", {})).length && (Ie === "always" || Ie === "auto" && ke.length > 1), Be = () => this.action(this.option("header.tap_action", { action: "scene-library", sl_action: "open-panel" })), Bt = () => this.action(this.option("header.hold_action", { action: "more-info" })), Vt = () => this.action(this.option("header.double_tap_action", { action: "scene-library", sl_action: "toggle-daylight" })), Kt = this.option("header.double_tap_action", { action: "scene-library", sl_action: "toggle-daylight" }).action !== "none";
     return d`<main class=${this.option("side_by_side", !1) ? "side-by-side" : ""}>
-      ${Mt ? d`
-      <nav class=${`target-switcher target-${$e}`} aria-label=${i("target")}>
-        ${$e === "dropdown" ? d`<select aria-label=${i("target")} .value=${(t == null ? void 0 : t.id) ?? ""}
+      ${It ? d`
+      <nav class=${`target-switcher target-${Se}`} aria-label=${i("target")}>
+        ${Se === "dropdown" ? d`<select aria-label=${i("target")} .value=${(t == null ? void 0 : t.id) ?? ""}
           @change=${(a) => {
       this.selected = a.target.value;
     }}>
-          ${we.map((a) => d`<option value=${a.id}>${a.name}</option>`)}</select>` : we.map((a) => d`<button aria-label=${a.name} title=${a.name} aria-pressed=${a.id === (t == null ? void 0 : t.id)}
+          ${ke.map((a) => d`<option value=${a.id}>${a.name}</option>`)}</select>` : ke.map((a) => d`<button aria-label=${a.name} title=${a.name} aria-pressed=${a.id === (t == null ? void 0 : t.id)}
             @click=${() => {
       this.selected = a.id;
-    }}>${$e === "avatars" ? a.name.trim().charAt(0).toLocaleUpperCase(e.locale.language) : a.name}</button>`)}
+    }}>${Se === "avatars" ? a.name.trim().charAt(0).toLocaleUpperCase(e.locale.language) : a.name}</button>`)}
       </nav>
       ` : h}
       ${this.error ? d`<div class="error" role="alert">${this.error}</div>` : h}
-      ${t ? d`${this.option("header.show", !0) && this.option("show_header", !0) ? d`<header class=${`room-header ${K}`} style=${Tt}>
+      ${t ? d`${this.option("header.show", !0) && this.option("show_header", !0) ? d`<header class=${`room-header ${W}`} style=${zt}>
         <div class=${`header-content ${this.option("layout", "default")}`}>
         <div class="header-identity" role="button" tabindex="0" aria-disabled=${String(this.readOnly)}
-          @pointerdown=${(a) => this.startGesture("header", a, Lt)}
+          @pointerdown=${(a) => this.startGesture("header", a, Bt)}
           @pointermove=${(a) => this.moveGesture(a)}
           @pointerup=${() => this.cancelGestureHold()} @pointerleave=${() => this.cancelGestureHold()}
           @pointercancel=${() => {
       this.cancelGestureHold(), this.suppressedGesture = "";
     }}
           @contextmenu=${(a) => a.preventDefault()}
-          @click=${(a) => this.clickGesture("header", a, Ge, Rt)}
-          @dblclick=${() => this.doubleGesture("header", Dt)}
+          @click=${(a) => this.clickGesture("header", a, Be, Kt)}
+          @dblclick=${() => this.doubleGesture("header", Vt)}
           @keydown=${(a) => {
-      (a.key === "Enter" || a.key === " ") && (a.preventDefault(), Ge());
+      (a.key === "Enter" || a.key === " ") && (a.preventDefault(), Be());
     }}>
-        ${Re !== "none" ? d`<span class=${`header-shape ${ve ? "has-photo" : ""}`} style=${zt + ve}>${ve ? h : d`<ha-icon icon=${this.option("header.icon", "mdi:lightbulb-group") || "mdi:lightbulb-group"}></ha-icon>`}</span>` : h}
+        ${Ge !== "none" ? d`<span class=${`header-shape ${we ? "has-photo" : ""}`} style=${Ut + we}>${we ? h : d`<ha-icon icon=${this.option("header.icon", "mdi:lightbulb-group") || "mdi:lightbulb-group"}></ha-icon>`}</span>` : h}
         <div class="header-info">${this.option("header.primary_info", "name") !== "none" ? d`<h2>${this.option("header.primary_info", "name") === "scene" ? p ?? "" : this.option("header.name", "") || t.name}</h2>` : h}
-        ${w !== "none" && V ? d`<span class="header-secondary" data-info=${w}>${V}</span>` : h}
+        ${w !== "none" && F ? d`<span class="header-secondary" data-info=${w}>${F}</span>` : h}
         </div></div><div class="row">
         ${!this.readOnly && this.option("header.show_play", !0) ? d`<button aria-label=${`${i("play")} ${p ?? ""}`} ?disabled=${!l}
           @click=${() => l && this.action({ action: "scene-library", sl_action: "play" }, l.scene)}><ha-icon icon="mdi:play"></ha-icon></button>` : h}
@@ -1637,56 +1652,57 @@ const de = class de extends te {
     }}>` : h}
         </header>` : h}
         ${this.chipsTemplate(e, t, p)}
-        ${!r && this.option("tabs.show", !0) && ["full", "room"].includes(s) ? d`<nav class=${`tabs ${me} ${this.option("tabs.position", "top")}`}>
-          ${Pt.map((a) => Nt.find((y) => y.id === a)).filter((a) => a && (!this.readOnly || a.id !== "create")).map((a) => d`<button aria-label=${i(a.id)} aria-pressed=${this.tab === a.id}
+        ${!r && this.option("tabs.show", !0) && ["full", "room"].includes(s) ? d`<nav class=${`tabs ${be} ${this.option("tabs.position", "top")}`}>
+          ${Lt.map((a) => Mt.find((y) => y.id === a)).filter((a) => a && (!this.readOnly || a.id !== "create")).map((a) => d`<button aria-label=${i(a.id)} aria-pressed=${this.tab === a.id}
               @click=${() => {
       this.tab = a.id;
     }}><ha-icon icon=${a.icon}></ha-icon>
-              ${me === "icons" ? h : d`<span>${i(a.id)}</span>`}</button>`)}
+              ${be === "icons" ? h : d`<span>${i(a.id)}</span>`}</button>`)}
           ${this.readOnly ? h : d`<button aria-label=${i("settings")} aria-pressed=${this.tab === "settings"}
             @click=${() => {
       this.tab = "settings";
     }}><ha-icon icon="mdi:cog"></ha-icon>
-            ${me === "icons" ? h : d`<span>${i("settings")}</span>`}</button>`}</nav>` : h}
+            ${be === "icons" ? h : d`<span>${i("settings")}</span>`}</button>`}</nav>` : h}
         ${!this.readOnly && !r && this.option("create.allow_custom", !0) && ["full", "room"].includes(s) ? d`<button aria-label=${i("create")} @click=${() => void this.run(() => this.openCreate())}><ha-icon icon="mdi:plus-circle"></ha-icon></button>` : h}
-        ${o ? d`<div class=${`scenes ${this.option("scenes.tile_style", "round")}`} style=${`--scene-tile-size:${{ small: 40, medium: 56, large: 72 }[this.option("scenes.tile_size", "medium")] ?? 56}px;grid-template-columns:${re ? `repeat(${re},minmax(0,1fr))` : "repeat(auto-fit,minmax(min(100%,100px),1fr))"}`}>${ye ? d`<button class="scene" aria-label=${i("daylight")}
+        ${o ? d`<div class=${`scenes ${this.option("scenes.tile_style", "round")}`} style=${`--scene-tile-size:${{ small: 40, medium: 56, large: 72 }[this.option("scenes.tile_size", "medium")] ?? 56}px;grid-template-columns:${le ? `repeat(${le},minmax(0,1fr))` : "repeat(auto-fit,minmax(min(100%,100px),1fr))"}`}>${ve ? d`<button class="scene" aria-label=${i("daylight")}
           @click=${() => this.action({ action: "scene-library", sl_action: "toggle-daylight" })}><span class="scene-picture" style="background:linear-gradient(140deg,#d9e8ff,#ffcc85)"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></span>${this.option("scenes.show_names", !0) ? d`<span>${i("daylight")}</span>` : h}</button>` : h}
-          ${Ht.map((a) => {
-      var O, W, oe, J, q, x;
-      const $ = a.custom ?? (be == null ? void 0 : be.get(a.scene));
+          ${Rt.map((a) => {
+      var O, q, ce, Z, X, x;
+      const $ = a.custom ?? (_e == null ? void 0 : _e.get(a.scene));
       if (!$) return h;
-      const N = ((O = a.uploads) == null ? void 0 : O.thumb) ?? ((oe = (W = a.custom) == null ? void 0 : W.uploads) == null ? void 0 : oe.thumb), H = N && this.images[N] ? `url(${JSON.stringify(this.images[N].url)}) center/cover` : ut($);
-      return d`<div class="scene-tile"><button class="scene" data-scene-id=${a.id} ?disabled=${this.readOnly} aria-label=${a.name ?? le($, e.locale.language)}
-            aria-pressed=${Object.values(((J = this.snapshot) == null ? void 0 : J.runningState) ?? {}).some((C) => (C.scene === $.id || C.scene === a.id) && JSON.stringify(C.target) === JSON.stringify(t.target))}
-            @pointerdown=${(C) => this.startGesture(`scene:${a.id}`, C, () => this.action({ action: "scene-library", sl_action: this.option("scenes.hold_action", "edit") }, a.id))}
+      const N = ((O = a.uploads) == null ? void 0 : O.thumb) ?? ((ce = (q = a.custom) == null ? void 0 : q.uploads) == null ? void 0 : ce.thumb), H = N && this.images[N] ? `url(${JSON.stringify(this.images[N].url)}) center/cover` : bt($);
+      return d`<div class="scene-tile"><button class="scene" data-scene-id=${a.id} ?disabled=${this.readOnly} aria-label=${a.name ?? he($, e.locale.language)}
+            aria-pressed=${Object.values(((Z = this.snapshot) == null ? void 0 : Z.runningState) ?? {}).some((C) => (C.scene === $.id || C.scene === a.id) && JSON.stringify(C.target) === JSON.stringify(t.target))}
+            @pointerdown=${(C) => this.startGesture(`scene:${a.id}`, C, () => this.savedSceneAction(this.option("scenes.hold_action", "edit"), a))}
             @pointermove=${(C) => this.moveGesture(C)}
             @pointerup=${() => this.cancelGestureHold()} @pointerleave=${() => this.cancelGestureHold()}
             @pointercancel=${() => {
         this.cancelGestureHold(), this.suppressedGesture = "";
       }}
             @contextmenu=${(C) => C.preventDefault()}
-            @click=${(C) => this.clickGesture(`scene:${a.id}`, C, () => this.action({ action: "scene-library", sl_action: this.option("scenes.tap_action", "activate") }, a.id), this.option("scenes.double_tap_action", "play") !== "none")}
-            @dblclick=${() => this.doubleGesture(`scene:${a.id}`, () => this.action({ action: "scene-library", sl_action: this.option("scenes.double_tap_action", "play") }, a.id))}>
+            @click=${(C) => this.clickGesture(`scene:${a.id}`, C, () => this.savedSceneAction(this.option("scenes.tap_action", "activate"), a), this.option("scenes.double_tap_action", "play") !== "none")}
+            @dblclick=${() => this.doubleGesture(`scene:${a.id}`, () => this.savedSceneAction(this.option("scenes.double_tap_action", "play"), a))}>
             <span class="scene-picture" style=${`background:${H}`}><ha-icon icon=${$.type === "daylight" ? "mdi:white-balance-sunny" : "mdi:palette"}></ha-icon></span>
-            ${this.option("scenes.show_names", !0) ? d`<span>${a.name ?? le($, e.locale.language)}</span>` : h}
-          </button>${(q = $.palette) != null && q.length && this.option("scenes.show_play_overlay", !0) && !this.readOnly ? d`
-            <button class="play-overlay" aria-label=${`${i("play")} ${a.name ?? le($, e.locale.language)}`}
+            ${this.option("scenes.show_names", !0) ? d`<span>${a.name ?? he($, e.locale.language)}</span>` : h}
+          </button>${(X = $.palette) != null && X.length && this.option("scenes.show_play_overlay", !0) && !this.readOnly ? d`
+            <button class="play-overlay" aria-label=${`${i("play")} ${a.name ?? he($, e.locale.language)}`}
               @click=${() => this.action({ action: "scene-library", sl_action: "play" }, a.id)}><ha-icon icon="mdi:play"></ha-icon></button>` : h}
             ${(x = this.snapshot) != null && x.favourites.includes($.id) && this.option("scenes.show_favourite_badge", !0) ? d`
               <span class="favourite-badge" role="img" aria-label=${i("favourites")}><ha-icon icon="mdi:heart"></ha-icon></span>` : h}
             ${!this.readOnly && R !== "recommended" ? d`<button aria-label=${i("photo")} @click=${() => void this.run(() => this.openSceneEditor(a.id))}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>` : h}</div>`;
-    })}${De ? d`<button class="scene" aria-label=${i("add")}
+    })}${Ue ? d`<button class="scene" aria-label=${i("add")}
           @click=${() => void this.run(() => this.openGallery())}><span class="scene-picture" style="background:var(--sl-tile)"><ha-icon icon="mdi:plus"></ha-icon></span>${this.option("scenes.show_names", !0) ? d`<span>${i("add")}</span>` : h}</button>` : h}</div>` : h}
-        ${s === "scene" && ((Je = this.catalog) != null && Je.get(this.option("scene", ""))) ? d`<button class="scene" ?disabled=${this.readOnly}
+        ${s === "scene" && ((Qe = this.catalog) != null && Qe.get(this.option("scene", ""))) ? d`<button class="scene" ?disabled=${this.readOnly}
           @click=${() => this.action({ action: "scene-library", sl_action: this.option("dynamic", !1) ? "play" : "activate", data: { speed: this.option("speed", 3), brightness: this.option("brightness", 100), brightness_mode: this.option("brightness_mode", "scene") } }, this.option("scene", ""))}>
-          <span class="scene-picture" style=${`background:${ut(this.catalog.get(this.option("scene", "")))}`}></span>
-          ${le(this.catalog.get(this.option("scene", "")), e.locale.language)}</button>` : h}
-        ${this.tab === "gallery" ? d`<scene-library-gallery .hass=${e} .target=${t} .targets=${(qe = this.snapshot) == null ? void 0 : qe.targets} .savedScenes=${(Ze = this.snapshot) == null ? void 0 : Ze.savedScenes} .readOnly=${this.readOnly} .favourites=${(Xe = this.snapshot) == null ? void 0 : Xe.favourites} .config=${this.config}></scene-library-gallery>` : h}
+          <span class="scene-picture" style=${`background:${bt(this.catalog.get(this.option("scene", "")))}`}></span>
+          ${he(this.catalog.get(this.option("scene", "")), e.locale.language)}</button>` : h}
+        ${this.tab === "gallery" ? d`<scene-library-gallery .hass=${e} .target=${t} .targets=${(et = this.snapshot) == null ? void 0 : et.targets} .savedScenes=${(tt = this.snapshot) == null ? void 0 : tt.savedScenes} .readOnly=${this.readOnly} .favourites=${(it = this.snapshot) == null ? void 0 : it.favourites} .config=${this.config}></scene-library-gallery>` : h}
         ${this.tab === "daylight" ? d`<scene-library-daylight-view .hass=${e} .target=${t} .readOnly=${this.readOnly}></scene-library-daylight-view>` : h}
         ${this.tab === "create" && !this.readOnly && (!this.editScene || this.canEditScene(this.editScene) && this.editingTarget === JSON.stringify(t.target)) ? d`<scene-library-create-view .hass=${e} .target=${t} .editScene=${this.editScene}
+          .savedScene=${U} .dynamicSupported=${Gt}
           @scene-edit-cancelled=${() => this.closeSceneEditor()}
           @scene-saved=${() => this.closeSceneEditor()}></scene-library-create-view>` : h}
-        ${this.tab === "settings" && !this.readOnly ? d`<scene-library-settings-view .hass=${e} .target=${t} .scenes=${(Ye = this.snapshot) == null ? void 0 : Ye.savedScenes}></scene-library-settings-view>` : h}
+        ${this.tab === "settings" && !this.readOnly ? d`<scene-library-settings-view .hass=${e} .target=${t} .scenes=${(st = this.snapshot) == null ? void 0 : st.savedScenes}></scene-library-settings-view>` : h}
         ${this.tab === "effects" ? d`<div class="row">${this.effects.filter((a) => !this.option("effects.items", []).length || this.option("effects.items", []).includes(a.id)).map((a) => d`<div><button ?disabled=${this.readOnly} @click=${() => void this.control(() => e.callService("scene_library", "effect", {
       target: t.target,
       effect: a.id,
@@ -1702,7 +1718,7 @@ const de = class de extends te {
       base_colour: this.baseColour,
       speed: this.speed,
       brightness: this.brightness
-    }))}>${X(e.locale.language, y)}</button>`)}</details>` : h}</div>`)}</div>
+    }))}>${Q(e.locale.language, y)}</button>`)}</details>` : h}</div>`)}</div>
           ${!this.readOnly && this.option("effects.show_base_colour", !0) ? d`<input type="color" aria-label=${i("colour")} .value=${this.baseColour} @input=${(a) => {
       this.baseColour = a.target.value;
     }}>` : h}
@@ -1713,11 +1729,11 @@ const de = class de extends te {
       this.brightness = Number(a.target.value);
     }}></label>` : h}` : h}
         ${(this.tab === "lights" || s === "room") && this.option("lights.show", !0) && this.option("show_lights", !0) ? d`
-        <h3>${i("lights")}</h3><div class=${`lights ${this.option("lights.style", "cards")}`}>${t.lights.filter((a) => (!He.length || He.includes(a)) && !jt.includes(a)).map((a) => {
-      var J, q;
+        <h3>${i("lights")}</h3><div class=${`lights ${this.option("lights.style", "cards")}`}>${t.lights.filter((a) => (!Me.length || Me.includes(a)) && !Dt.includes(a)).map((a) => {
+      var Z, X;
       const y = e.states[a];
       if (!y) return h;
-      const $ = y.attributes.rgb_color, N = $ ? `rgb(${$.join(",")})` : "var(--sl-accent)", H = (q = (J = this.snapshot) == null ? void 0 : J.lightOwner[a]) == null ? void 0 : q.kind, O = y.attributes.supported_color_modes ?? [], W = O.some((x) => ["hs", "xy", "rgb", "rgbw", "rgbww"].includes(x)) ? "colour" : O.includes("color_temp") ? "temperature" : O.includes("brightness") ? "brightness" : "power", oe = { colour: "mdi:palette", temperature: "mdi:thermometer", brightness: "mdi:lightbulb-outline", power: "mdi:power" }[W];
+      const $ = y.attributes.rgb_color, N = $ ? `rgb(${$.join(",")})` : "var(--sl-accent)", H = (X = (Z = this.snapshot) == null ? void 0 : Z.lightOwner[a]) == null ? void 0 : X.kind, O = y.attributes.supported_color_modes ?? [], q = O.some((x) => ["hs", "xy", "rgb", "rgbw", "rgbww"].includes(x)) ? "colour" : O.includes("color_temp") ? "temperature" : O.includes("brightness") ? "brightness" : "power", ce = { colour: "mdi:palette", temperature: "mdi:thermometer", brightness: "mdi:lightbulb-outline", power: "mdi:power" }[q];
       return d`<button class="light" ?disabled=${this.readOnly} style=${`border:2px solid ${N}`}
             @pointerdown=${(x) => this.startHold(a, x)}
             @pointermove=${(x) => {
@@ -1735,18 +1751,18 @@ const de = class de extends te {
         this.lightAction(a, x.currentTarget, this.option("lights.tap_action", "toggle"));
       }}><ha-icon icon="mdi:lightbulb-outline"></ha-icon>
             <span>${y.attributes.friendly_name ?? a}</span><span class="muted">${y.state}</span>
-            ${H && this.option("lights.show_owner_badge", !0) ? d`<span class="light-badge owner" role="img" aria-label=${`${i("owner")}: ${X(e.locale.language, H)}`}><ha-icon icon=${{ daylight: "mdi:white-balance-sunny", scene: "mdi:palette", dynamic: "mdi:play-circle", effect: "mdi:creation", manual: "mdi:hand-back-right" }[H] ?? "mdi:information-outline"}></ha-icon></span>` : h}
-            ${this.option("lights.show_capability_badge", !0) ? d`<span class="light-badge capability" role="img" aria-label=${i(W)}><ha-icon icon=${oe}></ha-icon></span>` : h}</button>`;
+            ${H && this.option("lights.show_owner_badge", !0) ? d`<span class="light-badge owner" role="img" aria-label=${`${i("owner")}: ${Q(e.locale.language, H)}`}><ha-icon icon=${{ daylight: "mdi:white-balance-sunny", scene: "mdi:palette", dynamic: "mdi:play-circle", effect: "mdi:creation", manual: "mdi:hand-back-right" }[H] ?? "mdi:information-outline"}></ha-icon></span>` : h}
+            ${this.option("lights.show_capability_badge", !0) ? d`<span class="light-badge capability" role="img" aria-label=${i(q)}><ha-icon icon=${ce}></ha-icon></span>` : h}</button>`;
     })}</div>` : h}` : d`<ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>`}
         ${t ? this.controlsTemplate(e, t) : h}
-      ${this.lightSheet && !this.readOnly ? d`<scene-library-light-sheet .hass=${e} .entity=${this.lightSheet} .recent=${this.option("lights.show_recent_colours", !0) ? ((Qe = this.snapshot) == null ? void 0 : Qe.recentColours) ?? [] : []} @sheet-close=${() => {
+      ${this.lightSheet && !this.readOnly ? d`<scene-library-light-sheet .hass=${e} .entity=${this.lightSheet} .recent=${this.option("lights.show_recent_colours", !0) ? ((nt = this.snapshot) == null ? void 0 : nt.recentColours) ?? [] : []} @sheet-close=${() => {
       var a;
       this.lightSheet = "", (a = this.sheetFocus) == null || a.focus();
     }}></scene-library-light-sheet>` : h}
     </main>`;
   }
 };
-de.properties = { hass: { attribute: !1 }, config: { attribute: !1 }, snapshot: { state: !0 }, selected: { state: !0 }, error: { state: !0 }, tab: { state: !0 }, effects: { state: !0 }, speed: { state: !0 }, brightness: { state: !0 }, baseColour: { state: !0 }, images: { state: !0 }, editScene: { state: !0 }, lightSheet: { state: !0 }, recommended: { state: !0 } }, de.styles = [ni, yt`
+pe.properties = { hass: { attribute: !1 }, config: { attribute: !1 }, snapshot: { state: !0 }, selected: { state: !0 }, error: { state: !0 }, tab: { state: !0 }, effects: { state: !0 }, speed: { state: !0 }, brightness: { state: !0 }, baseColour: { state: !0 }, images: { state: !0 }, editScene: { state: !0 }, lightSheet: { state: !0 }, recommended: { state: !0 } }, pe.styles = [hi, St`
     :host { container-type:inline-size } main { padding:var(--sl-spacing) } header { padding:20px; border-radius:var(--sl-radius); background:var(--sl-tile) }
     header.room-header.photo { background-position:center; background-size:cover }
     .header-content { display:flex; align-items:center; gap:12px }
@@ -1804,33 +1820,33 @@ de.properties = { hass: { attribute: !1 }, config: { attribute: !1 }, snapshot: 
     @container(max-width:299px) { .scenes,.lights,nav.tabs { display:none } }
     @container(min-width:900px) { main.side-by-side { display:grid;grid-template-columns:1fr 1fr;gap:16px } }
   `];
-let Oe = de;
-customElements.define("scene-library-room-view", Oe);
+let Ne = pe;
+customElements.define("scene-library-room-view", Ne);
 export {
   h as A,
-  ge as C,
-  vi as P,
-  ki as S,
-  yt as a,
+  fe as C,
+  xi as P,
+  Ti as S,
+  St as a,
   d as b,
   E as c,
-  X as d,
+  Q as d,
   S as e,
-  Ai as f,
-  G as g,
-  le as h,
-  te as i,
-  xi as j,
-  ut as k,
-  _i as l,
-  fi as m,
-  wi as n,
-  bi as o,
-  yi as p,
-  $i as r,
-  Y as s,
-  ni as t,
-  di as u,
-  Si as v,
-  mi as w
+  Ni as f,
+  B as g,
+  he as h,
+  se as i,
+  ji as j,
+  bt as k,
+  Ai as l,
+  wi as m,
+  Ci as n,
+  Si as o,
+  ki as p,
+  Ei as r,
+  ee as s,
+  hi as t,
+  bi as u,
+  Oi as v,
+  $i as w
 };
