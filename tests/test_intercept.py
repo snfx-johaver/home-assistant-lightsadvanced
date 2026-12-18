@@ -358,3 +358,43 @@ async def test_mixed_group_and_member_bare_turn_on_is_not_partially_intercepted(
     await services["light"]["turn_on"].job.target(call)
     original.assert_awaited_once_with(call)
     daylight.apply.assert_not_awaited()
+
+
+async def test_area_target_with_unsupported_light_action_preserves_manual_control(monkeypatch):
+    from homeassistant.helpers import target as target_helpers
+    from custom_components.scene_library.daylight.manual import ManualDetector
+    from custom_components.scene_library.daylight.manager import DaylightManager
+
+    profile=defaults()|{"enabled":True,"target":{"entity_id":["light.a"]}}
+    services={"light":{}}
+    runtime=SimpleNamespace(
+        hass=SimpleNamespace(states=SimpleNamespace(get=lambda _:None),
+                             services=SimpleNamespace(async_services=lambda:services)),
+        owner=Ownership(),limiter=SimpleNamespace(last={}),
+        store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},notify=lambda:None),
+        targets=SimpleNamespace(resolve=lambda _:["light.a"]),command_contexts={},
+    )
+    runtime.manual=ManualDetector(runtime)
+    runtime.daylight=DaylightManager(runtime)
+    runtime.daylight.managed_elsewhere=lambda _:False
+    runtime.daylight.apply=AsyncMock()
+    async def original(call):
+        await runtime.manual.changed(SimpleNamespace(data={
+            "entity_id":"light.a","old_state":SimpleNamespace(state="off"),
+            "new_state":SimpleNamespace(state="on",context=call.context),
+        }))
+    services["light"]["turn_on"]=SimpleNamespace(job=SimpleNamespace(target=original),
+                                                  schema=None,supports_response=None)
+    def register(domain,name,handler,**kwargs):
+        services[domain][name]=SimpleNamespace(job=SimpleNamespace(target=handler),**kwargs)
+    runtime.hass.services.async_register=register
+    monkeypatch.setattr(target_helpers,"async_extract_referenced_entity_ids",
+                        lambda *_args,**_kwargs:SimpleNamespace(referenced=set(),
+                                                                indirectly_referenced={"light.a"}))
+    TurnOnInterceptor(runtime).install()
+    call=SimpleNamespace(context=SimpleNamespace(id="service",parent_id=None,user_id=None),
+                         data={"area_id":["living"],"flash":"short"},
+                         domain="light",service="turn_on",return_response=None)
+    await services["light"]["turn_on"].job.target(call)
+    assert runtime.owner.owners["light.a"].kind=="manual"
+    runtime.daylight.apply.assert_not_awaited()
