@@ -6,7 +6,7 @@ import { t } from "./i18n";
 import { theme } from "./theme";
 import { sceneName,sceneBackground,type CatalogScene } from "./catalog-types";
 import type { SavedScene } from "./ws-client";
-import { getPath,type CardConfig } from "./card-schema";
+import { DEFAULT_TIMER_COLOUR,TIMER_END_ACTIONS,getPath,type CardConfig } from "./card-schema";
 import { performAction } from "./actions";
 import { choiceName } from "./editor-i18n";
 type OptionValue<T> = T extends string ? string : T extends number ? number : T extends boolean ? boolean : T;
@@ -352,7 +352,7 @@ export class RoomView extends LitElement {
     const presets=this.option("timer.presets",[5,15,30,60]);
     const minutes=Array.isArray(presets)?[...new Set(presets.filter(value=>typeof value==="number"&&Number.isFinite(value)&&value>=.01&&value<=1440))]:[];
     const endAction=this.option("timer.end_action","flash");
-    if(!this.showTimer||!minutes.length||!["flash","off","scene"].includes(endAction)) return nothing;
+    if(!this.showTimer||!minutes.length||!TIMER_END_ACTIONS.includes(endAction)) return nothing;
     const language=hass.locale.language;
     const label=(key:Parameters<typeof t>[1])=>t(language,key);
     const scenes=endAction==="scene"?new Map([
@@ -368,11 +368,12 @@ export class RoomView extends LitElement {
         event.preventDefault();
         const form=event.currentTarget as HTMLFormElement;
         const duration=Number(event.submitter?.getAttribute("value"));
-        const scene=new FormData(form).get("scene");
+        const values=new FormData(form),scene=values.get("scene");
         if(!this.showTimer||this.target?.id!==target.id||!minutes.includes(duration)
           ||(scenes&&(typeof scene!=="string"||!scenes.has(scene)))) return;
         void this.control(async()=>{
-          await performAction({action:"scene-library",sl_action:"timer",minutes:duration,end_action:endAction},
+          await performAction({action:"scene-library",sl_action:"timer",minutes:duration,end_action:endAction,
+            ...(endAction==="colour"?{colour:values.get("colour")}: {})},
             {hass,target:target.target,scene:typeof scene==="string"?scene:undefined,host:this});
           const details=form.closest("details");
           if(details){details.open=false;details.querySelector("summary")?.focus();}
@@ -381,6 +382,9 @@ export class RoomView extends LitElement {
         ${scenes?.size?html`<label>${label("scene")} <select name="scene" required>
           <option value=""></option>${[...scenes].map(([id,name])=>html`<option value=${id}>${name}</option>`)}
         </select></label>`:nothing}
+        ${endAction==="colour"?html`<label>${label("colour")}
+          <input type="color" name="colour" .value=${this.option("timer.colour",DEFAULT_TIMER_COLOUR)}>
+        </label>`:nothing}
         ${scenes&&!scenes.size?html`<span>${label("no_scenes")}</span>`:minutes.map(value=>html`
           <button type="submit" value=${value}>${value} ${label("minutes")}</button>`)}
       </form>

@@ -1,5 +1,5 @@
 import { LitElement,html,css,nothing } from "lit";
-import { CARD_SCHEMA,PRESETS,getPath,setPath,resolveConfig,nonDefaults,unknownKeys,type CardConfig,type Field } from "./card-schema";
+import { CARD_SCHEMA,PRESETS,TIMER_END_ACTIONS,DEFAULT_TIMER_COLOUR,getPath,setPath,resolveConfig,nonDefaults,unknownKeys,type CardConfig,type Field } from "./card-schema";
 import { SL_ACTIONS } from "./actions";
 import type { Hass } from "./types";
 import type { CatalogScene } from "./catalog-types";
@@ -53,6 +53,7 @@ export class CardEditor extends LitElement {
     const value=getPath(this.config,field.path);
     const language=this.hass?.locale.language??"en";
     if(field.control==="toggle")return html`<input type="checkbox" .checked=${Boolean(value)} @change=${(event:Event)=>this.change(field.path,(event.target as HTMLInputElement).checked)}>`;
+    if(field.control==="colour")return this.colourPicker(value,next=>this.change(field.path,next));
     if(field.control==="select")return html`<select .value=${String(value)} @change=${(event:Event)=>this.change(field.path,(event.target as HTMLSelectElement).value)}>
       ${field.options?.map(option=>html`<option value=${option}>${choiceName(language,option)}</option>`)}</select>`;
     if(field.control==="target")return html`<ha-target-picker .hass=${this.hass} .value=${value} @value-changed=${(event:CustomEvent)=>this.change(field.path,event.detail.value)}></ha-target-picker>
@@ -84,15 +85,24 @@ export class CardEditor extends LitElement {
     return html`<input type=${field.control==="number"?"number":"text"} .value=${String(value??"")} min=${field.min??nothing} max=${field.max??nothing}
       @input=${(event:Event)=>this.change(field.path,field.control==="number"?Number((event.target as HTMLInputElement).value):(event.target as HTMLInputElement).value)}>`;
   }
+  private colourPicker(value:unknown,update:(value:string)=>void) {
+    return html`<input type="color" .value=${String(value??DEFAULT_TIMER_COLOUR)}
+      @change=${(event:Event)=>update((event.target as HTMLInputElement).value)}>`;
+  }
   private action(path:string,value:CardConfig) {
     const update=(key:string,next:unknown)=>this.change(path,{...value,[key]:next});
     const language=this.hass?.locale.language??"en";
+    const timer=value.action==="scene-library"&&value.sl_action==="timer";
     return html`<select .value=${String(value.action??"none")} @change=${(event:Event)=>update("action",(event.target as HTMLSelectElement).value)}>
       ${["none","scene-library","more-info","toggle","navigate","url","perform-action","assist"].map(action=>html`<option value=${action}>${choiceName(language,action)}</option>`)}</select>
       ${value.action==="scene-library"?html`<select .value=${String(value.sl_action??"activate")} @change=${(event:Event)=>update("sl_action",(event.target as HTMLSelectElement).value)}>
         ${SL_ACTIONS.map(action=>html`<option value=${action}>${choiceName(language,action)}</option>`)}</select>`:nothing}
-      ${["entity","scene","navigation_path","url_path","perform_action","path","sheet","minutes","end_action","confirmation"].map(key=>html`<label>${actionFieldName(language,key)}<input .value=${String(value[key]??"")}
-        @change=${(event:Event)=>update(key,key==="minutes"?Number((event.target as HTMLInputElement).value):(event.target as HTMLInputElement).value)}></label>`)}`;
+      ${["entity","scene","navigation_path","url_path","perform_action","path","sheet","minutes","end_action","confirmation"].map(key=>html`<label>${actionFieldName(language,key)}${timer&&key==="end_action"
+        ?html`<select .value=${String(value.end_action??"off")} @change=${(event:Event)=>update(key,(event.target as HTMLSelectElement).value)}>
+          ${TIMER_END_ACTIONS.map(option=>html`<option value=${option}>${choiceName(language,option)}</option>`)}</select>`
+        :html`<input .value=${String(value[key]??"")}
+          @change=${(event:Event)=>update(key,key==="minutes"?Number((event.target as HTMLInputElement).value):(event.target as HTMLInputElement).value)}>`}</label>`)}
+      ${timer&&value.end_action==="colour"?html`<label>${actionFieldName(language,"colour")}${this.colourPicker(value.colour,next=>update("colour",next))}</label>`:nothing}`;
   }
 }
 customElements.define("scene-library-card-editor",CardEditor);

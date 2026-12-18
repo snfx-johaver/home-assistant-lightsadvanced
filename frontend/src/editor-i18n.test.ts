@@ -9,6 +9,30 @@ import type {Hass} from "./types";
 afterEach(()=>document.body.replaceChildren());
 
 describe("card editor translations",()=>{
+  it("shows a localized colour picker only for the colour timer action and persists its value",async()=>{
+    const editor=new CardEditor();
+    editor.hass={locale:{language:"nl"},callWS:vi.fn().mockResolvedValue([]),connection:{}} as unknown as Hass;
+    editor.setConfig({timer:{end_action:"off"}});
+    const changed=vi.fn();
+    editor.addEventListener("config-changed",changed);
+    document.body.append(editor);
+    await editor.updateComplete;
+    const section=[...editor.shadowRoot!.querySelectorAll("details")].find(item=>item.querySelector("summary")?.textContent==="Timer")!;
+    expect(section.querySelector('input[type="color"]')).toBeNull();
+    const endAction=section.querySelector<HTMLSelectElement>("select")!;
+    expect(endAction.querySelector('option[value="colour"]')?.textContent).toBe("Kleur");
+    endAction.value="colour";
+    endAction.dispatchEvent(new Event("change"));
+    await editor.updateComplete;
+    const picker=section.querySelector<HTMLInputElement>('input[type="color"]')!;
+    expect(picker.labels?.[0].textContent).toBe("Timereindkleur");
+    picker.value="#123456";
+    picker.dispatchEvent(new Event("change"));
+    await vi.waitFor(()=>expect(changed).toHaveBeenCalledWith(expect.objectContaining({
+      detail:{config:{config_version:2,timer:{end_action:"colour",colour:"#123456"}}},
+    })));
+  });
+
   it("covers every schema choice and Scene Library action",()=>{
     const values=[...CARD_SCHEMA.flatMap(field=>field.options??[]),...SL_ACTIONS];
     expect(values.filter(value=>!hasChoiceName(value))).toEqual([]);

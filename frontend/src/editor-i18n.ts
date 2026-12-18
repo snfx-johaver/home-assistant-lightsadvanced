@@ -3,7 +3,7 @@ const choices:Record<string,[string,string]>={
   always:["Always","Altijd"],auto:["Automatic","Automatisch"],avatars:["Avatars","Avatars"],
   bottom:["Bottom","Onder"],brightness:["Brightness","Helderheid"],card:["Card","Kaart"],
   cards:["Cards","Kaarten"],categories:["Categories","Categorieën"],center:["Center","Midden"],
-  chips:["Chips","Chips"],circle:["Circle","Cirkel"],color:["Colour","Kleur"],
+  chips:["Chips","Chips"],circle:["Circle","Cirkel"],color:["Colour","Kleur"],colour:["Colour","Kleur"],
   color_temp:["Colour temperature","Kleurtemperatuur"],comfortable:["Comfortable","Comfortabel"],
   compact:["Compact","Compact"],create:["Create","Maken"],daylight:["Daylight","Daglicht"],
   default:["Default","Standaard"],dropdown:["Dropdown","Keuzelijst"],edit:["Edit","Bewerken"],
@@ -55,7 +55,7 @@ const actionFields:Record<string,[string,string]>={
   entity:["Entity","Entiteit"],scene:["Scene","Scène"],navigation_path:["Navigation path","Navigatiepad"],
   url_path:["URL","URL"],perform_action:["Action","Actie"],path:["Panel path","Paneelpad"],
   sheet:["Sheet","Venster"],minutes:["Minutes","Minuten"],end_action:["End action","Eindactie"],
-  confirmation:["Confirmation","Bevestiging"],
+  confirmation:["Confirmation","Bevestiging"],colour:["End colour","Eindkleur"],
 };
 function translate(language:string,value:[string,string]) {return value[language.startsWith("nl")?1:0];}
 export function choiceName(language:string,value:string) {
