@@ -79,6 +79,7 @@ class ManualDetector:
         old,new = event.data.get("old_state"),event.data.get("new_state")
         if new is None:
             self.clear_reset(light)
+            self.paused.pop(light,None)
             self.runtime.owner.release([light])
             return
         now = time.monotonic()

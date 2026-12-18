@@ -51,6 +51,7 @@ class TurnOnInterceptor:
                 bare = set(data).issubset({"entity_id","transition"})
                 if (
                     not profile or not profile["intercept"]
+                    or hass.states.is_state(light,"on")
                     or profile["manual_control_on_external_turn_on"]
                     or (profile["adapt_only_on_bare_turn_on"] and not bare)
                     or not set(data).issubset(ADAPTABLE_FIELDS)

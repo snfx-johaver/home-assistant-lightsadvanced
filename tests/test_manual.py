@@ -82,3 +82,34 @@ async def test_manual_auto_reset_does_not_override_new_owner():
     daylight.resume.assert_not_awaited()
     assert runtime.owner.owners["light.a"].kind=="scene"
     await detector.close()
+
+
+async def test_removed_light_clears_partial_manual_pause():
+    runtime=SimpleNamespace(owner=Ownership())
+    detector=ManualDetector(runtime)
+    runtime.owner.claim(["light.a"],"daylight")
+    detector.paused["light.a"]={"brightness"}
+    await detector.changed(SimpleNamespace(data={"entity_id":"light.a","new_state":None}))
+    assert "light.a" not in detector.paused
+    assert "light.a" not in runtime.owner.owners
+
+
+async def test_sleep_reset_only_reclaims_manually_controlled_lights():
+    from custom_components.scene_library.switch import DaylightSwitch
+
+    profile=defaults()|{"target":{"entity_id":["light.a","light.b","light.c"]}}
+    owner=Ownership()
+    owner.claim(["light.a"],"manual")
+    owner.claim(["light.b"],"scene")
+    owner.claim(["light.c"],"daylight")
+    daylight=SimpleNamespace(profiles=lambda:{"room":profile},update_persistent_options=lambda *_:None,
+                             resume=AsyncMock())
+    runtime=SimpleNamespace(daylight=daylight,owner=owner,
+                            targets=SimpleNamespace(resolve=lambda _:["light.a","light.b","light.c"],
+                                                    list=lambda:[]),
+                            manual=SimpleNamespace(paused={"light.b":{"color"},"light.c":{"brightness"}}),
+                            store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},
+                                                  async_save=AsyncMock()))
+    switch=DaylightSwitch(runtime,"room",profile["target"],"sleep")
+    await switch._set(True)
+    daylight.resume.assert_awaited_once_with({"entity_id":["light.a","light.c"]})

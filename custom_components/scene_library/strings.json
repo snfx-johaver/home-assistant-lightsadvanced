@@ -335,7 +335,7 @@
         },
         "duration": {
           "name": "Duration",
-          "description": "Routine duration in minutes."
+          "description": "Routine duration in minutes; omit to use the profile setting."
         }
       }
     },

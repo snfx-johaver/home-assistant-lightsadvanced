@@ -58,7 +58,15 @@ class DaylightSwitch(TargetEntity,SwitchEntity):
                     if (owner:=self.runtime.owner.owners.get(light)) and owner.kind=="daylight":
                         self.runtime.owner.release([light],owner.token)
         elif self.control=="sleep" and profile["reset_manual_control_on_sleep_mode_change"]:
-            await self.runtime.daylight.resume(self.target)
+            lights = [
+                light for light in self.runtime.targets.resolve(self.target)
+                if (owner:=self.runtime.owner.owners.get(light))
+                and (owner.kind=="manual" or (
+                    owner.kind=="daylight" and light in self.runtime.manual.paused
+                ))
+            ]
+            if lights:
+                await self.runtime.daylight.resume({"entity_id":lights})
         await self.runtime.store.async_save()
 
     async def async_turn_on(self,**kwargs):

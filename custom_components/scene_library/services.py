@@ -329,7 +329,7 @@ def register(hass):
                                  supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,"daylight_routine",routine,schema=vol.Schema({
         vol.Required("target"):TARGET,vol.Required("routine"):vol.In(("wake_up","wind_down")),
-        vol.Optional("duration",default=30):vol.All(vol.Coerce(float),vol.Range(min=1,max=240)),
+        vol.Optional("duration"):vol.All(vol.Coerce(float),vol.Range(min=1,max=240)),
     }),supports_response=SupportsResponse.OPTIONAL)
 
     async def pack_export(call):

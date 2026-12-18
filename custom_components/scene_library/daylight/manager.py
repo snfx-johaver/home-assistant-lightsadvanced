@@ -160,7 +160,11 @@ class DaylightManager:
             self.change(key,profile|changes,persist=True)
         await self.runtime.runners.stop(target)
         lights = self.runtime.targets.resolve(target)
-        token = self.runtime.owner.claim([light for light in lights if not self.managed_elsewhere(light)],"daylight")
+        eligible = [light for light in lights if not self.managed_elsewhere(light)]
+        for light in eligible:
+            self.runtime.manual.clear_reset(light)
+            self.runtime.manual.paused.pop(light,None)
+        token = self.runtime.owner.claim(eligible,"daylight")
         self.tokens[key] = token
         await self.runtime.store.async_save()
         await self.apply(key,turn_on_lights=True)
@@ -225,7 +229,8 @@ class DaylightManager:
             weather = self.runtime.hass.states.get(profile["weather_entity"]) if profile["weather_entity"] else None
             if weather and weather.state in ("cloudy","rainy","pouring"):
                 brightness = min(100,brightness+profile["cloudy_boost"])
-            if profile["turn_off_at_minimum"] and state.state=="on" and brightness<=profile["min_brightness"]:
+            if (light_brightness_enabled and profile["turn_off_at_minimum"] and state.state=="on"
+                    and brightness<=profile["min_brightness"]):
                 if await self.runtime.limiter.submit(light,token,"turn_off",{}):
                     result.append(light)
                 continue
@@ -234,7 +239,8 @@ class DaylightManager:
                                    rgb=values["rgb_color"] if sleep_rgb else None,
                                    kelvin=None if sleep_rgb else values["color_temp_kelvin"],
                                    brightness=brightness if light_brightness_enabled else 100,
-                                   transition=profile["transition"] if transition is None else transition,
+                                   transition=(profile["sleep_transition"] if profile["sleep"] else profile["transition"])
+                                   if transition is None else transition,
                                    rgb_only=profile["prefer_rgb_color"] if prefer_rgb_color is None else prefer_rgb_color,
                                    xy_for_kelvin=profile["use_xy_for_color_temp"])
             if not light_brightness_enabled:
@@ -280,17 +286,21 @@ class DaylightManager:
                 await self.apply(key,lights=[light])
         return lights
 
-    async def routine(self,target,routine,duration=30):
+    async def routine(self,target,routine,duration=None):
         from .routines import run_routine
-        if routine not in ("wake_up","wind_down") or not 1<=duration<=240:
+        if routine not in ("wake_up","wind_down"):
             raise ValueError("Invalid routine")
         key = target_key(target)
+        profile = self.profiles().get(key,defaults())
+        if duration is None:
+            duration = profile[routine].get("duration",defaults()[routine]["duration"])
+        if not isinstance(duration,(int,float)) or isinstance(duration,bool) or not 1<=duration<=240:
+            raise ValueError("Invalid routine duration")
         if old:=self.routines.pop(key,None):
             old.cancel()
             await asyncio.gather(old,return_exceptions=True)
         lights = [light for light in self.runtime.targets.resolve(target) if not self.managed_elsewhere(light)]
         token = self.runtime.owner.claim(lights,"routine",only_from={"daylight","none"})
-        profile = self.profiles().get(key,{})
         lights_off = profile.get("wind_down",{}).get("lights_off",True)
         self.routines[key] = asyncio.create_task(run_routine(self.runtime,target,lights,token,routine,duration,
                                                              lights_off=lights_off))

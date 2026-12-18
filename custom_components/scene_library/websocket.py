@@ -226,7 +226,7 @@ def register(hass):
         return await runtime.daylight.resume(msg["target"])
 
     async def daylight_routine(runtime,connection,msg):
-        return await runtime.daylight.routine(msg["target"],msg["routine"],msg.get("duration",30))
+        return await runtime.daylight.routine(msg["target"],msg["routine"],msg.get("duration"))
 
     register_command(hass,"daylight/profiles",{
         vol.Optional("action",default="list"):vol.In(("list","save","delete")),
@@ -236,7 +236,7 @@ def register(hass):
     register_command(hass,"daylight/resume",{vol.Required("target"):dict},daylight_resume)
     register_command(hass,"daylight/routine",{
         vol.Required("target"):dict,vol.Required("routine"):vol.In(("wake_up","wind_down")),
-        vol.Optional("duration",default=30):vol.All(vol.Coerce(float),vol.Range(min=1,max=240)),
+        vol.Optional("duration"):vol.All(vol.Coerce(float),vol.Range(min=1,max=240)),
     },daylight_routine)
 
     async def daylight_toggle(runtime,connection,msg):

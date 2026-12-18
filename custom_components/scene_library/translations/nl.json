@@ -335,7 +335,7 @@
         },
         "duration": {
           "name": "Duur",
-          "description": "Duur van de routine in minuten."
+          "description": "Duur van de routine in minuten; laat leeg om de profielinstelling te gebruiken."
         }
       }
     },

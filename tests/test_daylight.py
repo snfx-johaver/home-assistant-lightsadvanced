@@ -159,7 +159,8 @@ async def test_colour_only_adaptation_does_not_turn_off_at_zero_brightness():
     from custom_components.scene_library.daylight.manager import DaylightManager
     from custom_components.scene_library.engine.owner import Ownership
 
-    profile=defaults()|{"target":{"entity_id":["light.a"]},"adapt_brightness":False}
+    profile=defaults()|{"target":{"entity_id":["light.a"]},"adapt_brightness":False,
+                        "turn_off_at_minimum":True}
     light=SimpleNamespace(state="on",attributes={"supported_color_modes":["rgb"]})
     runtime=SimpleNamespace(
         store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},notify=lambda:None),
@@ -178,6 +179,77 @@ async def test_colour_only_adaptation_does_not_turn_off_at_zero_brightness():
     runtime.limiter.submit.reset_mock()
     assert await manager.apply("room",adapt_color=False)==[]
     runtime.limiter.submit.assert_not_awaited()
+
+
+@pytest.mark.parametrize(("sleep","override","expected"),[
+    (False,None,45),(True,None,7),(True,12,12),
+])
+async def test_daylight_uses_sleep_transition_unless_explicitly_overridden(sleep,override,expected):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from custom_components.scene_library.daylight.manager import DaylightManager
+    from custom_components.scene_library.engine.owner import Ownership
+
+    profile=defaults()|{"target":{"entity_id":["light.a"]},"sleep":sleep,"sleep_transition":7}
+    light=SimpleNamespace(state="on",attributes={"supported_color_modes":["rgb"],"supported_features":32})
+    runtime=SimpleNamespace(store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},notify=lambda:None),
+                            owner=Ownership(),targets=SimpleNamespace(resolve=lambda _:["light.a"]),
+                            hass=SimpleNamespace(states=SimpleNamespace(get=lambda _:light)),
+                            limiter=SimpleNamespace(submit=AsyncMock(return_value=True)))
+    manager=DaylightManager(runtime)
+    manager.managed_elsewhere=lambda _:False
+    manager.attributes=lambda _:{"brightness_pct":30,"color_temp_kelvin":3500,"rgb_color":[255,180,120]}
+    await manager.apply("room",transition=override)
+    assert runtime.limiter.submit.await_args.args[3]["transition"]==expected
+
+
+async def test_activate_clears_previous_manual_pause():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock,Mock
+    from custom_components.scene_library.daylight.manager import DaylightManager
+    from custom_components.scene_library.engine.owner import Ownership
+    from custom_components.scene_library.saved import target_key
+
+    target={"entity_id":["light.a"]}
+    profile=defaults()|{"target":target}
+    manual=SimpleNamespace(paused={"light.a":{"brightness"}},clear_reset=Mock())
+    runtime=SimpleNamespace(
+        store=SimpleNamespace(data={"daylightProfiles":{target_key(target):profile}},
+                              async_save=AsyncMock(),notify=lambda:None),
+        owner=Ownership(),targets=SimpleNamespace(resolve=lambda _:["light.a"]),manual=manual,
+        runners=SimpleNamespace(stop=AsyncMock()),
+    )
+    manager=DaylightManager(runtime)
+    manager.managed_elsewhere=lambda _:False
+    manager.apply=AsyncMock()
+    await manager.activate(target,{"type":"daylight","preset":"balanced"})
+    assert manual.paused=={}
+    manual.clear_reset.assert_called_once_with("light.a")
+
+
+@pytest.mark.parametrize(("routine","override","expected"),[
+    ("wake_up",None,11),("wind_down",None,17),("wake_up",6,6),
+])
+async def test_routine_uses_profile_duration_unless_overridden(monkeypatch,routine,override,expected):
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from custom_components.scene_library.daylight import routines
+    from custom_components.scene_library.daylight.manager import DaylightManager
+    from custom_components.scene_library.engine.owner import Ownership
+    from custom_components.scene_library.saved import target_key
+
+    target={"entity_id":["light.a"]}
+    profile=defaults()|{"target":target,"wake_up":{"duration":11},"wind_down":{"duration":17,"lights_off":False}}
+    runtime=SimpleNamespace(store=SimpleNamespace(data={"daylightProfiles":{target_key(target):profile}}),
+                            owner=Ownership(),targets=SimpleNamespace(resolve=lambda _:["light.a"]))
+    manager=DaylightManager(runtime)
+    manager.managed_elsewhere=lambda _:False
+    run=AsyncMock()
+    monkeypatch.setattr(routines,"run_routine",run)
+    await manager.routine(target,routine,override)
+    await manager.routines[target_key(target)]
+    assert run.await_args.args[5]==expected
+    assert run.await_args.kwargs["lights_off"] is False
 
 
 @pytest.mark.parametrize(("paused_attribute","omitted_field"),[
