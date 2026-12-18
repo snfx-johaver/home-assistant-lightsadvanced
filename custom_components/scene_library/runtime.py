@@ -59,11 +59,14 @@ class Runtime:
             return
         origin = self.command_contexts.get(light)
         context = Context(user_id=origin[1].user_id,parent_id=origin[1].id) if origin and origin[0]==token else Context()
+        state = (self.hass.states.get(light)
+                 if service=="turn_on" and owner.kind=="daylight" and "rgb_color" in data else None)
+        native_rgb = state is not None and "rgb" in (state.attributes.get("supported_color_modes") or ())
         self.manual.sent(context,data.get("transition",0))
         await self.hass.services.async_call("light",service,{"entity_id":light,**data},blocking=True,context=context)
         # A profile can reuse its token after another owner intervenes.
         if service=="turn_on" and owner.kind=="daylight" and self.owner.owners.get(light) is owner:
-            self.manual.record_daylight_command(light,owner,data)
+            self.manual.record_daylight_command(light,owner,data,native_rgb=native_rgb)
         if service == "turn_off" and self.owner.owns(light,token):
             held = self.daylight.turned_off(light,self.owner.owners.get(light))
             self.owner.release([light],token)
