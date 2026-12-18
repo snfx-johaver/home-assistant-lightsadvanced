@@ -199,9 +199,11 @@ independently while retaining Daylight ownership. Autoreset resumes only while
 that ownership remains current. Explicit brightness and colour in recorded
 turn-on calls are preserved on the initial adaptation; `adapt_only_on_bare_turn_on`
 also holds the specified attributes under manual control. Matching depends on the
-light integration retaining the service context in state updates. Untracked
-brightness changes are not compared against the last commanded brightness as
-they are in Adaptive Lighting; a quantized device report can take manual ownership.
+light integration retaining the service context in state updates. With non-HA
+change detection enabled, small untracked brightness reports are compared with
+the last brightness command sent successfully by the current Daylight owner.
+Explicit manual changes and reports without a reliable baseline retain their
+existing behavior. Upstream refresh/recheck and colour thresholds are not implemented.
 `return_after_scene: never` holds recorded at scene turn-off survive restart;
 live ownership and manual pauses are not restored. See [NOTICE](NOTICE) for Adaptive Lighting
 attribution. A failed profile update is logged and emits a
@@ -288,6 +290,7 @@ after changing the schema. `0` is the editor representation of auto rows/columns
 | `chips.action.label` | `""` | text | Action chip label / Label actiechip |
 | `chips.action.icon` | `""` | text | Action chip icon / Pictogram actiechip |
 | `chips.action.tap_action` | `{"action":"none"}` | action | Action chip tap action / Tikactie actiechip |
+| `chips.template.content` | `""` | textarea | Template chip (admin only, on demand) / Sjabloonchip (alleen beheerders, op aanvraag) |
 | `tabs.show` | `true` | toggle | Show tabs / Tabbladen tonen |
 | `tabs.style` | `"icons"` | select | Tab style / Tabbladstijl |
 | `tabs.position` | `"top"` | select | Tab position / Tabbladpositie |
@@ -373,4 +376,6 @@ Set `appearance.animate: false` to disable button transitions and press effects 
 
 `appearance.theme_tokens: ha` ignores Mushroom tokens and uses Home Assistant's theme tokens where available, then Scene Library defaults. `auto` (default) and `mushroom` both prefer Mushroom tokens when the theme supplies them, with the same fallbacks and no Mushroom dependency. An explicit `appearance.corner_radius` (for example, `16px`) takes precedence in all three modes.
 
-Add **Action** to the chip list to configure one action chip in the visual editor. Its label, icon, and tap action are stored under `chips.action`, while `chips.items` remains a list of strings. In read-only cards it shows the label and icon without running the action. Template chips are not evaluated.
+Add **Action** to the chip list to configure one action chip in the visual editor. Its label, icon, and tap action are stored under `chips.action`, while `chips.items` remains a list of strings. In read-only cards it shows the label and icon without running the action.
+
+Add **Template** for one chip that displays plain text. Its template is stored in `chips.template.content`. Home Assistant's administrator-only REST API runs only when an administrator selects **Render template** on a writable card. Select it again to refresh; opening the dashboard, editing the template, and entity changes never run it automatically. Read-only cards and non-administrators see a status instead of a render button. The chip adds no WebSocket subscription.

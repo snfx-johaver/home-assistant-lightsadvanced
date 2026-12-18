@@ -7,6 +7,11 @@ const en = {
   only_on:"Already on", copy:"Copy action", photo:"Photo", name:"Name", colour:"Colour", owner:"Owner", temperature:"Colour temperature",
   copy_play:"Copy dynamic action", copy_effect:"Copy effect action", copy_timer:"Copy timer action",
   playback_settings:"Playback settings",
+  template_chip_loading:"Rendering template...",
+  template_chip_render:"Render template",
+  template_chip_read_only:"Template unavailable in read-only mode",
+  template_chip_admin:"Template requires a Home Assistant administrator",
+  template_chip_error:"Home Assistant could not render the template",
   fan_favourites:"Fan favourites",moods:"Moods",occasions:"Occasions",styles:"Styles",rooms:"Rooms",selected:"Selected",
   undo:"Undo",up:"Up",down:"Down",power:"Power",
   timer:"Timer",minutes:"min",scene:"Scene",photo_required:"Choose a photo to create a scene",
@@ -48,6 +53,11 @@ const en = {
   save_room_distribution:"Save room distribution",smart_shuffle_info:"Smart shuffle is always used for dynamic palette playback.",
 };
 const nl:Record<keyof typeof en,string> = {
+  template_chip_loading:"Sjabloon wordt verwerkt...",
+  template_chip_render:"Sjabloon verwerken",
+  template_chip_read_only:"Sjabloon niet beschikbaar in alleen-lezenmodus",
+  template_chip_admin:"Sjabloon vereist een Home Assistant-beheerder",
+  template_chip_error:"Home Assistant kon het sjabloon niet verwerken",
   scenes:"Scènes", gallery:"Galerij", lights:"Lampen", daylight:"Daglicht", effects:"Effecten",
   create:"Maken", settings:"Instellingen", save:"Opslaan", cancel:"Annuleren", delete:"Verwijderen", search:"Zoeken",
   play:"Afspelen", stop:"Stoppen", playing:"Bezig", idle:"Inactief", lights_on:"lampen aan", preview:"Voorbeeld", add:"Toevoegen", favourites:"Favorieten", credits:"Bronnen",

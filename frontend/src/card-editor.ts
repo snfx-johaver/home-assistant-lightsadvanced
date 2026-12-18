@@ -16,6 +16,7 @@ export class CardEditor extends LitElement {
     summary{cursor:pointer;text-transform:capitalize}label{display:grid;gap:6px;margin:12px 0}
     .unused{background:#e8bc52;color:#241e0f;border-radius:20px;padding:4px 8px;display:inline-block;margin:4px}
     .list-item{display:flex;align-items:center;gap:6px;margin:6px 0}.list-item span{flex:1}
+    textarea{color:inherit;background:var(--sl-surface);border:1px solid var(--sl-divider);border-radius:var(--sl-control-r);padding:10px;resize:vertical}
   `];
   hass?:Hass;
   config:CardConfig={};
@@ -57,6 +58,8 @@ export class CardEditor extends LitElement {
     const value=getPath(this.config,field.path);
     const language=this.hass?.locale.language??"en";
     if(field.control==="toggle")return html`<input type="checkbox" .checked=${Boolean(value)} @change=${(event:Event)=>this.change(field.path,(event.target as HTMLInputElement).checked)}>`;
+    if(field.control==="textarea")return html`<textarea rows="3" .value=${String(value??"")}
+      @change=${(event:Event)=>this.change(field.path,(event.target as HTMLTextAreaElement).value)}></textarea>`;
     if(field.control==="colour")return this.colourPicker(value,next=>this.change(field.path,next));
     if(field.control==="select")return html`<select .value=${String(value)} @change=${(event:Event)=>this.change(field.path,(event.target as HTMLSelectElement).value)}>
       ${field.options?.map(option=>html`<option value=${option}>${choiceName(language,option)}</option>`)}</select>`;

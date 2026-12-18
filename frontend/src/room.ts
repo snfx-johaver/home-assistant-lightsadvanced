@@ -11,6 +11,7 @@ import { performAction } from "./actions";
 import { writeAction } from "./copy-action";
 import { tilePlayback,tilePlaybackStyles } from "./tile-playback";
 import { choiceName } from "./editor-i18n";
+import "./template-chip";
 type OptionValue<T> = T extends string ? string : T extends number ? number : T extends boolean ? boolean : T;
 
 export class RoomView extends LitElement {
@@ -336,7 +337,7 @@ export class RoomView extends LitElement {
     const button=(name:string,icon:string,action?:()=>void,pressed?:boolean)=>this.readOnly||!action
       ?html`<span class="chip"><ha-icon icon=${icon}></ha-icon>${name}</span>`
       :html`<button type="button" class="chip" aria-pressed=${pressed===undefined?nothing:String(pressed)} @click=${action}><ha-icon icon=${icon}></ha-icon>${name}</button>`;
-    const items=this.option("chips.items",["mode","now_playing"]).map(item=>{
+    const items=this.option("chips.items",["mode","now_playing"]).map((item,index,configured)=>{
       switch(item) {
         case "mode": return html`<span class="chip"><ha-icon icon="mdi:lightbulb-group"></ha-icon>${mode?choiceName(language,mode):t(language,"idle")}</span>`;
         case "now_playing": return Object.values(this.snapshot?.runningState??{})
@@ -355,6 +356,11 @@ export class RoomView extends LitElement {
           const icon=this.option("chips.action.icon","")||"mdi:gesture-tap";
           const action=this.option<CardConfig>("chips.action.tap_action",{action:"none"});
           return button(label,icon,typeof action.action==="string"&&action.action!=="none"?()=>this.action(action):undefined);
+        }
+        case "template": {
+          const source=getPath(this.config,"chips.template.content");
+          return index===configured.indexOf("template")&&typeof source==="string"&&source.trim()
+            ?html`<scene-library-template-chip class="chip" .hass=${hass} .source=${source} .readOnly=${this.readOnly}></scene-library-template-chip>`:nothing;
         }
         case "timer": return timers.map(timer=>html`<span class="chip"><ha-icon icon="mdi:timer-sand"></ha-icon>${choiceName(language,"timer")}: <time datetime=${timer.ends_at}>${new Date(timer.ends_at).toLocaleTimeString(language,{hour:"2-digit",minute:"2-digit"})}</time></span>`);
         case "lux": {

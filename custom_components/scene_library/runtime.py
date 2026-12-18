@@ -40,6 +40,7 @@ class Runtime:
         self.command_contexts = {}
 
     def _owners_changed(self):
+        self.manual.prune_brightness_commands()
         self.store.data["lightOwner"] = self.owner.snapshot()
         self.store.notify()
 
@@ -53,12 +54,16 @@ class Runtime:
     async def _send(self, light, token, service, data):
         from homeassistant.core import Context
 
-        if not self.owner.owns(light,token):
+        owner = self.owner.owners.get(light)
+        if owner is None or owner.token!=token:
             return
         origin = self.command_contexts.get(light)
         context = Context(user_id=origin[1].user_id,parent_id=origin[1].id) if origin and origin[0]==token else Context()
         self.manual.sent(context,data.get("transition",0))
         await self.hass.services.async_call("light",service,{"entity_id":light,**data},blocking=True,context=context)
+        # A profile can reuse its token after another owner intervenes.
+        if service=="turn_on" and owner.kind=="daylight" and self.owner.owners.get(light) is owner:
+            self.manual.record_daylight_brightness(light,owner,data)
         if service == "turn_off" and self.owner.owns(light,token):
             held = self.daylight.turned_off(light,self.owner.owners.get(light))
             self.owner.release([light],token)

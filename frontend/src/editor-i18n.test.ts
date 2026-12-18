@@ -9,6 +9,30 @@ import type {Hass} from "./types";
 afterEach(()=>document.body.replaceChildren());
 
 describe("card editor translations",()=>{
+  it("only exposes the localized template editor when the template chip is selected",async()=>{
+    const editor=new CardEditor();
+    editor.hass={locale:{language:"nl"},callWS:vi.fn().mockResolvedValue([]),connection:{}} as unknown as Hass;
+    editor.setConfig({chips:{items:["mode"]}});
+    const changed=vi.fn();
+    editor.addEventListener("config-changed",changed);
+    document.body.append(editor);
+    await editor.updateComplete;
+    const root=editor.shadowRoot!;
+    expect(root.querySelector("textarea")).toBeNull();
+    const section=[...root.querySelectorAll("details")].find(item=>item.querySelector("summary")?.textContent==="Chips")!;
+    const add=section.querySelector<HTMLSelectElement>('select[aria-label="Toevoegen"]')!;
+    add.value="template";
+    add.dispatchEvent(new Event("change"));
+    await editor.updateComplete;
+    const input=section.querySelector("textarea")!;
+    expect(input.labels?.[0].textContent).toBe("Sjabloonchip (alleen beheerders, op aanvraag)");
+    input.value="{% set name = 'Thuis' %}\n{{ name }}";
+    input.dispatchEvent(new Event("change"));
+    await vi.waitFor(()=>expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({
+      detail:{config:{config_version:2,chips:{items:["mode","template"],template:{content:input.value}}}},
+    })));
+  });
+
   it("edits an action chip after adding it to the existing string list",async()=>{
     const editor=new CardEditor();
     editor.hass={locale:{language:"nl"},callWS:vi.fn().mockResolvedValue([]),connection:{}} as unknown as Hass;

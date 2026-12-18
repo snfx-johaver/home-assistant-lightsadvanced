@@ -42,6 +42,80 @@ afterEach(()=>{
 });
 
 describe("room card options",()=>{
+  it("only renders or refreshes one plain-text template snapshot after an admin clicks",async()=>{
+    const content="{{ states('sensor.test') }}";
+    const element=await room({view:"chips"});
+    const hass=element.hass!,fetchWithAuth=vi.mocked(hass.fetchWithAuth);
+    const root=element.shadowRoot!;
+    const chip=()=>root.querySelector("scene-library-template-chip");
+    const button=()=>chip()?.shadowRoot?.querySelector("button");
+    const output=()=>chip()?.shadowRoot?.querySelector('[role="status"]')?.textContent;
+    fetchWithAuth.mockResolvedValueOnce(new Response("<b>21</b>")).mockResolvedValueOnce(new Response("22"));
+    element.hass={...hass,user:{is_admin:true}};
+    element.config={view:"chips",chips:{items:["template","template"],template:{content}}};
+    await vi.waitFor(()=>expect(button()?.textContent).toBe("Render template"));
+    expect(fetchWithAuth).not.toHaveBeenCalled();
+    button()!.click();
+    await vi.waitFor(()=>expect(output()).toBe("<b>21</b>"));
+    expect(chip()?.shadowRoot?.querySelector("b")).toBeNull();
+    expect(root.querySelectorAll("scene-library-template-chip")).toHaveLength(1);
+    expect(fetchWithAuth).toHaveBeenCalledExactlyOnceWith("/api/template",expect.objectContaining({
+      method:"POST",body:JSON.stringify({template:content}),
+    }));
+    element.hass={...element.hass,states:{}};
+    await element.updateComplete;
+    expect(fetchWithAuth).toHaveBeenCalledTimes(1);
+    button()!.click();
+    await vi.waitFor(()=>expect(output()).toBe("22"));
+    expect(fetchWithAuth).toHaveBeenCalledTimes(2);
+    expect(hass.connection.subscribeMessage).toHaveBeenCalledExactlyOnceWith(expect.any(Function),{type:"scene_library/subscribe"});
+    expect(hass.callService).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [false,false,"Sjabloon vereist een Home Assistant-beheerder"],
+    [true,true,"Sjabloon niet beschikbaar in alleen-lezenmodus"],
+  ])("has no render control for admin=%s, read-only=%s",async(admin,readOnly,status)=>{
+    const element=await room({view:"chips"});
+    element.hass={...element.hass!,user:{is_admin:admin},locale:{language:"nl"}};
+    element.config={view:"chips",access:{read_only:readOnly},chips:{items:["template"],template:{content:"test"}}};
+    const chip=()=>element.shadowRoot!.querySelector("scene-library-template-chip")?.shadowRoot;
+    await vi.waitFor(()=>expect(chip()?.querySelector('[role="status"]')?.textContent).toBe(status));
+    expect(chip()?.querySelector("button")).toBeNull();
+    expect(element.hass.fetchWithAuth).not.toHaveBeenCalled();
+  });
+
+  it("ignores an obsolete template response and localizes the current rendering error",async()=>{
+    const config=(content:string)=>({view:"chips",chips:{items:["template"],template:{content}}});
+    const element=await room(config("first"));
+    const hass=element.hass!,fetchWithAuth=vi.mocked(hass.fetchWithAuth);
+    let finishObsolete!:(response:Response)=>void;
+    const obsolete=new Promise<Response>(resolve=>{finishObsolete=resolve;});
+    fetchWithAuth.mockReturnValueOnce(obsolete)
+      .mockResolvedValueOnce(new Response("internal diagnostic", {status:400}));
+    element.hass={...hass,user:{is_admin:true},locale:{language:"nl"}};
+    const chip=()=>element.shadowRoot!.querySelector("scene-library-template-chip")?.shadowRoot;
+    const button=()=>chip()?.querySelector("button");
+    const output=()=>chip()?.querySelector('[role="status"]')?.textContent;
+    await vi.waitFor(()=>expect(button()?.textContent).toBe("Sjabloon verwerken"));
+    button()!.click();
+    await vi.waitFor(()=>expect(fetchWithAuth).toHaveBeenCalledTimes(1));
+    await vi.waitFor(()=>expect(output()).toBe("Sjabloon wordt verwerkt..."));
+    expect(button()?.disabled).toBe(true);
+    const signal=fetchWithAuth.mock.calls[0][1]?.signal;
+    element.config=config("second");
+    await vi.waitFor(()=>expect(button()?.disabled).toBe(false));
+    expect(signal?.aborted).toBe(true);
+    expect(fetchWithAuth).toHaveBeenCalledTimes(1);
+    button()!.click();
+    await vi.waitFor(()=>expect(output()).toBe("Home Assistant kon het sjabloon niet verwerken"));
+    const oldResponse=new Response("obsolete"),readOld=vi.spyOn(oldResponse,"text");
+    finishObsolete(oldResponse);
+    await obsolete;
+    expect(readOld).not.toHaveBeenCalled();
+    expect(output()).toBe("Home Assistant kon het sjabloon niet verwerken");
+  });
+
   it("dispatches a configured action chip on the current room and renders it as text in read-only mode",async()=>{
     const config={view:"chips",chips:{items:["target","action","template"],action:{
       label:"Evening",icon:"mdi:moon-waning-crescent",tap_action:{action:"scene-library",sl_action:"activate",scene:"daylight-sleep"},
