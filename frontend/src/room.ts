@@ -18,6 +18,14 @@ export class RoomView extends LitElement {
   static styles = [theme,tilePlaybackStyles, css`
     :host { container-type:inline-size } main { padding:var(--sl-spacing) } header { padding:20px; border-radius:var(--sl-radius); background:var(--sl-tile) }
     :host([no-motion]) { --sl-button-transition:none; --sl-button-press-transform:none }
+    :host([ha-theme-tokens]) {
+      /* Clear the Mushroom inputs at the card boundary, including for nested sheets. */
+      --mush-spacing:initial!important; --mush-card-border-radius:initial!important;
+      --mush-icon-size:initial!important; --mush-icon-border-radius:initial!important;
+      --mush-control-height:initial!important; --mush-control-border-radius:initial!important;
+      --mush-chip-height:initial!important; --mush-chip-border-radius:initial!important;
+      --mush-card-primary-font-size:initial!important; --mush-card-secondary-font-size:initial!important;
+    }
     header.room-header.photo { background-position:center; background-size:cover }
     .header-content { display:flex; align-items:center; gap:12px }
     .header-content.vertical { flex-direction:column; align-items:center; text-align:center }
@@ -158,6 +166,10 @@ export class RoomView extends LitElement {
       this.tab=tab==="create"&&!this.canCreate&&!this.editScene?"scenes":tab;
       this.toggleAttribute("fill-container",this.option("fill_container",false));
       this.toggleAttribute("no-motion",!this.option("appearance.animate",true));
+      this.toggleAttribute("ha-theme-tokens",this.option("appearance.theme_tokens","auto")==="ha");
+      const radius=this.option("appearance.corner_radius","theme");
+      if(typeof radius==="string"&&/^\d+(?:\.\d+)?px$/.test(radius)) this.style.setProperty("--sl-corner-radius",radius);
+      else this.style.removeProperty("--sl-corner-radius");
     }
     if(changed.has("tab")) {
       if(this.tab==="gallery") void import("./gallery");
@@ -589,11 +601,10 @@ export class RoomView extends LitElement {
     const headerDouble=()=>this.action(this.option("header.double_tap_action",{action:"scene-library",sl_action:"toggle-daylight"}));
     const headerDoubleEnabled=this.option("header.double_tap_action",{action:"scene-library",sl_action:"toggle-daylight"}).action!=="none";
     const density=this.option("density","comfortable");
-    const radius=this.option("appearance.corner_radius","theme");
     const layoutClasses=[this.option("side_by_side",false)?"side-by-side":"",
       density==="compact"||density==="spacious"?density:"",
       this.option("appearance.shape","circle")==="rounded_square"?"rounded-square":""].join(" ");
-    return html`<main class=${layoutClasses} style=${typeof radius==="string"&&/^\d+(?:\.\d+)?px$/.test(radius)?`--sl-radius:${radius}`:nothing}>
+    return html`<main class=${layoutClasses}>
       ${showSwitcher?html`
       <nav class=${`target-switcher target-${switcherStyle}`} aria-label=${label("target")}>
         ${switcherStyle==="dropdown"?html`<select aria-label=${label("target")} .value=${target?.id??""}
