@@ -180,7 +180,10 @@ profile. If the home location is unavailable, sunset anchors are skipped and
 fixed slots remain active; sun-based curves require a home location. Full parity, remaining
 compatibility options and polar/DST edge cases require
 additional validation. Transitions and offsets use elapsed time across daylight
-saving changes. Manual control honours `take_over_control` and
+saving changes. Administrators can add, edit and remove fixed and sunset-relative
+slots in Daylight curve settings. Apply updates the dial preview; Save persists the
+profile. The editor keeps two distinct fixed times or a fixed slot at midnight
+so the curve still works without sunset data. Manual control honours `take_over_control` and
 `detect_non_ha_changes`; `pause_changed` pauses brightness and colour
 independently while retaining Daylight ownership. Autoreset resumes only while
 that ownership remains current. Explicit brightness and colour in recorded

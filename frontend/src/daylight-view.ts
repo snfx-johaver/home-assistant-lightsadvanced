@@ -2,17 +2,23 @@ import { LitElement, html, css, nothing } from "lit";
 import type { Hass } from "./types";
 import { client, type Target } from "./ws-client";
 import { theme } from "./theme";
-import { t,daylightName,daylightValue } from "./i18n";
+import { t,daylightName,daylightValue,type TranslationKey } from "./i18n";
 import { getPath, type CardConfig } from "./card-schema";
 import "./sun-dial";
 import type { CurveSample } from "./sun-dial";
 
+type TimeSlot = {kelvin:number;brightness:number} & ({time:string}|{anchor:"sunset";offset?:number});
+const timing = (slot:TimeSlot) => "anchor" in slot ? `sunset:${slot.offset??0}` : slot.time;
+
 export class DaylightView extends LitElement {
-  static properties = { hass:{attribute:false},target:{attribute:false},config:{attribute:false},profile:{state:true},samples:{state:true},error:{state:true},readOnly:{type:Boolean} };
+  static properties = { hass:{attribute:false},target:{attribute:false},config:{attribute:false},profile:{state:true},samples:{state:true},error:{state:true},readOnly:{type:Boolean},slotDraft:{state:true},slotError:{state:true} };
   static styles = [theme,css`
     label { display:grid; gap:6px; margin:12px 0 } .options { display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px }
     summary { cursor:pointer; padding:16px } details { border:1px solid var(--sl-divider);border-radius:var(--sl-radius);margin:12px 0;padding:0 12px }
     .dial-small { max-width:260px } .dial-large { max-width:500px }
+    .slots { margin-block:12px } .slots li { margin-block:8px }
+    .slots button { margin:4px } .slots fieldset { min-inline-size:0 }
+    .slots input,.slots select { max-inline-size:100%;box-sizing:border-box }
   `];
   hass?:Hass;
   target?:Target;
@@ -23,6 +29,8 @@ export class DaylightView extends LitElement {
   readOnly=false;
   private room="";
   private loadedTarget?:Target;
+  private slotDraft?:{index:number;sunset:boolean};
+  private slotError?:TranslationKey;
   private show(key:string) { return getPath(this.config,`daylight.show_${key}`)!==false; }
   private get canEditSettings() {
     return !!this.target&&this.loadedTarget?.id===this.target.id&&!this.readOnly
@@ -43,15 +51,106 @@ export class DaylightView extends LitElement {
     const result = await client(this.hass!).call<{profiles:Record<string,Record<string,unknown>>;defaults:Record<string,unknown>}>("daylight/profiles");
     if(!this.isConnected||this.target?.id!==target.id) return;
     this.loadedTarget=target;
+    this.slotDraft=undefined;
+    this.slotError=undefined;
     this.profile=Object.values(result.profiles).find(profile=>JSON.stringify(profile.target)===JSON.stringify(target.target))??{...result.defaults,target:target.target};
     await this.preview();
   }
   private async preview() {
-    this.samples=await client(this.hass!).call("daylight/preview",{profile:this.profile});
+    const profile=this.profile,targetId=this.target?.id;
+    try {
+      const samples=await client(this.hass!).call<CurveSample[]>("daylight/preview",{profile});
+      if(this.profile===profile&&this.target?.id===targetId) this.samples=samples;
+    } catch(error) {
+      if(this.profile===profile&&this.target?.id===targetId) throw error;
+    }
   }
   private change(key:string,value:unknown) {
     if(!this.canEditSettings) return;
+    if(key==="curve_source") { this.slotDraft=undefined;this.slotError=undefined; }
     this.profile={...this.profile,[key]:value}; void this.run(()=>this.preview());
+  }
+  private get slots():TimeSlot[] {
+    return Array.isArray(this.profile.timeslots)?this.profile.timeslots:[];
+  }
+  private focusSlotControl(selector:string) {
+    void this.updateComplete.then(()=>this.renderRoot.querySelector<HTMLElement>(selector)?.focus());
+  }
+  private editSlot(index:number) {
+    if(!this.canEditSettings||this.slotDraft) return;
+    this.slotError=undefined;
+    this.slotDraft={index,sunset:!!this.slots[index]&&"anchor" in this.slots[index]};
+    this.focusSlotControl('[name="slot-timing"]');
+  }
+  private closeSlot(index:number) {
+    this.slotDraft=undefined;
+    this.slotError=undefined;
+    this.focusSlotControl(index<0?"#add-slot":`#edit-slot-${index}`);
+  }
+  private updateSlots(slots:TimeSlot[]) {
+    const fixed=new Set(slots.flatMap(slot=>"time" in slot?[slot.time]:[]));
+    if(fixed.size<2&&!fixed.has("00:00")) {
+      this.slotError="fixed_slots_required";
+      return false;
+    }
+    this.slotError=undefined;
+    this.change("timeslots",slots);
+    return true;
+  }
+  private removeSlot(index:number) {
+    if(!this.canEditSettings||this.slotDraft) return;
+    const slots=this.slots.filter((_,i)=>i!==index);
+    if(this.updateSlots(slots)) this.focusSlotControl(
+      index<slots.length?`#edit-slot-${index}`:"#add-slot",
+    );
+  }
+  private submitSlot(event:SubmitEvent) {
+    event.preventDefault();
+    const form=event.currentTarget as HTMLFormElement,draft=this.slotDraft;
+    if(!this.canEditSettings||!draft||!form.reportValidity()) return;
+    const values=new FormData(form);
+    const levels={kelvin:Number(values.get("kelvin")),brightness:Number(values.get("brightness"))};
+    const slot:TimeSlot=draft.sunset
+      ? {...levels,anchor:"sunset",offset:Number(values.get("offset"))*60}
+      : {...levels,time:String(values.get("time"))};
+    if(this.slots.some((existing,i)=>i!==draft.index&&timing(existing)===timing(slot))) {
+      this.slotError="duplicate_time_slot";
+      return;
+    }
+    const slots=draft.index<0?[...this.slots,slot]:this.slots.map((existing,i)=>i===draft.index?slot:existing);
+    if(this.updateSlots(slots)) this.closeSlot(draft.index<0?slots.length-1:draft.index);
+  }
+  private slotEditor(label:(key:TranslationKey)=>string) {
+    const draft=this.slotDraft,slot=draft&&this.slots[draft.index];
+    return html`<section class="slots" aria-labelledby="slot-heading">
+      <h3 id="slot-heading">${label("time_slots")}</h3>
+      <ol>${this.slots.map((item,index)=>html`<li>
+        <span>${"time" in item?item.time:`${label("sunset_anchor")} (${(item.offset??0)/60} ${label("minutes")})`}
+          &middot; ${item.kelvin} K &middot; ${item.brightness}%</span>
+        <button id="edit-slot-${index}" type="button" ?disabled=${!!draft}
+          aria-label=${`${label("edit_time_slot")} ${index+1}`} @click=${()=>this.editSlot(index)}>${label("edit_time_slot")}</button>
+        <button type="button" ?disabled=${!!draft} aria-label=${`${label("remove_time_slot")} ${index+1}`}
+          @click=${()=>this.removeSlot(index)}>${label("remove")}</button>
+      </li>`)}</ol>
+      ${draft?html`<form @submit=${this.submitSlot}><fieldset>
+        <legend>${draft.index<0?label("add_time_slot"):`${label("edit_time_slot")} ${draft.index+1}`}</legend>
+        <label>${label("time_slot_type")}<select name="slot-timing"
+          @change=${(event:Event)=>{this.slotDraft={...draft,sunset:(event.target as HTMLSelectElement).value==="sunset"};}}>
+          <option value="fixed" .selected=${!draft.sunset}>${label("fixed_time")}</option>
+          <option value="sunset" .selected=${draft.sunset}>${label("sunset_anchor")}</option>
+        </select></label>
+        ${draft.sunset?html`<label>${label("sunset_slot_offset")}<input name="offset" type="number" step="any"
+          min="-1440" max="1440" required .value=${String(slot&&"anchor" in slot?(slot.offset??0)/60:0)}></label>`:
+          html`<label>${label("fixed_time")}<input name="time" type="time" required .value=${slot&&"time" in slot?slot.time:""}></label>`}
+        <label>${label("slot_temperature")}<input name="kelvin" type="number" min="1000" max="10000" step="any"
+          required .value=${String(slot?.kelvin??"")}></label>
+        <label>${label("slot_brightness")}<input name="brightness" type="number" min="0" max="100" step="any"
+          required .value=${String(slot?.brightness??"")}></label>
+        <button type="submit">${label("apply_time_slot")}</button>
+        <button type="button" @click=${()=>this.closeSlot(draft.index)}>${label("cancel")}</button>
+      </fieldset></form>`:html`<button id="add-slot" type="button" @click=${()=>this.editSlot(-1)}>${label("add_time_slot")}</button>`}
+      ${this.slotError?html`<div role="alert">${label(this.slotError)}</div>`:nothing}
+    </section>`;
   }
   render() {
     if (!this.hass || !this.target) return nothing;
@@ -85,10 +184,11 @@ export class DaylightView extends LitElement {
       ${this.canEditSettings?html`
         ${this.show("intensity")?html`<label>${label("brightness")}<input type="range" min="0" max="100" .value=${String(this.profile.intensity??100)}
           @change=${(event:Event)=>this.change("intensity",Number((event.target as HTMLInputElement).value))}></label>`:nothing}
-        ${Object.entries(groups).map(([icon,keys])=>html`<details><summary><ha-icon icon=${icon}></ha-icon></summary><div class="options">
+        ${Object.entries(groups).map(([icon,keys])=>html`<details><summary><ha-icon icon=${icon}></ha-icon>
+          ${keys.includes("curve_source")&&this.profile.curve_source==="timeslots"?label("time_slots"):nothing}</summary><div class="options">
           ${keys.map(key=>key==="curve_source"&&!this.show("curve_source")?nothing:this.field(key))}
-        </div></details>`)}
-        <button aria-label=${label("save")} @click=${()=>{if(this.canEditSettings) this.control(()=>client(this.hass!).call("daylight/profiles",{action:"save",target:this.target!.target,profile:this.profile}));}}><ha-icon icon="mdi:content-save"></ha-icon></button>
+        </div>${keys.includes("curve_source")&&this.profile.curve_source==="timeslots"?this.slotEditor(label):nothing}</details>`)}
+        <button aria-label=${label("save")} ?disabled=${!!this.slotDraft} @click=${()=>{if(this.canEditSettings&&!this.slotDraft) this.control(()=>client(this.hass!).call("daylight/profiles",{action:"save",target:this.target!.target,profile:this.profile}));}}><ha-icon icon="mdi:content-save"></ha-icon></button>
       `:nothing}`;
   }
   private field(key:string) {

@@ -10,7 +10,106 @@ const snapshot:Snapshot={targets:[target],savedScenes:{},favourites:[],lightOwne
 
 afterEach(()=>document.body.replaceChildren());
 
+const defaultSlots=[{time:"07:00",kelvin:5000,brightness:100},{time:"23:00",kelvin:2000,brightness:5}];
+async function setupSlots({admin=true,readOnly=false,settings=true}={}) {
+  const view=new DaylightView();
+  const callWS=vi.fn().mockImplementation(({type}:{type:string})=>Promise.resolve(
+    type==="scene_library/daylight/profiles" ? {profiles:{},defaults:{curve_source:"timeslots",timeslots:defaultSlots}} : [],
+  ));
+  view.hass={
+    states:{},config:{latitude:52.37,longitude:4.9},locale:{language:"en"},themes:{darkMode:false},
+    user:{is_admin:admin},connection:{subscribeMessage:vi.fn()},callWS,callService:vi.fn(),fetchWithAuth:vi.fn(),
+  } as unknown as Hass;
+  view.config=settings?{}:{daylight:{allow_settings:"never"}};
+  view.readOnly=readOnly;
+  view.target=target;
+  document.body.append(view);
+  await vi.waitFor(()=>expect(view.profile.timeslots).toEqual(defaultSlots));
+  await view.updateComplete;
+  return {view,root:view.shadowRoot!,callWS};
+}
+
 describe("daylight card options",()=>{
+  it("adds a fixed slot, edits it to a sunset offset, and removes it using preview and save",async()=>{
+    const {view,root,callWS}=await setupSlots();
+    root.querySelector(".slots")!.closest("details")!.open=true;
+    const button=(selector:string)=>root.querySelector<HTMLButtonElement>(selector)!;
+    const field=(name:string)=>root.querySelector<HTMLInputElement>(`[name="${name}"]`)!;
+    const save=button('[aria-label="Save"]');
+    const apply=()=>button(".slots button[type=submit]").click();
+
+    button("#add-slot").click();
+    await view.updateComplete;
+    expect(root.activeElement?.getAttribute("name")).toBe("slot-timing");
+    expect(save.disabled).toBe(true);
+    field("time").value="12:30";
+    field("kelvin").value="3900";
+    field("brightness").value="60";
+    apply();
+    await view.updateComplete;
+    expect(callWS).toHaveBeenLastCalledWith({
+      type:"scene_library/daylight/preview",
+      profile:{target:target.target,curve_source:"timeslots",
+        timeslots:[...defaultSlots,{time:"12:30",kelvin:3900,brightness:60}]},
+    });
+
+    button("#edit-slot-2").click();
+    await view.updateComplete;
+    field("slot-timing").value="sunset";
+    field("slot-timing").dispatchEvent(new Event("change"));
+    await view.updateComplete;
+    field("offset").value="-45";
+    apply();
+    await view.updateComplete;
+    expect(view.profile.anchors_confirmed).toBeUndefined();
+    save.click();
+    await vi.waitFor(()=>expect(callWS).toHaveBeenLastCalledWith({
+      type:"scene_library/daylight/profiles",action:"save",target:target.target,
+      profile:{target:target.target,curve_source:"timeslots",
+        timeslots:[...defaultSlots,{anchor:"sunset",offset:-2700,kelvin:3900,brightness:60}]},
+    }));
+
+    button("#edit-slot-2").click();
+    await view.updateComplete;
+    expect(field("slot-timing").value).toBe("sunset");
+    expect(field("offset").value).toBe("-45");
+    button(".slots fieldset button[type=button]").click();
+    await view.updateComplete;
+    button('[aria-label="Remove time slot 3"]').click();
+    await view.updateComplete;
+    expect(view.profile.timeslots).toEqual(defaultSlots);
+  });
+
+  it("rejects out-of-range values, duplicate timings, and removal of the fixed fallback",async()=>{
+    const {view,root,callWS}=await setupSlots();
+    const click=(selector:string)=>root.querySelector<HTMLButtonElement>(selector)!.click();
+    const value=(name:string,value:string)=>{root.querySelector<HTMLInputElement>(`[name="${name}"]`)!.value=value;};
+    callWS.mockClear();
+    click('[aria-label="Remove time slot 1"]');
+    await view.updateComplete;
+    expect(root.querySelector(".slots [role=alert]")?.textContent).toContain("two distinct fixed times");
+    click("#add-slot");
+    await view.updateComplete;
+    value("time","07:00");
+    value("kelvin","999");
+    value("brightness","80");
+    click(".slots button[type=submit]");
+    expect(root.querySelector<HTMLInputElement>('[name="kelvin"]')!.validity.rangeUnderflow).toBe(true);
+    expect(view.profile.timeslots).toEqual(defaultSlots);
+    value("kelvin","5000");
+    click(".slots button[type=submit]");
+    await view.updateComplete;
+    expect(root.querySelector(".slots [role=alert]")?.textContent).toContain("already uses this time");
+    expect(view.profile.timeslots).toEqual(defaultSlots);
+    expect(callWS).not.toHaveBeenCalled();
+  });
+
+  it.each([{admin:false},{readOnly:true},{settings:false}])("hides authoring with %o",async(options)=>{
+    const {root}=await setupSlots(options);
+    expect(root.querySelector(".slots")).toBeNull();
+    expect(root.querySelector("scene-library-sun-dial")).not.toBeNull();
+  });
+
   it("applies Daylight controls and never grants profile editing to non-admins",async()=>{
     const view=new DaylightView();
     view.config={daylight:{dial_size:"small",show_sleep:false,show_resume:false,show_routines:false,show_intensity:false}};
