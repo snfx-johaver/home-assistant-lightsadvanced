@@ -63,6 +63,9 @@ class MigrationManager:
         if adopt_entity_ids and not disable_original:
             raise ValueError("Entity adoption requires disabling the old entry")
         key = target_key(profile["target"])
+        if any(journal["key"]==key and journal["status"]!="rolled_back"
+               for journal in self.runtime.store.data.get("migrationBackups",{}).values()):
+            raise ValueError("Roll back the previous import for this target before importing another entry")
         if not self.runtime.targets.resolve(profile["target"]):
             raise ValueError("The old entry has no available target lights")
         journal_id = uuid4().hex
@@ -120,11 +123,13 @@ class MigrationManager:
             registry.async_update_entity(new_id,new_entity_id=old.entity_id)
 
     async def rollback(self,journal_id):
-        from homeassistant.config_entries import ConfigEntryDisabler
-        from homeassistant.helpers import entity_registry as er
         journal = self.runtime.store.data.get("migrationBackups",{}).get(journal_id)
         if not journal:
             raise ValueError("Unknown rollback journal")
+        if journal.get("status")=="rolled_back":
+            return {"rolled_back":journal_id}
+        from homeassistant.config_entries import ConfigEntryDisabler
+        from homeassistant.helpers import entity_registry as er
         registry = er.async_get(self.runtime.hass)
         for rename in reversed(journal["renames"]):
             if registry.async_get(rename["backup"]):

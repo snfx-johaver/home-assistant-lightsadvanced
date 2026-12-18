@@ -168,8 +168,10 @@ delete) the old entry, and can adopt old switch entity IDs with rollback.
 **Import starts disabled unless you explicitly choose to disable the original.**
 It requires acknowledgement of the unverified parity warnings. Automatic
 automation/script rewriting is intentionally not enabled while service parity
-is incomplete. Coexistence skips Daylight commands for lights still configured
-in an enabled Adaptive Lighting entry.
+is incomplete; automations and scripts must be reviewed manually. Imports for
+the same target cannot overlap: roll back the previous import first. Repeating a
+completed rollback has no effect. Coexistence skips Daylight commands for lights
+still configured in an enabled Adaptive Lighting entry.
 
 ## Manual acceptance checklist
 
