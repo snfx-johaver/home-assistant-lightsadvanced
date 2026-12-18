@@ -7,11 +7,12 @@ import type {Positions} from "./spatial-plan";
 import { t } from "./i18n";
 
 export class SettingsView extends LitElement {
-  static properties={hass:{attribute:false},target:{attribute:false},scenes:{attribute:false},showCreditsLink:{type:Boolean},error:{state:true},zoneName:{state:true},selectedLights:{state:true},migration:{state:true},positions:{state:true},spatial:{state:true}};
+  static properties={hass:{attribute:false},target:{attribute:false},scenes:{attribute:false},showCreditsLink:{type:Boolean},hideAdminSettings:{attribute:false},error:{state:true},zoneName:{state:true},selectedLights:{state:true},migration:{state:true},positions:{state:true},spatial:{state:true}};
   static styles=[theme,css`label{display:grid;gap:8px;margin:12px 0}.tiles{display:flex;flex-wrap:wrap;gap:12px}.tiles button{width:96px;height:80px;background:linear-gradient(140deg,var(--sl-tile),var(--sl-active))}`];
   hass?:Hass;target?:Target;scenes:Record<string,SavedScene>={};
   error="";zoneName="";selectedLights:string[]=[];
   showCreditsLink=true;
+  hideAdminSettings=true;
   migration=false;
   positions:Positions={};spatial=false;private room="";
   protected updated(){if(this.hass)this.toggleAttribute("dark",this.hass.themes.darkMode);if(this.target&&this.room!==this.target.id){this.room=this.target.id;this.positions=this.target.settings?.positions??{};this.spatial=this.target.settings?.spatial_spread??false;}}
@@ -60,7 +61,8 @@ export class SettingsView extends LitElement {
         <button aria-label=${t(language,"save")} @click=${()=>void this.run(()=>client(this.hass!).call("zone/save",{
           id:this.zoneName.toLowerCase().replace(/[^a-z0-9]+/g,"-"),name:this.zoneName,target:{entity_id:this.selectedLights},
         }))}><ha-icon icon="mdi:content-save"></ha-icon></button>
-      `:nothing}`;
+      `:this.hass.user?.is_admin===false&&!this.hideAdminSettings
+        ?html`<p role="status">${t(language,"admin_settings_required")}</p>`:nothing}`;
   }
 }
 customElements.define("scene-library-settings-view",SettingsView);

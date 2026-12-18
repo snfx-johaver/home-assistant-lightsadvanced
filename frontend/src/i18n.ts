@@ -1,6 +1,7 @@
 const en = {
   scenes:"Scenes", gallery:"Gallery", lights:"Lights", daylight:"Daylight", effects:"Effects",
   create:"Create", settings:"Settings", save:"Save", cancel:"Cancel", delete:"Delete", search:"Search",
+  admin_settings_required:"These settings require a Home Assistant administrator.",
   play:"Play", stop:"Stop", playing:"Playing", idle:"Idle", lights_on:"lights on", preview:"Preview", add:"Add", favourites:"Favourites", credits:"Credits",
   brightness:"Brightness", speed:"Speed", target:"Room", resume:"Resume", sleep:"Sleep", variants:"Variants",
   recipes:"Light recipes", recommended:"For this room", seasons:"In season", all:"All",
@@ -62,6 +63,7 @@ const nl:Record<keyof typeof en,string> = {
   template_chip_error:"Home Assistant kon het sjabloon niet verwerken",
   scenes:"Scènes", gallery:"Galerij", lights:"Lampen", daylight:"Daglicht", effects:"Effecten",
   create:"Maken", settings:"Instellingen", save:"Opslaan", cancel:"Annuleren", delete:"Verwijderen", search:"Zoeken",
+  admin_settings_required:"Voor deze instellingen is een Home Assistant-beheerder vereist.",
   play:"Afspelen", stop:"Stoppen", playing:"Bezig", idle:"Inactief", lights_on:"lampen aan", preview:"Voorbeeld", add:"Toevoegen", favourites:"Favorieten", credits:"Bronnen",
   brightness:"Helderheid", speed:"Snelheid", target:"Kamer", resume:"Hervatten", sleep:"Slapen", variants:"Varianten",
   recipes:"Lichtrecepten", recommended:"Voor deze kamer", seasons:"In het seizoen", all:"Alles",

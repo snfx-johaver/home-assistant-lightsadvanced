@@ -170,6 +170,9 @@ target. Choose a preset or enter a custom duration from 0.01 to 1440 minutes;
 Start and Copy use the selected duration. The scene end action requires a scene
 selection. Read-only cards can display timer status but cannot schedule a timer. Daylight profile writes still
 require an administrator, regardless of the card's `allow_settings` value.
+By default, non-administrators do not see administrator-only settings.
+Setting `access.hide_admin_settings_for_non_admins` to `false` shows a notice
+instead of the restricted controls; it does not grant access.
 Daylight settings, card-editor choices, effect variants, migration warnings,
 Home Assistant action names, descriptions, selectors, device/entity names and
 saved-scene aliases have English and Dutch labels. Some backend error strings
