@@ -10,7 +10,10 @@ COLOUR_ATTRIBUTES = {
 }
 TURN_ON_BRIGHTNESS = {"brightness","brightness_pct","brightness_step","brightness_step_pct"}
 TURN_ON_COLOR = COLOUR_ATTRIBUTES | {"kelvin","color_name"}
-TURN_ON_OTHER = {"entity_id","transition"} | TURN_ON_BRIGHTNESS | TURN_ON_COLOR
+TURN_ON_OTHER = (
+    {"entity_id","area_id","device_id","floor_id","label_id","transition"}
+    | TURN_ON_BRIGHTNESS | TURN_ON_COLOR
+)
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -86,6 +89,9 @@ class ManualDetector:
         if TURN_ON_COLOR.intersection(data):
             fields.add("color")
         self.turn_ons[(light,context.id)] = (now+30,fields,bool(set(data)-TURN_ON_OTHER))
+
+    def forget_turn_on(self,light,context):
+        self.turn_ons.pop((light,context.id),None)
 
     async def changed(self,event):
         light = event.data.get("entity_id","")

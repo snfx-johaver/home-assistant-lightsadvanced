@@ -9,6 +9,38 @@ import logging
 
 _LOGGER = logging.getLogger(__name__)
 BARE_FIELDS = {"entity_id","transition"}
+INDIRECT_TARGETS = {"area_id","device_id","floor_id","label_id"}
+
+
+def referenced_lights(hass,call):
+    """Resolve selectors for correlation without changing the original service call."""
+    try:
+        from homeassistant.helpers.target import TargetSelection, async_extract_referenced_entity_ids
+    except ImportError:
+        from homeassistant.helpers.service import async_extract_referenced_entity_ids
+        selected = async_extract_referenced_entity_ids(hass,call,expand_group=True)
+    else:
+        selected = async_extract_referenced_entity_ids(hass,TargetSelection(call.data),expand_group=True)
+    return {
+        entity for entity in selected.referenced | selected.indirectly_referenced
+        if entity.startswith("light.")
+    }
+
+
+def correlation_lights(hass,lights):
+    """Include light-group members without changing the service target."""
+    seen = set()
+    pending = list(lights)
+    while pending:
+        light = pending.pop()
+        if light in seen:
+            continue
+        seen.add(light)
+        state = hass.states.get(light)
+        members = state.attributes.get("entity_id",[]) if state else []
+        if isinstance(members,(list,tuple)):
+            pending.extend(member for member in members if isinstance(member,str) and member.startswith("light."))
+    return seen
 
 
 class TurnOnInterceptor:
@@ -29,6 +61,22 @@ class TurnOnInterceptor:
             return
         self.original = original
 
+        async def forward(call,lights):
+            context = call.context
+            lights = correlation_lights(hass,lights)
+            for light in lights:
+                self.runtime.manual.record_turn_on(light,context,call.data)
+            succeeded = False
+            try:
+                result = target(call)
+                result = await result if inspect.isawaitable(result) else result
+                succeeded = True
+                return result
+            finally:
+                if not succeeded:
+                    for light in lights:
+                        self.runtime.manual.forget_turn_on(light,context)
+
         async def handler(call):
             context = call.context
             if context.id in self.runtime.manual.contexts or context.parent_id in self.runtime.manual.contexts:
@@ -37,9 +85,14 @@ class TurnOnInterceptor:
             data = dict(call.data)
             ids = data.get("entity_id",[])
             ids = [ids] if isinstance(ids,str) else ids
-            if not ids or any(not light.startswith("light.") for light in ids):
-                result = target(call)
-                return await result if inspect.isawaitable(result) else result
+            if INDIRECT_TARGETS.intersection(data) or not ids or any(not light.startswith("light.") for light in ids):
+                if ids==["all"]:
+                    lights = {state.entity_id for state in hass.states.async_all("light")}
+                else:
+                    lights = referenced_lights(hass,call)
+                return await forward(call,lights)
+            if any((state:=hass.states.get(light)) and state.attributes.get("entity_id") for light in ids):
+                return await forward(call,ids)
             remaining = []
             for light in ids:
                 key,profile = self.runtime.daylight.profile_for(light)
@@ -78,13 +131,10 @@ class TurnOnInterceptor:
                 if light not in applied:
                     remaining.append(light)
             if remaining:
-                for light in remaining:
-                    self.runtime.manual.record_turn_on(light,context,data)
                 from homeassistant.core import ServiceCall
                 modified = ServiceCall(hass,call.domain,call.service,
                                        {**data,"entity_id":remaining},context,call.return_response)
-                result = target(modified)
-                return await result if inspect.isawaitable(result) else result
+                return await forward(modified,remaining)
             return None
 
         self.handler = handler
