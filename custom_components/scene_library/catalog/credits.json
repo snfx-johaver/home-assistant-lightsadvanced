@@ -285,5 +285,54 @@
     "license": "CC0",
     "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
     "page": "https://commons.wikimedia.org/wiki/File%3AAqua_%28Unsplash%29.jpg"
+  },
+  "ocean-coral-reef": {
+    "title": "File:Chromis reef fish and staghorn coral underwater scenic.jpg",
+    "author": "Amanda Meyer, U.S. Fish and Wildlife Service",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File%3AChromis_reef_fish_and_staghorn_coral_underwater_scenic.jpg"
+  },
+  "ocean-tropical-shore": {
+    "title": "File:Kaunakakai, HI, USA - panoramio.jpg",
+    "author": "Patrick_McNally",
+    "license": "CC BY 3.0",
+    "license_url": "https://creativecommons.org/licenses/by/3.0",
+    "page": "https://commons.wikimedia.org/wiki/File%3AKaunakakai%2C_HI%2C_USA_-_panoramio.jpg"
+  },
+  "ocean-waterfall": {
+    "title": "File:Cutting a path (Unsplash).jpg",
+    "author": "Gordon Williams artifactflash",
+    "license": "CC0",
+    "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+    "page": "https://commons.wikimedia.org/wiki/File%3ACutting_a_path_%28Unsplash%29.jpg"
+  },
+  "ocean-arctic-sea": {
+    "title": "File:Ponds on the Ocean, ICESCAPE.jpg",
+    "author": "NASA Goddard Space Flight Center from Greenbelt, MD, USA",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File%3APonds_on_the_Ocean%2C_ICESCAPE.jpg"
+  },
+  "ocean-mediterranean": {
+    "title": "File:Jan Peeters (I) - Ships and a Galley Wrecked on a Rocky Coast.jpg",
+    "author": "Jan Peeters the Elder",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File%3AJan_Peeters_%28I%29_-_Ships_and_a_Galley_Wrecked_on_a_Rocky_Coast.jpg"
+  },
+  "ocean-tide-pool": {
+    "title": "File:Point Pinos (52779637079).jpg",
+    "author": "blmcalifornia",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File%3APoint_Pinos_%2852779637079%29.jpg"
+  },
+  "ocean-surf": {
+    "title": "File:'Surf at Gloucester' by John Leslie Breck.jpg",
+    "author": "John Leslie Breck",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File%3A%27Surf_at_Gloucester%27_by_John_Leslie_Breck.jpg"
   }
 }

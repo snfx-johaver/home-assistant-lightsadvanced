@@ -467,15 +467,15 @@
         "score": -11.35
       },
       {
-        "file": "File:Flooded field of grass on the border between Condé-sur-l'Escaut, France and Ath, Belgium during golden hour (DSCF4972).jpg",
+        "file": "File:Flooded field of grass on the border between CondÃ©-sur-l'Escaut, France and Ath, Belgium during golden hour (DSCF4972).jpg",
         "score": -13.97
       },
       {
-        "file": "File:Suobbattjåhkå stream and the Tjakkeli mountain during golden hour, Sarek National Park (DSCF2833).jpg",
+        "file": "File:SuobbattjÃ¥hkÃ¥ stream and the Tjakkeli mountain during golden hour, Sarek National Park (DSCF2833).jpg",
         "score": -15.09
       },
       {
-        "file": "File:Stuor Dáhtá lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjällurskog (DSCF2557).jpg",
+        "file": "File:Stuor DÃ¡htÃ¡ lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjÃ¤llurskog (DSCF2557).jpg",
         "score": -15.58
       }
     ]
@@ -691,7 +691,7 @@
         "score": -6.6
       },
       {
-        "file": "File:Stuor Dáhtá lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjällurskog (DSCF2557).jpg",
+        "file": "File:Stuor DÃ¡htÃ¡ lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjÃ¤llurskog (DSCF2557).jpg",
         "score": -13.87
       },
       {
@@ -723,7 +723,7 @@
         "score": -4.38
       },
       {
-        "file": "File:Sunset on Vättern lake, Sweden - photo picture image photography boat water reflection water (9586348944).jpg",
+        "file": "File:Sunset on VÃ¤ttern lake, Sweden - photo picture image photography boat water reflection water (9586348944).jpg",
         "score": -7.86
       },
       {
@@ -777,8 +777,36 @@
     ]
   },
   "ocean-coral-reef": {
-    "status": "blocked",
-    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+    "status": "done",
+    "score": 2.54,
+    "file": "File:Chromis reef fish and staghorn coral underwater scenic.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Chromis reef fish and staghorn coral underwater scenic.jpg",
+        "score": 2.54
+      },
+      {
+        "file": "File:Beds of staghorn coral acropora sp undulate across the sea floor.jpg",
+        "score": 1.66
+      },
+      {
+        "file": "File:Underwater photo of coral reef.jpg",
+        "score": 0.99
+      },
+      {
+        "file": "File:Coral reef fish pacific blue tan paracanthurus hepatus.jpg",
+        "score": 0.86
+      },
+      {
+        "file": "File:Ocean coral reef.jpg",
+        "score": 0.78
+      },
+      {
+        "file": "File:Colorful underwater landscape of a coral reef.jpg",
+        "score": 0.73
+      }
+    ]
   },
   "ocean-deep-sea": {
     "status": "done",
@@ -813,6 +841,202 @@
     ]
   },
   "forest-emerald-isle": {
+    "status": "blocked",
+    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+  },
+  "ocean-tropical-shore": {
+    "status": "done",
+    "score": -2.02,
+    "file": "File:Kaunakakai, HI, USA - panoramio.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Kaunakakai, HI, USA - panoramio.jpg",
+        "score": -2.02
+      },
+      {
+        "file": "File:DFC 4028 Sunlit shoreline with rocky beach and modern seaside buildings under a clear blue sky.jpg",
+        "score": -5.48
+      },
+      {
+        "file": "File:DFC 0115 A peaceful tropical beach with golden sand swaying palm trees and calm turquoise waters under a blue sky mountains rising in the distance.jpg",
+        "score": -6.62
+      },
+      {
+        "file": "File:DZ6 3545 Quiet morning at the wooden pier in Klaeng Kachet Mueang Rayong - emerald waters a lone fishing boat and the shoreline resort framed by a bright blue sky.jpg",
+        "score": -7.26
+      },
+      {
+        "file": "File:DFC 0116 Empty sandy shoreline lined with palm trees calm turquoise water and a distant city skyline under a partly cloudy sky.jpg",
+        "score": -7.45
+      },
+      {
+        "file": "File:DZ6 3534 Shaded shoreline in Klaeng Kachet Rayong - calm waters lapping around sun-dappled rocks beneath a leaning coastal tree.jpg",
+        "score": -10.18
+      }
+    ]
+  },
+  "ocean-waterfall": {
+    "status": "done",
+    "score": -5.77,
+    "file": "File:Cutting a path (Unsplash).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Chippewa Falls - panoramio.jpg",
+        "score": -3.98
+      },
+      {
+        "file": "File:Cutting a path (Unsplash).jpg",
+        "score": -5.77
+      },
+      {
+        "file": "File:Suns Coming Out (243134659).jpeg",
+        "score": -6.1
+      },
+      {
+        "file": "File:Dsc 0163 1 Jpg (250743449).jpeg",
+        "score": -7.59
+      },
+      {
+        "file": "File:Horner Wood (255752421).jpeg",
+        "score": -7.76
+      },
+      {
+        "file": "File:Rainforest flowing water.jpg",
+        "score": -8.05
+      }
+    ]
+  },
+  "ocean-arctic-sea": {
+    "status": "done",
+    "score": -0.3,
+    "file": "File:Ponds on the Ocean, ICESCAPE.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Ponds on the Ocean, ICESCAPE.jpg",
+        "score": -0.3
+      },
+      {
+        "file": "File:Arct0318 - Flickr - NOAA Photo Library.jpg",
+        "score": -0.82
+      },
+      {
+        "file": "File:Sea ice off Arctic refuge coastal plain.jpg",
+        "score": -1.59
+      },
+      {
+        "file": "File:2011 Winter in Alaska.jpg",
+        "score": -2.64
+      },
+      {
+        "file": "File:Chutes and Fissures in Greenland (17572779961).jpg",
+        "score": -5.29
+      },
+      {
+        "file": "File:Arct0257 - Flickr - NOAA Photo Library.jpg",
+        "score": -6.9
+      }
+    ]
+  },
+  "ocean-mediterranean": {
+    "status": "done",
+    "score": -4.34,
+    "file": "File:Jan Peeters (I) - Ships and a Galley Wrecked on a Rocky Coast.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Jan Peeters (I) - Ships and a Galley Wrecked on a Rocky Coast.jpg",
+        "score": -4.34
+      },
+      {
+        "file": "File:Matthieu van Plattenberg - A Dutch Ship Running on to a Rocky Coast.jpg",
+        "score": -4.46
+      },
+      {
+        "file": "File:Rocas Malas, 07829 Sant Josep de sa Talaia, Illes Balears, Spain - panoramio.jpg",
+        "score": -5.61
+      },
+      {
+        "file": "File:Santorin (GR), Exomytis, Vlychada Beach -- 2017 -- 2791.jpg",
+        "score": -12.49
+      },
+      {
+        "file": "File:Gobio (Gobius cruentatus), Parque natural de la Arrábida, Portugal, 2021-09-10, DD 62.jpg",
+        "score": -15.32
+      },
+      {
+        "file": "File:Mt21-128 Agavenblüten-Malta.jpg",
+        "score": -16.19
+      }
+    ]
+  },
+  "ocean-tide-pool": {
+    "status": "done",
+    "score": -0.95,
+    "file": "File:Point Pinos (52779637079).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Point Pinos (52779637079).jpg",
+        "score": -0.95
+      },
+      {
+        "file": "File:Point Pinos (52782529024).jpg",
+        "score": -1.38
+      },
+      {
+        "file": "File:-TravelTuesday with My Public Lands (24193693355).jpg",
+        "score": -1.62
+      },
+      {
+        "file": "File:-TravelTuesday with My Public Lands (23825893989).jpg",
+        "score": -1.81
+      },
+      {
+        "file": "File:-TravelTuesday with My Public Lands (23565519824).jpg",
+        "score": -2.35
+      },
+      {
+        "file": "File:-TravelTuesday with My Public Lands (23825795249).jpg",
+        "score": -4.33
+      }
+    ]
+  },
+  "ocean-surf": {
+    "status": "done",
+    "score": -4.11,
+    "file": "File:'Surf at Gloucester' by John Leslie Breck.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:'Surf at Gloucester' by John Leslie Breck.jpg",
+        "score": -4.11
+      },
+      {
+        "file": "File:Ocean islands waves surf.jpg",
+        "score": -4.15
+      },
+      {
+        "file": "File:Mercer Bay.jpg",
+        "score": -5.52
+      },
+      {
+        "file": "File:Breaking Waves at Natural Arches, Laguna, CA 2016 (30998087633).jpg",
+        "score": -6.05
+      },
+      {
+        "file": "File:Cap Ferret - Arcachon - Océan Atlantique - Picture Image Photography (11257316874).jpg",
+        "score": -6.36
+      },
+      {
+        "file": "File:Uluwatu surf break landscape photo bali travel photos wokshots.jpg",
+        "score": -6.92
+      }
+    ]
+  },
+  "ocean-bioluminescence": {
     "status": "blocked",
     "reason": "Commons retry budget exhausted: commons.wikimedia.org"
   }

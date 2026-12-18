@@ -83,10 +83,10 @@ WebP and are served through authenticated/signed routes.
 ## Images and licences
 
 The catalogue uses licensed Commons photographs where available and original
-palette/kelvin fallbacks otherwise. The latest resumed fetch acquired **41
-photos and 177 fallbacks (1.09 MB of image files)** before the Commons API
-exhausted its retry budget. The saved state records 7 searches without a
-candidate and two retry-budget exhaustions; this does not establish a firewall block.
+palette/kelvin fallbacks otherwise. The latest paced Commons fetch acquired **48
+photos and 170 fallbacks (1.40 MB of image files)** before the API exhausted its
+retry budget. The saved state records 7 searches without a candidate, 2 blocked
+retries, and 161 unsearched scenes; this does not establish a firewall block.
 See [CREDITS.md](CREDITS.md) for attribution and `tools/review/state.json` for
 the resumable review state.
 

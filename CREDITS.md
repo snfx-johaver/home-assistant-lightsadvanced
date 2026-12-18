@@ -146,17 +146,59 @@ File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg — Dale Crus
 
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) · [Commons](https://commons.wikimedia.org/wiki/File%3ASunlit_Chamber_with_Antique_Charm_in_Sintra_%2854924590605%29.jpg)
 
+## ocean-arctic-sea
+
+File:Ponds on the Ocean, ICESCAPE.jpg — NASA Goddard Space Flight Center from Greenbelt, MD, USA
+
+[Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3APonds_on_the_Ocean%2C_ICESCAPE.jpg)
+
 ## ocean-blue-lagoon
 
 File:What S Else (187223313).jpeg — Kijan Ay
 
 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0) · [Commons](https://commons.wikimedia.org/wiki/File%3AWhat_S_Else_%28187223313%29.jpeg)
 
+## ocean-coral-reef
+
+File:Chromis reef fish and staghorn coral underwater scenic.jpg — Amanda Meyer, U.S. Fish and Wildlife Service
+
+[Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3AChromis_reef_fish_and_staghorn_coral_underwater_scenic.jpg)
+
 ## ocean-deep-sea
 
 File:Aqua (Unsplash).jpg — Chen Irene irexwz
 
 [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) · [Commons](https://commons.wikimedia.org/wiki/File%3AAqua_%28Unsplash%29.jpg)
+
+## ocean-mediterranean
+
+File:Jan Peeters (I) - Ships and a Galley Wrecked on a Rocky Coast.jpg — Jan Peeters the Elder
+
+[Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3AJan_Peeters_%28I%29_-_Ships_and_a_Galley_Wrecked_on_a_Rocky_Coast.jpg)
+
+## ocean-surf
+
+File:'Surf at Gloucester' by John Leslie Breck.jpg — John Leslie Breck
+
+[Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3A%27Surf_at_Gloucester%27_by_John_Leslie_Breck.jpg)
+
+## ocean-tide-pool
+
+File:Point Pinos (52779637079).jpg — blmcalifornia
+
+[Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3APoint_Pinos_%2852779637079%29.jpg)
+
+## ocean-tropical-shore
+
+File:Kaunakakai, HI, USA - panoramio.jpg — Patrick_McNally
+
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0) · [Commons](https://commons.wikimedia.org/wiki/File%3AKaunakakai%2C_HI%2C_USA_-_panoramio.jpg)
+
+## ocean-waterfall
+
+File:Cutting a path (Unsplash).jpg — Gordon Williams artifactflash
+
+[CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) · [Commons](https://commons.wikimedia.org/wiki/File%3ACutting_a_path_%28Unsplash%29.jpg)
 
 ## space-arctic-aurora
 
