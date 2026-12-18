@@ -11,12 +11,13 @@ export interface Snapshot {
   timers: Record<string, {target:Record<string,string>;ends_at:string;end_action:string}>;
   daylightProfiles?:Record<string,{target?:Record<string,string>;enabled?:boolean;sleep?:boolean;lux_sensor?:string}>;
   recentColours?:string[];
+  recentScenes?:string[];
 }
 export interface SavedScene {
   id:string; scene:string; target:Record<string,string>; name?:string; dynamic?:boolean;
   brightness?:number; brightness_mode?:"scene"|"keep"|"only_on"; speed?:number; order?:number;
   uploads?:{thumb:string;card:string};
-  custom?:{uploads?:{thumb?:string;card?:string};lights?:Record<string,{colour?:string;kelvin?:number;brightness:number;effect?:string}>};
+  custom?:{name?:{en:string;nl:string};uploads?:{thumb?:string;card?:string};lights?:Record<string,{colour?:string;kelvin?:number;brightness:number;effect?:string}>};
 }
 
 class Client {

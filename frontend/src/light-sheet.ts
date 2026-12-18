@@ -63,6 +63,7 @@ export class LightSheet extends LitElement{
       ${white?html`<input type="range" aria-label="Kelvin" min=${Number(state.attributes.min_color_temp_kelvin??2000)} max=${Number(state.attributes.max_color_temp_kelvin??6500)}
         .value=${String(state.attributes.color_temp_kelvin??3000)} @change=${(event:Event)=>void this.run(()=>this.send({kelvin:Number((event.target as HTMLInputElement).value)}))}>`:nothing}
       <div class="row recent">${this.recent.map(colour=>html`<button style=${`background:${colour}`} aria-label=${colour} @click=${()=>void this.run(()=>this.send({colour}))}></button>`)}</div>
+      <slot name="recent-scenes"></slot>
       ${this.showEffects?html`<div>${this.effects.map(effect=>html`<details><summary>${effect.name[this.hass!.locale.language.startsWith("nl")?"nl":"en"]}</summary>
         ${effect.variants.map(variant=>html`<button class="effect" @click=${()=>void this.run(()=>this.hass!.callService("scene_library","effect",{target:{entity_id:[this.entity]},effect:effect.id,variant}))}>${choiceName(this.hass!.locale.language,variant)}</button>`)}
       </details>`)}</div>`:nothing}

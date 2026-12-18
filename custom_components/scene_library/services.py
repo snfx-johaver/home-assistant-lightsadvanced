@@ -5,6 +5,7 @@ from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from .const import DOMAIN
+from .errors import ValidationError
 
 TARGET = vol.All(dict, vol.Length(min=1))
 SELECTORS = ("entity_id","area_id","device_id","floor_id","label_id")
@@ -14,6 +15,13 @@ def translated_error(error, *, only_if_known=False):
     """Convert service runtime failures to Home Assistant exception translations."""
     if isinstance(error, (HomeAssistantError, ServiceValidationError)):
         raise error
+    if isinstance(error, ValidationError):
+        raise ServiceValidationError(
+            str(error),
+            translation_domain=DOMAIN,
+            translation_key=error.translation_key,
+            translation_placeholders=error.translation_placeholders,
+        ) from error
     message = str(error)
     key = "service_error"
     placeholders = None

@@ -41,6 +41,11 @@ and unknown-key warnings. Advanced options are exposed in the editor; not all
 are consumed by the current renderer yet. The registered views share components
 and Mushroom-compatible CSS tokens without depending on Mushroom.
 
+The standalone scene card shows one configured tile and can show a separate
+Play button for supported scenes. Home-wide recent scenes appear in the room,
+light sheet and Create editor. Replay from the room view applies to the selected
+target; saved scenes from other targets are not shown.
+
 ```yaml
 type: custom:scene-library-card
 target:
@@ -215,6 +220,8 @@ still configured in an enabled Adaptive Lighting entry.
 
 ## Manual acceptance checklist
 
+Checked items passed on a live Home Assistant Core 2026.2.3 instance with
+synthetic lights. This is not physical-device or Daylight parity validation.
 Unchecked items are deliberately **not claimed as verified**.
 
 - [ ] Mixed colour, ambiance, brightness and on/off lights produce correct output.
@@ -224,9 +231,9 @@ Unchecked items are deliberately **not claimed as verified**.
 - [ ] Every F1–F31 function is reachable through complete-card pictures/icons.
 - [ ] Each of the six presets is buildable entirely through the visual editor.
 - [ ] All seven cards look native beside Mushroom in light and dark themes.
-- [ ] Twenty cards share one subscription under a live HA dashboard.
-- [ ] Read-only mode hides edit/delete/upload/settings and blocks all controls.
-- [ ] Assist activates saved scenes by both English and Dutch names.
+- [x] Twenty cards share one Scene Library subscription on a live HA dashboard.
+- [x] Read-only mode hides editing, deletion, upload and settings and blocks control actions.
+- [x] English and Dutch Assist text commands activate a saved scene on a synthetic light.
 - [ ] Adaptive Lighting migrates without behaviour change; rollback restores it.
 
 ## Card options

@@ -39,6 +39,76 @@ async function room(config:Record<string,unknown>,state:Snapshot=snapshot,catalo
 afterEach(()=>document.body.replaceChildren());
 
 describe("room card options",()=>{
+  const historyCatalog:CatalogScene={
+    id:"ocean",name:{en:"Ocean",nl:"Oceaan"},category:"ocean",type:"palette",
+    palette:["#0077cc","#33aaff"],brightness:70,moods:[],occasions:[],style:"",
+    fanFavourite:false,roomFit:[],image:{query:"",files:{thumb:"ocean.webp"}},
+  };
+
+  it("applies standalone tile styles and separates the optional play affordance from tile activation",async()=>{
+    const config={view:"scene",scene:"ocean",speed:4,brightness:60,brightness_mode:"only_on"};
+    const element=await room({...config,tile_style:"picture"},snapshot,[historyCatalog]);
+    const root=element.shadowRoot!;
+    const tile=()=>root.querySelector<HTMLButtonElement>(".standalone-scene > .scene")!;
+    const play=()=>root.querySelector<HTMLButtonElement>('.standalone-scene button[aria-label="Play Ocean"]');
+    expect(root.querySelector(".standalone-scene.picture .scene-picture")?.getAttribute("style")).toContain("ocean.webp");
+    expect(root.querySelector(".scenes")).toBeNull();
+    tile().click();
+    play()?.click();
+    const data={scene:"ocean",target:target.target,speed:4,brightness:60,brightness_mode:"only_on"};
+    expect(element.hass!.callService).toHaveBeenNthCalledWith(1,"scene_library","activate",data);
+    expect(element.hass!.callService).toHaveBeenNthCalledWith(2,"scene_library","play",data);
+    element.config={...config,tile_style:"mushroom",show_play:false,dynamic:true};
+    await element.updateComplete;
+    expect(root.querySelector(".standalone-scene.mushroom")).not.toBeNull();
+    expect(play()).toBeNull();
+    tile().click();
+    expect(element.hass!.callService).toHaveBeenNthCalledWith(3,"scene_library","play",data);
+    element.config={...config,access:{read_only:true}};
+    await element.updateComplete;
+    expect(root.querySelector(".standalone-scene.round")).not.toBeNull();
+    expect(play()).toBeNull();
+    expect(tile().disabled).toBe(true);
+    tile().click();
+    expect(element.hass!.callService).toHaveBeenCalledTimes(3);
+  });
+
+  it("shows home-wide catalogue history and only saved scenes safe to use on the current target",async()=>{
+    const bedroom={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
+    const local={id:"living-saved",scene:"local-custom",name:"My Living Scene",target:target.target,custom:{...historyCatalog,id:"local-custom"}};
+    const remote={id:"bedroom-saved",scene:"remote-custom",name:"My Bedroom Scene",target:bedroom.target,custom:{...historyCatalog,id:"remote-custom"}};
+    const ambiguous={...remote,id:"ambiguous",scene:"collision"};
+    const state={...snapshot,targets:[target,bedroom],savedScenes:{local,remote,ambiguous,copy:{...ambiguous,id:"copy",target:target.target}},
+      recentScenes:["ocean","remote-custom","local-custom","living-saved","collision","missing"]};
+    const config={view:"room",lights:{tap_action:"light-sheet"}};
+    const element=await room(config,state,[historyCatalog]);
+    const root=element.shadowRoot!;
+    const row=()=>root.querySelector<HTMLElement>('main > [aria-label="Recent scenes in this home"]')!;
+    const names=()=>[...row().querySelectorAll("li")].map(item=>item.textContent?.trim());
+    await vi.waitFor(()=>expect(names()).toEqual(["Ocean","My Living Scene"]));
+    row().querySelectorAll("button")[1].click();
+    expect(element.hass!.callService).toHaveBeenCalledExactlyOnceWith(
+      "scene_library","activate",{scene:local.id,target:target.target},
+    );
+    root.querySelector<HTMLButtonElement>(".lights .light")!.click();
+    await vi.waitFor(()=>{
+      const sheet=root.querySelector("scene-library-light-sheet")!;
+      expect(sheet.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="recent-scenes"]')!.assignedElements()[0].textContent).toContain("My Living Scene");
+      expect(sheet.querySelector(".recent-scenes button")).toBeNull();
+    });
+    root.querySelector("scene-library-light-sheet")!.dispatchEvent(new Event("sheet-close"));
+    root.querySelector<HTMLButtonElement>('nav.tabs button[aria-label="Create"]')!.click();
+    await vi.waitFor(()=>{
+      const editor=root.querySelector("scene-library-create-view")!;
+      expect(editor.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="recent-scenes"]')!.assignedElements()[0].textContent).toContain("My Living Scene");
+      expect(editor.querySelector(".recent-scenes button")).toBeNull();
+    });
+    element.config={...config,target:bedroom.target,access:{read_only:true}};
+    await vi.waitFor(()=>expect(names()).toEqual(["Ocean","My Bedroom Scene"]));
+    expect(row().querySelector("button")).toBeNull();
+    expect(element.hass!.callService).toHaveBeenCalledTimes(1);
+  });
+
   it("uses valid timer presets and an explicitly selected scene without hiding read-only timer status",async()=>{
     const saved={id:"saved",scene:"custom-1",name:"Evening",target:target.target};
     const state={...snapshot,savedScenes:{saved},timers:{living:{target:target.target,ends_at:"2026-12-18T18:00:00Z",end_action:"off"}}};
