@@ -92,12 +92,23 @@ def sun_events(day, latitude, longitude, zone, profile):
     sunrise,sunset = (horizon_time(event,day) for event in ("sunrise","sunset"))
     if any(profile.get(key) for key in ("sunrise_time","sunset_time","min_sunrise_time",
                                        "max_sunrise_time","min_sunset_time","max_sunset_time")):
-        if sunrise >= sunset:
-            raise ValueError("Sunrise must precede sunset in fixed-time profiles")
-        noon = sunrise+(sunset-sunrise)/2
-        # A fixed sunset can be paired with a moving sunrise or span a DST transition.
-        next_sunrise = horizon_time("sunrise",day+timedelta(days=1))
-        midnight = sunset+(next_sunrise-sunset)/2
+        next_day = day+timedelta(days=1)
+        if sunrise < sunset:
+            noon = sunrise+(sunset-sunrise)/2
+            # A fixed sunset can be paired with a moving sunrise or span a DST transition.
+            next_sunrise = horizon_time("sunrise",next_day)
+            if next_sunrise <= sunset:
+                raise ValueError("Sunset must precede the next sunrise")
+            midnight = sunset+(next_sunrise-sunset)/2
+        elif sunset < sunrise and profile.get("sunrise_time") and profile.get("sunset_time"):
+            # The sunset ends the previous day's light period. Keep it on its own date.
+            next_sunset = horizon_time("sunset",next_day)
+            if next_sunset <= sunrise:
+                raise ValueError("Sunrise must precede the next sunset")
+            midnight = sunset+(sunrise-sunset)/2
+            noon = sunrise+(next_sunset-sunrise)/2
+        else:
+            raise ValueError("Solar events overlap or are out of order")
     return {name:value.astimezone(tz) for name,value in (
         ("sunrise",sunrise),("sunset",sunset),("noon",noon),("midnight",midnight),
     )}

@@ -106,6 +106,41 @@ def test_solar_time_overrides_against_upstream(day,settings,event,expected_event
     assert result["color_temp_kelvin"] == kelvin
 
 
+@pytest.mark.parametrize(("day","midnight","night_brightness"),[
+    ("2026-03-29","04:37:30+02:00",23.950617284),
+    ("2026-10-25","03:37:30+01:00",3.020408163),
+])
+def test_overnight_fixed_solar_times_against_upstream(day,midnight,night_brightness):
+    profile = defaults()|{"sunrise_time":"08:00","sunset_time":"00:15"}
+    zone = "Europe/Amsterdam"
+    now = datetime.fromisoformat(day).replace(tzinfo=ZoneInfo(zone))
+    daily_events = [
+        sun_events(now.date()+timedelta(days=offset),52.37,4.90,zone,profile)
+        for offset in (-1,0,1)
+    ]
+    assert daily_events[1]["midnight"].isoformat() == f"{day}T{midnight}"
+    result = evaluate(now.replace(hour=3),profile,daily_events)
+    assert result["brightness_pct"] == pytest.approx(night_brightness)
+    assert result["color_temp_kelvin"] == 2000
+    before_sunset = evaluate(now,profile,daily_events)
+    assert before_sunset["color_temp_kelvin"] == 2210
+    assert evaluate(now.replace(minute=15),profile,daily_events)["color_temp_kelvin"] == 2000
+    assert evaluate(now.replace(hour=12),profile,daily_events)["color_temp_kelvin"] == 4600
+    assert evaluate(now.replace(hour=23,minute=45),profile,daily_events)["color_temp_kelvin"] == 2420
+
+    slots = [{"anchor":"sunset","offset":0,"kelvin":2900,"brightness":20},
+             {"time":"00:45","kelvin":4500,"brightness":80}]
+    assert timeslot(now.replace(minute=30),slots,daily_events,0) == {"kelvin":2900,"brightness":20}
+    assert timeslot(now.replace(minute=50),slots,daily_events,0) == {"kelvin":4500,"brightness":80}
+
+
+@pytest.mark.parametrize(("sunset","offset"),[("08:00",0),("00:15",-86400)])
+def test_overlapping_fixed_solar_events_are_rejected(sunset,offset):
+    profile = defaults()|{"sunrise_time":"08:00","sunset_time":sunset,"sunset_offset":offset}
+    with pytest.raises(ValueError,match="overlap|next sunset"):
+        sun_events(datetime(2026,12,21).date(),52.37,4.90,"Europe/Amsterdam",profile)
+
+
 def test_polar_night_offsets_do_not_invert_synthetic_horizon():
     # Pinned upstream generates a synthetic two-second day for these offsets.
     zone = "Europe/Oslo"
