@@ -106,6 +106,36 @@ def test_solar_time_overrides_against_upstream(day,settings,event,expected_event
     assert result["color_temp_kelvin"] == kelvin
 
 
+def test_polar_night_offsets_do_not_invert_synthetic_horizon():
+    # Pinned upstream generates a synthetic two-second day for these offsets.
+    zone = "Europe/Oslo"
+    now = datetime(2026,12,21,9,tzinfo=ZoneInfo(zone))
+    profile = defaults()|{"sunrise_offset":2400,"sunset_offset":-2400}
+    daily_events = [
+        sun_events(now.date()+timedelta(days=offset),69.65,18.96,zone,profile)
+        for offset in (-1,0,1)
+    ]
+    events = daily_events[1]
+    assert events["sunrise"] == events["noon"]-timedelta(seconds=1)
+    assert events["sunset"] == events["noon"]+timedelta(seconds=1)
+    result = evaluate(now,profile,daily_events)
+    assert result["brightness_pct"] == pytest.approx(60.456989289)
+    assert result["color_temp_kelvin"] == 2000
+
+
+def test_normal_day_signed_offsets_are_not_clipped():
+    zone = "Australia/Sydney"
+    day = datetime(2026,6,21).date()
+    normal = sun_events(day,-33.87,151.21,zone,defaults())
+    adjusted = sun_events(day,-33.87,151.21,zone,defaults()|{
+        "sunrise_offset":600,"sunset_offset":-1200,
+    })
+    assert adjusted["sunrise"] == normal["sunrise"]+timedelta(seconds=600)
+    assert adjusted["sunset"] == normal["sunset"]-timedelta(seconds=1200)
+    assert adjusted["noon"] == normal["noon"]
+    assert adjusted["midnight"] == normal["midnight"]
+
+
 def test_timeslot_sunset_anchor_and_fade_then_hold():
     profile = defaults()
     now = datetime(2026,3,21,17,15,tzinfo=timezone.utc)
