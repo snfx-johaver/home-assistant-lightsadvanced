@@ -1,14 +1,19 @@
 /** Single source for configuration defaults, controls, migration and documentation. */
-export type Control = "toggle"|"text"|"number"|"select"|"target"|"list"|"action"|"scene";
+export type Control = "toggle"|"text"|"number"|"select"|"target"|"list"|"action"|"scene"|"colour";
+export const TIMER_END_ACTIONS=["flash","off","scene","colour"];
+export const DEFAULT_TIMER_COLOUR="#ffaa66";
+export function isHexColour(value:unknown):value is string {
+  return typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value);
+}
 export interface Field {
   path:string; section:string; type:string; default:unknown; control:Control;
   label:{en:string;nl:string}; options?:string[]; min?:number;max?:number;
   visible?:{path:string;equals:unknown};
 }
 const fields:Field[]=[];
-function field(path:string, value:unknown, control:Control, en:string,nl:string, options?:string[],min?:number,max?:number) {
+function field(path:string, value:unknown, control:Control, en:string,nl:string, options?:string[],min?:number,max?:number,visible?:Field["visible"]) {
   fields.push({path,section:path.includes(".")?path.split(".")[0]:"layout",type:typeof value,
-    default:value,control,label:{en,nl},options,min,max});
+    default:value,control,label:{en,nl},options,min,max,visible});
 }
 const select=(path:string,value:string,options:string[],en:string,nl:string)=>field(path,value,"select",en,nl,options);
 const toggle=(path:string,value:boolean,en:string,nl:string)=>field(path,value,"toggle",en,nl);
@@ -99,7 +104,9 @@ select("now_playing.scope","target",["target","home"],"Playback scope","Afspeelb
 toggle("now_playing.show_stop",true,"Stop button","Stopknop");
 toggle("timer.show_button",true,"Timer button","Timerknop");
 list("timer.presets",[5,15,30,60],"Timer minutes","Timerminuten");
-select("timer.end_action","flash",["flash","off","scene"],"Timer end action","Timereindactie");
+select("timer.end_action","flash",TIMER_END_ACTIONS,"Timer end action","Timereindactie");
+field("timer.colour",DEFAULT_TIMER_COLOUR,"colour","Timer end colour","Timereindkleur",
+  undefined,undefined,undefined,{path:"timer.end_action",equals:"colour"});
 select("appearance.theme_tokens","auto",["auto","mushroom","ha"],"Theme tokens","Themawaarden");
 text("appearance.corner_radius","Corner radius","Hoekstraal","theme");
 select("appearance.shape","circle",["circle","rounded_square"],"Shape","Vorm");
@@ -193,6 +200,7 @@ export function validateConfig(config:CardConfig):string[] {
     if(value===undefined) return [];
     if(field.control==="select"&&!field.options?.includes(String(value))) return [field.path];
     if(field.control==="toggle"&&typeof value!=="boolean") return [field.path];
+    if(field.control==="colour"&&!isHexColour(value)) return [field.path];
     if(field.control==="number"&&(typeof value!=="number"||!Number.isFinite(value)||value<(field.min??-Infinity)||value>(field.max??Infinity))) return [field.path];
     return [];
   });

@@ -1,5 +1,5 @@
 import type { Hass } from "./types";
-import type { CardConfig } from "./card-schema";
+import { DEFAULT_TIMER_COLOUR,isHexColour,type CardConfig } from "./card-schema";
 import {t} from "./i18n";
 
 export const SL_ACTIONS=["activate","play","stop","edit","toggle-daylight","toggle-sleep","resume","open-panel","open-sheet","light-sheet","timer","random-scene"] as const;
@@ -34,8 +34,13 @@ export async function performAction(action:CardConfig,context:ActionContext) {
   if(sl==="resume") { await hass.callWS({type:"scene_library/daylight/resume",target});return; }
   if(sl==="timer") {
     const end_action=action.end_action??"off";
-    await hass.callService("scene_library","light_timer",{target,minutes:action.minutes??15,end_action,
-      ...(end_action==="scene"&&scene?{scene}:{})});return;
+    const data={target,minutes:action.minutes??15,end_action};
+    if(end_action==="colour") {
+      const colour=action.colour??DEFAULT_TIMER_COLOUR;
+      if(!isHexColour(colour)) throw new Error(t(language,"invalid_timer_colour"));
+      await hass.callService("scene_library","light_timer",{...data,colour});
+    } else await hass.callService("scene_library","light_timer",{...data,...(end_action==="scene"&&scene?{scene}:{})});
+    return;
   }
   if(sl==="toggle-daylight"||sl==="toggle-sleep") {
     await hass.callWS({type:"scene_library/daylight/toggle",target,control:sl==="toggle-sleep"?"sleep":"enabled"});return;

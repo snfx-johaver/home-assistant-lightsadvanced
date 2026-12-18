@@ -39,6 +39,29 @@ async function room(config:Record<string,unknown>,state:Snapshot=snapshot,catalo
 afterEach(()=>document.body.replaceChildren());
 
 describe("room card options",()=>{
+  it("uses the chosen timer end colour without sending it for other actions or exposing a read-only picker",async()=>{
+    const config={view:"room",timer:{end_action:"colour",colour:"#123456",presets:[5]}};
+    const element=await room(config);
+    const root=element.shadowRoot!;
+    const picker=root.querySelector<HTMLInputElement>('.timer input[name="colour"]')!;
+    expect(picker.value).toBe("#123456");
+    picker.value="#abcdef";
+    root.querySelector<HTMLButtonElement>(".timer button")!.click();
+    expect(element.hass!.callService).toHaveBeenNthCalledWith(1,"scene_library","light_timer",{
+      target:target.target,minutes:5,end_action:"colour",colour:"#abcdef",
+    });
+    element.config={...config,timer:{...config.timer,end_action:"off"}};
+    await element.updateComplete;
+    expect(root.querySelector('.timer input[name="colour"]')).toBeNull();
+    root.querySelector<HTMLButtonElement>(".timer button")!.click();
+    expect(element.hass!.callService).toHaveBeenNthCalledWith(2,"scene_library","light_timer",{
+      target:target.target,minutes:5,end_action:"off",
+    });
+    element.config={...config,access:{read_only:true}};
+    await element.updateComplete;
+    expect(root.querySelector(".timer")).toBeNull();
+  });
+
   const historyCatalog:CatalogScene={
     id:"ocean",name:{en:"Ocean",nl:"Oceaan"},category:"ocean",type:"palette",
     palette:["#0077cc","#33aaff"],brightness:70,moods:[],occasions:[],style:"",
