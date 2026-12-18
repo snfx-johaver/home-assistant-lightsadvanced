@@ -74,6 +74,12 @@ describe("room card options",()=>{
     element.config={...element.config,chips:{show:false,alignment:"center"}};
     await element.updateComplete;
     expect(root.querySelector(".chips")).toBeNull();
+    element.config={...element.config,chips:{items:["mode"]}};
+    await element.updateComplete;
+    expect(root.querySelector(".chips")).toBeNull();
+    element.config={...element.config,chips:{items:["now_playing"]}};
+    await element.updateComplete;
+    expect(root.querySelector(".chips")?.textContent).toContain("local");
   });
 
   it("filters lights and effect controls",async()=>{

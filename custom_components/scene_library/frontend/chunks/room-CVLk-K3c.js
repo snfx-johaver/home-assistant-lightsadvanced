@@ -1342,7 +1342,7 @@ const Y = class Y extends W {
       const l = this.option("view", "full");
       this.tab = ["full", "room"].includes(l) ? this.option("tabs.default", "scenes") : l;
     }
-    e.has("tab") && (this.tab === "gallery" && import("./gallery-DNshxfaR.js"), this.tab === "daylight" && import("./daylight-view-BNNx__k0.js"), this.tab === "create" && import("./create-view-C1i3JUzf.js"), this.tab === "settings" && import("./settings-view-DkfRbXLV.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
+    e.has("tab") && (this.tab === "gallery" && import("./gallery-BnTBnKsj.js"), this.tab === "daylight" && import("./daylight-view-DOCPduON.js"), this.tab === "create" && import("./create-view-CVIEOOp5.js"), this.tab === "settings" && import("./settings-view-Br1-ZxpH.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
       const l = await fetch("/scene_library/catalog/effects.json");
       if (!l.ok) throw new Error(`HTTP ${l.status}`);
       this.effects = await l.json();
@@ -1387,17 +1387,17 @@ const Y = class Y extends W {
     });
   }
   async openGallery() {
-    await import("./gallery-DNshxfaR.js"), this.tab = "gallery";
+    await import("./gallery-BnTBnKsj.js"), this.tab = "gallery";
   }
   async openDaylight() {
-    await import("./daylight-view-BNNx__k0.js"), this.tab = "daylight";
+    await import("./daylight-view-DOCPduON.js"), this.tab = "daylight";
   }
   async openCreate() {
-    await import("./create-view-C1i3JUzf.js"), this.tab = "create", this.editScene = "";
+    await import("./create-view-CVIEOOp5.js"), this.tab = "create", this.editScene = "";
   }
   lightAction(e, t, s) {
     s === "toggle" ? this.control(() => A(this.hass).call("light/control", { target: { entity_id: [e] }, action: "toggle" })) : s === "light-sheet" && this.control(async () => {
-      await import("./light-sheet-Sa2ieN39.js"), this.sheetFocus = t, this.lightSheet = e;
+      await import("./light-sheet-DEjjWG5R.js"), this.sheetFocus = t, this.lightSheet = e;
     });
   }
   controlsTemplate(e, t) {
@@ -1471,7 +1471,7 @@ const Y = class Y extends W {
       this.brightness = Number(a.target.value), this.control(() => A(e).call("light/control", { target: t.target, brightness: this.brightness }));
     }}>` : h}
         </header>` : h}
-        ${this.option("chips.show", !0) ? u`<div class=${`row chips ${this.option("chips.alignment", "start")}`}>${Object.values(((Se = this.snapshot) == null ? void 0 : Se.runningState) ?? {}).filter((a) => this.option("now_playing.scope", "target") === "home" || JSON.stringify(a.target) === JSON.stringify(t.target)).map((a) => this.option("now_playing.show_stop", !0) && !this.readOnly ? u`
+        ${this.option("chips.show", !0) && this.option("chips.items", ["mode", "now_playing"]).includes("now_playing") ? u`<div class=${`row chips ${this.option("chips.alignment", "start")}`}>${Object.values(((Se = this.snapshot) == null ? void 0 : Se.runningState) ?? {}).filter((a) => this.option("now_playing.scope", "target") === "home" || JSON.stringify(a.target) === JSON.stringify(t.target)).map((a) => this.option("now_playing.show_stop", !0) && !this.readOnly ? u`
           <button aria-label=${`${s("stop")} ${a.scene}`} @click=${() => void this.control(() => e.callService("scene_library", "stop", { target: a.target }))}>
             <ha-icon icon="mdi:stop-circle"></ha-icon>${a.scene}</button>` : u`<span>${a.scene}</span>`)}</div>
           ` : h}
@@ -1506,7 +1506,7 @@ const Y = class Y extends W {
             ${(Le = this.snapshot) != null && Le.favourites.includes(v.id) && this.option("scenes.show_favourite_badge", !0) ? u`
               <span class="favourite-badge" role="img" aria-label=${s("favourites")}><ha-icon icon="mdi:heart"></ha-icon></span>` : h}
             ${this.readOnly ? h : u`<button aria-label=${s("photo")} @click=${() => void this.run(async () => {
-        await import("./create-view-C1i3JUzf.js"), this.editScene = a.id, this.tab = "create";
+        await import("./create-view-CVIEOOp5.js"), this.editScene = a.id, this.tab = "create";
       })}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`}</div>`;
     })}${!this.readOnly && this.option("scenes.show_add_tile", !0) ? u`<button class="scene" aria-label=${s("add")}
           @click=${() => void this.run(() => this.openGallery())}><span class="scene-picture" style="background:var(--sl-tile)"><ha-icon icon="mdi:plus"></ha-icon></span>${this.option("scenes.show_names", !0) ? u`<span>${s("add")}</span>` : h}</button>` : h}</div>` : h}

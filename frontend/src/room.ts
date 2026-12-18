@@ -246,7 +246,7 @@ export class RoomView extends LitElement {
         </div>${!this.readOnly&&this.option("header.show_brightness",true)?html`<input type="range" min="1" max="100" aria-label=${label("brightness")} .value=${String(this.brightness)}
           @change=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);void this.control(()=>client(hass).call("light/control",{target:target.target,brightness:this.brightness}));}}>`:nothing}
         </header>`:nothing}
-        ${this.option("chips.show",true)?html`<div class=${`row chips ${this.option("chips.alignment","start")}`}>${Object.values(this.snapshot?.runningState??{})
+        ${this.option("chips.show",true)&&this.option("chips.items",["mode","now_playing"]).includes("now_playing")?html`<div class=${`row chips ${this.option("chips.alignment","start")}`}>${Object.values(this.snapshot?.runningState??{})
           .filter(running=>this.option("now_playing.scope","target")==="home"||JSON.stringify(running.target)===JSON.stringify(target.target))
           .map(running=>this.option("now_playing.show_stop",true)&&!this.readOnly?html`
           <button aria-label=${`${label("stop")} ${running.scene}`} @click=${()=>void this.control(()=>hass.callService("scene_library","stop",{target:running.target}))}>
