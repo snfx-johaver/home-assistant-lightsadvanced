@@ -345,17 +345,17 @@ class DaylightManager:
             raise ValueError("Invalid routine duration")
         if routine=="wake_up" and wake_config["source"]!="sun":
             raise ValueError(f"Unsupported wake-up source: {wake_config['source']}")
-        now,events = self.samples(profile|{"sleep":False})
-        sun_values = evaluate(now,profile|{"sleep":False},events)
         sleep_rgb = (tuple(profile["sleep_rgb_color"])
                      if profile["sleep_rgb_or_color_temp"]=="rgb_color" else None)
         if routine=="wake_up":
-            start_brightness,end_brightness = profile["sleep_brightness"],sun_values["brightness_pct"]
-            start_kelvin,end_kelvin = profile["sleep_color_temp"],sun_values["color_temp_kelvin"]
+            now,events = self.samples(profile|{"sleep":False})
+            curve_values = evaluate(now,profile|{"sleep":False},events)
+            start_brightness,end_brightness = profile["sleep_brightness"],curve_values["brightness_pct"]
+            start_kelvin,end_kelvin = profile["sleep_color_temp"],curve_values["color_temp_kelvin"]
             start_rgb,end_rgb = sleep_rgb,None
         else:
-            start_brightness,end_brightness = sun_values["brightness_pct"],profile["sleep_brightness"]
-            start_kelvin,end_kelvin = sun_values["color_temp_kelvin"],profile["sleep_color_temp"]
+            start_brightness,end_brightness = profile["max_brightness"],profile["sleep_brightness"]
+            start_kelvin,end_kelvin = profile["max_color_temp"],profile["sleep_color_temp"]
             start_rgb,end_rgb = None,sleep_rgb
         if old:=self.routines.pop(key,None):
             old.cancel()
