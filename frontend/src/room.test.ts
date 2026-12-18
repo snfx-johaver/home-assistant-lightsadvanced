@@ -14,7 +14,8 @@ const snapshot:Snapshot={
   },
 };
 
-async function room(config:Record<string,unknown>,state:Snapshot=snapshot,catalog:CatalogScene[] = []) {
+async function room(config:Record<string,unknown>,state:Snapshot=snapshot,catalog:CatalogScene[] = [],
+  recommend:(targetId:string)=>Promise<CatalogScene[]>=async()=>[]) {
   const element=new RoomView();
   element.config=config;
   element.snapshot=state;
@@ -26,7 +27,8 @@ async function room(config:Record<string,unknown>,state:Snapshot=snapshot,catalo
     states:Object.fromEntries(target.lights.map(id=>[id,{state:"on",attributes:{friendly_name:id}}])),
     locale:{language:"en"},themes:{darkMode:false},
     connection:{subscribeMessage:vi.fn().mockResolvedValue(()=>{})},
-    callWS:vi.fn().mockImplementation(({type}: {type:string})=>Promise.resolve(type==="scene_library/catalog/search"?catalog:[])),
+    callWS:vi.fn().mockImplementation(({type,target_id}: {type:string;target_id:string})=>
+      type==="scene_library/catalog/recommend"?recommend(target_id):Promise.resolve(type==="scene_library/catalog/search"?catalog:[])),
     callService:vi.fn(),fetchWithAuth:vi.fn(),
   } as unknown as Hass;
   document.body.append(element);
@@ -86,10 +88,58 @@ describe("room card options",()=>{
     expect(root.querySelector(".chips")).toBeNull();
     element.config={...element.config,chips:{items:["mode"]}};
     await element.updateComplete;
-    expect(root.querySelector(".chips")).toBeNull();
+    expect(root.querySelector(".chips")?.textContent).toContain("Idle");
     element.config={...element.config,chips:{items:["now_playing"]}};
     await element.updateComplete;
     expect(root.querySelector(".chips")?.textContent).toContain("local");
+  });
+
+  it("renders configured state chips and keeps target actions scoped to the room",async()=>{
+    const state:Snapshot={...snapshot,lightOwner:{"light.a":{kind:"manual",token:"x"}},
+      daylightProfiles:{living:{target:target.target,enabled:true,sleep:false,lux_sensor:"sensor.lux"}},
+      timers:{living:{target:target.target,ends_at:"2026-12-18T18:00:00Z",end_action:"off"}}};
+    const element=await room({view:"chips",chips:{items:["target","manual","scene","daylight","sleep","timer","lux"]}},state);
+    element.hass!.states["sensor.lux"]={state:"42",attributes:{unit_of_measurement:"lx"}};
+    element.requestUpdate();
+    await element.updateComplete;
+    const root=element.shadowRoot!;
+    expect(root.querySelector(".chips")?.textContent).toContain("Living");
+    expect(root.querySelector(".chips")?.textContent).toContain("Manual 1");
+    expect(root.querySelector(".chips")?.textContent).toContain("local");
+    expect(root.querySelector(".chips")?.textContent).toContain("42 lx");
+    expect(root.querySelector("time")?.getAttribute("datetime")).toBe("2026-12-18T18:00:00Z");
+    const buttons=[...root.querySelectorAll<HTMLButtonElement>(".chips button")];
+    expect(buttons.find(button=>button.textContent?.includes("Daylight"))?.getAttribute("aria-pressed")).toBe("true");
+    buttons.find(button=>button.textContent?.includes("Manual"))!.click();
+    await vi.waitFor(()=>expect(element.hass!.callWS).toHaveBeenCalledWith({type:"scene_library/daylight/resume",target:target.target}));
+    buttons.find(button=>button.textContent?.includes("Sleep"))!.click();
+    await vi.waitFor(()=>expect(element.hass!.callWS).toHaveBeenCalledWith({type:"scene_library/daylight/toggle",target:target.target,control:"sleep"}));
+    element.config={view:"chips",access:{read_only:true},chips:{items:["manual","daylight","sleep"]}};
+    await element.updateComplete;
+    expect(root.querySelectorAll(".chips button")).toHaveLength(0);
+  });
+
+  it("loads target-specific recommended scenes and ignores stale responses",async()=>{
+    const makeScene=(id:string):CatalogScene=>({id,name:{en:id,nl:id},category:"ocean",type:"palette",
+      palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}});
+    const bedroom={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
+    let finishLiving!:(scenes:CatalogScene[])=>void;
+    const living=new Promise<CatalogScene[]>(resolve=>{finishLiving=resolve;});
+    const recommend=vi.fn((id:string)=>id==="living"?living:Promise.resolve([makeScene("bed")]));
+    const element=await room({view:"room",scenes:{source:"recommended",rows:0}}, {...snapshot,targets:[target,bedroom]},[],recommend);
+    await vi.waitFor(()=>expect(recommend).toHaveBeenCalledWith("living"));
+    element.selected="bedroom";
+    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector('.scene[aria-label="bed"]')).not.toBeNull());
+    finishLiving([makeScene("stale")]);
+    await Promise.resolve();
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelector('.scene[aria-label="stale"]')).toBeNull();
+    expect(element.shadowRoot!.querySelector('.scene[aria-label="bed"]')).not.toBeNull();
+    expect(element.shadowRoot!.querySelector('[aria-label="Photo"]')).toBeNull();
+    element.shadowRoot!.querySelector<HTMLButtonElement>('.scene[aria-label="bed"]')!.click();
+    await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledWith(
+      "scene_library","activate",{target:bedroom.target,scene:"bed"},
+    ));
   });
 
   it("filters lights and effect controls",async()=>{
@@ -202,6 +252,97 @@ describe("room card options",()=>{
     element.config={view:"room",header:{icon_type:"none"}};
     await element.updateComplete;
     expect(root.querySelector(".header-shape")).toBeNull();
+  });
+
+  it("distinguishes header tap, double tap and hold without triggering header controls",async()=>{
+    const element=await room({view:"room",header:{
+      tap_action:{action:"scene-library",sl_action:"play",scene:"tap"},
+      hold_action:{action:"scene-library",sl_action:"play",scene:"hold"},
+      double_tap_action:{action:"scene-library",sl_action:"play",scene:"double"},
+    }});
+    const identity=element.shadowRoot!.querySelector<HTMLElement>(".header-identity")!;
+    vi.useFakeTimers();
+    try {
+      vi.mocked(element.hass!.callService).mockClear();
+      identity.click();
+      await vi.advanceTimersByTimeAsync(300);
+      expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","play",{target:target.target,scene:"tap"});
+      vi.mocked(element.hass!.callService).mockClear();
+      identity.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1}));
+      identity.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:2}));
+      identity.dispatchEvent(new MouseEvent("dblclick",{bubbles:true,detail:2}));
+      await vi.advanceTimersByTimeAsync(300);
+      expect(element.hass!.callService).toHaveBeenCalledTimes(1);
+      expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","play",{target:target.target,scene:"double"});
+      vi.mocked(element.hass!.callService).mockClear();
+      identity.dispatchEvent(new MouseEvent("pointerdown",{button:0,bubbles:true}));
+      await vi.advanceTimersByTimeAsync(600);
+      identity.dispatchEvent(new MouseEvent("pointerup",{button:0,bubbles:true}));
+      identity.click();
+      await vi.advanceTimersByTimeAsync(300);
+      expect(element.hass!.callService).toHaveBeenCalledTimes(1);
+      expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","play",{target:target.target,scene:"hold"});
+      vi.mocked(element.hass!.callService).mockClear();
+      element.shadowRoot!.querySelector<HTMLButtonElement>('header button[aria-label="Power"]')!.click();
+      await vi.advanceTimersByTimeAsync(300);
+      expect(element.hass!.callService).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("honours scene hold and suppresses tap after a hold or double tap",async()=>{
+    const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
+      palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
+    const state:Snapshot={...snapshot,savedScenes:{one:{id:"saved",scene:"one",target:target.target}}};
+    const element=await room({view:"room",scenes:{hold_action:"edit"}},state,[scene]);
+    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector('.scene[aria-label="One"]')).not.toBeNull());
+    const tile=element.shadowRoot!.querySelector<HTMLButtonElement>('.scene[aria-label="One"]')!;
+    const sheet=vi.fn();
+    element.addEventListener("scene-library-sheet",sheet);
+    vi.useFakeTimers();
+    try {
+      vi.mocked(element.hass!.callService).mockClear();
+      tile.dispatchEvent(new MouseEvent("pointerdown",{button:0,bubbles:true}));
+      await vi.advanceTimersByTimeAsync(600);
+      tile.dispatchEvent(new MouseEvent("pointerup",{button:0,bubbles:true}));
+      tile.click();
+      await vi.advanceTimersByTimeAsync(300);
+      expect(sheet).toHaveBeenCalledTimes(1);
+      expect((sheet.mock.calls[0][0] as CustomEvent).detail).toMatchObject({sheet:"scene",scene:"saved"});
+      expect(element.hass!.callService).not.toHaveBeenCalled();
+      tile.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1}));
+      tile.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:2}));
+      tile.dispatchEvent(new MouseEvent("dblclick",{bubbles:true,detail:2}));
+      await vi.advanceTimersByTimeAsync(300);
+      expect(element.hass!.callService).toHaveBeenCalledTimes(1);
+      expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","play",{target:target.target,scene:"saved"});
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("keeps taps on different scenes independent and cancels holds on scroll",async()=>{
+    const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
+      palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
+    const state:Snapshot={...snapshot,savedScenes:{
+      one:{id:"a",scene:"one",name:"A",target:target.target},
+      two:{id:"b",scene:"one",name:"B",target:target.target},
+    }};
+    const element=await room({view:"room"},state,[scene]);
+    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector('.scene[aria-label="A"]')).not.toBeNull());
+    const a=element.shadowRoot!.querySelector<HTMLButtonElement>('.scene[aria-label="A"]')!;
+    const b=element.shadowRoot!.querySelector<HTMLButtonElement>('.scene[aria-label="B"]')!;
+    const sheet=vi.fn();element.addEventListener("scene-library-sheet",sheet);
+    vi.useFakeTimers();
+    try {
+      vi.mocked(element.hass!.callService).mockClear();
+      a.click(); b.click();
+      await vi.advanceTimersByTimeAsync(300);
+      expect(element.hass!.callService).toHaveBeenCalledTimes(2);
+      expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","activate",{target:target.target,scene:"a"});
+      expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","activate",{target:target.target,scene:"b"});
+      a.dispatchEvent(new MouseEvent("pointerdown",{button:0,clientX:0,clientY:0,bubbles:true}));
+      a.dispatchEvent(new MouseEvent("pointermove",{clientX:30,clientY:0,bubbles:true}));
+      await vi.advanceTimersByTimeAsync(600);
+      expect(sheet).not.toHaveBeenCalled();
+    } finally { vi.useRealTimers(); }
   });
 
   it("renders configured room header information, backgrounds, and play action",async()=>{

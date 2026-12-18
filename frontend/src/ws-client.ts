@@ -7,7 +7,9 @@ export interface Target {
 export interface Snapshot {
   targets: Target[]; savedScenes: Record<string, SavedScene>;
   favourites: string[]; runningState: Record<string, { scene: string; target: Record<string,string> }>;
-  lightOwner: Record<string, { kind:string; token:string }>; timers: Record<string, unknown>;
+  lightOwner: Record<string, { kind:string; token:string }>;
+  timers: Record<string, {target:Record<string,string>;ends_at:string;end_action:string}>;
+  daylightProfiles?:Record<string,{target?:Record<string,string>;enabled?:boolean;sleep?:boolean;lux_sensor?:string}>;
   recentColours?:string[];
 }
 export interface SavedScene { id:string; scene:string; target:Record<string,string>; name?:string; dynamic?:boolean; uploads?:{thumb:string;card:string};custom?:{uploads?:{thumb?:string;card?:string}} }

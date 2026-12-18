@@ -11,13 +11,16 @@ import { choiceName } from "./editor-i18n";
 type OptionValue<T> = T extends string ? string : T extends number ? number : T extends boolean ? boolean : T;
 
 export class RoomView extends LitElement {
-  static properties = { hass:{attribute:false}, config:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true}, tab:{state:true},effects:{state:true},speed:{state:true},brightness:{state:true},baseColour:{state:true},images:{state:true},editScene:{state:true},lightSheet:{state:true} };
+  static properties = { hass:{attribute:false}, config:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true}, tab:{state:true},effects:{state:true},speed:{state:true},brightness:{state:true},baseColour:{state:true},images:{state:true},editScene:{state:true},lightSheet:{state:true},recommended:{state:true} };
   static styles = [theme, css`
     :host { container-type:inline-size } main { padding:var(--sl-spacing) } header { padding:20px; border-radius:var(--sl-radius); background:var(--sl-tile) }
     header.room-header.photo { background-position:center; background-size:cover }
     .header-content { display:flex; align-items:center; gap:12px }
     .header-content.vertical { flex-direction:column; align-items:center; text-align:center }
     .header-info { flex:1; min-width:0 }
+    .header-identity { display:flex; align-items:center; gap:12px; flex:1; min-width:0; cursor:pointer }
+    .header-identity:focus-visible { outline:2px solid var(--sl-accent); outline-offset:3px }
+    .header-content.vertical .header-identity { flex-direction:column }
     .header-info h2 { margin:0 }
     .header-shape { flex:none; width:var(--sl-icon-size); height:var(--sl-icon-size); border-radius:var(--sl-shape-radius); display:grid; place-items:center; color:var(--header-icon-color,var(--sl-accent)); background:rgba(var(--header-icon-rgb,var(--rgb-primary-color, 3, 169, 244)),.2); background-position:center; background-size:cover }
     .header-shape.has-photo { border:2px solid var(--sl-accent) }
@@ -54,6 +57,7 @@ export class RoomView extends LitElement {
     .favourite-badge { position:absolute;top:0;right:0;display:grid;place-items:center;color:var(--sl-accent);background:var(--sl-surface);border-radius:50%;width:22px;height:22px }
     main { display:flex; flex-direction:column } nav.tabs { display:flex; gap:6px; align-items:center }
     .chips { display:flex; gap:6px; flex-wrap:wrap }
+    .chip { display:inline-flex; align-items:center; gap:6px; min-height:var(--sl-chip-h); border-radius:var(--sl-chip-r); padding:0 10px; background:var(--sl-tile) }
     .chips.center { justify-content:center }
     .chips.end { justify-content:flex-end }
     .chips.justify { justify-content:space-between }
@@ -76,6 +80,13 @@ export class RoomView extends LitElement {
   brightness=70;
   baseColour="#ffaa66";
   images:Record<string,{url:string;expires:number}>={};editScene="";
+  recommended:CatalogScene[]=[];
+  private recommendationTarget="";
+  private recommendationVersion=0;
+  private gestureHold?:ReturnType<typeof setTimeout>;
+  private gestureClicks=new Map<string,ReturnType<typeof setTimeout>>();
+  private gestureStart?:{x:number;y:number};
+  private suppressedGesture="";
   lightSheet="";private sheetFocus?:HTMLElement;
   private holdTimer?:ReturnType<typeof setTimeout>;
   private heldLight="";
@@ -122,6 +133,8 @@ export class RoomView extends LitElement {
     if (changed.has("hass") && this.hass) {
       this.toggleAttribute("dark", this.hass.themes.darkMode);
       if (this.subscription !== this.hass.connection) {
+        this.recommendationTarget="";
+        this.recommendationVersion++;
         this.unsubscribe?.();
         this.subscription = this.hass.connection;
         void client(this.hass).subscribe(state => { this.snapshot = state; }).then(unsubscribe => {
@@ -133,13 +146,27 @@ export class RoomView extends LitElement {
         });
       }
     }
+    if(this.hass&&this.target&&this.option("scenes.source","my_scenes")==="recommended"
+      &&this.recommendationTarget!==this.target.id) {
+      const targetId=this.target.id,version=++this.recommendationVersion;
+      this.recommendationTarget=targetId;
+      this.recommended=[];
+      void this.run(async()=>{
+        const scenes=await client(this.hass!).call<CatalogScene[]>("catalog/recommend",{target_id:targetId});
+        if(version===this.recommendationVersion&&this.target?.id===targetId) this.recommended=scenes;
+      });
+    }
     if(this.hass&&this.target&&this.usedTarget!==this.target.id&&!this.readOnly) {
       this.usedTarget=this.target.id;
       void this.run(()=>client(this.hass!).call("target/use",{target:this.target!.target}));
     }
   }
   connectedCallback() { super.connectedCallback(); if (this.hass) this.requestUpdate("hass"); }
-  disconnectedCallback() { super.disconnectedCallback(); this.unsubscribe?.(); this.subscription = undefined; this.cancelHold(); }
+  disconnectedCallback() {
+    super.disconnectedCallback(); this.unsubscribe?.(); this.subscription = undefined; this.cancelHold(); this.cancelGestureHold();
+    for(const timer of this.gestureClicks.values()) clearTimeout(timer);
+    this.gestureClicks.clear(); this.recommendationTarget=""; this.recommendationVersion++;
+  }
   async run(work:()=>Promise<unknown>) {
     try { await work(); this.error = ""; } catch (error) { this.error = String(error); }
   }
@@ -148,6 +175,41 @@ export class RoomView extends LitElement {
     if(!this.hass||!this.target||this.readOnly) return;
     void this.control(()=>performAction(action,{hass:this.hass!,target:this.target!.target,scene,host:this,
       scenes:Object.values(this.snapshot?.savedScenes??{}).map(scene=>scene.id)}));
+  }
+  private chipsTemplate(hass:Hass,target:Target,activeScene:string|undefined) {
+    if(!this.option("chips.show",true)) return nothing;
+    const language=hass.locale.language;
+    const owners=target.lights.map(id=>this.snapshot?.lightOwner[id]?.kind).filter((kind):kind is string=>Boolean(kind));
+    const mode=owners.reduce((best,kind)=>owners.filter(value=>value===kind).length>owners.filter(value=>value===best).length?kind:best,"");
+    const manual=owners.filter(kind=>kind==="manual").length;
+    const profile=Object.values(this.snapshot?.daylightProfiles??{}).find(value=>JSON.stringify(value.target)===JSON.stringify(target.target));
+    const timers=Object.values(this.snapshot?.timers??{}).filter(value=>JSON.stringify(value.target)===JSON.stringify(target.target));
+    const button=(name:string,icon:string,action:()=>void,pressed?:boolean)=>this.readOnly
+      ?html`<span class="chip"><ha-icon icon=${icon}></ha-icon>${name}</span>`
+      :html`<button class="chip" aria-pressed=${pressed===undefined?nothing:String(pressed)} @click=${action}><ha-icon icon=${icon}></ha-icon>${name}</button>`;
+    const items=this.option("chips.items",["mode","now_playing"]).map(item=>{
+      switch(item) {
+        case "mode": return html`<span class="chip"><ha-icon icon="mdi:lightbulb-group"></ha-icon>${mode?choiceName(language,mode):t(language,"idle")}</span>`;
+        case "now_playing": return Object.values(this.snapshot?.runningState??{})
+          .filter(running=>this.option("now_playing.scope","target")==="home"||JSON.stringify(running.target)===JSON.stringify(target.target))
+          .map(running=>this.option("now_playing.show_stop",true)&&!this.readOnly?html`
+            <button aria-label=${`${t(language,"stop")} ${running.scene}`} @click=${()=>void this.control(()=>hass.callService("scene_library","stop",{target:running.target}))}>
+              <ha-icon icon="mdi:stop-circle"></ha-icon>${running.scene}</button>`:html`<span class="chip">${running.scene}</span>`);
+        case "manual": return manual?button(`${choiceName(language,"manual")} ${manual}`,"mdi:hand-back-right",()=>this.action({action:"scene-library",sl_action:"resume"})):nothing;
+        case "scene": return activeScene?html`<span class="chip"><ha-icon icon="mdi:palette"></ha-icon>${activeScene}</span>`:nothing;
+        case "target": return html`<span class="chip"><ha-icon icon="mdi:home"></ha-icon>${target.name}</span>`;
+        case "daylight": return button(t(language,"daylight"),"mdi:white-balance-sunny",()=>this.action({action:"scene-library",sl_action:"toggle-daylight"}),profile?.enabled);
+        case "sleep": return button(t(language,"sleep"),"mdi:weather-night",()=>this.action({action:"scene-library",sl_action:"toggle-sleep"}),profile?.sleep);
+        case "effect": return button(t(language,"effects"),"mdi:creation",()=>{this.tab="effects";});
+        case "timer": return timers.map(timer=>html`<span class="chip"><ha-icon icon="mdi:timer-sand"></ha-icon>${choiceName(language,"timer")}: <time datetime=${timer.ends_at}>${new Date(timer.ends_at).toLocaleTimeString(language,{hour:"2-digit",minute:"2-digit"})}</time></span>`);
+        case "lux": {
+          const sensor=profile?.lux_sensor&&hass.states[profile.lux_sensor];
+          return sensor?html`<span class="chip"><ha-icon icon="mdi:brightness-auto"></ha-icon>${sensor.state} ${String(sensor.attributes.unit_of_measurement??"lx")}</span>`:nothing;
+        }
+        default: return nothing;
+      }
+    });
+    return html`<div class=${`row chips ${this.option("chips.alignment","start")}`}>${items}</div>`;
   }
   private async openGallery() {
     await import("./gallery");
@@ -195,6 +257,47 @@ export class RoomView extends LitElement {
     if(this.holdTimer!==undefined) clearTimeout(this.holdTimer);
     this.holdTimer=undefined;
     this.pointerStart=undefined;
+  }
+  private cancelGestureHold() {
+    clearTimeout(this.gestureHold);
+    this.gestureHold=undefined;
+    this.gestureStart=undefined;
+  }
+  private startGesture(key:string,event:PointerEvent,action:()=>void) {
+    if(this.readOnly||event.button!==0) return;
+    this.cancelGestureHold();
+    this.suppressedGesture="";
+    this.gestureStart={x:event.clientX,y:event.clientY};
+    const targetId=this.target?.id;
+    this.gestureHold=setTimeout(()=>{
+      this.suppressedGesture=key;
+      this.cancelGestureClick(key);
+      if(this.target?.id===targetId) action();
+      this.gestureHold=undefined;
+    },600);
+  }
+  private moveGesture(event:PointerEvent) {
+    if(this.gestureStart&&Math.hypot(event.clientX-this.gestureStart.x,event.clientY-this.gestureStart.y)>10) this.cancelGestureHold();
+  }
+  private cancelGestureClick(key:string) {
+    clearTimeout(this.gestureClicks.get(key));
+    this.gestureClicks.delete(key);
+  }
+  private clickGesture(key:string,event:MouseEvent,action:()=>void,doubleEnabled:boolean) {
+    if(this.suppressedGesture===key){this.suppressedGesture="";return;}
+    if(event.detail>1) return;
+    this.cancelGestureClick(key);
+    if(!doubleEnabled){action();return;}
+    const targetId=this.target?.id;
+    this.gestureClicks.set(key,setTimeout(()=>{
+      this.gestureClicks.delete(key);
+      if(this.target?.id===targetId) action();
+    },300));
+  }
+  private doubleGesture(key:string,action:()=>void) {
+    if(this.suppressedGesture===key){this.suppressedGesture="";return;}
+    this.cancelGestureClick(key);
+    action();
   }
   private startHold(id:string,event:PointerEvent) {
     if(this.readOnly||event.button!==0) return;
@@ -250,11 +353,14 @@ export class RoomView extends LitElement {
     const included=this.option("lights.include",[] as string[]),excluded=this.option("lights.exclude",[] as string[]);
     const source=this.option("scenes.source","my_scenes");
     const pinned=this.option("scenes.pinned",[] as string[]);
-    const savedScenes=Object.values(this.snapshot?.savedScenes??{})
+    const savedScenes:SavedScene[]=source==="recommended"
+      ?(this.recommendationTarget===target?.id?this.recommended:[]).map(scene=>({id:scene.id,scene:scene.id,target:target!.target}))
+      :Object.values(this.snapshot?.savedScenes??{})
       .filter(scene=>JSON.stringify(scene.target)===JSON.stringify(target?.target))
       .filter(scene=>source==="favourites"?this.snapshot?.favourites.includes(scene.scene)||this.snapshot?.favourites.includes(scene.id)
         :source==="pinned"?pinned.includes(scene.scene)||pinned.includes(scene.id):true)
       .filter(scene=>Boolean(scene.custom||this.catalog?.has(scene.scene)));
+    const displayedCatalog=source==="recommended"?new Map(this.recommended.map(scene=>[scene.id,scene])):this.catalog;
     if(source==="pinned") savedScenes.sort((a,b)=>{
       const position=(scene:SavedScene)=>Math.min(...[scene.id,scene.scene].map(id=>{const index=pinned.indexOf(id);return index<0?Infinity:index;}));
       return position(a)-position(b);
@@ -270,6 +376,10 @@ export class RoomView extends LitElement {
     const iconColourStyle=iconColour!=="auto"&&/^[a-z][a-z0-9_-]*$/i.test(iconColour)
       ?`--header-icon-rgb:var(--rgb-${iconColour}-color, var(--rgb-primary-color, 3, 169, 244));--header-icon-color:rgb(var(--header-icon-rgb));`:"";
     const iconPhoto=iconType==="photo"&&target?.picture?`background-image:url(${JSON.stringify(target.picture)});`:"";
+    const headerTap=()=>this.action(this.option("header.tap_action",{action:"scene-library",sl_action:"open-panel"}));
+    const headerHold=()=>this.action(this.option("header.hold_action",{action:"more-info"}));
+    const headerDouble=()=>this.action(this.option("header.double_tap_action",{action:"scene-library",sl_action:"toggle-daylight"}));
+    const headerDoubleEnabled=this.option("header.double_tap_action",{action:"scene-library",sl_action:"toggle-daylight"}).action!=="none";
     return html`<main class=${this.option("side_by_side",false)?"side-by-side":""}>
       ${this.option("show_target_switcher","auto")!=="never"&&!Object.keys(this.option("target",{})).length?html`
       <nav aria-label=${label("target")}>${this.snapshot?.targets.map(room => html`
@@ -278,10 +388,19 @@ export class RoomView extends LitElement {
       ${this.error ? html`<div class="error" role="alert">${this.error}</div>` : nothing}
       ${target ? html`${this.option("header.show",true)&&this.option("show_header",true)?html`<header class=${`room-header ${headerBackground}`} style=${headerStyle}>
         <div class=${`header-content ${this.option("layout","default")}`}>
+        <div class="header-identity" role="button" tabindex="0" aria-disabled=${String(this.readOnly)}
+          @pointerdown=${(event:PointerEvent)=>this.startGesture("header",event,headerHold)}
+          @pointermove=${(event:PointerEvent)=>this.moveGesture(event)}
+          @pointerup=${()=>this.cancelGestureHold()} @pointerleave=${()=>this.cancelGestureHold()}
+          @pointercancel=${()=>{this.cancelGestureHold();this.suppressedGesture="";}}
+          @contextmenu=${(event:Event)=>event.preventDefault()}
+          @click=${(event:MouseEvent)=>this.clickGesture("header",event,headerTap,headerDoubleEnabled)}
+          @dblclick=${()=>this.doubleGesture("header",headerDouble)}
+          @keydown=${(event:KeyboardEvent)=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();headerTap();}}}>
         ${iconType!=="none"?html`<span class=${`header-shape ${iconPhoto?"has-photo":""}`} style=${iconColourStyle+iconPhoto}>${iconPhoto?nothing:html`<ha-icon icon=${this.option("header.icon","mdi:lightbulb-group")||"mdi:lightbulb-group"}></ha-icon>`}</span>`:nothing}
-        <div class="header-info">${this.option("header.primary_info","name")!=="none"?html`<h2 @click=${()=>this.action(this.option("header.tap_action",{action:"scene-library",sl_action:"open-panel"}))}>${this.option("header.primary_info","name")==="scene"?activeScene??"":this.option("header.name","")||target.name}</h2>`:nothing}
+        <div class="header-info">${this.option("header.primary_info","name")!=="none"?html`<h2>${this.option("header.primary_info","name")==="scene"?activeScene??"":this.option("header.name","")||target.name}</h2>`:nothing}
         ${headerInfo!=="none"&&secondaryInfo?html`<span class="header-secondary" data-info=${headerInfo}>${secondaryInfo}</span>`:nothing}
-        </div><div class="row">
+        </div></div><div class="row">
         ${!this.readOnly&&this.option("header.show_play",true)?html`<button aria-label=${`${label("play")} ${activeScene??""}`} ?disabled=${!running}
           @click=${()=>running&&this.action({action:"scene-library",sl_action:"play"},running.scene)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}
         ${!this.readOnly&&this.option("header.show_daylight_button",true)?html`<button aria-label=${label("daylight")} @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>`:nothing}
@@ -289,12 +408,7 @@ export class RoomView extends LitElement {
         </div></div>${!this.readOnly&&this.option("header.show_brightness",true)?html`<input type="range" min="1" max="100" aria-label=${label("brightness")} .value=${String(this.brightness)}
           @change=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);void this.control(()=>client(hass).call("light/control",{target:target.target,brightness:this.brightness}));}}>`:nothing}
         </header>`:nothing}
-        ${this.option("chips.show",true)&&this.option("chips.items",["mode","now_playing"]).includes("now_playing")?html`<div class=${`row chips ${this.option("chips.alignment","start")}`}>${Object.values(this.snapshot?.runningState??{})
-          .filter(running=>this.option("now_playing.scope","target")==="home"||JSON.stringify(running.target)===JSON.stringify(target.target))
-          .map(running=>this.option("now_playing.show_stop",true)&&!this.readOnly?html`
-          <button aria-label=${`${label("stop")} ${running.scene}`} @click=${()=>void this.control(()=>hass.callService("scene_library","stop",{target:running.target}))}>
-            <ha-icon icon="mdi:stop-circle"></ha-icon>${running.scene}</button>`:html`<span>${running.scene}</span>`)}</div>
-          `:nothing}
+        ${this.chipsTemplate(hass,target,activeScene)}
         ${!chipsOnly&&this.option("tabs.show",true)&&["full","room"].includes(view)?html`<nav class=${`tabs ${tabsStyle} ${this.option("tabs.position","top")}`}>
           ${tabItems.map(id=>tabs.find(tab=>tab.id===id)).filter(tab=>tab&&(!this.readOnly||tab.id!=="create"))
             .map(tab=>html`<button aria-label=${label(tab!.id)} aria-pressed=${this.tab===tab!.id}
@@ -308,14 +422,19 @@ export class RoomView extends LitElement {
           @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><span class="scene-picture" style="background:linear-gradient(140deg,#d9e8ff,#ffcc85)"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></span>${this.option("scenes.show_names",true)?html`<span>${label("daylight")}</span>`:nothing}</button>`:nothing}
           ${visibleScenes.map(saved=>{
           const custom=(saved as SavedScene & {custom?:CatalogScene}).custom;
-          const scene=custom??this.catalog?.get(saved.scene);
+          const scene=custom??displayedCatalog?.get(saved.scene);
           if(!scene) return nothing;
           const image=saved.uploads?.thumb??saved.custom?.uploads?.thumb;
           const background=image&&this.images[image]?`url(${JSON.stringify(this.images[image].url)}) center/cover`:sceneBackground(scene);
           return html`<div class="scene-tile"><button class="scene" ?disabled=${this.readOnly} aria-label=${saved.name??sceneName(scene,hass.locale.language)}
             aria-pressed=${Object.values(this.snapshot?.runningState??{}).some(running=>(running.scene===scene.id||running.scene===saved.id)&&JSON.stringify(running.target)===JSON.stringify(target.target))}
-            @click=${()=>this.action({action:"scene-library",sl_action:this.option("scenes.tap_action","activate")},saved.id)}
-            @dblclick=${()=>this.action({action:"scene-library",sl_action:this.option("scenes.double_tap_action","play")},saved.id)}>
+            @pointerdown=${(event:PointerEvent)=>this.startGesture(`scene:${saved.id}`,event,()=>this.action({action:"scene-library",sl_action:this.option("scenes.hold_action","edit")},saved.id))}
+            @pointermove=${(event:PointerEvent)=>this.moveGesture(event)}
+            @pointerup=${()=>this.cancelGestureHold()} @pointerleave=${()=>this.cancelGestureHold()}
+            @pointercancel=${()=>{this.cancelGestureHold();this.suppressedGesture="";}}
+            @contextmenu=${(event:Event)=>event.preventDefault()}
+            @click=${(event:MouseEvent)=>this.clickGesture(`scene:${saved.id}`,event,()=>this.action({action:"scene-library",sl_action:this.option("scenes.tap_action","activate")},saved.id),this.option("scenes.double_tap_action","play")!=="none")}
+            @dblclick=${()=>this.doubleGesture(`scene:${saved.id}`,()=>this.action({action:"scene-library",sl_action:this.option("scenes.double_tap_action","play")},saved.id))}>
             <span class="scene-picture" style=${`background:${background}`}><ha-icon icon=${scene.type==="daylight"?"mdi:white-balance-sunny":"mdi:palette"}></ha-icon></span>
             ${this.option("scenes.show_names",true)?html`<span>${saved.name??sceneName(scene,hass.locale.language)}</span>`:nothing}
           </button>${scene.palette?.length&&this.option("scenes.show_play_overlay",true)&&!this.readOnly?html`
@@ -323,7 +442,7 @@ export class RoomView extends LitElement {
               @click=${()=>this.action({action:"scene-library",sl_action:"play"},saved.id)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}
             ${this.snapshot?.favourites.includes(scene.id)&&this.option("scenes.show_favourite_badge",true)?html`
               <span class="favourite-badge" role="img" aria-label=${label("favourites")}><ha-icon icon="mdi:heart"></ha-icon></span>`:nothing}
-            ${!this.readOnly?html`<button aria-label=${label("photo")} @click=${()=>void this.run(async()=>{await import("./create-view");this.editScene=saved.id;this.tab="create";})}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`:nothing}</div>`;
+            ${!this.readOnly&&source!=="recommended"?html`<button aria-label=${label("photo")} @click=${()=>void this.run(async()=>{await import("./create-view");this.editScene=saved.id;this.tab="create";})}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`:nothing}</div>`;
         })}${showAddTile?html`<button class="scene" aria-label=${label("add")}
           @click=${()=>void this.run(()=>this.openGallery())}><span class="scene-picture" style="background:var(--sl-tile)"><ha-icon icon="mdi:plus"></ha-icon></span>${this.option("scenes.show_names",true)?html`<span>${label("add")}</span>`:nothing}</button>`:nothing}</div>`:nothing}
         ${view==="scene"&&this.catalog?.get(this.option("scene",""))?html`<button class="scene" ?disabled=${this.readOnly}
