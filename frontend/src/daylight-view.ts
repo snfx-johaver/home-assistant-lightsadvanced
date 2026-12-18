@@ -3,6 +3,7 @@ import type { Hass } from "./types";
 import { client, type Target } from "./ws-client";
 import { theme } from "./theme";
 import { t,daylightName,daylightValue } from "./i18n";
+import { getPath, type CardConfig } from "./card-schema";
 import "./sun-dial";
 import type { CurveSample } from "./sun-dial";
 
@@ -19,6 +20,27 @@ export class DaylightView extends LitElement {
   error = "";
   readOnly=false;
   private room="";
+  private configHost?:LitElement & {config:CardConfig};
+  private showCurveSource=true;
+  // RoomView owns the card configuration but does not pass it to this view.
+  private configController={hostUpdated:()=>{
+    const show=getPath(this.configHost?.config??{},"daylight.show_curve_source")!==false;
+    if(show!==this.showCurveSource){this.showCurveSource=show;this.requestUpdate();}
+  }};
+  connectedCallback() {
+    super.connectedCallback();
+    const root=this.getRootNode();
+    if(root instanceof ShadowRoot && root.host.localName==="scene-library-room-view") {
+      this.configHost=root.host as LitElement & {config:CardConfig};
+      this.configHost.addController(this.configController);
+    }
+    this.configController.hostUpdated();
+  }
+  disconnectedCallback() {
+    this.configHost?.removeController(this.configController);
+    this.configHost=undefined;
+    super.disconnectedCallback();
+  }
   protected updated() {
     if (this.hass && this.target && this.room!==this.target.id){this.room=this.target.id;void this.run(()=>this.load());}
     if (this.hass) this.toggleAttribute("dark",this.hass.themes.darkMode);
@@ -60,7 +82,7 @@ export class DaylightView extends LitElement {
         <label>${label("brightness")}<input type="range" min="0" max="100" .value=${String(this.profile.intensity??100)}
           @change=${(event:Event)=>this.change("intensity",Number((event.target as HTMLInputElement).value))}></label>
         ${Object.entries(groups).map(([icon,keys])=>html`<details><summary><ha-icon icon=${icon}></ha-icon></summary><div class="options">
-          ${keys.map(key=>this.field(key))}
+          ${keys.map(key=>key==="curve_source"&&!this.showCurveSource?nothing:this.field(key))}
         </div></details>`)}
         <button aria-label=${label("save")} @click=${()=>void this.run(()=>client(this.hass!).call("daylight/profiles",{action:"save",target:this.target!.target,profile:this.profile}))}><ha-icon icon="mdi:content-save"></ha-icon></button>
       `:nothing}`;
@@ -74,7 +96,9 @@ export class DaylightView extends LitElement {
     };
     const language=this.hass?.locale.language??"en";
     const name=daylightName(language,key);
-    return html`<label>${name}${enums[key]?html`<select .value=${String(value)} @change=${(event:Event)=>this.change(key,(event.target as HTMLSelectElement).value)}>
+    return html`<label>${name}${key==="curve_source"?html`<select @change=${(event:Event)=>this.change(key,(event.target as HTMLSelectElement).value)}>
+      ${enums[key].map(option=>html`<option value=${option} .selected=${String(value)===option}>${daylightValue(language,option)}</option>`)}</select>`:
+      enums[key]?html`<select .value=${String(value)} @change=${(event:Event)=>this.change(key,(event.target as HTMLSelectElement).value)}>
       ${enums[key].map(option=>html`<option value=${option}>${daylightValue(language,option)}</option>`)}</select>`:
       typeof value==="boolean"?html`<input type="checkbox" .checked=${value} @change=${(event:Event)=>this.change(key,(event.target as HTMLInputElement).checked)}>`:
       html`<input type=${typeof value==="number"?"number":key.endsWith("_time")?"time":"text"} .value=${value==null?"":String(value)}

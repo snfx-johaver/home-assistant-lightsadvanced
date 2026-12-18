@@ -14,6 +14,8 @@ export class RoomView extends LitElement {
   static properties = { hass:{attribute:false}, config:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true}, tab:{state:true},effects:{state:true},speed:{state:true},brightness:{state:true},baseColour:{state:true},images:{state:true},editScene:{state:true},lightSheet:{state:true} };
   static styles = [theme, css`
     :host { container-type:inline-size } main { padding:var(--sl-spacing) } header { padding:20px; border-radius:var(--sl-radius); background:var(--sl-tile) }
+    header.room-header.photo { background-position:center; background-size:cover }
+    .header-secondary { color:var(--sl-text-2); font-size:var(--sl-sub-size) }
     .lights { display:flex; gap:12px; overflow-x:auto; padding:16px 0 }
     .light { min-width:90px; max-width:140px; min-height:100px; border-radius:20px; display:grid; place-items:center }
     .controls { display:flex; gap:12px; align-items:end; padding:12px 0 }
@@ -184,6 +186,32 @@ export class RoomView extends LitElement {
     const label = (key:Parameters<typeof t>[1]) => t(hass.locale.language,key);
     const view=this.option("view","full"),chipsOnly=view==="chips";
     const showScenes=["scenes","full","room","scene"].includes(view)&&["scenes","scene","room"].includes(this.tab);
+    const running=Object.values(this.snapshot?.runningState??{}).find(value=>JSON.stringify(value.target)===JSON.stringify(target?.target));
+    const activeSaved=running&&Object.values(this.snapshot?.savedScenes??{}).find(saved=>saved.id===running.scene||saved.scene===running.scene);
+    const activeCustom=(activeSaved as (SavedScene & {custom?:CatalogScene})|undefined)?.custom;
+    const activeCatalog=running&&(activeCustom??this.catalog?.get(activeSaved?.scene??running.scene));
+    const activeScene=running&&(activeSaved?.name??activeCatalog?.name[hass.locale.language.startsWith("nl")?"nl":"en"]??running.scene);
+    const headerLights=(target?.lights??[]).map(id=>hass.states[id]).filter(light=>light);
+    const headerInfo=this.option("header.secondary_info","scene_state");
+    const lightOwners=[...new Set((target?.lights??[]).map(id=>this.snapshot?.lightOwner[id]?.kind).filter((kind):kind is string=>Boolean(kind)))];
+    const brightnessValues=headerLights.map(light=>Number(light.attributes.brightness)).filter(value=>Number.isFinite(value));
+    const kelvinValues=headerLights.map(light=>Number(light.attributes.color_temp_kelvin)).filter(value=>Number.isFinite(value));
+    const secondaryInfo=headerInfo==="scene_state"?(running?"Playing":"Idle")
+      :headerInfo==="owner"?lightOwners.join(", ")
+      :headerInfo==="brightness"&&brightnessValues.length?`${Math.round(brightnessValues.reduce((sum,value)=>sum+value,0)/brightnessValues.length/255*100)}%`
+      :headerInfo==="kelvin"&&kelvinValues.length?`${Math.round(kelvinValues.reduce((sum,value)=>sum+value,0)/kelvinValues.length)} K`
+      :headerInfo==="lights_on"?`${headerLights.filter(light=>light.state==="on").length}/${headerLights.length} lights on`
+      :"";
+    const headerBackground=this.option("header.background","gradient");
+    const firstColour=headerLights.find(light=>Array.isArray(light.attributes.rgb_color))?.attributes.rgb_color as number[]|undefined;
+    const tint=firstColour?.length===3&&firstColour.every(value=>Number.isFinite(value)&&value>=0&&value<=255)
+      ?`rgba(${firstColour.join(",")},0.24)`:"var(--sl-tile)";
+    const photo=target?.picture?`background-image:linear-gradient(140deg,rgba(0,0,0,.24),rgba(0,0,0,.08)),url(${JSON.stringify(target.picture)});`:"";
+    const gradientColors=activeCatalog?.palette??(activeCatalog?.kelvin&&activeCatalog.kelvin>4500?["#dceaff","#b8d5ff"]:["#ffe4b2","#e9ac62"]);
+    const headerStyle=headerBackground==="gradient"&&activeCatalog?`background:linear-gradient(140deg,${gradientColors.join(",")});`
+      :headerBackground==="tint"?`background:linear-gradient(140deg,${tint},var(--sl-tile));`
+      :headerBackground==="photo"?photo
+      :headerBackground==="none"?"background:none;":"";
     const tabs=[
       {id:"scenes",icon:"mdi:image-filter-hdr"},{id:"daylight",icon:"mdi:white-balance-sunny"},
       {id:"effects",icon:"mdi:creation"},{id:"gallery",icon:"mdi:image-multiple"},
@@ -197,9 +225,12 @@ export class RoomView extends LitElement {
         <button aria-pressed=${room.id === target?.id} @click=${()=>{ this.selected = room.id; }}>${room.name}</button>`)}</nav>
       `:nothing}
       ${this.error ? html`<div class="error" role="alert">${this.error}</div>` : nothing}
-      ${target ? html`${this.option("header.show",true)&&this.option("show_header",true)?html`<header>
+      ${target ? html`${this.option("header.show",true)&&this.option("show_header",true)?html`<header class=${`room-header ${headerBackground}`} style=${headerStyle}>
         <div class="row"><ha-icon icon=${this.option("header.icon","mdi:lightbulb-group")||"mdi:lightbulb-group"}></ha-icon>
-        <h2 @click=${()=>this.action(this.option("header.tap_action",{action:"scene-library",sl_action:"open-panel"}))}>${this.option("header.name","")||target.name}</h2>
+        ${this.option("header.primary_info","name")!=="none"?html`<h2 @click=${()=>this.action(this.option("header.tap_action",{action:"scene-library",sl_action:"open-panel"}))}>${this.option("header.primary_info","name")==="scene"?activeScene??"":this.option("header.name","")||target.name}</h2>`:nothing}
+        ${headerInfo!=="none"&&secondaryInfo?html`<span class="header-secondary" data-info=${headerInfo}>${secondaryInfo}</span>`:nothing}
+        ${!this.readOnly&&this.option("header.show_play",true)?html`<button aria-label=${`${label("play")} ${activeScene??""}`} ?disabled=${!running}
+          @click=${()=>running&&this.action({action:"scene-library",sl_action:"play"},running.scene)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}
         ${!this.readOnly&&this.option("header.show_daylight_button",true)?html`<button aria-label=${label("daylight")} @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>`:nothing}
         ${!this.readOnly&&this.option("header.show_power",true)?html`<button aria-label=${label("power")} @click=${()=>void this.control(()=>client(hass).call("light/control",{target:target.target,action:"toggle"}))}><ha-icon icon="mdi:power"></ha-icon></button>`:nothing}
         </div>${!this.readOnly&&this.option("header.show_brightness",true)?html`<input type="range" min="1" max="100" aria-label=${label("brightness")} .value=${String(this.brightness)}

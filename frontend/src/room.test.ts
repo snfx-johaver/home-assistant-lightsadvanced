@@ -77,6 +77,66 @@ describe("room card options",()=>{
     expect(root.querySelector(".scenes")?.getAttribute("style")).toContain("--scene-tile-size:56px");
   });
 
+  it("renders configured room header information, backgrounds, and play action",async()=>{
+    const state:Snapshot={
+      ...snapshot,
+      targets:[{...target,picture:"/local/living.jpg"}],
+      lightOwner:{
+        "light.a":{kind:"daylight",token:"one"},
+        "light.b":{kind:"manual",token:"two"},
+      },
+    };
+    const element=await room({view:"room",header:{
+      primary_info:"scene",secondary_info:"scene_state",background:"gradient",show_play:true,
+    }},state);
+    const root=element.shadowRoot!;
+    expect(root.querySelector("header h2")?.textContent).toBe("local");
+    expect(root.querySelector(".header-secondary")?.textContent).toBe("Playing");
+    const play=root.querySelector<HTMLButtonElement>('header button[aria-label="Play local"]')!;
+    expect(play).not.toBeNull();
+    play.click();
+    await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledWith(
+      "scene_library","play",{target:target.target,scene:"local"},
+    ));
+
+    element.config={view:"room",header:{
+      primary_info:"none",secondary_info:"owner",background:"photo",show_play:true,
+    }};
+    await element.updateComplete;
+    expect(root.querySelector("header h2")).toBeNull();
+    expect(root.querySelector(".header-secondary")?.textContent).toBe("daylight, manual");
+    expect(root.querySelector("header")?.getAttribute("style")).toContain('url("/local/living.jpg")');
+    expect(root.querySelector('header button[aria-label="Play local"]')).not.toBeNull();
+
+    element.config={view:"room",header:{
+      primary_info:"name",secondary_info:"brightness",background:"tint",show_play:false,
+    }};
+    element.hass!.states["light.a"].attributes.brightness=128;
+    element.hass!.states["light.b"].attributes.brightness=128;
+    await element.updateComplete;
+    expect(root.querySelector("header h2")?.textContent).toBe("Living");
+    expect(root.querySelector(".header-secondary")?.textContent).toBe("50%");
+    expect(root.querySelector("header")?.getAttribute("style")).toContain("linear-gradient");
+    expect(root.querySelector('header button[aria-label="Play local"]')).toBeNull();
+
+    element.config={view:"room",header:{primary_info:"name",secondary_info:"kelvin",background:"gradient"}};
+    element.hass!.states["light.a"].attributes.color_temp_kelvin=3000;
+    element.hass!.states["light.b"].attributes.color_temp_kelvin=4000;
+    await element.updateComplete;
+    expect(root.querySelector(".header-secondary")?.textContent).toBe("3500 K");
+
+    element.config={view:"room",header:{primary_info:"name",secondary_info:"lights_on"}};
+    await element.updateComplete;
+    expect(root.querySelector(".header-secondary")?.textContent).toBe("3/3 lights on");
+
+    element.config={view:"room",access:{read_only:true},header:{
+      primary_info:"none",secondary_info:"none",background:"none",show_play:true,
+    }};
+    await element.updateComplete;
+    expect(root.querySelector("header")?.getAttribute("style")).toContain("background:none");
+    expect(root.querySelector('header button[aria-label="Play local"]')).toBeNull();
+  });
+
   it("shows scene tile names by default and hides them without losing accessible labels",async()=>{
     const scene:CatalogScene={
       id:"colourful",name:{en:"Colourful",nl:"Kleurrijk"},category:"ocean",type:"palette",
