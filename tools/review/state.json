@@ -467,15 +467,15 @@
         "score": -11.35
       },
       {
-        "file": "File:Flooded field of grass on the border between CondÃ©-sur-l'Escaut, France and Ath, Belgium during golden hour (DSCF4972).jpg",
+        "file": "File:Flooded field of grass on the border between CondÃƒÂ©-sur-l'Escaut, France and Ath, Belgium during golden hour (DSCF4972).jpg",
         "score": -13.97
       },
       {
-        "file": "File:SuobbattjÃ¥hkÃ¥ stream and the Tjakkeli mountain during golden hour, Sarek National Park (DSCF2833).jpg",
+        "file": "File:SuobbattjÃƒÂ¥hkÃƒÂ¥ stream and the Tjakkeli mountain during golden hour, Sarek National Park (DSCF2833).jpg",
         "score": -15.09
       },
       {
-        "file": "File:Stuor DÃ¡htÃ¡ lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjÃ¤llurskog (DSCF2557).jpg",
+        "file": "File:Stuor DÃƒÂ¡htÃƒÂ¡ lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjÃƒÂ¤llurskog (DSCF2557).jpg",
         "score": -15.58
       }
     ]
@@ -691,7 +691,7 @@
         "score": -6.6
       },
       {
-        "file": "File:Stuor DÃ¡htÃ¡ lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjÃ¤llurskog (DSCF2557).jpg",
+        "file": "File:Stuor DÃƒÂ¡htÃƒÂ¡ lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjÃƒÂ¤llurskog (DSCF2557).jpg",
         "score": -13.87
       },
       {
@@ -723,7 +723,7 @@
         "score": -4.38
       },
       {
-        "file": "File:Sunset on VÃ¤ttern lake, Sweden - photo picture image photography boat water reflection water (9586348944).jpg",
+        "file": "File:Sunset on VÃƒÂ¤ttern lake, Sweden - photo picture image photography boat water reflection water (9586348944).jpg",
         "score": -7.86
       },
       {
@@ -841,8 +841,36 @@
     ]
   },
   "forest-emerald-isle": {
-    "status": "blocked",
-    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+    "status": "done",
+    "score": -16.85,
+    "file": "File:Ireland tombs on green hill.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Ireland tombs on green hill.jpg",
+        "score": -16.85
+      },
+      {
+        "file": "File:Woodcock Lane meets Ramsden Lane - geograph.org.uk - 1710189.jpg",
+        "score": -16.91
+      },
+      {
+        "file": "File:Lake, Cannon Hill Park, Birmingham - geograph.org.uk - 1776941.jpg",
+        "score": -20.04
+      },
+      {
+        "file": "File:A View Into The Green (221339963).jpeg",
+        "score": -20.62
+      },
+      {
+        "file": "File:Green Bay (246424031).jpeg",
+        "score": -21.1
+      },
+      {
+        "file": "File:Dramatic Ireland Moll S Gap (230920179).jpeg",
+        "score": -21.62
+      }
+    ]
   },
   "ocean-tropical-shore": {
     "status": "done",
@@ -963,11 +991,11 @@
         "score": -12.49
       },
       {
-        "file": "File:Gobio (Gobius cruentatus), Parque natural de la Arrábida, Portugal, 2021-09-10, DD 62.jpg",
+        "file": "File:Gobio (Gobius cruentatus), Parque natural de la ArrÃ¡bida, Portugal, 2021-09-10, DD 62.jpg",
         "score": -15.32
       },
       {
-        "file": "File:Mt21-128 Agavenblüten-Malta.jpg",
+        "file": "File:Mt21-128 AgavenblÃ¼ten-Malta.jpg",
         "score": -16.19
       }
     ]
@@ -1027,7 +1055,7 @@
         "score": -6.05
       },
       {
-        "file": "File:Cap Ferret - Arcachon - Océan Atlantique - Picture Image Photography (11257316874).jpg",
+        "file": "File:Cap Ferret - Arcachon - OcÃ©an Atlantique - Picture Image Photography (11257316874).jpg",
         "score": -6.36
       },
       {
@@ -1037,6 +1065,302 @@
     ]
   },
   "ocean-bioluminescence": {
+    "status": "done",
+    "score": -9.26,
+    "file": "File:Expl2358 - Flickr - NOAA Photo Library.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Expl2358 - Flickr - NOAA Photo Library.jpg",
+        "score": -9.26
+      },
+      {
+        "file": "File:Expl2349 - Flickr - NOAA Photo Library.jpg",
+        "score": -10.04
+      },
+      {
+        "file": "File:Expl2360 - Flickr - NOAA Photo Library.jpg",
+        "score": -10.68
+      },
+      {
+        "file": "File:Expl2357 - Flickr - NOAA Photo Library.jpg",
+        "score": -12.05
+      },
+      {
+        "file": "File:Expl2351 - Flickr - NOAA Photo Library.jpg",
+        "score": -14.36
+      },
+      {
+        "file": "File:Expl2352 - Flickr - NOAA Photo Library.jpg",
+        "score": -15.02
+      }
+    ]
+  },
+  "ocean-rainy-harbour": {
+    "status": "done",
+    "score": -3.04,
+    "file": "File:HKCEC Wan Chai glass wall window view rainy Victoria Harbour ICC IFC 3-points Nov-2012.JPG",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:HKCEC Wan Chai glass wall window view rainy Victoria Harbour ICC IFC 3-points Nov-2012.JPG",
+        "score": -3.04
+      },
+      {
+        "file": "File:HKCEC Wan Chai glass wall window view rainy Kowloon Peninsula K11 ICC Victoria Harbour Nov-2012.JPG",
+        "score": -3.15
+      },
+      {
+        "file": "File:Rainy Marina (3363991708).jpg",
+        "score": -4.31
+      },
+      {
+        "file": "File:A rainy Sydney Saturday-02 (8672909505).jpg",
+        "score": -6.9
+      },
+      {
+        "file": "File:A rainy Sydney Saturday-01 (8672909395).jpg",
+        "score": -7.85
+      },
+      {
+        "file": "File:A rainy Sydney Saturday-06 (8672909773).jpg",
+        "score": -9.18
+      }
+    ]
+  },
+  "ocean-glacier-lake": {
+    "status": "done",
+    "score": -0.13,
+    "file": "File:Lake Tekapo Canterbury NZ.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Lake Tekapo Canterbury NZ.jpg",
+        "score": -0.13
+      },
+      {
+        "file": "File:Tasman Lake and Tasman Glacier.jpg",
+        "score": -0.53
+      },
+      {
+        "file": "File:Peyto Lake-Banff NP-Canada.jpg",
+        "score": -0.62
+      },
+      {
+        "file": "File:Laguna de los Tres color.jpg",
+        "score": -2.41
+      },
+      {
+        "file": "File:Peyto Lake with Caldron Peak (49371897911).jpg",
+        "score": -4.09
+      },
+      {
+        "file": "File:Lake Louise, Banff National Park, Canada.jpg",
+        "score": -5.68
+      }
+    ]
+  },
+  "forest-spring-meadow": {
+    "status": "done",
+    "score": -4.48,
+    "file": "File:Carved meadows in Midden-Drenthe.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Carved meadows in Midden-Drenthe.jpg",
+        "score": -4.48
+      },
+      {
+        "file": "File:Cow parsley along the cart-track.jpg",
+        "score": -5.22
+      },
+      {
+        "file": "File:A photo of evening sunset over the grass fields in Laaghalerveen; Drenthe, 2012.jpg",
+        "score": -5.44
+      },
+      {
+        "file": "File:Dülmen, Kirchspiel, Erdbeerfeld -- 2015 -- 6480.jpg",
+        "score": -8.24
+      },
+      {
+        "file": "File:Dülmen, Naturschutzgebiet -Am Enteborn- -- 2014 -- 0189.jpg",
+        "score": -8.28
+      },
+      {
+        "file": "File:Dülmen, Kirchspiel, Erdbeerfeld -- 2015 -- 6482.jpg",
+        "score": -9.84
+      }
+    ]
+  },
+  "forest-rainforest": {
+    "status": "error",
+    "reason": "No candidate met image budgets: File:Muir Woods, Early Light, Walking Among the Quiet Giants - Flickr - dalecruse.jpg: Image cannot meet 20480-byte budget at quality 60"
+  },
+  "forest-moss": {
+    "status": "done",
+    "score": -1.08,
+    "file": "File:Bali 057 - Ubud - lone leaf.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Bali 057 - Ubud - lone leaf.jpg",
+        "score": -1.08
+      },
+      {
+        "file": "File:Jiri-mountain forest nov 2012.jpg",
+        "score": -2.95
+      },
+      {
+        "file": "File:Time To Become Mossy (32969729).jpeg",
+        "score": -5.94
+      },
+      {
+        "file": "File:Mushroom On Tree (228949513).jpeg",
+        "score": -7.0
+      },
+      {
+        "file": "File:Frances (Appleton) Longfellow to Emmeline (Austin) Wadsworth, 20 July 1839 (534fdebf-2f71-486a-9a3d-2b4d5c00694e).jpg",
+        "score": -9.79
+      },
+      {
+        "file": "File:TJØME Øvre Barkevik (Rødskogen) Forest Trees old leaves (Vårskog, svaberg, nakne trær, grø mose, gammelt løv på bakken, blå himmel) 2021-03-30 IMG 6422.jpg",
+        "score": -10.16
+      }
+    ]
+  },
+  "forest-enchanted-forest": {
+    "status": "done",
+    "score": -2.11,
+    "file": "File:Enchanted Forest entrance on May 21, 2009.JPG",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Enchanted Forest entrance on May 21, 2009.JPG",
+        "score": -2.11
+      },
+      {
+        "file": "File:Enchanted Forest Oregon village.JPG",
+        "score": -2.16
+      },
+      {
+        "file": "File:Enchanted Forest.JPG",
+        "score": -4.48
+      },
+      {
+        "file": "File:Enchanted Forest - Cradle Mountain, Tasmania.jpg",
+        "score": -9.52
+      },
+      {
+        "file": "File:Enchanted Forest - geograph.org.uk - 3213738.jpg",
+        "score": -10.43
+      },
+      {
+        "file": "File:Enchanted forest (Jardim Zoológico de Lisboa) 02.jpg",
+        "score": -10.79
+      }
+    ]
+  },
+  "forest-bamboo-grove": {
+    "status": "done",
+    "score": -5.07,
+    "file": "File:Georgia, Abkhasia, Akhali Atoni - Бамбуковая посадка WMID3981782.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Bamboo Grove (215912603).jpeg",
+        "score": -1.83
+      },
+      {
+        "file": "File:Canoeing at Takow, Formosa.jpg",
+        "score": -4.94
+      },
+      {
+        "file": "File:Georgia, Abkhasia, Akhali Atoni - Бамбуковая посадка WMID3981782.jpg",
+        "score": -5.07
+      }
+    ]
+  },
+  "forest-english-garden": {
+    "status": "done",
+    "score": -4.59,
+    "file": "File:Lodhi Garden - Landscape 1.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Brooklyn Museum - Garden Landscape - Ernest Lawson - overall.jpg",
+        "score": -1.61
+      },
+      {
+        "file": "File:Lodhi Garden - Landscape 1.jpg",
+        "score": -4.59
+      },
+      {
+        "file": "File:863. Botanical Garden of the RAS. Landscape garden.jpg",
+        "score": -14.32
+      },
+      {
+        "file": "File:Starr-100121-1520-Majidea zanquebarica-flowers-Kihei Garden and Landscape Wailuku-Maui (24981236796).jpg",
+        "score": -14.64
+      },
+      {
+        "file": "File:Starr-100121-1521-Majidea zanquebarica-flowers-Kihei Garden and Landscape Wailuku-Maui (24712055740).jpg",
+        "score": -15.95
+      },
+      {
+        "file": "File:Garden of the flowers 花庭 - panoramio.jpg",
+        "score": -16.53
+      }
+    ]
+  },
+  "forest-fern-valley": {
+    "status": "done",
+    "score": -5.5,
+    "file": "File:Little Applegate River (50983689681).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Deidesheim Knauhang 001 2020 07 04.jpg",
+        "score": -4.05
+      },
+      {
+        "file": "File:Little Applegate River (50983689681).jpg",
+        "score": -5.5
+      },
+      {
+        "file": "File:Little Applegate River (50983684261).jpg",
+        "score": -7.51
+      },
+      {
+        "file": "File:Little Applegate River (50983682381).jpg",
+        "score": -7.61
+      },
+      {
+        "file": "File:Little Applegate River (50983787782).jpg",
+        "score": -9.28
+      },
+      {
+        "file": "File:Little Applegate River (50983784587).jpg",
+        "score": -9.82
+      }
+    ]
+  },
+  "forest-pine-forest": {
+    "status": "done",
+    "score": -3.55,
+    "file": "File:Mountains And Mist (118676755).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Mountains And Mist (118676755).jpeg",
+        "score": -3.55
+      },
+      {
+        "file": "File:Ukraine, Krym, Alushta - Кулуар WMID7627768.jpg",
+        "score": -5.9
+      }
+    ]
+  },
+  "forest-greenhouse": {
     "status": "blocked",
     "reason": "Commons retry budget exhausted: commons.wikimedia.org"
   }

@@ -146,11 +146,65 @@ File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg — Dale Crus
 
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0) · [Commons](https://commons.wikimedia.org/wiki/File%3ASunlit_Chamber_with_Antique_Charm_in_Sintra_%2854924590605%29.jpg)
 
+## forest-bamboo-grove
+
+File:Georgia, Abkhasia, Akhali Atoni - Бамбуковая посадка WMID3981782.jpg — polupasha
+
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [Commons](https://commons.wikimedia.org/wiki/File%3AGeorgia%2C_Abkhasia%2C_Akhali_Atoni_-_%D0%91%D0%B0%D0%BC%D0%B1%D1%83%D0%BA%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BF%D0%BE%D1%81%D0%B0%D0%B4%D0%BA%D0%B0_WMID3981782.jpg)
+
+## forest-emerald-isle
+
+File:Ireland tombs on green hill.jpg — Jon Sullivan
+
+[Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3AIreland_tombs_on_green_hill.jpg)
+
+## forest-enchanted-forest
+
+File:Enchanted Forest entrance on May 21, 2009.JPG — MEdwords Mary Murchison-Edwords
+
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [Commons](https://commons.wikimedia.org/wiki/File%3AEnchanted_Forest_entrance_on_May_21%2C_2009.JPG)
+
+## forest-english-garden
+
+File:Lodhi Garden - Landscape 1.jpg — Vssun
+
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [Commons](https://commons.wikimedia.org/wiki/File%3ALodhi_Garden_-_Landscape_1.jpg)
+
+## forest-fern-valley
+
+File:Little Applegate River (50983689681).jpg — BLM Oregon & Washington
+
+[Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3ALittle_Applegate_River_%2850983689681%29.jpg)
+
+## forest-moss
+
+File:Bali 057 - Ubud - lone leaf.jpg — mckaysavage
+
+[CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [Commons](https://commons.wikimedia.org/wiki/File%3ABali_057_-_Ubud_-_lone_leaf.jpg)
+
+## forest-pine-forest
+
+File:Mountains And Mist (118676755).jpeg — Jb Lardizabal
+
+[CC BY 3.0](https://creativecommons.org/licenses/by/3.0) · [Commons](https://commons.wikimedia.org/wiki/File%3AMountains_And_Mist_%28118676755%29.jpeg)
+
+## forest-spring-meadow
+
+File:Carved meadows in Midden-Drenthe.jpg — Fons Heijnsbroek
+
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [Commons](https://commons.wikimedia.org/wiki/File%3ACarved_meadows_in_Midden-Drenthe.jpg)
+
 ## ocean-arctic-sea
 
 File:Ponds on the Ocean, ICESCAPE.jpg — NASA Goddard Space Flight Center from Greenbelt, MD, USA
 
 [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3APonds_on_the_Ocean%2C_ICESCAPE.jpg)
+
+## ocean-bioluminescence
+
+File:Expl2358 - Flickr - NOAA Photo Library.jpg — Bioluminescence 2009 Expedition, NOAA/OER.
+
+[Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3AExpl2358_-_Flickr_-_NOAA_Photo_Library.jpg)
 
 ## ocean-blue-lagoon
 
@@ -170,11 +224,23 @@ File:Aqua (Unsplash).jpg — Chen Irene irexwz
 
 [CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) · [Commons](https://commons.wikimedia.org/wiki/File%3AAqua_%28Unsplash%29.jpg)
 
+## ocean-glacier-lake
+
+File:Lake Tekapo Canterbury NZ.jpg — Bernard Spragg. NZ
+
+[CC0](http://creativecommons.org/publicdomain/zero/1.0/deed.en) · [Commons](https://commons.wikimedia.org/wiki/File%3ALake_Tekapo_Canterbury_NZ.jpg)
+
 ## ocean-mediterranean
 
 File:Jan Peeters (I) - Ships and a Galley Wrecked on a Rocky Coast.jpg — Jan Peeters the Elder
 
 [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3AJan_Peeters_%28I%29_-_Ships_and_a_Galley_Wrecked_on_a_Rocky_Coast.jpg)
+
+## ocean-rainy-harbour
+
+File:HKCEC Wan Chai glass wall window view rainy Victoria Harbour ICC IFC 3-points Nov-2012.JPG — Ceviewach
+
+[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [Commons](https://commons.wikimedia.org/wiki/File%3AHKCEC_Wan_Chai_glass_wall_window_view_rainy_Victoria_Harbour_ICC_IFC_3-points_Nov-2012.JPG)
 
 ## ocean-surf
 

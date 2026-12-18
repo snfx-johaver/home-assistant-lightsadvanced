@@ -2536,14 +2536,29 @@
     ],
     "image": {
       "query": "bioluminescence ocean blue waves",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/ocean-bioluminescence.webp",
+        "card": "images/card/ocean-bioluminescence.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Expl2358 - Flickr - NOAA Photo Library.jpg",
+        "author": "Bioluminescence 2009 Expedition, NOAA/OER.",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3AExpl2358_-_Flickr_-_NOAA_Photo_Library.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#888e91",
+      "#6a7074",
+      "#a2adb0",
+      "#474c51",
+      "#222631"
+    ],
     "palette": [
       "#20f4df",
       "#1b9ccf",
@@ -2574,14 +2589,29 @@
     ],
     "image": {
       "query": "rainy harbour boats landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/ocean-rainy-harbour.webp",
+        "card": "images/card/ocean-rainy-harbour.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:HKCEC Wan Chai glass wall window view rainy Victoria Harbour ICC IFC 3-points Nov-2012.JPG",
+        "author": "Ceviewach",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AHKCEC_Wan_Chai_glass_wall_window_view_rainy_Victoria_Harbour_ICC_IFC_3-points_Nov-2012.JPG"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#8ac9d5",
+      "#3f7580",
+      "#24515c",
+      "#ace6e9",
+      "#609da7"
+    ],
     "palette": [
       "#8199af",
       "#526f8a",
@@ -2612,14 +2642,29 @@
     ],
     "image": {
       "query": "glacier lake turquoise mountain",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/ocean-glacier-lake.webp",
+        "card": "images/card/ocean-glacier-lake.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Lake Tekapo Canterbury NZ.jpg",
+        "author": "Bernard Spragg. NZ",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3ALake_Tekapo_Canterbury_NZ.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#4374aa",
+      "#88b2d9",
+      "#485c5c",
+      "#ddd9da",
+      "#8d9396"
+    ],
     "palette": [
       "#b1ebdf",
       "#70c9d0",
@@ -2650,14 +2695,29 @@
     ],
     "image": {
       "query": "ireland green landscape hills",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-emerald-isle.webp",
+        "card": "images/card/forest-emerald-isle.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Ireland tombs on green hill.jpg",
+        "author": "Jon Sullivan",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3AIreland_tombs_on_green_hill.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#c9e5fa",
+      "#394827",
+      "#445f27",
+      "#23261a",
+      "#7b7f7d"
+    ],
     "palette": [
       "#b1db61",
       "#63ab55",
@@ -2688,14 +2748,29 @@
     ],
     "image": {
       "query": "spring meadow green landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-spring-meadow.webp",
+        "card": "images/card/forest-spring-meadow.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Carved meadows in Midden-Drenthe.jpg",
+        "author": "Fons Heijnsbroek",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACarved_meadows_in_Midden-Drenthe.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#46531d",
+      "#619127",
+      "#4c6c1e",
+      "#434427",
+      "#5b7b6e"
+    ],
     "palette": [
       "#dded95",
       "#a6d66e",
@@ -2764,14 +2839,29 @@
     ],
     "image": {
       "query": "moss forest green stones",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-moss.webp",
+        "card": "images/card/forest-moss.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Bali 057 - Ubud - lone leaf.jpg",
+        "author": "mckaysavage",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABali_057_-_Ubud_-_lone_leaf.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#424212",
+      "#525714",
+      "#312e0c",
+      "#637313",
+      "#93ac28"
+    ],
     "palette": [
       "#c9cf76",
       "#99b85b",
@@ -2802,14 +2892,29 @@
     ],
     "image": {
       "query": "enchanted forest mist landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-enchanted-forest.webp",
+        "card": "images/card/forest-enchanted-forest.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Enchanted Forest entrance on May 21, 2009.JPG",
+        "author": "MEdwords Mary Murchison-Edwords",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AEnchanted_Forest_entrance_on_May_21%2C_2009.JPG"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#afcdf3",
+      "#455439",
+      "#697c46",
+      "#703b46",
+      "#747f8b"
+    ],
     "palette": [
       "#71c7a6",
       "#40958b",
@@ -2840,14 +2945,29 @@
     ],
     "image": {
       "query": "bamboo grove forest landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-bamboo-grove.webp",
+        "card": "images/card/forest-bamboo-grove.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Georgia, Abkhasia, Akhali Atoni - Бамбуковая посадка WMID3981782.jpg",
+        "author": "polupasha",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AGeorgia%2C_Abkhasia%2C_Akhali_Atoni_-_%D0%91%D0%B0%D0%BC%D0%B1%D1%83%D0%BA%D0%BE%D0%B2%D0%B0%D1%8F_%D0%BF%D0%BE%D1%81%D0%B0%D0%B4%D0%BA%D0%B0_WMID3981782.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#6199e5",
+      "#4b5536",
+      "#636a34",
+      "#82893f",
+      "#a7c5e4"
+    ],
     "palette": [
       "#d6df87",
       "#9cbd56",
@@ -2878,14 +2998,29 @@
     ],
     "image": {
       "query": "english garden flowers landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-english-garden.webp",
+        "card": "images/card/forest-english-garden.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Lodhi Garden - Landscape 1.jpg",
+        "author": "Vssun",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ALodhi_Garden_-_Landscape_1.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#526f50",
+      "#324532",
+      "#885641",
+      "#b44035",
+      "#838e7a"
+    ],
     "palette": [
       "#dfb4d2",
       "#a7c78c",
@@ -2916,14 +3051,29 @@
     ],
     "image": {
       "query": "fern valley forest landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-fern-valley.webp",
+        "card": "images/card/forest-fern-valley.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Little Applegate River (50983689681).jpg",
+        "author": "BLM Oregon & Washington",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ALittle_Applegate_River_%2850983689681%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#6e5a49",
+      "#4f4825",
+      "#8b862a",
+      "#2e281d",
+      "#536169"
+    ],
     "palette": [
       "#bed58b",
       "#7eb76e",
@@ -2954,14 +3104,29 @@
     ],
     "image": {
       "query": "pine forest mist landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-pine-forest.webp",
+        "card": "images/card/forest-pine-forest.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Mountains And Mist (118676755).jpeg",
+        "author": "Jb Lardizabal",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AMountains_And_Mist_%28118676755%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#2c5378",
+      "#8cacc3",
+      "#132b45",
+      "#678ca9",
+      "#0a1623"
+    ],
     "palette": [
       "#a9bc91",
       "#75977e",
