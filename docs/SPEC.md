@@ -167,12 +167,15 @@ chips: show true, alignment start|center|end|justify, items [mode, now_playing, 
 tabs: show true, style icons|icons_label_active|icons_labels|segmented, position top|bottom, default scenes, items [scenes, daylight, effects, gallery, create, lights]
 scenes: source my_scenes|favourites|pinned|recommended, pinned [], show_daylight_tile, show_recipes, show_add_tile (true), tile_style round|square|mushroom, tile_size small|medium|large (40|56|72 px), columns 4 (2–8|auto), rows 2 (1–6|auto), show_names, show_play_overlay, show_favourite_badge, tap_action activate, hold_action edit, double_tap_action play
 daylight: dial_size small|medium|large, show_sleep, show_intensity, show_routines, show_resume, show_curve_source, allow_settings admin|everyone|never
+Preview permission boundary: `never` hides profile editing; `everyone` does not grant non-admin users permission to save Daylight profiles.
 effects: items all|[ids], show_variants, show_base_colour, show_speed, show_brightness
 gallery: rows [for_this_room, in_season, fan_favourites, recipes, moods, occasions, styles, categories], categories all, show_search, allow_add, allow_multi_room_add, allow_preview
 create: allow_custom, allow_photo, allow_effects_per_light
+Custom and photo creation can be enabled independently. These switches do not prevent editing a saved scene; disabling photo or per-light effect controls preserves existing photos and effects.
 lights: show, style cards|avatars|mushroom, include [], exclude [], show_owner_badge, show_capability_badge, show_recent_colours, tap_action toggle, hold_action light-sheet
 controls: show, collapsible_controls true, items [brightness, color_temp, color, speed], slider_style pill|mushroom|hue
 now_playing: scope target|home, show_stop; timer: show_button, presets [5,15,30,60], end_action flash|off|scene
+In full, room, and chips views, the timer button schedules the selected preset for the current target. `scene` requires explicit scene selection. A new timer replaces the current timer for that target; there is no cancel control. Read-only cards can show timer status through the timer chip but cannot schedule timers.
 appearance: theme_tokens auto|mushroom|ha, corner_radius theme|px, shape circle|rounded_square, animate true, image_quality thumb|card, show_credits_link
 access: hide_admin_settings_for_non_admins true, read_only false
 Smaller cards share header options and add: room-card (target, scenes subset, show_lights, controls, background); scene-card (scene picker with thumbnails, target, show_play, dynamic, speed, brightness, brightness_mode, tile_style round|mushroom|picture); daylight-card (target, daylight options, show_header); effect-card (target, effects options, layout strip|grid); gallery-card (target, gallery options); chips-card (chips list).
