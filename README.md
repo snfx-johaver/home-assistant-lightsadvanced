@@ -82,6 +82,9 @@ the scene palette rather than being excluded from playback.
 For scenes with position-aware spread, the editor also exposes the existing
 room-wide spatial setting, saved separately from the scene. Light positions are
 configured in room settings. Smart shuffle is always used for dynamic palettes.
+Static palettes use each distinct colour when enough available colour-capable
+lights are selected. White-ambiance lights translate their assigned colours to
+white temperatures and do not count toward that capacity.
 
 ```yaml
 action: scene_library.activate
@@ -254,6 +257,10 @@ Unchecked items are deliberately **not claimed as verified**.
 - [x] Read-only mode hides editing, deletion, upload and settings and blocks control actions.
 - [x] English and Dutch Assist text commands activate a saved scene on a synthetic light.
 - [ ] Adaptive Lighting migrates without behaviour change; rollback restores it.
+
+On 0.1.11, clicking a fixed-time Daylight dial handle or pressing Enter opened
+its editor in Edge without writing a profile. Actual drag and touch behavior
+remain unverified in a live browser.
 
 ## Card options
 

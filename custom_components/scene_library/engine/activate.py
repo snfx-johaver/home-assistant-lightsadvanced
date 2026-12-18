@@ -2,7 +2,7 @@
 
 import asyncio
 
-from .capabilities import command
+from .capabilities import classify, command
 from .colour import hex_rgb
 from .distribute import distribute
 
@@ -42,15 +42,30 @@ class Activator:
         brightness = scene["brightness"] if brightness is None else brightness
         from ..saved import target_key
         settings = runtime.store.data.get("targetSettings",{}).get(target_key(target),{})|target
-        assigned = distribute(lights, scene.get("palette", ["#ffd5a1"]),
-                              positions=settings.get("positions") if settings.get("spatial_spread") else None,
-                              spread=scene.get("spread"))
-        token = token or runtime.owner.claim(lights, kind)
-        futures, affected = [], []
+        available = {}
         for light in lights:
             state = runtime.hass.states.get(light)
-            if state is None or state.state in ("unavailable","unknown"):
-                continue
+            if state is not None and state.state not in ("unavailable", "unknown"):
+                available[light] = state
+        palette = scene.get("palette", ["#ffd5a1"])
+        spatial = {
+            "positions": settings.get("positions") if settings.get("spatial_spread") else None,
+            "spread": scene.get("spread"),
+        }
+        assigned = distribute(available, palette, **spatial)
+        if scene["type"] == "palette":
+            colour_lights = [
+                light for light, state in available.items() if classify(state.attributes) == "colour"
+            ]
+            distinct_palette = list(dict.fromkeys(palette))
+            if len({assigned[light] for light in colour_lights}) < min(
+                len(colour_lights), len(distinct_palette)
+            ):
+                # Ambiance keeps its assigned warmth; only repair the colour-capable subset.
+                assigned.update(distribute(colour_lights, distinct_palette, **spatial))
+        token = token or runtime.owner.claim(lights, kind)
+        futures, affected = [], []
+        for light, state in available.items():
             per_light = scene.get("lights", {}).get(light, {})
             service, data = command(
                 state.attributes,
