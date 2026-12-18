@@ -165,8 +165,8 @@ export class RoomView extends LitElement {
       ${items.includes("color")?html`<label>${t(hass.locale.language,"colour")}<input class="control-colour" type="color" aria-label=${t(hass.locale.language,"colour")} .value=${this.baseColour}
         @change=${(event:Event)=>{const value=(event.target as HTMLInputElement).value;this.baseColour=value;void this.control(()=>client(hass).call("light/control",{target:target.target,colour:value}));}}></label>`:nothing}
       ${items.includes("speed")?html`<label>${t(hass.locale.language,"speed")}<input class="control-range" type="range" min="1" max="5" aria-label=${t(hass.locale.language,"speed")} .value=${String(this.speed)}
-        @change=${(event:Event)=>{this.speed=Number((event.target as HTMLInputElement).value);const entity=Object.keys(hass.states).find(id=>id.startsWith("number.")&&id.includes(target.id)&&id.endsWith("_speed"))??Object.keys(hass.states).find(id=>id.startsWith("number.")&&id.endsWith("_speed"))??`number.${target.id}_speed`;
-          void this.control(()=>hass.callService("number","set_value",{entity_id:entity,value:this.speed}));}}></label>`:nothing}`;
+        @change=${(event:Event)=>{this.speed=Number((event.target as HTMLInputElement).value);
+          void this.control(()=>client(hass).call("runner/speed",{target:target.target,speed:this.speed}));}}></label>`:nothing}`;
     const row=html`<section class=${`controls controls-${style}`} aria-label="Controls">${controls}</section>`;
     return this.option("controls.collapsible_controls",true)
       ?html`<details class="collapsible-controls"><summary>Controls</summary>${row}</details>`

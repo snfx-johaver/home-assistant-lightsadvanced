@@ -377,9 +377,12 @@ describe("room card options",()=>{
     const speed=root.querySelector<HTMLInputElement>('input[aria-label="Speed"], .controls input[max="5"]')!;
     speed.value="5";
     speed.dispatchEvent(new Event("change",{bubbles:true}));
-    await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledWith(
-      "number","set_value",{entity_id:"number.living_speed",value:5},
-    ));
+    await vi.waitFor(()=>expect(element.hass!.callWS).toHaveBeenCalledWith({
+      type:"scene_library/runner/speed",target:target.target,speed:5,
+    }));
+    expect(element.hass!.callService).not.toHaveBeenCalledWith(
+      "number","set_value",expect.anything(),
+    );
 
     element.config={view:"room",controls:{show:false}};
     await element.updateComplete;

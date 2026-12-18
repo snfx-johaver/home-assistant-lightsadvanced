@@ -6,6 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+import voluptuous as vol
 from homeassistant.components.websocket_api.messages import error_message
 from homeassistant.exceptions import HomeAssistantError
 
@@ -43,6 +44,7 @@ def commands(monkeypatch):
     def command(schema):
         def decorate(func):
             func.command_type = next(value for key, value in schema.items() if str(key) == "type")
+            func.command_schema = vol.Schema(schema)
             return func
         return decorate
     monkeypatch.setattr(websocket.websocket_api, "websocket_command", command)
@@ -88,6 +90,37 @@ async def test_translatable_websocket_errors(commands, name, msg, key, message):
     assert error["translation_domain"] == "scene_library"
     assert error["translation_key"] == key
     connection.send_result.assert_not_called()
+
+
+async def test_runner_speed_updates_only_the_requested_target(commands):
+    hass, handlers = commands
+    update = AsyncMock()
+    hass.data["scene_library"] = {"runtime": SimpleNamespace(runners=SimpleNamespace(update=update))}
+    connection = SimpleNamespace(send_result=Mock(), send_error=Mock())
+    target = {"area_id": "living"}
+    await handlers["scene_library/runner/speed"](
+        hass, connection, {"id": 1, "target": target, "speed": 5}
+    )
+    update.assert_awaited_once_with(target, speed=5)
+    connection.send_result.assert_called_once_with(1, None)
+
+    update.side_effect = ValueError("No runner is active in this room")
+    await handlers["scene_library/runner/speed"](
+        hass, connection, {"id": 2, "target": target, "speed": 4}
+    )
+    connection.send_error.assert_called_once_with(
+        2, "invalid_request", "No runner is active in this room"
+    )
+
+
+@pytest.mark.parametrize("speed", [0, 6])
+def test_runner_speed_rejects_out_of_range_values(commands, speed):
+    _, handlers = commands
+    with pytest.raises(vol.Invalid):
+        handlers["scene_library/runner/speed"].command_schema({
+            "type": "scene_library/runner/speed", "target": {"area_id": "living"},
+            "speed": speed,
+        })
 
 
 async def test_storage_and_downstream_errors_preserve_wire_contract(monkeypatch):

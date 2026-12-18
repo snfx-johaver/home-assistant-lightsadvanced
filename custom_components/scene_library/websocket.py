@@ -118,6 +118,14 @@ def register(hass):
 
     register_command(hass, "favourite/toggle", {vol.Required("scene"):str}, favourite)
 
+    async def runner_speed(runtime, connection, msg):
+        await runtime.runners.update(msg["target"], speed=msg["speed"])
+
+    register_command(hass, "runner/speed", {
+        vol.Required("target"):dict,
+        vol.Required("speed"):vol.All(int, vol.Range(min=1, max=5)),
+    }, runner_speed)
+
     async def preview(runtime, connection, msg):
         scene = runtime.activator.scene(msg["scene"])
         if scene["type"] not in ("white","palette","custom","photo"):
