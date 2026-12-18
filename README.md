@@ -83,12 +83,9 @@ WebP and are served through authenticated/signed routes.
 ## Images and licences
 
 The catalogue uses licensed Commons photographs where available and original
-palette/kelvin fallbacks otherwise. The latest paced Commons fetch acquired **48
-photos and 170 fallbacks (1.40 MB of image files)** before the API exhausted its
-retry budget. The saved state records 7 searches without a candidate, 2 blocked
-retries, and 161 unsearched scenes; this does not establish a firewall block.
-See [CREDITS.md](CREDITS.md) for attribution and `tools/review/state.json` for
-the resumable review state.
+palette/kelvin fallbacks otherwise. Photo collection is incomplete and is
+resumable after API rate limits. See [CREDITS.md](CREDITS.md) for attribution
+and `tools/review/state.json` for the current review state.
 
 Commons may return a 960-pixel CDN rendition for a request specifying 640
 pixels. The image tool accepts only scaled renditions up to 960 pixels, then
