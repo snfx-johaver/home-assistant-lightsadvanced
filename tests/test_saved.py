@@ -112,6 +112,24 @@ async def test_custom_light_update_preserves_identity_and_validates_target():
     assert result["scene"] == "custom-1"
 
 
+async def test_custom_assignments_allow_target_lights_only_and_require_one():
+    original={"id":"saved","scene":"custom-1","target":{"area_id":"living"},
+              "custom":{"id":"custom-1","type":"custom","lights":{
+                  "light.a":{"brightness":35,"effect":"candle"},
+                  "light.b":{"brightness":40,"colour":"#123456"}},"palette":["#123456"]}}
+    runtime=SimpleNamespace(targets=SimpleNamespace(resolve=lambda target:["light.a","light.b","light.c"]),
+        store=SimpleNamespace(data={"savedScenes":{"saved":original},"uploads":{}},async_save=AsyncMock()))
+    for assignments in ({}, {"light.a":{"brightness":35},"light.outside":{"brightness":70}}):
+        with pytest.raises(ValueError):
+            await update_scene(runtime,"saved",{"area_id":"living"},name="",dynamic=False,lights=assignments)
+    assert runtime.store.data["savedScenes"]["saved"] == original
+    assignments={"light.a":{"brightness":35,"effect":"candle"},"light.c":{"brightness":70,"colour":"#abcdef"}}
+    updated=await update_scene(runtime,"saved",{"area_id":"living"},name="",dynamic=False,lights=assignments)
+    assert updated["custom"]["lights"] == assignments
+    assert updated["custom"]["palette"] == ["#abcdef"]
+    assert original["custom"]["lights"]["light.b"]["brightness"] == 40
+
+
 async def test_playback_options_preserve_omitted_values_and_allow_brightness_reset():
     original={"id":"saved","scene":"one","target":{"area_id":"living"},"brightness":20,
               "brightness_mode":"keep","speed":2}

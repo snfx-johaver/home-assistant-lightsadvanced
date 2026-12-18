@@ -66,6 +66,64 @@ describe("saved scene editor",()=>{
     expect(hass.callWS).toHaveBeenCalledTimes(1);
   });
 
+  it("adds and removes target light assignments without losing other settings",async()=>{
+      const hass={locale:{language:"en"},themes:{darkMode:false},states:{
+        "light.a":{state:"on",attributes:{friendly_name:"Desk"}},
+        "light.b":{state:"on",attributes:{friendly_name:"Ceiling"}},
+        "light.c":{state:"on",attributes:{friendly_name:"Floor"}},
+      },connection:{subscribeMessage:vi.fn()},callWS:vi.fn().mockResolvedValue({})} as unknown as Hass;
+      const editor=new CreateView();
+      editor.hass=hass;
+      editor.target={id:"living",name:"Living",target:{area_id:"living"},lights:["light.a","light.b","light.c"]};
+      editor.editScene="saved";
+      editor.savedScene={id:"saved",scene:"custom-1",target:{area_id:"living"},custom:{lights:{
+        "light.a":{brightness:45,colour:"#123456",effect:"candle"},
+        "light.b":{brightness:32,kelvin:2700},
+      }}};
+      document.body.append(editor);
+      await editor.updateComplete;
+      const root=editor.shadowRoot!;
+      root.querySelector<HTMLButtonElement>('[data-add-light="light.c"]')!.click();
+      await vi.waitFor(()=>expect(root.querySelector('[data-remove-light="light.c"]')).not.toBeNull());
+      expect(root.activeElement?.getAttribute("data-remove-light")).toBe("light.c");
+      root.querySelector<HTMLButtonElement>('[data-remove-light="light.a"]')!.click();
+      await vi.waitFor(()=>expect(root.querySelector('[data-add-light="light.a"]')).not.toBeNull());
+      expect(root.activeElement?.getAttribute("data-add-light")).toBe("light.a");
+      root.querySelector<HTMLButtonElement>('[data-add-light="light.a"]')!.click();
+      await vi.waitFor(()=>expect(root.querySelector('[data-remove-light="light.a"]')).not.toBeNull());
+      root.querySelector<HTMLButtonElement>('[data-remove-light="light.b"]')!.click();
+      await vi.waitFor(()=>expect(root.querySelector('[data-add-light="light.b"]')).not.toBeNull());
+      await editor["save"]();
+      expect(hass.callWS).toHaveBeenCalledWith({
+        type:"scene_library/scene/update",scene:"saved",target:{area_id:"living"},name:"",dynamic:false,
+        brightness:null,brightness_mode:"scene",
+        lights:{"light.a":{brightness:45,colour:"#123456",effect:"candle"},"light.c":{colour:"#ffb880",brightness:70}},
+      });
+      await expect(editor["addLight"]("light.other")).rejects.toThrow("no longer in this room");
+  });
+
+  it("requires an assignment and exposes lights removed from the target for cleanup",async()=>{
+      const hass={locale:{language:"en"},themes:{darkMode:false},states:{},
+        connection:{subscribeMessage:vi.fn()},callWS:vi.fn().mockResolvedValue({})} as unknown as Hass;
+      const editor=new CreateView();
+      editor.hass=hass;
+      editor.target={id:"living",name:"Living",target:{area_id:"living"},lights:["light.b"]};
+      editor.editScene="saved";
+      editor.savedScene={id:"saved",scene:"custom-1",target:{area_id:"living"},
+        custom:{lights:{"light.a":{brightness:45}}}};
+      document.body.append(editor);
+      await editor.updateComplete;
+      expect(editor.shadowRoot!.querySelector('[role="status"]')?.textContent).toContain("no longer in this room");
+      expect(editor.shadowRoot!.querySelector<HTMLButtonElement>('[data-remove-light="light.a"]')?.disabled).toBe(true);
+      await editor["addLight"]("light.b");
+      await expect(editor["save"]()).rejects.toThrow("no longer in this room");
+      await editor["removeLight"]("light.a");
+      expect(editor.shadowRoot!.querySelector<HTMLButtonElement>('[data-remove-light="light.b"]')?.disabled).toBe(true);
+      await expect(editor["removeLight"]("light.b")).rejects.toThrow("at least one");
+      await editor["save"]();
+      expect(hass.callWS).toHaveBeenCalledWith(expect.objectContaining({lights:{"light.b":{colour:"#ffb880",brightness:70}}}));
+  });
+
   it("does not rewrite unchanged custom lights and disables unavailable dynamic playback",async()=>{
     const hass={locale:{language:"en"},themes:{darkMode:false},states:{},
       connection:{subscribeMessage:vi.fn()},callWS:vi.fn().mockResolvedValue({})} as unknown as Hass;

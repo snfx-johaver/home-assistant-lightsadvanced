@@ -40,6 +40,7 @@ export class CreateView extends LitElement {
   private room="";
   private initializedScene="";
   private lightsDirty=false;
+  private removedLights:Record<string,LightSettings>={};
   protected willUpdate() {
     if(!this.editScene) this.initializedScene="";
     else if(this.savedScene?.id===this.editScene&&this.initializedScene!==this.editScene) {
@@ -52,6 +53,7 @@ export class CreateView extends LitElement {
       this.sceneSpeed=this.savedScene.speed??3;
       this.lights=structuredClone(this.savedScene.custom?.lights??{});
       this.lightsDirty=false;
+      this.removedLights={};
     }
   }
   protected updated(changed:Map<PropertyKey,unknown>) {
@@ -143,6 +145,10 @@ export class CreateView extends LitElement {
       (!Number.isFinite(this.sceneBrightness)||this.sceneBrightness<0||this.sceneBrightness>100))
       ||(this.dynamicSupported&&(!Number.isInteger(this.sceneSpeed)||this.sceneSpeed<1||this.sceneSpeed>5))))
       throw new Error(t(this.hass!.locale.language,"invalid_playback_settings"));
+    if(this.editScene&&this.lightsDirty&&!Object.keys(this.lights).length)
+      throw new Error(t(this.hass!.locale.language,"light_assignment_required"));
+    if(this.editScene&&this.lightsDirty&&Object.keys(this.lights).some(light=>!this.target?.lights.includes(light)))
+      throw new Error(t(this.hass!.locale.language,"light_assignment_outside_target"));
     if(this.editScene&&this.lightsDirty&&Object.values(this.lights).some(light=>
       !Number.isFinite(light.brightness)||light.brightness<0||light.brightness>100
       ||(light.kelvin!==undefined&&(!Number.isInteger(light.kelvin)||light.kelvin<1000||light.kelvin>10000))
@@ -220,8 +226,19 @@ export class CreateView extends LitElement {
         <ha-icon icon="mdi:thermometer"></ha-icon><input type="number" aria-label="Kelvin" min="1000" max="10000" .value=${String(settings.kelvin??3000)} @change=${(event:Event)=>this.setLight(light,{kelvin:Number((event.target as HTMLInputElement).value),colour:undefined})}>
         <select aria-label=${label("effects")} .value=${settings.effect??""} @change=${(event:Event)=>this.setLight(light,{effect:(event.target as HTMLSelectElement).value||undefined})}>
           <option value="">—</option>${effects.map(effect=>html`<option value=${effect}>${choiceName(this.hass!.locale.language,effect)}</option>`)}</select>
+        ${this.editScene?html`<button data-remove-light=${light} ?disabled=${this.saving||Object.keys(this.lights).length<=1}
+          aria-label=${`${label("remove_light")} ${this.hass!.states[light]?.attributes.friendly_name??light} (${light})`}
+          @click=${()=>void this.run(()=>this.removeLight(light))}>${label("remove")}</button>`:nothing}
       </div>`)}</div>`:nothing}
-      <button aria-label=${label("save")} ?disabled=${this.saving} @click=${()=>void this.submit()}><ha-icon icon="mdi:content-save"></ha-icon></button>
+      ${this.editScene&&this.savedScene?.custom?.lights?html`
+        <p class="muted">${label("unassigned_lights_hint")}</p>
+        ${Object.keys(this.lights).some(light=>!this.target!.lights.includes(light))?html`
+          <p role="status">${label("light_assignment_outside_target")}</p>`:nothing}
+        <div class="row">${this.target.lights.filter(light=>!(light in this.lights)).map(light=>html`
+          <button data-add-light=${light} ?disabled=${this.saving}
+            aria-label=${`${label("add_light")} ${this.hass!.states[light]?.attributes.friendly_name??light} (${light})`}
+            @click=${()=>void this.run(()=>this.addLight(light))}>${label("add")} ${this.hass!.states[light]?.attributes.friendly_name??light}</button>`)}</div>`:nothing}
+      <button data-save aria-label=${label("save")} ?disabled=${this.saving} @click=${()=>void this.submit()}><ha-icon icon="mdi:content-save"></ha-icon></button>
       ${this.editScene?html`<button ?disabled=${this.saving} @click=${()=>this.dispatchEvent(new CustomEvent("scene-edit-cancelled",{bubbles:true,composed:true}))}>${label("cancel")}</button>
         <div class="row"><button ?disabled=${this.saving||this.sceneIds.indexOf(this.editScene)<=0}
           @click=${()=>void this.editorAction(()=>this.reorder("up"))}>${label("move_scene_up")}</button>
@@ -233,6 +250,30 @@ export class CreateView extends LitElement {
   private setLight(light:string,settings:Partial<LightSettings>) {
     this.lights={...this.lights,[light]:{...this.lights[light],...settings}};
     if(this.editScene) this.lightsDirty=true;
+  }
+  private async addLight(light:string) {
+    this.editContext();
+    if(!this.savedScene?.custom?.lights||!this.target?.lights.includes(light)||light in this.lights)
+      throw new Error(t(this.hass?.locale.language,"light_assignment_outside_target"));
+    this.lights={...this.lights,[light]:this.removedLights[light]??{colour:"#ffb880",brightness:70}};
+    delete this.removedLights[light];
+    this.lightsDirty=true;
+    await this.updateComplete;
+    [...this.renderRoot.querySelectorAll<HTMLButtonElement>("[data-remove-light]")]
+      .find(button=>button.dataset.removeLight===light)?.focus();
+  }
+  private async removeLight(light:string) {
+    this.editContext();
+    if(!(light in this.lights)||Object.keys(this.lights).length<=1)
+      throw new Error(t(this.hass?.locale.language,"light_assignment_required"));
+    const {[light]:removed,...remaining}=this.lights;
+    this.removedLights[light]=removed;
+    this.lights=remaining;
+    this.lightsDirty=true;
+    await this.updateComplete;
+    const add=[...this.renderRoot.querySelectorAll<HTMLButtonElement>("[data-add-light]")]
+      .find(button=>button.dataset.addLight===light);
+    (add??this.renderRoot.querySelector<HTMLButtonElement>("[data-save]"))?.focus();
   }
 }
 customElements.define("scene-library-create-view",CreateView);
