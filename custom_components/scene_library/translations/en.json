@@ -78,6 +78,17 @@
     "missing_pack_image": {"message": "Missing pack image"},
     "unreferenced_pack_files": {"message": "Unreferenced pack files"},
     "custom_scene_target_mismatch": {"message": "Custom scene contains lights outside its target"},
+    "invalid_scene_brightness": {"message": "Brightness must be between 0 and 100"},
+    "invalid_scene_brightness_mode": {"message": "Invalid brightness mode"},
+    "invalid_scene_speed": {"message": "Speed must be an integer between 1 and 5"},
+    "saved_scene_target_mismatch": {"message": "Saved scene belongs to a different target"},
+    "scene_name_too_long": {"message": "Scene name must be at most 80 characters"},
+    "invalid_scene_dynamic": {"message": "Dynamic must be a boolean"},
+    "custom_scene_edit_required": {"message": "Only custom scenes support per-light editing"},
+    "scene_photo_sizes_required": {"message": "Both photo sizes are required"},
+    "scene_not_saved_in_target": {"message": "Scene is not saved in this target"},
+    "invalid_scene_reorder_direction": {"message": "Invalid reorder direction"},
+    "scene_reorder_limit": {"message": "Scene cannot be moved further"},
     "nested_zones_not_supported": {"message": "Nested zones are not supported"}
   },
   "services": {

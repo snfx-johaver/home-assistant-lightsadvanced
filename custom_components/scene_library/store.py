@@ -8,6 +8,7 @@ EMPTY = {
     "savedScenes": {},
     "favourites": [],
     "daylightProfiles": {},
+    "daylightSceneHolds": {},
     "lightOwner": {},
     "positions": {},
     "recentColours": [],

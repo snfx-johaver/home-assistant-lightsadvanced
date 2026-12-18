@@ -28,6 +28,31 @@ class FixtureLight(LightEntity):
         self.async_write_ha_state()
 
 
+async def test_websocket_admin_boundary(
+    hass, enable_custom_integrations, hass_ws_client, hass_read_only_access_token,
+):
+    entry = MockConfigEntry(domain="scene_library", unique_id="scene_library", data={})
+    entry.add_to_hass(hass)
+    admin = await hass_ws_client()
+    viewer = await hass_ws_client(access_token=hass_read_only_access_token)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    async def request(client, command, **data):
+        await client.send_json_auto_id({"type": f"scene_library/{command}", **data})
+        return await client.receive_json()
+
+    preview = await request(admin, "migration/preview")
+    assert preview["success"]
+    assert preview["result"]["entries"] == []
+    assert (await request(viewer, "migration/preview"))["error"]["code"] == "unauthorized"
+    assert (await request(viewer, "daylight/profiles"))["success"]
+    area = ar.async_get(hass).async_create("Living")
+    update = {"action": "save", "target": {"area_id": area.id}, "profile": {"min_brightness": 13}}
+    assert (await request(viewer, "daylight/profiles", **update))["error"]["code"] == "unauthorized"
+    assert (await request(admin, "daylight/profiles", **update))["success"]
+
+
 async def test_setup_activation_reload_and_unload(hass,enable_custom_integrations):
     assert await async_setup_component(hass,"light",{})
     light=FixtureLight()

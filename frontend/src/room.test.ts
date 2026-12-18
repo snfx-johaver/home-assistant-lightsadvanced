@@ -39,6 +39,38 @@ async function room(config:Record<string,unknown>,state:Snapshot=snapshot,catalo
 afterEach(()=>document.body.replaceChildren());
 
 describe("room card options",()=>{
+  it("uses valid timer presets and an explicitly selected scene without hiding read-only timer status",async()=>{
+    const saved={id:"saved",scene:"custom-1",name:"Evening",target:target.target};
+    const state={...snapshot,savedScenes:{saved},timers:{living:{target:target.target,ends_at:"2026-12-18T18:00:00Z",end_action:"off"}}};
+    const config={view:"room",chips:{items:["timer"]},timer:{presets:[2.5,2.5,0,1441,15],end_action:"scene"}};
+    const element=await room(config,state);
+    const root=element.shadowRoot!;
+    const buttons=[...root.querySelectorAll<HTMLButtonElement>(".timer button")];
+    expect(buttons.map(button=>button.value)).toEqual(["2.5","15"]);
+    buttons[0].click();
+    expect(element.hass!.callService).not.toHaveBeenCalled();
+    root.querySelector<HTMLSelectElement>(".timer select")!.value="saved";
+    buttons[0].click();
+    await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledExactlyOnceWith(
+      "scene_library","light_timer",{target:target.target,minutes:2.5,end_action:"scene",scene:"saved"},
+    ));
+    element.config={...config,timer:{...config.timer,show_button:false}};
+    await element.updateComplete;
+    expect(root.querySelector(".timer")).toBeNull();
+    element.config={...config,access:{read_only:true}};
+    await element.updateComplete;
+    expect(root.querySelector(".timer")).toBeNull();
+    expect(root.querySelector(".chips time")?.getAttribute("datetime")).toBe(state.timers.living.ends_at);
+  });
+
+  it("hides creation entry points and ignores a disabled create default",async()=>{
+    const element=await room({view:"full",tabs:{default:"create"},create:{allow_custom:false,allow_photo:false}});
+    await element.updateComplete;
+    expect(element.tab).toBe("scenes");
+    expect(element.shadowRoot!.querySelector('button[aria-label="Create"]')).toBeNull();
+    expect(element.shadowRoot!.querySelector("scene-library-create-view")).toBeNull();
+  });
+
   it("applies target switcher visibility and styles without changing fixed targets",async()=>{
     const bedroom={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
     const element=await room({view:"room",target_switcher_style:"dropdown"},{...snapshot,targets:[target,bedroom]});

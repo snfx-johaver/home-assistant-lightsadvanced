@@ -1,4 +1,5 @@
 import { LitElement, html, css, nothing } from "lit";
+import { keyed } from "lit/directives/keyed.js";
 import type { Hass } from "./types";
 import { client, type Snapshot, type Target } from "./ws-client";
 import { t } from "./i18n";
@@ -24,6 +25,12 @@ export class RoomView extends LitElement {
     .header-info h2 { margin:0 }
     .header-shape { flex:none; width:var(--sl-icon-size); height:var(--sl-icon-size); border-radius:var(--sl-shape-radius); display:grid; place-items:center; color:var(--header-icon-color,var(--sl-accent)); background:rgba(var(--header-icon-rgb,var(--rgb-primary-color, 3, 169, 244)),.2); background-position:center; background-size:cover }
     .header-shape.has-photo { border:2px solid var(--sl-accent) }
+    main.rounded-square .header-shape { border-radius:var(--sl-radius) }
+    main.compact { padding:calc(var(--sl-spacing) * .67) }
+    main.spacious { padding:calc(var(--sl-spacing) * 1.5) }
+    .timer { margin-block:8px }
+    .timer summary { cursor:pointer; padding:8px 0 }
+    .timer form { flex-wrap:wrap }
     :host([fill-container]) { height:100% }
     :host([fill-container]) main { min-height:100% }
     .header-secondary { color:var(--sl-text-2); font-size:var(--sl-sub-size) }
@@ -107,6 +114,10 @@ export class RoomView extends LitElement {
   }
   private option<T>(path:string,fallback:T):OptionValue<T> { return (getPath(this.config,path)??fallback) as OptionValue<T>; }
   private get readOnly(){return this.option("access.read_only",false);}
+  private get canCreate(){return !this.readOnly&&(this.option("create.allow_custom",true)||this.option("create.allow_photo",true));}
+  private get showTimer(){
+    return !this.readOnly&&this.option("timer.show_button",true)&&["full","room","chips"].includes(this.option("view","full"));
+  }
   protected updated(changed:Map<PropertyKey,unknown>) {
     if(this.editScene&&(!this.canEditScene(this.editScene)||this.editingTarget!==JSON.stringify(this.target?.target)
       ||this.readOnly||this.tab!=="create")) {
@@ -130,7 +141,8 @@ export class RoomView extends LitElement {
     }
     if(changed.has("config")) {
       const view=this.option("view","full");
-      this.tab=["full","room"].includes(view)?this.option("tabs.default","scenes"):view;
+      const tab=["full","room"].includes(view)?this.option("tabs.default","scenes"):view;
+      this.tab=tab==="create"&&!this.canCreate&&!this.editScene?"scenes":tab;
       this.toggleAttribute("fill-container",this.option("fill_container",false));
     }
     if(changed.has("tab")) {
@@ -195,6 +207,11 @@ export class RoomView extends LitElement {
     if(event.composedPath()[0]!==this) return;
     const detail=(event as CustomEvent<{sheet?:string;scene?:string}>).detail;
     if(detail?.sheet==="scene") void this.run(()=>this.openSceneEditor(detail.scene??""));
+    if(detail?.sheet==="create"&&this.canCreate) void this.run(()=>this.openCreate());
+    if(detail?.sheet==="timer"&&this.showTimer) {
+      const timer=this.renderRoot.querySelector<HTMLDetailsElement>(".timer");
+      if(timer){timer.open=true;timer.querySelector("summary")?.focus();}
+    }
   };
   private async openSceneEditor(id:string) {
     if(this.readOnly||!this.hass||!this.canEditScene(id)) throw new Error(t(this.hass?.locale.language,"scene_edit_unavailable"));
@@ -271,8 +288,47 @@ export class RoomView extends LitElement {
   }
   private async openCreate() {
     await import("./create-view");
+    if(!this.isConnected||!this.canCreate) return;
     this.tab="create";
     this.editScene="";
+  }
+  private timerTemplate(hass:Hass,target:Target,roomScenes:SavedScene[]) {
+    const presets=this.option("timer.presets",[5,15,30,60]);
+    const minutes=Array.isArray(presets)?[...new Set(presets.filter(value=>typeof value==="number"&&Number.isFinite(value)&&value>=.01&&value<=1440))]:[];
+    const endAction=this.option("timer.end_action","flash");
+    if(!this.showTimer||!minutes.length||!["flash","off","scene"].includes(endAction)) return nothing;
+    const language=hass.locale.language;
+    const label=(key:Parameters<typeof t>[1])=>t(language,key);
+    const scenes=endAction==="scene"?new Map([
+      ...[...(this.catalog?.values()??[])].map(scene=>[scene.id,sceneName(scene,language)] as const),
+      ...roomScenes.map(scene=>{
+        const definition=this.catalog?.get(scene.scene);
+        return [scene.id,scene.name??(definition?sceneName(definition,language):scene.id)] as const;
+      }),
+    ]):undefined;
+    return keyed(target.id,html`<details class="timer">
+      <summary><ha-icon icon="mdi:timer-outline"></ha-icon>${label("timer")}</summary>
+      <form class="row" @submit=${(event:SubmitEvent)=>{
+        event.preventDefault();
+        const form=event.currentTarget as HTMLFormElement;
+        const duration=Number(event.submitter?.getAttribute("value"));
+        const scene=new FormData(form).get("scene");
+        if(!this.showTimer||this.target?.id!==target.id||!minutes.includes(duration)
+          ||(scenes&&(typeof scene!=="string"||!scenes.has(scene)))) return;
+        void this.control(async()=>{
+          await performAction({action:"scene-library",sl_action:"timer",minutes:duration,end_action:endAction},
+            {hass,target:target.target,scene:typeof scene==="string"?scene:undefined,host:this});
+          const details=form.closest("details");
+          if(details){details.open=false;details.querySelector("summary")?.focus();}
+        });
+      }}>
+        ${scenes?.size?html`<label>${label("scene")} <select name="scene" required>
+          <option value=""></option>${[...scenes].map(([id,name])=>html`<option value=${id}>${name}</option>`)}
+        </select></label>`:nothing}
+        ${scenes&&!scenes.size?html`<span>${label("no_scenes")}</span>`:minutes.map(value=>html`
+          <button type="submit" value=${value}>${value} ${label("minutes")}</button>`)}
+      </form>
+    </details>`);
   }
   private lightAction(id:string,trigger:HTMLElement,action:string) {
     if(action==="toggle") {
@@ -423,7 +479,8 @@ export class RoomView extends LitElement {
     const showDaylightTile=!this.readOnly&&this.option("scenes.show_daylight_tile",true);
     const showAddTile=!this.readOnly&&this.option("scenes.show_add_tile",true)
       &&Number(showDaylightTile)<capacity;
-    const visibleScenes=savedScenes.slice(0,Math.max(0,capacity-Number(showDaylightTile)-Number(showAddTile)));
+    const visibleScenes=savedScenes.filter(saved=>this.option("scenes.show_recipes",true)
+      ||this.catalog?.get(saved.scene)?.category!=="everyday").slice(0,Math.max(0,capacity-Number(showDaylightTile)-Number(showAddTile)));
     const iconType=this.option("header.icon_type","photo");
     const iconColour=this.option("header.icon_color","auto");
     const iconColourStyle=iconColour!=="auto"&&/^[a-z][a-z0-9_-]*$/i.test(iconColour)
@@ -446,7 +503,12 @@ export class RoomView extends LitElement {
     const headerHold=()=>this.action(this.option("header.hold_action",{action:"more-info"}));
     const headerDouble=()=>this.action(this.option("header.double_tap_action",{action:"scene-library",sl_action:"toggle-daylight"}));
     const headerDoubleEnabled=this.option("header.double_tap_action",{action:"scene-library",sl_action:"toggle-daylight"}).action!=="none";
-    return html`<main class=${this.option("side_by_side",false)?"side-by-side":""}>
+    const density=this.option("density","comfortable");
+    const radius=this.option("appearance.corner_radius","theme");
+    const layoutClasses=[this.option("side_by_side",false)?"side-by-side":"",
+      density==="compact"||density==="spacious"?density:"",
+      this.option("appearance.shape","circle")==="rounded_square"?"rounded-square":""].join(" ");
+    return html`<main class=${layoutClasses} style=${typeof radius==="string"&&/^\d+(?:\.\d+)?px$/.test(radius)?`--sl-radius:${radius}`:nothing}>
       ${showSwitcher?html`
       <nav class=${`target-switcher target-${switcherStyle}`} aria-label=${label("target")}>
         ${switcherStyle==="dropdown"?html`<select aria-label=${label("target")} .value=${target?.id??""}
@@ -480,15 +542,16 @@ export class RoomView extends LitElement {
           @change=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);void this.control(()=>client(hass).call("light/control",{target:target.target,brightness:this.brightness}));}}>`:nothing}
         </header>`:nothing}
         ${this.chipsTemplate(hass,target,activeScene)}
+        ${this.timerTemplate(hass,target,roomScenes)}
         ${!chipsOnly&&this.option("tabs.show",true)&&["full","room"].includes(view)?html`<nav class=${`tabs ${tabsStyle} ${this.option("tabs.position","top")}`}>
-          ${tabItems.map(id=>tabs.find(tab=>tab.id===id)).filter(tab=>tab&&(!this.readOnly||tab.id!=="create"))
+          ${tabItems.map(id=>tabs.find(tab=>tab.id===id)).filter(tab=>tab&&(this.canCreate||tab.id!=="create"))
             .map(tab=>html`<button aria-label=${label(tab!.id)} aria-pressed=${this.tab===tab!.id}
               @click=${()=>{this.tab=tab!.id;}}><ha-icon icon=${tab!.icon}></ha-icon>
               ${tabsStyle==="icons"?nothing:html`<span>${label(tab!.id)}</span>`}</button>`)}
           ${!this.readOnly?html`<button aria-label=${label("settings")} aria-pressed=${this.tab==="settings"}
             @click=${()=>{this.tab="settings";}}><ha-icon icon="mdi:cog"></ha-icon>
             ${tabsStyle==="icons"?nothing:html`<span>${label("settings")}</span>`}</button>`:nothing}</nav>`:nothing}
-        ${!this.readOnly&&!chipsOnly&&this.option("create.allow_custom",true)&&["full","room"].includes(view)?html`<button aria-label=${label("create")} @click=${()=>void this.run(()=>this.openCreate())}><ha-icon icon="mdi:plus-circle"></ha-icon></button>`:nothing}
+        ${this.canCreate&&!chipsOnly&&["full","room"].includes(view)?html`<button aria-label=${label("create")} @click=${()=>void this.run(()=>this.openCreate())}><ha-icon icon="mdi:plus-circle"></ha-icon></button>`:nothing}
         ${showScenes?html`<div class=${`scenes ${this.option("scenes.tile_style","round")}`} style=${`--scene-tile-size:${({small:40,medium:56,large:72} as const)[this.option("scenes.tile_size","medium") as "small"|"medium"|"large"]??56}px;grid-template-columns:${columns?`repeat(${columns},minmax(0,1fr))`:"repeat(auto-fit,minmax(min(100%,100px),1fr))"}`}>${showDaylightTile?html`<button class="scene" aria-label=${label("daylight")}
           @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><span class="scene-picture" style="background:linear-gradient(140deg,#d9e8ff,#ffcc85)"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></span>${this.option("scenes.show_names",true)?html`<span>${label("daylight")}</span>`:nothing}</button>`:nothing}
           ${visibleScenes.map(saved=>{
@@ -521,15 +584,18 @@ export class RoomView extends LitElement {
           <span class="scene-picture" style=${`background:${sceneBackground(this.catalog.get(this.option("scene",""))!)}`}></span>
           ${sceneName(this.catalog.get(this.option("scene",""))!,hass.locale.language)}</button>`:nothing}
         ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .targets=${this.snapshot?.targets} .savedScenes=${this.snapshot?.savedScenes} .readOnly=${this.readOnly} .favourites=${this.snapshot?.favourites} .config=${this.config}></scene-library-gallery>`:nothing}
-        ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly}></scene-library-daylight-view>`:nothing}
-        ${this.tab==="create"&&!this.readOnly&&(!this.editScene||(this.canEditScene(this.editScene)&&this.editingTarget===JSON.stringify(target.target)))?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene}
+        ${this.tab==="daylight"?keyed(target.id,html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly} .config=${this.config}></scene-library-daylight-view>`):nothing}
+        ${this.tab==="create"&&!this.readOnly&&(this.editScene?this.canEditScene(this.editScene)&&this.editingTarget===JSON.stringify(target.target):this.canCreate)?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene}
+          .allowCustom=${this.option("create.allow_custom",true)} .allowPhoto=${this.option("create.allow_photo",true)}
+          .allowEffectsPerLight=${this.option("create.allow_effects_per_light",true)}
           .savedScene=${editedSaved} .sceneIds=${roomScenes.map(scene=>scene.id)} .dynamicSupported=${dynamicSupported}
           .brightnessSupported=${brightnessSupported} .brightnessModeSupported=${brightnessModeSupported}
           .shuffleSupported=${shuffleSupported} .spatialSupported=${spatialSupported}
           @scene-edit-cancelled=${()=>this.closeSceneEditor()}
           @scene-deleted=${()=>this.closeSceneEditor()}
           @scene-saved=${()=>this.closeSceneEditor()}></scene-library-create-view>`:nothing}
-        ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}></scene-library-settings-view>`:nothing}
+        ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}
+          .showCreditsLink=${this.option("appearance.show_credits_link",true)}></scene-library-settings-view>`:nothing}
         ${this.tab==="effects"?html`<div class="row">${this.effects.filter(effect=>!this.option("effects.items",[] as string[]).length||this.option("effects.items",[] as string[]).includes(effect.id)).map(effect=>html`<div><button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
           target:target.target,effect:effect.id,base_colour:this.baseColour,speed:this.speed,brightness:this.brightness,
         }))}><ha-icon icon="mdi:creation"></ha-icon>${effect.name[hass.locale.language.startsWith("nl")?"nl":"en"]}</button>

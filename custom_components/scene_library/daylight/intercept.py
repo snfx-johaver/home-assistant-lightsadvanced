@@ -7,6 +7,8 @@ the state-change path still adapts after turn-on. No private global monkeypatch.
 import inspect
 import logging
 
+from homeassistant.core import ServiceCall, callback
+
 _LOGGER = logging.getLogger(__name__)
 BARE_FIELDS = {"entity_id","transition"}
 INDIRECT_TARGETS = {"area_id","device_id","floor_id","label_id"}
@@ -48,6 +50,34 @@ class TurnOnInterceptor:
         self.runtime = runtime
         self.original = None
         self.handler = None
+
+    @callback
+    def service_called(self,event):
+        data = event.data
+        if data["domain"]!="light" or data["service"] not in ("turn_on","toggle"):
+            return
+        hass = self.runtime.hass
+        service = data["service"]
+        if service=="turn_on" and self.handler is not None:
+            current = hass.services.async_services().get("light",{}).get(service)
+            if getattr(getattr(current,"job",None),"target",None) is self.handler:
+                return
+        context = event.context
+        manual = self.runtime.manual
+        if context.id in manual.contexts or context.parent_id in manual.contexts:
+            return
+        params = data["service_data"]
+        if params.get("entity_id") in ("all",["all"]):
+            lights = {state.entity_id for state in hass.states.async_all("light")}
+        elif set(params).isdisjoint(INDIRECT_TARGETS) and params.get("entity_id"):
+            ids = params["entity_id"]
+            lights = [ids] if isinstance(ids,str) else ids
+            lights = [light for light in lights if light.startswith("light.")]
+        else:
+            lights = referenced_lights(hass,ServiceCall(hass,"light",service,params,context))
+        for light in correlation_lights(hass,lights):
+            if service!="toggle" or hass.states.is_state(light,"off"):
+                manual.record_turn_on(light,context,params)
 
     def install(self):
         hass = self.runtime.hass
@@ -105,7 +135,7 @@ class TurnOnInterceptor:
                     or not bare
                     or (len(ids)>1 and not profile["multi_light_intercept"])
                     or self.runtime.daylight.managed_elsewhere(light)
-                    or self.runtime.daylight.scene_held(light,profile)
+                    or self.runtime.daylight.scene_held(light,key,profile)
                     or (owner and owner.kind not in ("daylight",))
                 ):
                     remaining.append(light)
@@ -131,7 +161,6 @@ class TurnOnInterceptor:
                 if light not in applied:
                     remaining.append(light)
             if remaining:
-                from homeassistant.core import ServiceCall
                 modified = ServiceCall(hass,call.domain,call.service,
                                        {**data,"entity_id":remaining},context,call.return_response)
                 return await forward(modified,remaining)

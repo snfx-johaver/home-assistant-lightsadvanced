@@ -32,7 +32,11 @@ export async function performAction(action:CardConfig,context:ActionContext) {
   if(sl==="activate"||sl==="play") { await hass.callService("scene_library",String(sl),{target,scene,...(action.data as CardConfig??{})});return; }
   if(sl==="stop") { await hass.callService("scene_library","stop",{target});return; }
   if(sl==="resume") { await hass.callWS({type:"scene_library/daylight/resume",target});return; }
-  if(sl==="timer") { await hass.callService("scene_library","light_timer",{target,minutes:action.minutes??15,end_action:action.end_action??"off"});return; }
+  if(sl==="timer") {
+    const end_action=action.end_action??"off";
+    await hass.callService("scene_library","light_timer",{target,minutes:action.minutes??15,end_action,
+      ...(end_action==="scene"&&scene?{scene}:{})});return;
+  }
   if(sl==="toggle-daylight"||sl==="toggle-sleep") {
     await hass.callWS({type:"scene_library/daylight/toggle",target,control:sl==="toggle-sleep"?"sleep":"enabled"});return;
   }

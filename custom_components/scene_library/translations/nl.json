@@ -78,6 +78,17 @@
     "missing_pack_image": {"message": "Afbeelding ontbreekt in het pakket"},
     "unreferenced_pack_files": {"message": "Niet-verwezen bestanden in het pakket"},
     "custom_scene_target_mismatch": {"message": "De aangepaste scène bevat lampen buiten het doel"},
+    "invalid_scene_brightness": {"message": "De helderheid moet tussen 0 en 100 liggen"},
+    "invalid_scene_brightness_mode": {"message": "Ongeldige helderheidsmodus"},
+    "invalid_scene_speed": {"message": "De snelheid moet een geheel getal tussen 1 en 5 zijn"},
+    "saved_scene_target_mismatch": {"message": "De opgeslagen scène hoort bij een ander doel"},
+    "scene_name_too_long": {"message": "De scènenaam mag maximaal 80 tekens bevatten"},
+    "invalid_scene_dynamic": {"message": "Dynamisch moet waar of onwaar zijn"},
+    "custom_scene_edit_required": {"message": "Alleen bij aangepaste scènes kun je lampen afzonderlijk bewerken"},
+    "scene_photo_sizes_required": {"message": "Beide fotoformaten zijn vereist"},
+    "scene_not_saved_in_target": {"message": "De scène is niet opgeslagen voor dit doel"},
+    "invalid_scene_reorder_direction": {"message": "Ongeldige richting voor het verplaatsen van de scène"},
+    "scene_reorder_limit": {"message": "De scène kan niet verder worden verplaatst"},
     "nested_zones_not_supported": {"message": "Geneste zones worden niet ondersteund"}
   },
   "services": {

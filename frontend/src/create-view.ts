@@ -10,7 +10,7 @@ type LightSettings = {colour?:string;kelvin?:number;brightness:number;effect?:st
 const effects=["candle","fireplace","sparkle","prism","opal","underwater","cosmos","thunderstorm","breathe","party-pulse","glisten","enchant","sunbeam","colour-loop","random"];
 
 export class CreateView extends LitElement {
-  static properties = { hass:{attribute:false},target:{attribute:false},editScene:{type:String},savedScene:{attribute:false},sceneIds:{attribute:false},dynamicSupported:{type:Boolean},brightnessSupported:{type:Boolean},brightnessModeSupported:{type:Boolean},shuffleSupported:{type:Boolean},spatialSupported:{type:Boolean},spatial:{state:true},spatialDirty:{state:true},name:{state:true},dynamic:{state:true},sceneBrightness:{state:true},brightnessMode:{state:true},sceneSpeed:{state:true},saving:{state:true},lights:{state:true},photo:{state:true},palette:{state:true},focusX:{state:true},focusY:{state:true},error:{state:true} };
+  static properties = { hass:{attribute:false},target:{attribute:false},editScene:{type:String},allowCustom:{type:Boolean},allowPhoto:{type:Boolean},allowEffectsPerLight:{type:Boolean},savedScene:{attribute:false},sceneIds:{attribute:false},dynamicSupported:{type:Boolean},brightnessSupported:{type:Boolean},brightnessModeSupported:{type:Boolean},shuffleSupported:{type:Boolean},spatialSupported:{type:Boolean},spatial:{state:true},spatialDirty:{state:true},name:{state:true},dynamic:{state:true},sceneBrightness:{state:true},brightnessMode:{state:true},sceneSpeed:{state:true},saving:{state:true},lights:{state:true},photo:{state:true},palette:{state:true},focusX:{state:true},focusY:{state:true},error:{state:true} };
   static styles = [theme,css`
     label { display:grid;gap:6px;margin:12px 0 } .light { display:grid;grid-template-columns:1fr 60px 1fr;gap:8px;align-items:center;margin:10px 0 }
     canvas { width:100%;border-radius:16px } .dot { width:36px;height:36px;border-radius:50%;padding:0 }
@@ -20,6 +20,9 @@ export class CreateView extends LitElement {
   target?:Target;
   name="";
   editScene="";
+  allowCustom=true;
+  allowPhoto=true;
+  allowEffectsPerLight=true;
   savedScene?:SavedScene;
   sceneIds:string[]=[];
   dynamicSupported=false;
@@ -76,6 +79,7 @@ export class CreateView extends LitElement {
       this.room=this.target.id;
       if(!this.editScene) this.lights=Object.fromEntries(this.target.lights.map(light=>[light,{colour:"#ffb880",brightness:70}]));
     }
+    if(!this.allowPhoto&&this.photo){this.photo.close();this.photo=undefined;this.cropped=undefined;this.palette=[];}
     if (this.photo && (changed.has("photo")||changed.has("focusX")||changed.has("focusY"))) this.crop();
     if (this.hass) this.toggleAttribute("dark",this.hass.themes.darkMode);
   }
@@ -152,16 +156,21 @@ export class CreateView extends LitElement {
     }]));
   }
   private async choose(event:Event) {
+    if(!this.allowPhoto) return;
     const file=(event.target as HTMLInputElement).files?.[0];
     if (!file) return;
     if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size>20*1024*1024) throw new Error("JPEG / PNG / WebP, max 20 MB");
     const bitmap=await createImageBitmap(file);
+    if(!this.isConnected||!this.allowPhoto){bitmap.close();return;}
     this.photo?.close();this.photo=bitmap;
   }
   private blob(canvas:HTMLCanvasElement) {
     return new Promise<Blob>((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error(t(this.hass?.locale.language,"webp_unavailable"))),"image/webp",.8));
   }
   private async save() {
+    const cropped=this.allowPhoto?this.cropped:undefined;
+    if(this.allowPhoto&&this.photo&&!cropped) throw new Error(t(this.hass!.locale.language,"canvas_unavailable"));
+    if(!this.editScene&&!this.allowCustom&&!cropped) throw new Error(t(this.hass!.locale.language,"photo_required"));
     if (!this.editScene&&!this.name.trim()) throw new Error(t(this.hass!.locale.language,"name"));
     if(this.editScene&&this.spatialSupported&&this.spatialDirty)
       throw new Error(t(this.hass!.locale.language,"save_room_distribution_first"));
@@ -181,11 +190,14 @@ export class CreateView extends LitElement {
       ||(light.colour!==undefined&&!/^#[0-9a-f]{6}$/i.test(light.colour))))
       throw new Error(t(this.hass!.locale.language,"invalid_light_settings"));
     const editingScene=this.editScene,editingTargetId=this.target?.id,editingTarget=JSON.stringify(this.target?.target);
-    const name=this.name.trim(),dynamic=this.dynamic,cropped=this.cropped;
+    const name=this.name.trim(),dynamic=this.dynamic;
+    const lightSettings=Object.fromEntries(Object.entries(this.lights).map(([id,settings])=>[
+      id,this.allowEffectsPerLight?settings:{...settings,effect:this.savedScene?.custom?.lights?.[id]?.effect},
+    ]));
     const playback={...(this.brightnessSupported?{brightness:this.sceneBrightness}:{}),
       ...(this.brightnessModeSupported?{brightness_mode:this.brightnessMode}:{}),
       ...(this.dynamicSupported?{speed:this.sceneSpeed}:{})};
-    const lights=this.editScene&&this.savedScene?.custom?.lights&&this.lightsDirty?structuredClone(this.lights):undefined;
+    const lights=this.editScene&&this.savedScene?.custom?.lights&&this.lightsDirty?lightSettings:undefined;
     const ensureEditContext=()=>{
       if(editingScene&&(!this.isConnected||!editingTargetId||this.editScene!==editingScene
         ||this.target?.id!==editingTargetId||JSON.stringify(this.target.target)!==editingTarget))
@@ -214,7 +226,7 @@ export class CreateView extends LitElement {
       await client(this.hass!).call("scene/update",{scene:editingScene,target:this.target!.target,
         name,dynamic,...playback,...(cropped?{uploads}:{}),...(lights?{lights}:{})});
     }else await client(this.hass!).call("scene/save",{target:this.target!.target,custom:{
-      name:{en:this.name,nl:this.name},type:this.photo?"photo":"custom",lights:this.lights,uploads,
+      name:{en:name,nl:name},type:cropped?"photo":"custom",lights:lightSettings,uploads,
     }});
     this.dispatchEvent(new CustomEvent("scene-saved",{bubbles:true,composed:true}));
   }
@@ -246,8 +258,8 @@ export class CreateView extends LitElement {
           <button ?disabled=${this.saving||!this.spatialDirty} @click=${()=>void this.editorAction(()=>this.saveSpatial())}>${label("save_room_distribution")}</button>
         </section>`:nothing}
         ${!this.dynamicSupported?html`<span class="muted">${label("dynamic_unavailable")}</span>`:nothing}`:nothing}
-      <label>${label("photo")}<input type="file" accept="image/jpeg,image/png,image/webp" @change=${(event:Event)=>void this.run(()=>this.choose(event))}></label>
-      ${this.photo?html`<canvas width="480" height="300"></canvas><div class="row">
+      ${this.allowPhoto?html`<label>${label("photo")}<input type="file" accept="image/jpeg,image/png,image/webp" @change=${(event:Event)=>void this.run(()=>this.choose(event))}></label>`:nothing}
+      ${this.allowPhoto&&this.photo?html`<canvas width="480" height="300"></canvas><div class="row">
         <input aria-label=${label("crop_horizontal")} type="range" min="0" max="1" step=".01" .value=${String(this.focusX)} @input=${(event:Event)=>{this.focusX=Number((event.target as HTMLInputElement).value);}}>
         <input aria-label=${label("crop_vertical")} type="range" min="0" max="1" step=".01" .value=${String(this.focusY)} @input=${(event:Event)=>{this.focusY=Number((event.target as HTMLInputElement).value);}}>
       </div><div class="row">${!this.editScene?this.palette.map((colour,index)=>html`<input type="color" aria-label=${`${label("colour")} ${index+1}`} .value=${colour} @change=${(event:Event)=>{
@@ -257,8 +269,8 @@ export class CreateView extends LitElement {
         <input type="color" aria-label=${label("colour")} .value=${settings.colour??"#ffb880"} @input=${(event:Event)=>this.setLight(light,{colour:(event.target as HTMLInputElement).value,kelvin:undefined})}>
         <input type="range" aria-label=${label("brightness")} min="0" max="100" .value=${String(settings.brightness)} @input=${(event:Event)=>this.setLight(light,{brightness:Number((event.target as HTMLInputElement).value)})}>
         <ha-icon icon="mdi:thermometer"></ha-icon><input type="number" aria-label="Kelvin" min="1000" max="10000" .value=${String(settings.kelvin??3000)} @change=${(event:Event)=>this.setLight(light,{kelvin:Number((event.target as HTMLInputElement).value),colour:undefined})}>
-        <select aria-label=${label("effects")} .value=${settings.effect??""} @change=${(event:Event)=>this.setLight(light,{effect:(event.target as HTMLSelectElement).value||undefined})}>
-          <option value="">—</option>${effects.map(effect=>html`<option value=${effect}>${choiceName(this.hass!.locale.language,effect)}</option>`)}</select>
+        ${this.allowEffectsPerLight?html`<select aria-label=${label("effects")} .value=${settings.effect??""} @change=${(event:Event)=>this.setLight(light,{effect:(event.target as HTMLSelectElement).value||undefined})}>
+          <option value="">—</option>${effects.map(effect=>html`<option value=${effect}>${choiceName(this.hass!.locale.language,effect)}</option>`)}</select>`:nothing}
         ${this.editScene?html`<button data-remove-light=${light} ?disabled=${this.saving||Object.keys(this.lights).length<=1}
           aria-label=${`${label("remove_light")} ${this.hass!.states[light]?.attributes.friendly_name??light} (${light})`}
           @click=${()=>void this.run(()=>this.removeLight(light))}>${label("remove")}</button>`:nothing}
@@ -271,7 +283,8 @@ export class CreateView extends LitElement {
           <button data-add-light=${light} ?disabled=${this.saving}
             aria-label=${`${label("add_light")} ${this.hass!.states[light]?.attributes.friendly_name??light} (${light})`}
             @click=${()=>void this.run(()=>this.addLight(light))}>${label("add")} ${this.hass!.states[light]?.attributes.friendly_name??light}</button>`)}</div>`:nothing}
-      <button data-save aria-label=${label("save")} ?disabled=${this.saving} @click=${()=>void this.submit()}><ha-icon icon="mdi:content-save"></ha-icon></button>
+      ${!this.editScene&&!this.allowCustom&&!this.photo?html`<p class="muted">${label("photo_required")}</p>`:nothing}
+      <button data-save aria-label=${label("save")} ?disabled=${this.saving||(!this.editScene&&!this.allowCustom&&(!this.allowPhoto||!this.photo))} @click=${()=>void this.submit()}><ha-icon icon="mdi:content-save"></ha-icon></button>
       ${this.editScene?html`<button ?disabled=${this.saving} @click=${()=>this.dispatchEvent(new CustomEvent("scene-edit-cancelled",{bubbles:true,composed:true}))}>${label("cancel")}</button>
         <div class="row"><button ?disabled=${this.saving||this.sceneIds.indexOf(this.editScene)<=0}
           @click=${()=>void this.editorAction(()=>this.reorder("up"))}>${label("move_scene_up")}</button>

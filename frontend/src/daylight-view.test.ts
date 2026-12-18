@@ -11,6 +11,36 @@ const snapshot:Snapshot={targets:[target],savedScenes:{},favourites:[],lightOwne
 afterEach(()=>document.body.replaceChildren());
 
 describe("daylight card options",()=>{
+  it("applies Daylight controls and never grants profile editing to non-admins",async()=>{
+    const view=new DaylightView();
+    view.config={daylight:{dial_size:"small",show_sleep:false,show_resume:false,show_routines:false,show_intensity:false}};
+    view.hass={
+      states:{},locale:{language:"en"},themes:{darkMode:false},user:{is_admin:true},
+      connection:{subscribeMessage:vi.fn()},
+      callWS:vi.fn().mockImplementation(({type}:{type:string})=>Promise.resolve(
+        type==="scene_library/daylight/profiles"?{profiles:{},defaults:{intensity:70}}:[],
+      )),callService:vi.fn(),fetchWithAuth:vi.fn(),
+    } as unknown as Hass;
+    view.target=target;
+    document.body.append(view);
+    const root=view.shadowRoot!;
+    await vi.waitFor(()=>expect(root.querySelector('button[aria-label="Save"]')).not.toBeNull());
+    expect(root.querySelector("scene-library-sun-dial.dial-small")).not.toBeNull();
+    expect(root.querySelector('input[type="range"]')).toBeNull();
+    expect([...root.querySelectorAll("button")].map(button=>button.ariaLabel)).toEqual(["Daylight","Save"]);
+    view.config={daylight:{allow_settings:"never"}};
+    await view.updateComplete;
+    expect(root.querySelector('button[aria-label="Save"]')).toBeNull();
+    view.config={daylight:{allow_settings:"everyone"}};
+    view.hass={...view.hass,user:{is_admin:false}};
+    await view.updateComplete;
+    expect(root.querySelector('button[aria-label="Save"]')).toBeNull();
+    expect(root.querySelector('button[aria-label="Sleep"]')).not.toBeNull();
+    view.readOnly=true;
+    await view.updateComplete;
+    expect(root.querySelector("button")).toBeNull();
+  });
+
   it("requires explicit location confirmation and saves only the confirmation flag",async()=>{
     const view=new DaylightView();
     const callWS=vi.fn().mockImplementation(({type}:{type:string})=>Promise.resolve(

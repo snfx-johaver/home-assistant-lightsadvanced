@@ -8,6 +8,24 @@ from custom_components.scene_library.daylight.intercept import TurnOnInterceptor
 from custom_components.scene_library.engine.owner import Ownership
 
 
+@pytest.mark.parametrize("service",["turn_on","toggle"])
+def test_service_call_records_fallback_turn_on_without_rewriting(service):
+    states={"light.a":SimpleNamespace(attributes={},state="off"),
+            "light.b":SimpleNamespace(attributes={},state="on")}
+    runtime=SimpleNamespace(
+        hass=SimpleNamespace(states=SimpleNamespace(get=states.get,
+                             is_state=lambda light,state:states[light].state==state)),
+        manual=SimpleNamespace(contexts={},record_turn_on=Mock()),
+    )
+    context=SimpleNamespace(id="service",parent_id=None)
+    params={"entity_id":["light.a","light.b"],"brightness_pct":45}
+    TurnOnInterceptor(runtime).service_called(SimpleNamespace(
+        context=context,data={"domain":"light","service":service,"service_data":params},
+    ))
+    runtime.manual.record_turn_on.assert_any_call("light.a",context,params)
+    assert runtime.manual.record_turn_on.call_count==(1 if service=="toggle" else 2)
+
+
 async def test_interception_is_reversible_and_internal_commands_are_not_intercepted():
     original = AsyncMock()
     services = {"light":{"turn_on":SimpleNamespace(job=SimpleNamespace(target=original),

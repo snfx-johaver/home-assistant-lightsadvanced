@@ -1,4 +1,4 @@
-import { i as m, t as b, a as $, b as n, e as o, c as h, A as l } from "./room-wyJym59S.js";
+import { i as m, t as b, a as $, b as n, e as o, c as h, A as l } from "./room-CXPPqQHb.js";
 const c = class c extends m {
   constructor() {
     super(...arguments), this.lights = [], this.positions = {}, this.names = {}, this.language = "en", this.dragging = "";
@@ -43,11 +43,11 @@ c.properties = { lights: { attribute: !1 }, positions: { attribute: !1 }, names:
     .plan{height:240px;position:relative;touch-action:none;border:1px solid var(--sl-divider);border-radius:16px;background:repeating-linear-gradient(90deg,transparent 0 24%,var(--sl-divider) 25% 25.3%,transparent 26% 50%)}
     .pin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;touch-action:none}.height{font-size:10px}
   `];
-let g = c;
-customElements.define("scene-library-spatial-plan", g);
+let u = c;
+customElements.define("scene-library-spatial-plan", u);
 const p = class p extends m {
   constructor() {
-    super(...arguments), this.scenes = {}, this.error = "", this.zoneName = "", this.selectedLights = [], this.migration = !1, this.positions = {}, this.spatial = !1, this.room = "";
+    super(...arguments), this.scenes = {}, this.error = "", this.zoneName = "", this.selectedLights = [], this.showCreditsLink = !0, this.migration = !1, this.positions = {}, this.spatial = !1, this.room = "";
   }
   updated() {
     var t, e;
@@ -62,8 +62,8 @@ const p = class p extends m {
   }
   async exportPack() {
     const t = Object.values(this.scenes).filter((r) => {
-      var d;
-      return JSON.stringify(r.target) === JSON.stringify((d = this.target) == null ? void 0 : d.target);
+      var g;
+      return JSON.stringify(r.target) === JSON.stringify((g = this.target) == null ? void 0 : g.target);
     }).map((r) => r.id), e = await h(this.hass).call("pack/export", { scenes: t }), s = Uint8Array.from(atob(e.pack), (r) => r.charCodeAt(0)), i = URL.createObjectURL(new Blob([s], { type: "application/zip" })), a = document.createElement("a");
     a.href = i, a.download = "scene-library.zip", a.click(), setTimeout(() => URL.revokeObjectURL(i), 1e3);
   }
@@ -99,11 +99,11 @@ const p = class p extends m {
       <div class="tiles">
         <button aria-label=${e ? "Standaardscènes" : "Restore defaults"} @click=${() => void this.run(() => h(this.hass).call("defaults/restore", { target: this.target.target }))}><ha-icon icon="mdi:restore"></ha-icon></button>
         <button aria-label=${e ? "Scenepakket exporteren" : "Export pack"} @click=${() => void this.run(() => this.exportPack())}><ha-icon icon="mdi:package-up"></ha-icon></button>
-        <button aria-label=${o(t, "credits")} @click=${() => window.open("https://github.com/snfx-johaver/home-assistant-lightsadvanced/blob/main/CREDITS.md", "_blank", "noopener")}><ha-icon icon="mdi:information-outline"></ha-icon></button>
+        ${this.showCreditsLink ? n`<button aria-label=${o(t, "credits")} @click=${() => window.open("https://github.com/snfx-johaver/home-assistant-lightsadvanced/blob/main/CREDITS.md", "_blank", "noopener")}><ha-icon icon="mdi:information-outline"></ha-icon></button>` : l}
       </div>
       ${(s = this.hass.user) != null && s.is_admin ? n`
         <button aria-label="Adaptive Lighting" @click=${() => void this.run(async () => {
-      await import("./migration-view-C5A3RpVq.js"), this.migration = !this.migration;
+      await import("./migration-view-3Ov60MeC.js"), this.migration = !this.migration;
     })}><ha-icon icon="mdi:sun-compass"></ha-icon></button>
         ${this.migration ? n`<scene-library-migration-view .hass=${this.hass}></scene-library-migration-view>` : l}
         <label>${e ? "Pakket importeren" : "Import pack"}<input type="file" accept=".zip,application/zip" @change=${(i) => void this.run(() => this.importPack(i))}></label>
@@ -125,9 +125,9 @@ const p = class p extends m {
       ` : l}`;
   }
 };
-p.properties = { hass: { attribute: !1 }, target: { attribute: !1 }, scenes: { attribute: !1 }, error: { state: !0 }, zoneName: { state: !0 }, selectedLights: { state: !0 }, migration: { state: !0 }, positions: { state: !0 }, spatial: { state: !0 } }, p.styles = [b, $`label{display:grid;gap:8px;margin:12px 0}.tiles{display:flex;flex-wrap:wrap;gap:12px}.tiles button{width:96px;height:80px;background:linear-gradient(140deg,var(--sl-tile),var(--sl-active))}`];
-let u = p;
-customElements.define("scene-library-settings-view", u);
+p.properties = { hass: { attribute: !1 }, target: { attribute: !1 }, scenes: { attribute: !1 }, showCreditsLink: { type: Boolean }, error: { state: !0 }, zoneName: { state: !0 }, selectedLights: { state: !0 }, migration: { state: !0 }, positions: { state: !0 }, spatial: { state: !0 } }, p.styles = [b, $`label{display:grid;gap:8px;margin:12px 0}.tiles{display:flex;flex-wrap:wrap;gap:12px}.tiles button{width:96px;height:80px;background:linear-gradient(140deg,var(--sl-tile),var(--sl-active))}`];
+let d = p;
+customElements.define("scene-library-settings-view", d);
 export {
-  u as SettingsView
+  d as SettingsView
 };

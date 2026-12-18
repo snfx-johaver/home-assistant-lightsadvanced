@@ -5,7 +5,7 @@ import logging
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import callback
-from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
 
 from .const import DOMAIN
 from .services import translated_error
@@ -24,6 +24,11 @@ def get_runtime(hass):
     return runtime
 
 
+def _require_admin(connection):
+    if connection.user is None or not connection.user.is_admin:
+        raise Unauthorized
+
+
 def register_command(hass, name, schema, handler, *, admin=False):
     @websocket_api.websocket_command(
         {vol.Required("type"): f"{DOMAIN}/{name}", **schema}
@@ -31,10 +36,12 @@ def register_command(hass, name, schema, handler, *, admin=False):
     @websocket_api.async_response
     async def command(hass, connection, msg):
         if admin:
-            connection.require_admin()
+            _require_admin(connection)
         try:
             result = await handler(get_runtime(hass), connection, msg)
             connection.send_result(msg["id"], result)
+        except Unauthorized:
+            raise
         except HomeAssistantError as err:
             connection.send_error(
                 msg["id"], "invalid_request", str(err),
@@ -227,7 +234,7 @@ def register(hass):
         if msg.get("action","list")=="list":
             from .daylight.curves import defaults
             return {"profiles":runtime.daylight.profiles(),"defaults":defaults()}
-        connection.require_admin()
+        _require_admin(connection)
         target = msg.get("target")
         if not target:
             raise HomeAssistantError(
@@ -238,6 +245,7 @@ def register(hass):
         key = target_key(target)
         if msg["action"]=="delete":
             runtime.store.data["daylightProfiles"].pop(key,None)
+            runtime.daylight.clear_profile_holds(key)
             runtime.daylight.overrides.pop(key,None)
             runtime.daylight.tokens.pop(key,None)
             runtime.owner.release([light for light in runtime.targets.resolve(target)

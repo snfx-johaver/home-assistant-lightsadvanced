@@ -60,8 +60,10 @@ class Runtime:
         self.manual.sent(context,data.get("transition",0))
         await self.hass.services.async_call("light",service,{"entity_id":light,**data},blocking=True,context=context)
         if service == "turn_off" and self.owner.owns(light,token):
-            self.daylight.turned_off(light,self.owner.owners.get(light))
+            held = self.daylight.turned_off(light,self.owner.owners.get(light))
             self.owner.release([light],token)
+            if held:
+                await self.store.async_save()
 
     async def async_load(self):
         await self.store.async_load()
@@ -69,6 +71,7 @@ class Runtime:
         self.store.data["runningState"] = {}
         await self.hass.async_add_executor_job(self.catalog.load)
         self.unsubscribers.append(self.hass.bus.async_listen("state_changed",self.manual.changed))
+        self.unsubscribers.append(self.hass.bus.async_listen("call_service",self.intercept.service_called))
 
     async def async_resume(self, event=None):
         self.intercept.install()
@@ -94,7 +97,8 @@ class Runtime:
         self.resume_state.clear()
 
     def snapshot(self):
-        public = {key:value for key,value in self.store.data.items() if key!="migrationBackups"}
+        public = {key:value for key,value in self.store.data.items()
+                  if key not in {"migrationBackups","daylightSceneHolds"}}
         return public | {"targets": self.targets.list(), "timers": self.timers.snapshot(),
                          "daylightProfiles":self.daylight.profiles()}
 

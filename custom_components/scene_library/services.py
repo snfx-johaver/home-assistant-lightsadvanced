@@ -52,37 +52,34 @@ def translated_error(error, *, only_if_known=False):
         "Unreferenced pack files": ("unreferenced_pack_files", None),
         "Custom scene contains lights outside its target": ("custom_scene_target_mismatch", None),
         "Nested zones are not supported": ("nested_zones_not_supported", None),
+        "Brightness must be between 0 and 100": ("invalid_scene_brightness", None),
+        "Invalid brightness mode": ("invalid_scene_brightness_mode", None),
+        "Speed must be an integer between 1 and 5": ("invalid_scene_speed", None),
+        "Saved scene belongs to a different target": ("saved_scene_target_mismatch", None),
+        "Scene name must be at most 80 characters": ("scene_name_too_long", None),
+        "Dynamic must be a boolean": ("invalid_scene_dynamic", None),
+        "Only custom scenes support per-light editing": ("custom_scene_edit_required", None),
+        "Both photo sizes are required": ("scene_photo_sizes_required", None),
+        "Scene is not saved in this target": ("scene_not_saved_in_target", None),
+        "Invalid reorder direction": ("invalid_scene_reorder_direction", None),
+        "Scene cannot be moved further": ("scene_reorder_limit", None),
+        "Unknown pack image": ("unknown_pack_image", None),
+        "Invalid custom scene": ("invalid_custom_scene", None),
+        "Invalid scene": ("invalid_scene", None),
+        "Invalid image references": ("invalid_pack_images", None),
+        "Invalid scene name": ("invalid_scene_name", None),
+        "Invalid xy colour": ("invalid_colour", None),
+        "Expected #RRGGBB colour": ("invalid_colour", None),
     }
     recognized = False
     if message in exact:
         key, placeholders = exact[message]
         recognized = True
-    elif message.startswith("Unknown effect:"):
+    elif message.startswith("Unknown effect: "):
         key = "unknown_effect"
         recognized = True
-    elif message.startswith("Unknown zone:"):
+    elif message.startswith("Unknown zone: "):
         key = "unknown_target"
-        recognized = True
-    elif message.startswith("Unknown pack image"):
-        key = "unknown_pack_image"
-        recognized = True
-    elif message.startswith("Invalid custom scene"):
-        key = "invalid_custom_scene"
-        recognized = True
-    elif message.startswith("Invalid scene"):
-        key = "invalid_scene"
-        recognized = True
-    elif message.startswith("Invalid image references"):
-        key = "invalid_pack_images"
-        recognized = True
-    elif message.startswith("Invalid scene name"):
-        key = "invalid_scene_name"
-        recognized = True
-    elif (
-        message.startswith("Invalid ") and "colour" in message.lower()
-        or message.startswith("Expected #RRGGBB colour")
-    ):
-        key = "invalid_colour"
         recognized = True
     if only_if_known and not recognized:
         return

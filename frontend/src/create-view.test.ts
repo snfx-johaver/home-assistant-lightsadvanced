@@ -46,11 +46,14 @@ describe("saved scene editor",()=>{
     editor.hass=hass;
     editor.target={id:"living",name:"Living",target:{area_id:"living"},lights:["light.a"]};
     editor.editScene="saved";
+    editor.allowPhoto=false;
+    editor.allowEffectsPerLight=false;
     editor.dynamicSupported=true;
     editor.savedScene={id:"saved",scene:"custom-1",target:{area_id:"living"},
       custom:{lights:{"light.a":{colour:"#112233",brightness:45,effect:"candle"}}}};
     document.body.append(editor);
     await editor.updateComplete;
+    expect(editor.shadowRoot!.querySelector('input[type="file"], select[aria-label="Effects"]')).toBeNull();
     const brightness=editor.shadowRoot!.querySelector<HTMLInputElement>('.lights input[aria-label="Brightness"]')!;
     expect(brightness.value).toBe("45");
     brightness.value="30";brightness.dispatchEvent(new Event("input",{bubbles:true}));

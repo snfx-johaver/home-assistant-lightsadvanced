@@ -17,6 +17,23 @@ TURN_ON_OTHER = (
 _LOGGER = logging.getLogger(__name__)
 
 
+def takes_over_control(profile):
+    return any(profile[key] for key in ("take_over_control","detect_non_ha_changes",
+               "adapt_only_on_bare_turn_on","manual_control_on_external_turn_on"))
+
+
+def _external_color_change(old,new,detect_mode):
+    old_mode,new_mode = old.get("color_mode"),new.get("color_mode")
+    if old_mode and new_mode and old_mode!=new_mode:
+        if detect_mode:
+            return True
+        if all(old.get(key)==new.get(key) for key in ("effect","white","white_value")):
+            for key in ("rgb_color","xy_color"):
+                if old.get(key) is not None and new.get(key) is not None:
+                    return old[key]!=new[key]
+    return any(old.get(key)!=new.get(key) for key in COLOUR_ATTRIBUTES)
+
+
 class ManualDetector:
     def __init__(self,runtime):
         self.runtime = runtime
@@ -116,9 +133,10 @@ class ManualDetector:
             self.paused.pop(light,None)
             self.turn_ons = {key:value for key,value in self.turn_ons.items() if key[0]!=light}
             daylight = getattr(self.runtime,"daylight",None)
-            if daylight and hasattr(daylight,"turned_off"):
-                daylight.turned_off(light,self.runtime.owner.owners.get(light))
+            held = daylight and daylight.turned_off(light,self.runtime.owner.owners.get(light))
             self.runtime.owner.release([light])
+            if held:
+                await self.runtime.store.async_save()
         elif old and old.state=="off" and new.state=="on":
             if hasattr(self.runtime,"daylight"):
                 pending = None
@@ -147,13 +165,15 @@ class ManualDetector:
                 if owner.kind=="daylight" and hasattr(self.runtime,"daylight"):
                     _,profile = self.runtime.daylight.profile_for(light)
                     context = new.context
-                    if (profile and not profile["detect_non_ha_changes"]
-                            and not recorded and not context.user_id and not context.parent_id):
+                    untracked = not recorded and not context.user_id and not context.parent_id
+                    if profile and (not takes_over_control(profile)
+                                    or (untracked and not profile["detect_non_ha_changes"])):
                         return
-                    if profile and profile["detect_color_mode_changes"] and old.attributes.get("color_mode")!=new.attributes.get("color_mode"):
-                        changed.add("color")
-                    if profile and not profile["take_over_control"]:
-                        return
+                    if profile and untracked:
+                        if _external_color_change(old.attributes,new.attributes,profile["detect_color_mode_changes"]):
+                            changed.add("color")
+                        else:
+                            changed.discard("color")
                     if profile:
                         if not profile["adapt_brightness"]:
                             changed.discard("brightness")
