@@ -55,7 +55,7 @@ describe("gallery card options",()=>{
     await vi.waitFor(()=>expect(element.query).toBe(""));
     await element.updateComplete;
     expect(element.shadowRoot!.querySelector('input[type="search"]')).toBeNull();
-    expect(element.shadowRoot!.querySelectorAll(".grid .tile")).toHaveLength(1);
+    expect(element.shadowRoot!.querySelectorAll(".virtual-grid .tile")).toHaveLength(1);
     expect(element.shadowRoot!.querySelector('[data-gallery-row="categories"]')).not.toBeNull();
   });
 
@@ -100,7 +100,7 @@ describe("gallery card options",()=>{
     expect(element.category).toBe("everyday");
     expect(element.query).toBe("Example");
     expect(element.mood).toBe("cozy");
-    expect([...root.querySelectorAll(".grid .tile span:last-child")].map(tile=>tile.textContent?.trim()))
+    expect([...root.querySelectorAll(".virtual-grid .tile span:last-child")].map(tile=>tile.textContent?.trim()))
       .toEqual(["Voorbeeld"]);
   });
 
@@ -173,5 +173,42 @@ describe("gallery card options",()=>{
     await vi.waitFor(()=>expect(element.hass!.callWS).toHaveBeenCalledWith(
       expect.objectContaining({type:"scene_library/scene/preview_end"}),
     ));
+  });
+
+  it("virtualizes the filtered gallery and moves keyboard focus across offscreen tiles",async()=>{
+    const element=await gallery({gallery:{rows:[]}});
+    element.detail=undefined;
+    element.scenes=Array.from({length:100},(_,index)=>({
+      ...scene,id:`scene-${index}`,name:{en:`Scene ${index}`,nl:`Scène ${index}`},
+      image:{query:"",files:index===0?{thumb:"thumb.webp"}:{}},
+    }));
+    await element.updateComplete;
+
+    const root=element.shadowRoot!;
+    const scroll=root.querySelector<HTMLElement>(".gallery-scroll")!;
+    expect(root.querySelectorAll(".virtual-grid .tile").length).toBeLessThan(100);
+    expect(root.querySelector(".virtual-grid img")?.getAttribute("loading")).toBe("lazy");
+    expect(root.querySelector(".gallery-pages")).toBeNull();
+
+    scroll.scrollTop=154*24;
+    scroll.dispatchEvent(new Event("scroll"));
+    await element.updateComplete;
+    expect(root.querySelector('.virtual-grid .tile[data-scene-index="0"]')).toBeNull();
+    const current=root.querySelector<HTMLButtonElement>('.virtual-grid .tile[data-scene-index="70"]')!;
+    current.focus();
+    current.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown",bubbles:true,cancelable:true}));
+    await element.updateComplete;
+    expect(root.activeElement?.getAttribute("data-scene-index")).toBe("73");
+
+    const search=root.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value="Scene 2";
+    search.dispatchEvent(new Event("input",{bubbles:true}));
+    await element.updateComplete;
+    expect(scroll.scrollTop).toBe(0);
+    expect([...root.querySelectorAll<HTMLButtonElement>(".virtual-grid .tile")]
+      .map(tile=>tile.getAttribute("aria-label"))).toEqual([
+        "Scène 2","Scène 20","Scène 21","Scène 22","Scène 23","Scène 24",
+        "Scène 25","Scène 26","Scène 27","Scène 28","Scène 29",
+      ]);
   });
 });
