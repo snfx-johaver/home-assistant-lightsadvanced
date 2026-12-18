@@ -1,16 +1,79 @@
 {
   "everyday-relax": {
-    "status": "blocked",
-    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+    "status": "done",
+    "score": 4.43,
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "score": 4.43
+      }
+    ]
   },
   "sunsets-savanna-sunset": {
-    "status": "missing"
+    "status": "done",
+    "score": 1.59,
+    "file": "File:Makalali Game Reserve (ZA), Sonnenuntergang -- 2024 -- 1713.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Makalali Game Reserve (ZA), Sonnenuntergang -- 2024 -- 1713.jpg",
+        "score": 1.59
+      }
+    ]
   },
   "ocean-blue-lagoon": {
-    "status": "missing"
+    "status": "done",
+    "score": -2.58,
+    "file": "File:What S Else (187223313).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:What S Else (187223313).jpeg",
+        "score": -2.58
+      },
+      {
+        "file": "File:Limestone island in Bacuit Bay, El Nido, Palawan, Philippines.jpg",
+        "score": -4.6
+      },
+      {
+        "file": "File:Island lagoon in Bacuit Bay, El Nido, Palawan, Philippines.jpg",
+        "score": -5.64
+      },
+      {
+        "file": "File:Traditional Philippines fishing boat, bangka, banca, El Nido Bay, Palawan.jpg",
+        "score": -6.46
+      },
+      {
+        "file": "File:El Nido Bay, islands, Palawan, Philippines.jpg",
+        "score": -6.59
+      },
+      {
+        "file": "File:Beach in El Nido Bay, Palawan, Philippines.jpg",
+        "score": -6.95
+      }
+    ]
   },
   "cities-tokyo": {
-    "status": "missing"
+    "status": "done",
+    "score": -7.62,
+    "file": "File:Rainbow Bridge (239497035) (cropped).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Shinjuku nights - Flickr - Franck Michel.jpg",
+        "score": -6.7
+      },
+      {
+        "file": "File:Rainbow Bridge (239497035) (cropped).jpeg",
+        "score": -7.62
+      },
+      {
+        "file": "File:Rainbow Bridge (239497035).jpeg",
+        "score": -7.64
+      }
+    ]
   },
   "everyday-energize": {
     "status": "missing"
@@ -34,6 +97,686 @@
     "status": "missing"
   },
   "everyday-cooking": {
+    "status": "done",
+    "score": 4.43,
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "score": 4.43
+      }
+    ]
+  },
+  "space-arctic-aurora": {
+    "status": "done",
+    "score": -6.75,
+    "file": "File:Lynx Project At Yukon Flats National Wildlife Refuge (47518662121).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Lynx Project At Yukon Flats National Wildlife Refuge (47518662121).jpg",
+        "score": -6.75
+      }
+    ]
+  },
+  "everyday-movie-night": {
+    "status": "done",
+    "score": 4.43,
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "score": 4.43
+      }
+    ]
+  },
+  "everyday-gentle-wake": {
+    "status": "done",
+    "score": 4.43,
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "score": 4.43
+      }
+    ]
+  },
+  "daylight-sleep": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "daylight-natural-light": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "daylight-warm-day": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "daylight-cool-day": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "daylight-wake-up": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "daylight-wind-down": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "effects-candle": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-fireplace": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-sparkle": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-prism": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-opal": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-underwater": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-cosmos": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-thunderstorm": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-breathe": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-party-pulse": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-glisten": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-enchant": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-sunbeam": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "sunsets-golden-hour": {
+    "status": "done",
+    "score": -3.53,
+    "file": "File:That Golden Hour Light (14871942828).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:That Golden Hour Light (14871942828).jpg",
+        "score": -3.53
+      },
+      {
+        "file": "File:Field with mixed intercropping of oat and rye.jpg",
+        "score": -6.64
+      },
+      {
+        "file": "File:Fields Golden Hour (95316529).jpeg",
+        "score": -11.35
+      },
+      {
+        "file": "File:Flooded field of grass on the border between Condé-sur-l'Escaut, France and Ath, Belgium during golden hour (DSCF4972).jpg",
+        "score": -13.97
+      },
+      {
+        "file": "File:Suobbattjåhkå stream and the Tjakkeli mountain during golden hour, Sarek National Park (DSCF2833).jpg",
+        "score": -15.09
+      },
+      {
+        "file": "File:Stuor Dáhtá lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjällurskog (DSCF2557).jpg",
+        "score": -15.58
+      }
+    ]
+  },
+  "sunsets-pink-dusk": {
+    "status": "done",
+    "score": -0.03,
+    "file": "File:160000-FS-Tahoe-MR-001 (32665645761).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:160000-FS-Tahoe-MR-001 (32665645761).jpg",
+        "score": -0.03
+      },
+      {
+        "file": "File:Twin Peaks In Pink (219502891).jpeg",
+        "score": -1.82
+      },
+      {
+        "file": "File:Dusk Sunset Sky.jpg",
+        "score": -2.86
+      },
+      {
+        "file": "File:Cloud Slide (133295803).jpeg",
+        "score": -3.82
+      },
+      {
+        "file": "File:Sunset sky silhouette.jpg",
+        "score": -6.7
+      },
+      {
+        "file": "File:Pink sky and tree.jpg",
+        "score": -8.29
+      }
+    ]
+  },
+  "sunsets-desert-dawn": {
+    "status": "done",
+    "score": -3.94,
+    "file": "File:Dune Du Pyla (218171515).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Dune Du Pyla (218171515).jpeg",
+        "score": -3.94
+      }
+    ]
+  },
+  "sunsets-tropical-twilight": {
+    "status": "done",
+    "score": -1.92,
+    "file": "File:Tropical Sunset (227988791).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Tropical Sunset (227988791).jpeg",
+        "score": -1.92
+      }
+    ]
+  },
+  "sunsets-red-sky": {
+    "status": "done",
+    "score": 1.25,
+    "file": "File:Red clouds fire on sky.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Red clouds fire on sky.jpg",
+        "score": 1.25
+      },
+      {
+        "file": "File:Red sky sunset (Unsplash).jpg",
+        "score": -4.33
+      },
+      {
+        "file": "File:MarsSunset.jpg",
+        "score": -4.63
+      },
+      {
+        "file": "File:Red sunset behind trees in Brastad 2.jpg",
+        "score": -6.74
+      },
+      {
+        "file": "File:Red sunset behind trees in Brastad 1.jpg",
+        "score": -7.7
+      },
+      {
+        "file": "File:Sky Atmosphere Clouds.jpg",
+        "score": -19.11
+      }
+    ]
+  },
+  "sunsets-lavender-sky": {
+    "status": "done",
+    "score": -4.56,
+    "file": "File:Sky of Lavender (Explore August 2020) - Flickr - @Yancy.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sky of Lavender (Explore August 2020) - Flickr - @Yancy.jpg",
+        "score": -4.56
+      },
+      {
+        "file": "File:Lupburg - Altstadt - Ansicht (2018).jpg",
+        "score": -5.92
+      },
+      {
+        "file": "File:Sunset from Quarry Bay (c3546b36-42e8-4717-b11e-f0e5397fecc7).JPG",
+        "score": -6.23
+      }
+    ]
+  },
+  "sunsets-beach-sunset": {
+    "status": "done",
+    "score": 1.41,
+    "file": "File:Fishing in ocean beach.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Fishing in ocean beach.jpg",
+        "score": 1.41
+      },
+      {
+        "file": "File:Ocean beach sunset.jpg",
+        "score": 0.91
+      },
+      {
+        "file": "File:Sunset at ocean beach.jpg",
+        "score": 0.04
+      },
+      {
+        "file": "File:Plaza Pustkowo 1.jpg",
+        "score": -8.07
+      },
+      {
+        "file": "File:Sunset Ponton Garden Beach Juan Les Pins France (202766947).jpeg",
+        "score": -14.47
+      },
+      {
+        "file": "File:Sunset Ursa Beach (246278841).jpeg",
+        "score": -15.12
+      }
+    ]
+  },
+  "sunsets-cotton-candy-sky": {
+    "status": "done",
+    "score": -6.71,
+    "file": "File:Rocky ride. - Flickr - simon berger.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Rocky ride. - Flickr - simon berger.jpg",
+        "score": -6.71
+      },
+      {
+        "file": "File:NGC 7023- The Iris Nebula (noao-n7023block).jpg",
+        "score": -11.92
+      }
+    ]
+  },
+  "sunsets-prairie-evening": {
+    "status": "done",
+    "score": 0.25,
+    "file": "File:Bierstadt Albert Evening on the Prairie.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Bierstadt Albert Evening on the Prairie.jpg",
+        "score": 0.25
+      },
+      {
+        "file": "File:Evening Splendor (15234172693).jpg",
+        "score": -0.95
+      },
+      {
+        "file": "File:Albert Bierstadt - Evening on the Prairie.jpg",
+        "score": -1.46
+      },
+      {
+        "file": "File:Oenothera pilosella NRCS-01.jpg",
+        "score": -1.85
+      },
+      {
+        "file": "File:Oenothera pilosella NRCS-02.jpg",
+        "score": -3.87
+      },
+      {
+        "file": "File:The Prairie Lily (35829000540).jpg",
+        "score": -5.12
+      }
+    ]
+  },
+  "sunsets-blue-hour": {
+    "status": "done",
+    "score": -2.82,
+    "file": "File:Blue Hour (166978277).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Blue Hour (166978277).jpeg",
+        "score": -2.82
+      },
+      {
+        "file": "File:Blue Hour On The Lake (243537591).jpeg",
+        "score": -3.15
+      },
+      {
+        "file": "File:Sapphire Lake (15465461502).jpg",
+        "score": -5.14
+      },
+      {
+        "file": "File:Lake Tekapo Canterbury NZ.jpg",
+        "score": -6.6
+      },
+      {
+        "file": "File:Stuor Dáhtá lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjällurskog (DSCF2557).jpg",
+        "score": -13.87
+      },
+      {
+        "file": "File:Lac du Salagou - October 2020.jpg",
+        "score": -16.27
+      }
+    ]
+  },
+  "sunsets-lake-sunset": {
+    "status": "done",
+    "score": 1.58,
+    "file": "File:Jokulsarlon lake, Iceland.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Jokulsarlon lake, Iceland.jpg",
+        "score": 1.58
+      },
+      {
+        "file": "File:Sunset reflection (7162820871).jpg",
+        "score": -1.26
+      },
+      {
+        "file": "File:Sunset reflected in water of lake.jpg",
+        "score": -1.52
+      },
+      {
+        "file": "File:Sunset reflection kanuti lake.jpg",
+        "score": -4.38
+      },
+      {
+        "file": "File:Sunset on Vättern lake, Sweden - photo picture image photography boat water reflection water (9586348944).jpg",
+        "score": -7.86
+      },
+      {
+        "file": "File:Nautical twilight sunset over Sandy Lake (DSCF3005).jpg",
+        "score": -11.13
+      }
+    ]
+  },
+  "sunsets-fiery-clouds": {
+    "status": "done",
+    "score": 1.56,
+    "file": "File:Fiery sunset in Santiago 2 (6821830834).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Fiery sunset in Santiago 2 (6821830834).jpg",
+        "score": 1.56
+      },
+      {
+        "file": "File:Fiery sunset in Santiago 1 (6967946705).jpg",
+        "score": 1.19
+      },
+      {
+        "file": "File:Las Descargues - Along the Ridge (28006601062).jpg",
+        "score": -2.67
+      },
+      {
+        "file": "File:Volcano Mt Hood at sunset (27327963174).jpg",
+        "score": -3.03
+      },
+      {
+        "file": "File:Longham Lakes - August Sunset (36154204440).jpg",
+        "score": -4.03
+      },
+      {
+        "file": "File:Fiery South Atlantic Sunset.jpg",
+        "score": -6.23
+      }
+    ]
+  },
+  "sunsets-afterglow": {
+    "status": "done",
+    "score": -0.5,
+    "file": "File:Colorado Morning Afterglow (Explored May 2022) - Flickr - G. Lamar.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Colorado Morning Afterglow (Explored May 2022) - Flickr - G. Lamar.jpg",
+        "score": -0.5
+      }
+    ]
+  },
+  "ocean-coral-reef": {
     "status": "blocked",
     "reason": "Commons retry budget exhausted: commons.wikimedia.org"
   }

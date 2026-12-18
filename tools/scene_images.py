@@ -1,4 +1,4 @@
-"""Fetch only licensed 640px Commons renditions, with resumable review state."""
+"""Fetch licensed Commons renditions requested at 640px, with resumable review state."""
 
 from __future__ import annotations
 
@@ -26,7 +26,18 @@ REJECT_TITLE = re.compile(
     r"logo|map|diagram|chart|flag of|coat of arms|portrait|screenshot|poster|text|sign|"
     r"stamp|coin|icon|drawing|plan|scan|document|selfie|people|person|crowd", re.I
 )
-HOSTS = {"commons.wikimedia.org", "upload.wikimedia.org"}
+HOSTS = {"commons.wikimedia.org", "upload.wikimedia.org", "thumb.wikimedia.org"}
+MAX_RENDITION_DIMENSION = 960
+
+
+def is_scaled_rendition(url):
+    parsed = urlparse(url)
+    size = re.search(r"/(\d+)px-[^/]+$", parsed.path)
+    return (
+        parsed.scheme == "https" and parsed.hostname in HOSTS - {"commons.wikimedia.org"}
+        and "/thumb/" in parsed.path and size is not None
+        and int(size.group(1)) <= MAX_RENDITION_DIMENSION
+    )
 
 
 def plain(value):
@@ -58,10 +69,18 @@ def candidate(page, allow_sa=False):
         or width < 1200 or height < 700 or not 1.2 <= width / height <= 2.4
         or REJECT_TITLE.search(page.get("title", ""))
         or plain(meta.get("Restrictions", {}).get("value", ""))
-        or urlparse(thumb).scheme != "https" or urlparse(thumb).hostname not in HOSTS
+        or not is_scaled_rendition(thumb) or (info.get("thumbwidth") or 0) > 640
     ):
         return None
     return info | {"kind": kind, "title": page["title"]}
+
+
+def prepare_rendition(image):
+    if max(image.size) > MAX_RENDITION_DIMENSION:
+        raise ValueError("Commons rendition exceeds 960px")
+    return ImageOps.contain(
+        ImageOps.exif_transpose(image).convert("RGB"), (640, 640), method=Image.Resampling.LANCZOS
+    )
 
 
 def rgb_lab(rgb):
@@ -151,8 +170,14 @@ class Commons:
         self.last_request = 0.
 
     def get(self, url, **kwargs):
-        if urlparse(url).hostname not in HOSTS or urlparse(url).scheme != "https":
-            raise ValueError("Only HTTPS Commons renditions are allowed")
+        parsed = urlparse(url)
+        if parsed.scheme != "https" or parsed.hostname not in HOSTS:
+            raise ValueError("Only HTTPS Commons sources are allowed")
+        if parsed.hostname == "commons.wikimedia.org":
+            if parsed.path != "/w/api.php" or not kwargs.get("params"):
+                raise ValueError("Only the Commons API endpoint is allowed on commons.wikimedia.org")
+        elif not is_scaled_rendition(url):
+            raise ValueError("Only scaled Commons image renditions are allowed")
         for attempt in range(5):
             time.sleep(max(0., self.last_request + 1 - time.monotonic()))
             self.last_request = time.monotonic()
@@ -278,9 +303,7 @@ def main(argv=None):
             for rank, info in candidates:
                 data = commons.get(info["thumburl"]).content
                 with Image.open(BytesIO(data)) as original:
-                    if original.width > 640 or original.height > 640:
-                        raise ValueError("Commons did not return a scaled rendition")
-                    image = ImageOps.exif_transpose(original).convert("RGB")
+                    image = prepare_rendition(original)
                 palette = extract_palette(image)
                 score = (
                     -.6 * rank + {"PD":2, "CC BY":1, "CC BY-SA":0}[info["kind"]]
@@ -292,8 +315,23 @@ def main(argv=None):
             if not scored:
                 state[identifier] = {"status":"missing"}
             else:
-                score, info, image, palette = max(scored, key=lambda value: value[0])
                 focus = pick.get("focus", [.5, .5])
+                selected = None
+                encoding_failures = []
+                for score, info, image, palette in sorted(scored, key=lambda value: value[0], reverse=True):
+                    try:
+                        encoded = {
+                            "thumb":encode(image, (256, 256), focus, 80, 20 * 1024),
+                            "card":encode(image, (480, 300), focus, 78, 40 * 1024),
+                        }
+                    except ValueError as err:
+                        encoding_failures.append(f"{info['title']}: {err}")
+                        continue
+                    selected = score, info, image, palette, encoded
+                    break
+                if selected is None:
+                    raise ValueError("No candidate met image budgets: " + "; ".join(encoding_failures))
+                score, info, image, palette, encoded = selected
                 meta = info["extmetadata"]
                 credit = {
                     "title": info["title"], "author":plain(meta.get("Artist", {}).get("value", "Unknown")),
@@ -302,10 +340,6 @@ def main(argv=None):
                     "page":"https://commons.wikimedia.org/wiki/" + quote(info["title"].replace(" ", "_")),
                 }
                 files = {}
-                encoded = {
-                    "thumb":encode(image, (256, 256), focus, 80, 20 * 1024),
-                    "card":encode(image, (480, 300), focus, 78, 40 * 1024),
-                }
                 for kind, data in encoded.items():
                     relative = f"images/{kind}/{identifier}.webp"
                     destination = CATALOG / relative

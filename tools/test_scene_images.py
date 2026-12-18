@@ -6,7 +6,10 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from scene_images import candidate, encode, extract_palette, license_kind, write_outputs
+from scene_images import (
+    candidate, encode, extract_palette, is_scaled_rendition, license_kind,
+    prepare_rendition, write_outputs,
+)
 
 
 @pytest.mark.parametrize(("value","sa","expected"), [
@@ -21,8 +24,8 @@ def test_license(value, sa, expected):
 
 def test_filter_only_licensed_landscape_renditions():
     page = {"title":"File:Sunset beach.jpg", "imageinfo":[{
-        "width":2400, "height":1500, "mime":"image/jpeg",
-        "thumburl":"https://upload.wikimedia.org/example/640px-beach.jpg",
+        "width":2400, "height":1500, "mime":"image/jpeg","thumbwidth":640,
+        "thumburl":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Sunset_beach.jpg/960px-Sunset_beach.jpg",
         "extmetadata":{"LicenseShortName":{"value":"CC BY 4.0"}},
     }]}
     assert candidate(page)
@@ -31,6 +34,22 @@ def test_filter_only_licensed_landscape_renditions():
     page["title"] = "File:Sunset beach.jpg"
     page["imageinfo"][0]["thumburl"] = "https://example.com/image.jpg"
     assert candidate(page) is None
+    page["imageinfo"][0]["thumburl"] = "https://upload.wikimedia.org/wikipedia/commons/Sunset_beach.jpg"
+    assert candidate(page) is None
+
+
+def test_scaled_renditions_are_restricted_and_bounded():
+    assert is_scaled_rendition(
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Sunset.jpg/960px-Sunset.jpg"
+    )
+    assert not is_scaled_rendition("https://upload.wikimedia.org/wikipedia/commons/Sunset.jpg")
+    assert not is_scaled_rendition(
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Sunset.jpg/1280px-Sunset.jpg"
+    )
+    image = prepare_rendition(Image.new("RGB",(960,672),"red"))
+    assert image.size == (640,448)
+    with pytest.raises(ValueError,match="960px"):
+        prepare_rendition(Image.new("RGB",(1200,800),"red"))
 
 
 def test_synthetic_palette_and_exact_output_sizes():

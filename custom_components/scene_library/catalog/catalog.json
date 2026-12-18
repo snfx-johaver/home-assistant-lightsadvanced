@@ -111,14 +111,29 @@
     ],
     "image": {
       "query": "warm sunlight quiet interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/everyday-relax.webp",
+        "card": "images/card/everyday-relax.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "author": "Dale Cruse - 10M views from San Francisco, CA, USA",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunlit_Chamber_with_Antique_Charm_in_Sintra_%2854924590605%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#734f3e",
+      "#5b1415",
+      "#bc8551",
+      "#d23045",
+      "#b8b6b3"
+    ],
     "kelvin": 2400
   },
   {
@@ -263,14 +278,29 @@
     ],
     "image": {
       "query": "warm sunlight quiet interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/everyday-cooking.webp",
+        "card": "images/card/everyday-cooking.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "author": "Dale Cruse - 10M views from San Francisco, CA, USA",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunlit_Chamber_with_Antique_Charm_in_Sintra_%2854924590605%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#734f3e",
+      "#5b1415",
+      "#bc8551",
+      "#d23045",
+      "#b8b6b3"
+    ],
     "kelvin": 4000
   },
   {
@@ -293,14 +323,29 @@
     ],
     "image": {
       "query": "warm sunlight quiet interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/everyday-movie-night.webp",
+        "card": "images/card/everyday-movie-night.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "author": "Dale Cruse - 10M views from San Francisco, CA, USA",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunlit_Chamber_with_Antique_Charm_in_Sintra_%2854924590605%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#734f3e",
+      "#5b1415",
+      "#bc8551",
+      "#d23045",
+      "#b8b6b3"
+    ],
     "kelvin": 2200
   },
   {
@@ -323,14 +368,29 @@
     ],
     "image": {
       "query": "warm sunlight quiet interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/everyday-gentle-wake.webp",
+        "card": "images/card/everyday-gentle-wake.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "author": "Dale Cruse - 10M views from San Francisco, CA, USA",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunlit_Chamber_with_Antique_Charm_in_Sintra_%2854924590605%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#734f3e",
+      "#5b1415",
+      "#bc8551",
+      "#d23045",
+      "#b8b6b3"
+    ],
     "kelvin": 2700
   },
   {
@@ -354,14 +414,29 @@
     ],
     "image": {
       "query": "soft sunlight landscape nature",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/daylight-sleep.webp",
+        "card": "images/card/daylight-sleep.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Over The Hills And Far Away (229284627).jpeg",
+        "author": "Fabrizio Lunardi",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AOver_The_Hills_And_Far_Away_%28229284627%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#42371f",
+      "#a1787d",
+      "#e8ad94",
+      "#322a1f",
+      "#15180d"
+    ],
     "preset": "sleep"
   },
   {
@@ -385,14 +460,29 @@
     ],
     "image": {
       "query": "soft sunlight landscape nature",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/daylight-natural-light.webp",
+        "card": "images/card/daylight-natural-light.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Over The Hills And Far Away (229284627).jpeg",
+        "author": "Fabrizio Lunardi",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AOver_The_Hills_And_Far_Away_%28229284627%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#42371f",
+      "#a1787d",
+      "#e8ad94",
+      "#322a1f",
+      "#15180d"
+    ],
     "preset": "balanced"
   },
   {
@@ -416,14 +506,29 @@
     ],
     "image": {
       "query": "soft sunlight landscape nature",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/daylight-warm-day.webp",
+        "card": "images/card/daylight-warm-day.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Over The Hills And Far Away (229284627).jpeg",
+        "author": "Fabrizio Lunardi",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AOver_The_Hills_And_Far_Away_%28229284627%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#42371f",
+      "#a1787d",
+      "#e8ad94",
+      "#322a1f",
+      "#15180d"
+    ],
     "preset": "warm"
   },
   {
@@ -447,14 +552,29 @@
     ],
     "image": {
       "query": "soft sunlight landscape nature",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/daylight-cool-day.webp",
+        "card": "images/card/daylight-cool-day.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Over The Hills And Far Away (229284627).jpeg",
+        "author": "Fabrizio Lunardi",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AOver_The_Hills_And_Far_Away_%28229284627%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#42371f",
+      "#a1787d",
+      "#e8ad94",
+      "#322a1f",
+      "#15180d"
+    ],
     "preset": "cool"
   },
   {
@@ -478,14 +598,29 @@
     ],
     "image": {
       "query": "soft sunlight landscape nature",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/daylight-wake-up.webp",
+        "card": "images/card/daylight-wake-up.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Over The Hills And Far Away (229284627).jpeg",
+        "author": "Fabrizio Lunardi",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AOver_The_Hills_And_Far_Away_%28229284627%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#42371f",
+      "#a1787d",
+      "#e8ad94",
+      "#322a1f",
+      "#15180d"
+    ],
     "routine": "wake_up"
   },
   {
@@ -509,14 +644,29 @@
     ],
     "image": {
       "query": "soft sunlight landscape nature",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/daylight-wind-down.webp",
+        "card": "images/card/daylight-wind-down.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Over The Hills And Far Away (229284627).jpeg",
+        "author": "Fabrizio Lunardi",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AOver_The_Hills_And_Far_Away_%28229284627%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#42371f",
+      "#a1787d",
+      "#e8ad94",
+      "#322a1f",
+      "#15180d"
+    ],
     "routine": "wind_down"
   },
   {
@@ -539,14 +689,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-candle.webp",
+        "card": "images/card/effects-candle.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "candle"
   },
   {
@@ -569,14 +734,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-fireplace.webp",
+        "card": "images/card/effects-fireplace.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "fireplace"
   },
   {
@@ -599,14 +779,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-sparkle.webp",
+        "card": "images/card/effects-sparkle.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "sparkle"
   },
   {
@@ -629,14 +824,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-prism.webp",
+        "card": "images/card/effects-prism.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "prism"
   },
   {
@@ -659,14 +869,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-opal.webp",
+        "card": "images/card/effects-opal.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "opal"
   },
   {
@@ -689,14 +914,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-underwater.webp",
+        "card": "images/card/effects-underwater.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "underwater"
   },
   {
@@ -719,14 +959,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-cosmos.webp",
+        "card": "images/card/effects-cosmos.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "cosmos"
   },
   {
@@ -749,14 +1004,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-thunderstorm.webp",
+        "card": "images/card/effects-thunderstorm.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "thunderstorm"
   },
   {
@@ -779,14 +1049,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-breathe.webp",
+        "card": "images/card/effects-breathe.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "breathe"
   },
   {
@@ -809,14 +1094,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-party-pulse.webp",
+        "card": "images/card/effects-party-pulse.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "party-pulse"
   },
   {
@@ -839,14 +1139,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-glisten.webp",
+        "card": "images/card/effects-glisten.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "glisten"
   },
   {
@@ -869,14 +1184,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-enchant.webp",
+        "card": "images/card/effects-enchant.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "enchant"
   },
   {
@@ -899,14 +1229,29 @@
     ],
     "image": {
       "query": "colourful natural light bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/effects-sunbeam.webp",
+        "card": "images/card/effects-sunbeam.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "author": "Theo Crazzolara",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#173424",
+      "#6e843c",
+      "#3e5b33",
+      "#a5b324",
+      "#6d81dc"
+    ],
     "effect": "sunbeam"
   },
   {
@@ -931,14 +1276,29 @@
     ],
     "image": {
       "query": "savanna acacia sunset landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-savanna-sunset.webp",
+        "card": "images/card/sunsets-savanna-sunset.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Makalali Game Reserve (ZA), Sonnenuntergang -- 2024 -- 1713.jpg",
+        "author": "Dietmar Rabich",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AMakalali_Game_Reserve_%28ZA%29%2C_Sonnenuntergang_--_2024_--_1713.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#b26b33",
+      "#f3ad4c",
+      "#784525",
+      "#e27d25",
+      "#120705"
+    ],
     "palette": [
       "#ffb347",
       "#e66d42",
@@ -972,14 +1332,29 @@
     ],
     "image": {
       "query": "golden hour landscape fields",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-golden-hour.webp",
+        "card": "images/card/sunsets-golden-hour.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:That Golden Hour Light (14871942828).jpg",
+        "author": "cogdogblog",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AThat_Golden_Hour_Light_%2814871942828%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#91816e",
+      "#ae8937",
+      "#6c541a",
+      "#dbba73",
+      "#a3adba"
+    ],
     "palette": [
       "#ffd27f",
       "#ffa449",
@@ -1014,14 +1389,29 @@
     ],
     "image": {
       "query": "pink dusk clouds landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-pink-dusk.webp",
+        "card": "images/card/sunsets-pink-dusk.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:160000-FS-Tahoe-MR-001 (32665645761).jpg",
+        "author": "Pacific Southwest Region 5",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3A160000-FS-Tahoe-MR-001_%2832665645761%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#7e5550",
+      "#dd9ea9",
+      "#faaea1",
+      "#b48db2",
+      "#d5816b"
+    ],
     "palette": [
       "#ffc0cb",
       "#e775a4",
@@ -1055,14 +1445,29 @@
     ],
     "image": {
       "query": "desert dawn sand dunes",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-desert-dawn.webp",
+        "card": "images/card/sunsets-desert-dawn.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Dune Du Pyla (218171515).jpeg",
+        "author": "Aubron Jules",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ADune_Du_Pyla_%28218171515%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#b9b3ca",
+      "#956b45",
+      "#664a31",
+      "#e1b286",
+      "#e6dfe0"
+    ],
     "palette": [
       "#f8cd9b",
       "#eba172",
@@ -1096,14 +1501,29 @@
     ],
     "image": {
       "query": "tropical twilight palm beach",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-tropical-twilight.webp",
+        "card": "images/card/sunsets-tropical-twilight.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Tropical Sunset (227988791).jpeg",
+        "author": "Terry Lucas",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ATropical_Sunset_%28227988791%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#d2a268",
+      "#7f7978",
+      "#5e6477",
+      "#363728",
+      "#b1a89a"
+    ],
     "palette": [
       "#ffb06e",
       "#ef6083",
@@ -1137,14 +1557,29 @@
     ],
     "image": {
       "query": "red sky sunset clouds",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-red-sky.webp",
+        "card": "images/card/sunsets-red-sky.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Red clouds fire on sky.jpg",
+        "author": "Rosendahl",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ARed_clouds_fire_on_sky.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#e75636",
+      "#a73d2d",
+      "#f0be6e",
+      "#572221",
+      "#e7a155"
+    ],
     "palette": [
       "#ffad50",
       "#ed593a",
@@ -1178,14 +1613,29 @@
     ],
     "image": {
       "query": "lavender sunset clouds sky",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-lavender-sky.webp",
+        "card": "images/card/sunsets-lavender-sky.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sky of Lavender (Explore August 2020) - Flickr - @Yancy.jpg",
+        "author": "@Yancy",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASky_of_Lavender_%28Explore_August_2020%29_-_Flickr_-_%40Yancy.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#56476f",
+      "#b9603d",
+      "#332e54",
+      "#85402a",
+      "#948ea5"
+    ],
     "palette": [
       "#dec6ef",
       "#b49ad9",
@@ -1219,14 +1669,29 @@
     ],
     "image": {
       "query": "beach sunset ocean landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-beach-sunset.webp",
+        "card": "images/card/sunsets-beach-sunset.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Fishing in ocean beach.jpg",
+        "author": "Jon Sullivan",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3AFishing_in_ocean_beach.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#4a3d53",
+      "#1a1d3e",
+      "#f56e2a",
+      "#7c3b3e",
+      "#b24934"
+    ],
     "palette": [
       "#ffd39b",
       "#f79c69",
@@ -1260,14 +1725,29 @@
     ],
     "image": {
       "query": "pastel pink blue clouds",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-cotton-candy-sky.webp",
+        "card": "images/card/sunsets-cotton-candy-sky.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Rocky ride. - Flickr - simon berger.jpg",
+        "author": "simon from Austria",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3ARocky_ride._-_Flickr_-_simon_berger.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#ccac97",
+      "#4475a3",
+      "#121a23",
+      "#888fa3",
+      "#cdcec6"
+    ],
     "palette": [
       "#ffd2de",
       "#f3acd9",
@@ -1301,14 +1781,29 @@
     ],
     "image": {
       "query": "prairie evening grass sunset",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-prairie-evening.webp",
+        "card": "images/card/sunsets-prairie-evening.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Bierstadt Albert Evening on the Prairie.jpg",
+        "author": "Albert Bierstadt",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABierstadt_Albert_Evening_on_the_Prairie.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#614734",
+      "#846c50",
+      "#bc9f57",
+      "#38312c",
+      "#4b3c31"
+    ],
     "palette": [
       "#eec77b",
       "#cd9256",
@@ -1342,14 +1837,29 @@
     ],
     "image": {
       "query": "blue hour mountain lake",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-blue-hour.webp",
+        "card": "images/card/sunsets-blue-hour.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Blue Hour (166978277).jpeg",
+        "author": "Martin Nicolas Chavez",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABlue_Hour_%28166978277%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#399dd2",
+      "#2277a6",
+      "#89c0e6",
+      "#1b4f72",
+      "#0d2338"
+    ],
     "palette": [
       "#adc5ed",
       "#698fcd",
@@ -1383,14 +1893,29 @@
     ],
     "image": {
       "query": "lake sunset water reflection",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-lake-sunset.webp",
+        "card": "images/card/sunsets-lake-sunset.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Jokulsarlon lake, Iceland.jpg",
+        "author": "Kenny Muir",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AJokulsarlon_lake%2C_Iceland.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#bca9c1",
+      "#8381ab",
+      "#8f6d74",
+      "#44486b",
+      "#d28b72"
+    ],
     "palette": [
       "#f5bb7b",
       "#ea8c70",
@@ -1424,14 +1949,29 @@
     ],
     "image": {
       "query": "fiery sunset orange clouds",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-fiery-clouds.webp",
+        "card": "images/card/sunsets-fiery-clouds.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Fiery sunset in Santiago 2 (6821830834).jpg",
+        "author": "McKay Savage from London, UK",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AFiery_sunset_in_Santiago_2_%286821830834%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#643c3c",
+      "#a1503a",
+      "#80453c",
+      "#bf5c36",
+      "#dd6d30"
+    ],
     "palette": [
       "#ffd05c",
       "#ff8d35",
@@ -1465,14 +2005,29 @@
     ],
     "image": {
       "query": "afterglow sunset landscape horizon",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/sunsets-afterglow.webp",
+        "card": "images/card/sunsets-afterglow.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Colorado Morning Afterglow (Explored May 2022) - Flickr - G. Lamar.jpg",
+        "author": "G. Lamar",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AColorado_Morning_Afterglow_%28Explored_May_2022%29_-_Flickr_-_G._Lamar.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#9b788c",
+      "#bc8372",
+      "#604a6f",
+      "#543835",
+      "#0b0d0c"
+    ],
     "palette": [
       "#f5a881",
       "#d17d91",
@@ -1504,14 +2059,29 @@
     ],
     "image": {
       "query": "blue lagoon tropical water",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/ocean-blue-lagoon.webp",
+        "card": "images/card/ocean-blue-lagoon.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:What S Else (187223313).jpeg",
+        "author": "Kijan Ay",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AWhat_S_Else_%28187223313%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#90b8c4",
+      "#457eaa",
+      "#31311d",
+      "#616955",
+      "#bab37f"
+    ],
     "palette": [
       "#70e0df",
       "#2cbcc4",
@@ -2836,14 +3406,28 @@
     ],
     "image": {
       "query": "tokyo skyline neon night",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-tokyo.webp",
+        "card": "images/card/cities-tokyo.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Rainbow Bridge (239497035) (cropped).jpeg",
+        "author": "Louie Song",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ARainbow_Bridge_%28239497035%29_%28cropped%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#7b644c",
+      "#514144",
+      "#0b050d",
+      "#332625"
+    ],
     "palette": [
       "#ff589e",
       "#d548b4",
@@ -3326,14 +3910,29 @@
     ],
     "image": {
       "query": "arctic aurora borealis landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-arctic-aurora.webp",
+        "card": "images/card/space-arctic-aurora.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Lynx Project At Yukon Flats National Wildlife Refuge (47518662121).jpg",
+        "author": "USFWSAlaska",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ALynx_Project_At_Yukon_Flats_National_Wildlife_Refuge_%2847518662121%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#2b2439",
+      "#1c1223",
+      "#2d1a2f",
+      "#372c38",
+      "#100c16"
+    ],
     "palette": [
       "#75efb4",
       "#28bdad",

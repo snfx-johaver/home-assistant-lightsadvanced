@@ -82,18 +82,17 @@ WebP and are served through authenticated/signed routes.
 
 ## Images and licences
 
-The catalogue uses original palette/kelvin fallbacks until licensed photographs
-are acquired. The local Commons smoke and full runs encountered missing
-candidates and exhausted API retries, **not an established firewall block**.
-At this revision: **0 photo scenes, 218 fallback scenes, 0 MB thumbnails; no
-third-party image licence mix**. See [CREDITS.md](CREDITS.md) and
-`tools/review/state.json`.
+The catalogue uses licensed Commons photographs where available and original
+palette/kelvin fallbacks otherwise. The latest resumed fetch acquired **40
+photos and 178 fallbacks (1.07 MB of image files)** before the Commons API
+exhausted its retry budget. The saved state also records 7 searches without a
+candidate and one earlier retry exhaustion; this does not establish a firewall block.
+See [CREDITS.md](CREDITS.md) for attribution and `tools/review/state.json` for
+the resumable review state.
 
-The latest retry exhausted the Commons search retry budget. A separate metadata
-check also showed that Commons now returns `thumb.wikimedia.org` URLs for some
-requested 640-pixel images, with 960-pixel renditions in the URL. The current
-tool deliberately rejects these rather than silently relaxing its host and
-resolution checks; no such images were downloaded.
+Commons may return a 960-pixel CDN rendition for a request specifying 640
+pixels. The image tool accepts only scaled renditions up to 960 pixels, then
+downscales them to 640 pixels before scoring and encoding the bundled sizes.
 
 ```text
 pip install -r tools/requirements.txt pytest
@@ -108,6 +107,8 @@ honours request spacing, Retry-After, dimensions and byte budgets, and persists
 progress after each scene. The **Fetch scene images** workflow can resume the
 same job and opens a separate review PR. Review the contact sheet before
 accepting photographs: automated title filtering is not a people/logo detector.
+The Savanna Sunset photo is CC BY-SA 4.0 and was fetched with the explicit
+`--allow-sa` option; its attribution is included in `CREDITS.md`.
 
 ## Development
 
@@ -140,25 +141,28 @@ The room card honours configured tab order/position, playback scope, light
 inclusion/exclusion, light tap/hold actions, and the effect list, variants and
 basic effect-control visibility. The gallery honours search, preview, add and
 multi-room add visibility options.
-Daylight settings, card-editor choices, effect variants, migration warnings
-and Home Assistant action names, descriptions and selectors have English and
-Dutch labels. Some backend errors and entity names are still English.
+Daylight settings, card-editor choices, effect variants, migration warnings,
+Home Assistant action names, descriptions, selectors, device/entity names and
+saved-scene aliases have English and Dutch labels. Some backend error strings
+remain English.
 
 Remaining implementation work includes comprehensive card-option rendering,
-remaining error/entity translations and polished picker/gesture behaviour.
+remaining backend error translations and polished picker/gesture behaviour.
 The unchecked acceptance items below remain release blockers, not completed
 milestone claims.
 
 Daylight preserves the upstream option vocabulary and implements reference
 default curves, anchored slots, intensity, sleep, routines, lux caps and an
-isolated reversible turn-on handler boundary. Full parity, partial/manual
-attribute control, all compatibility options and polar/DST edge cases require
+isolated reversible turn-on handler boundary. Full parity, remaining
+compatibility options and polar/DST edge cases require
 additional validation. Transitions and offsets use elapsed time across daylight
-saving changes. See [NOTICE](NOTICE) for Adaptive Lighting attribution.
-Automatic manual-control reset and the pause-all takeover setting are supported;
-per-attribute takeover (`pause_changed`) is not yet implemented. A failed
-profile update is logged and emits a `scene_library_daylight_error` event
-without stopping updates for other profiles.
+saving changes. Manual control honours `take_over_control` and
+`detect_non_ha_changes`; `pause_changed` pauses brightness and colour
+independently while retaining Daylight ownership. Autoreset resumes only while
+that ownership remains current. The turn-on interceptor honours
+`adapt_only_on_bare_turn_on`. See [NOTICE](NOTICE) for Adaptive Lighting
+attribution. A failed profile update is logged and emits a
+`scene_library_daylight_error` event without stopping updates for other profiles.
 
 The admin Settings migration screen detects Adaptive Lighting entries, previews
 the imported curve, journals original settings, can explicitly disable (never
