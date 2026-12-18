@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+.venv/
+.venv-ha/
+node_modules/
+frontend/coverage/
+tools/review/index.html
+*.egg-info/
+.ruff_cache/
+*.tmp

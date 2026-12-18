@@ -1,0 +1,14 @@
+Scene Library
+
+Original Scene Library source is licensed under the MIT license.
+
+Daylight's option names, defaults, and default parabolic / linear / tanh curve
+model are based on Adaptive Lighting by Bas Nijholt and contributors:
+https://github.com/basnijholt/adaptive-lighting
+Copyright Bas Nijholt and Adaptive Lighting contributors.
+Licensed under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+Scene Library's implementation is modified and is not affiliated with or
+endorsed by Adaptive Lighting, Philips Hue, or Signify. Full behaviour parity
+has not been verified. No Signify images, icons, or other assets are included.

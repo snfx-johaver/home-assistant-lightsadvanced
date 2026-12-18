@@ -1,0 +1,37 @@
+blueprint:
+  name: Scene Library - Sun routine
+  description: Activate at sunset and turn off at sunrise.
+  domain: automation
+  input:
+    target:
+      name: Target / Doel
+      selector:
+        target:
+          entity:
+            domain: light
+    scene:
+      name: Scene ID / Scene-ID
+      default: daylight-natural-light
+      selector:
+        text:
+triggers:
+  - trigger: sun
+    event: sunset
+    id: sunset
+  - trigger: sun
+    event: sunrise
+    id: sunrise
+actions:
+  - variables:
+      selected_target: !input target
+  - choose:
+      - conditions: "{{ trigger.id == 'sunset' }}"
+        sequence:
+          - action: scene_library.activate
+            data:
+              target: "{{ selected_target }}"
+              scene: !input scene
+    default:
+      - action: light.turn_off
+        target: !input target
+mode: restart

@@ -1,0 +1,275 @@
+import { i as H, t as D, a as j, c as w, e as R, g as K, A as l, h as m, k as M, b as i, l as E, m as S } from "./room-wyJym59S.js";
+import { c as G } from "./copy-action-DaGKNTFy.js";
+const k = class k extends H {
+  constructor() {
+    super(...arguments), this.favourites = [], this.scenes = [], this.recommended = [], this.query = "", this.category = "", this.error = "", this.readOnly = !1, this.config = {}, this.targets = [], this.savedScenes = {}, this.selected = /* @__PURE__ */ new Set(), this.selectedRooms = /* @__PURE__ */ new Set(), this.selecting = !1, this.roomSheet = !1, this.mood = "", this.styleFilter = "", this.favouritesOnly = !1, this.busy = !1, this.startRow = 0, this.visibleRows = 7, this.columns = 3, this.loaded = !1, this.recommendationTarget = "", this.previewActive = !1, this.tileRowHeight = 154;
+  }
+  connectedCallback() {
+    super.connectedCallback(), this.observeGallery();
+  }
+  disconnectedCallback() {
+    var t;
+    super.disconnectedCallback(), (t = this.galleryResizeObserver) == null || t.disconnect(), this.galleryResizeObserver = void 0, this.detail && this.hass && this.run(() => this.close());
+  }
+  willUpdate(t) {
+    t.has("config") && (!this.option("gallery.show_search", !0) && this.query && (this.query = "", this.startRow = 0), this.option("gallery.allow_multi_room_add", !0) || (this.roomSheet = !1));
+  }
+  updated(t) {
+    var a, h, n;
+    const e = (a = this.shadowRoot) == null ? void 0 : a.querySelector(".gallery-scroll");
+    this.observeGallery(), ["scenes", "query", "category", "mood", "styleFilter", "favouritesOnly", "favourites"].some((c) => t.has(c)) && (e && (e.scrollTop = 0), this.startRow = 0), this.measureGallery(), this.hass && !this.loaded && (this.loaded = !0, this.run(async () => {
+      this.scenes = await w(this.hass).call("catalog/search");
+    })), this.hass && this.target && this.recommendationTarget !== this.target.id && (this.recommendationTarget = this.target.id, this.run(async () => {
+      this.recommended = await w(this.hass).call("catalog/recommend", { target_id: this.target.id });
+    })), this.hass && this.toggleAttribute("dark", this.hass.themes.darkMode), (t.has("detail") && this.detail || t.has("roomSheet") && this.roomSheet) && ((n = (h = this.shadowRoot) == null ? void 0 : h.querySelector(".detail button")) == null || n.focus());
+  }
+  observeGallery() {
+    var e;
+    const t = (e = this.shadowRoot) == null ? void 0 : e.querySelector(".gallery-scroll");
+    t && !this.galleryResizeObserver && typeof ResizeObserver < "u" && (this.galleryResizeObserver = new ResizeObserver(() => this.measureGallery()), this.galleryResizeObserver.observe(t));
+  }
+  measureGallery() {
+    var r, y;
+    const t = (r = this.shadowRoot) == null ? void 0 : r.querySelector(".gallery-scroll"), e = (y = this.shadowRoot) == null ? void 0 : y.querySelector(".virtual-grid");
+    if (!t) return;
+    const a = e ? getComputedStyle(e).gridTemplateColumns : "", h = a && a !== "none" ? a.split(/\s+/).length : Math.max(1, Math.floor((((e == null ? void 0 : e.clientWidth) || t.clientWidth || 420) + 14) / 124)), n = Math.max(1, Math.ceil((t.clientHeight || 420) / this.tileRowHeight) + 4), c = Math.max(0, Math.floor(t.scrollTop / this.tileRowHeight) - 2);
+    this.columns !== h && (this.columns = h), this.visibleRows !== n && (this.visibleRows = n), this.startRow !== c && (this.startRow = c);
+  }
+  async run(t) {
+    try {
+      await t(), this.error = "";
+    } catch (e) {
+      this.error = String(e);
+    }
+  }
+  activate(t, e = !1) {
+    !this.hass || !this.target || this.readOnly || this.run(() => this.hass.callService("scene_library", "activate", {
+      target: this.target.target,
+      scene: t.id,
+      dynamic: e
+    }));
+  }
+  async close() {
+    var t;
+    this.hass && (this.option("gallery.allow_preview", !0) || this.previewActive) && (await w(this.hass).call("scene/preview_end"), this.previewActive = !1), this.detail = void 0, await this.updateComplete, (t = this.returnFocus) == null || t.focus();
+  }
+  async preview(t) {
+    var e;
+    !this.hass || this.readOnly || !this.option("gallery.allow_preview", !0) || (await w(this.hass).call("scene/preview", { scene: t.id, target: (e = this.target) == null ? void 0 : e.target }), this.previewActive = !0);
+  }
+  dialogKeys(t) {
+    var n, c;
+    if (t.key === "Escape") {
+      this.roomSheet ? this.roomSheet = !1 : this.run(() => this.close());
+      return;
+    }
+    if (t.key !== "Tab") return;
+    const e = t.currentTarget, a = Array.from(e.querySelectorAll("button:not([disabled]),input,a[href]")), h = a.indexOf(this.shadowRoot.activeElement);
+    t.shiftKey && h <= 0 ? ((n = a.at(-1)) == null || n.focus(), t.preventDefault()) : !t.shiftKey && h === a.length - 1 && ((c = a[0]) == null || c.focus(), t.preventDefault());
+  }
+  async addSelected() {
+    if (!(this.readOnly || !this.option("gallery.allow_add", !0) || this.busy || !this.selected.size || !this.selectedRooms.size)) {
+      this.busy = !0;
+      try {
+        const t = this.option("gallery.allow_multi_room_add", !0) ? this.targets.filter((e) => this.selectedRooms.has(e.id)) : this.target && this.selectedRooms.has(this.target.id) ? [this.target] : [];
+        if (!t.length) throw new Error(R(this.hass.locale.language, "target_unavailable"));
+        for (const e of t)
+          for (const a of this.selected) await w(this.hass).call("scene/save", { target: e.target, scene: a });
+        this.selected = /* @__PURE__ */ new Set(), this.roomSheet = !1, this.selecting = !1;
+      } finally {
+        this.busy = !1;
+      }
+    }
+  }
+  option(t, e) {
+    return K(this.config, t) ?? e;
+  }
+  async chooseRooms() {
+    !this.target || this.readOnly || !this.option("gallery.allow_add", !0) || (this.selectedRooms = /* @__PURE__ */ new Set([this.target.id]), this.option("gallery.allow_multi_room_add", !0) ? this.roomSheet = !0 : await this.addSelected());
+  }
+  tiles(t, e = !1, a = !1, h = 0, n = t) {
+    const c = this.hass.locale.language;
+    return i`<div class=${e ? "horizontal" : a ? "virtual-grid" : "grid"}
+      @keydown=${(r) => void this.tileKeys(r, e, a, n, h)}>${t.map((r, y) => i`
+      <div class=${this.selected.has(r.id) ? "selected" : ""} style="position:relative"><button class="tile" data-scene-index=${h + y}
+        aria-label=${m(r, c)} aria-pressed=${this.selecting ? String(this.selected.has(r.id)) : l} @click=${(u) => {
+      if (this.selecting && !this.readOnly && this.option("gallery.allow_add", !0)) {
+        const g = new Set(this.selected);
+        g.delete(r.id) || g.add(r.id), this.selected = g;
+      } else
+        this.returnFocus = u.currentTarget, this.detail = r;
+    }}>
+        <span class="picture" style=${r.image.files.thumb ? "" : `background:${M(r)}`}>
+          ${r.image.files.thumb ? i`<img loading="lazy" src=${`/scene_library/catalog/${r.image.files.thumb}`} alt="">` : i`<ha-icon icon=${r.type === "effect" ? "mdi:creation" : r.type === "daylight" ? "mdi:white-balance-sunny" : "mdi:palette"}></ha-icon>`}
+        </span><span>${m(r, c)}</span>
+      </button>${Object.values(this.savedScenes).some((u) => u.scene === r.id) ? i`<span class="added">✓ ${Object.values(this.savedScenes).filter((u) => u.scene === r.id).length}</span>` : l}
+      ${r.palette && !this.readOnly ? i`<button class="play" aria-label=${`${R(c, "play")} ${m(r, c)}`} @click=${() => this.activate(r, !0)}><ha-icon icon="mdi:play"></ha-icon></button>` : l}</div>
+    `)}</div>`;
+  }
+  async tileKeys(t, e, a, h, n) {
+    var v, $, x, f;
+    if (!["ArrowRight", "ArrowLeft", "ArrowUp", "ArrowDown"].includes(t.key)) return;
+    const c = t.currentTarget, r = t.target.closest(".tile");
+    if (!r || e && (t.key === "ArrowUp" || t.key === "ArrowDown")) return;
+    const y = Number(r.dataset.sceneIndex), u = a ? this.columns : Math.max(
+      1,
+      (getComputedStyle(c).gridTemplateColumns.match(/\S+/g) || []).length || 4
+    ), g = t.key === "ArrowRight" ? 1 : t.key === "ArrowLeft" ? -1 : t.key === "ArrowDown" ? u : -u, p = (y + g + h.length) % h.length;
+    if (t.preventDefault(), a) {
+      const b = (v = this.shadowRoot) == null ? void 0 : v.querySelector(".gallery-scroll");
+      b && (b.scrollTop = Math.max(0, Math.floor(p / u) * this.tileRowHeight - 2 * this.tileRowHeight)), this.startRow = Math.max(0, Math.floor(p / u) - 2), await this.updateComplete, (x = ($ = this.shadowRoot) == null ? void 0 : $.querySelector(`.virtual-grid .tile[data-scene-index="${p}"]`)) == null || x.focus();
+      return;
+    }
+    (f = Array.from(c.querySelectorAll(".tile")).find((b) => Number(b.dataset.sceneIndex) === p)) == null || f.focus();
+  }
+  render() {
+    var z;
+    if (!this.hass) return l;
+    const t = this.hass.locale.language, e = (s) => R(t, s), a = ["for_this_room", "in_season", "fan_favourites", "recipes", "moods", "occasions", "styles", "categories"], h = this.option("gallery.rows", a), n = Array.isArray(h) ? h.filter((s) => typeof s == "string") : a, c = this.option("gallery.categories", []), r = Array.isArray(c) ? c.filter((s) => typeof s == "string") : [], y = [...new Set(this.scenes.map((s) => s.category))].filter((s) => !r.length || r.includes(s)), u = this.scenes.filter((s) => (!this.category || s.category === this.category) && (!this.mood || s.moods.includes(this.mood)) && (!this.styleFilter || s.style === this.styleFilter) && (!this.favouritesOnly || this.favourites.includes(s.id)) && Object.values(s.name).some((o) => o.toLowerCase().includes(this.query.toLowerCase()))), g = Math.ceil(u.length / this.columns), p = Math.min(this.startRow, Math.max(0, g - 1)), O = Math.min(g, p + this.visibleRows), v = p * this.columns, $ = u.slice(v, O * this.columns), x = g ? g * 140 + (g - 1) * 14 : 0, f = Math.ceil($.length / this.columns), b = f ? f * 140 + (f - 1) * 14 : 0, A = p * this.tileRowHeight, C = Math.max(0, x - A - b), T = !this.query && !this.category && !this.mood && !this.styleFilter && !this.favouritesOnly, q = this.scenes.filter((s) => E(s)).slice(0, 12), F = T ? n.map((s) => {
+      switch (s) {
+        case "for_this_room":
+          return i`<section class="gallery-row" data-gallery-row=${s}><h3>${e("recommended")}</h3>${this.tiles(this.recommended, !0)}</section>`;
+        case "in_season":
+          return q.length ? i`<section class="gallery-row" data-gallery-row=${s}><h3>${e("seasons")}</h3>${this.tiles(q, !0)}</section>` : l;
+        case "fan_favourites": {
+          const o = this.scenes.filter((d) => d.fanFavourite);
+          return o.length ? i`<section class="gallery-row" data-gallery-row=${s}><h3>${e("fan_favourites")}</h3>${this.tiles(o, !0)}</section>` : l;
+        }
+        case "recipes": {
+          const o = this.scenes.filter((d) => d.category === "everyday");
+          return o.length ? i`<section class="gallery-row" data-gallery-row=${s}><h3>${e("recipes")}</h3>${this.tiles(o, !0)}</section>` : l;
+        }
+        case "moods":
+          return i`<section class="gallery-row" data-gallery-row=${s}><h3>${e("moods")}</h3><nav>${Object.entries({ cozy: "sofa", party: "party-popper", calm: "leaf", energize: "lightning-bolt", focus: "target", romantic: "heart", playful: "balloon", dreamy: "weather-night" }).map(([o, d]) => i`
+          <button aria-label=${S(t, o)} @click=${() => {
+            this.mood = o, this.startRow = 0;
+          }}><ha-icon icon=${`mdi:${d}`}></ha-icon></button>`)}</nav></section>`;
+        case "occasions": {
+          const o = this.scenes.filter((d) => d.category === "holidays");
+          return o.length ? i`<section class="gallery-row" data-gallery-row=${s}><h3>${e("occasions")}</h3><nav>${o.map((d) => i`<button @click=${() => {
+            this.query = d.name[t.startsWith("nl") ? "nl" : "en"], this.startRow = 0;
+          }}>${m(d, t)}</button>`)}</nav></section>` : l;
+        }
+        case "styles": {
+          const o = [...new Set(this.scenes.map((d) => d.style))];
+          return o.length ? i`<section class="gallery-row" data-gallery-row=${s}><h3>${e("styles")}</h3><nav>${o.map((d) => i`<button @click=${() => {
+            this.styleFilter = d, this.startRow = 0;
+          }}>${S(t, d)}</button>`)}</nav></section>` : l;
+        }
+        case "categories":
+          return i`<section class="gallery-row" data-gallery-row=${s}><nav>${y.map((o) => i`<button aria-pressed=${this.category === o}
+          @click=${() => {
+            this.category = o, this.startRow = 0;
+          }}>${S(t, o)}</button>`)}</nav></section>`;
+        default:
+          return l;
+      }
+    }) : l;
+    return i`${this.option("gallery.show_search", !0) ? i`<input type="search" aria-label=${e("search")} placeholder=${e("search")} .value=${this.query}
+      @input=${(s) => {
+      this.option("gallery.show_search", !0) && (this.query = s.target.value, this.startRow = 0);
+    }}>` : l}
+      <nav><button @click=${() => {
+      this.category = "", this.mood = "", this.styleFilter = "", this.favouritesOnly = !1, this.startRow = 0;
+    }}>${e("all")}</button>
+        <button aria-label=${e("favourites")} aria-pressed=${this.favouritesOnly} @click=${() => {
+      this.favouritesOnly = !this.favouritesOnly, this.startRow = 0;
+    }}><ha-icon icon="mdi:heart"></ha-icon></button>
+        ${!this.readOnly && this.option("gallery.allow_add", !0) ? i`<button aria-label=${e("selected")} aria-pressed=${this.selecting} @click=${() => {
+      this.selecting = !this.selecting;
+    }}><ha-icon icon="mdi:checkbox-multiple-marked-outline"></ha-icon></button>` : l}</nav>
+      ${this.error ? i`<div class="error" role="alert">${this.error}</div>` : l}
+      ${F}
+      <div class="gallery-scroll" role="region" aria-label=${e("gallery")} tabindex="0" @scroll=${() => this.measureGallery()}>
+        <div class="virtual-spacer" aria-hidden="true" style=${`height:${A}px`}></div>
+        ${this.tiles($, !1, !0, v, u)}
+        <div class="virtual-spacer" aria-hidden="true" style=${`height:${C}px`}></div>
+      </div>
+      ${!this.readOnly && this.option("gallery.allow_add", !0) && this.selected.size && !this.roomSheet ? i`<div class="sticky"><button ?disabled=${this.busy || !this.target} @click=${() => void this.run(() => this.chooseRooms())}>${e("add")} ${this.selected.size} → ${((z = this.target) == null ? void 0 : z.name) ?? e("rooms")}</button></div>` : l}
+      ${this.detail ? this.renderDetail(this.detail) : l}
+      ${this.roomSheet && !this.readOnly && this.option("gallery.allow_add", !0) && this.option("gallery.allow_multi_room_add", !0) ? i`<section class="detail" role="dialog" aria-modal="true" aria-label=${e("rooms")} @keydown=${this.dialogKeys}>
+        <button aria-label=${e("cancel")} @click=${() => {
+      this.roomSheet = !1;
+    }}><ha-icon icon="mdi:close"></ha-icon></button>
+        ${this.targets.map((s) => i`<label><input type="checkbox" .checked=${this.selectedRooms.has(s.id)} @change=${() => {
+      const o = new Set(this.selectedRooms);
+      o.delete(s.id) || o.add(s.id), this.selectedRooms = o;
+    }}><ha-icon icon="mdi:lightbulb-group"></ha-icon>${s.name}</label>`)}
+        <button ?disabled=${this.busy || !this.selectedRooms.size} @click=${() => void this.run(() => this.addSelected())}>${e("add")} ${this.selected.size}</button>
+      </section>` : l}`;
+  }
+  renderDetail(t) {
+    var h;
+    const e = this.hass.locale.language, a = (n) => R(e, n);
+    return i`<section class="detail" role="dialog" aria-modal="true" aria-label=${m(t, e)} @keydown=${this.dialogKeys}>
+      <button aria-label=${a("cancel")} @click=${() => void this.run(() => this.close())}><ha-icon icon="mdi:close"></ha-icon></button>
+      ${t.image.files.card ? i`<img class="hero" loading="lazy" src=${`/scene_library/catalog/${t.image.files.card}`} alt=${m(t, e)}>` : i`<div class="hero" style=${`background:${M(t)}`}></div>`}
+      <h2>${m(t, e)}</h2><div>${(h = t.palette) == null ? void 0 : h.map((n) => i`<span class="dot" style=${`background:${n}`}></span>`)}</div>
+      ${this.readOnly ? l : i`<div class="row"><button aria-label=${a("play")} @click=${() => this.activate(t)}><ha-icon icon="mdi:power"></ha-icon></button>
+      ${this.option("gallery.allow_preview", !0) ? i`<button aria-label=${a("preview")} @click=${() => void this.run(() => this.preview(t))}><ha-icon icon="mdi:eye"></ha-icon></button>` : l}
+      ${this.option("gallery.allow_add", !0) ? i`<button aria-label=${a("add")} ?disabled=${!this.target} @click=${() => void this.run(async () => {
+      await this.close(), this.selected = /* @__PURE__ */ new Set([t.id]), await this.chooseRooms();
+    })}><ha-icon icon="mdi:plus"></ha-icon></button>` : l}
+      <button aria-label=${a("favourites")} aria-pressed=${this.favourites.includes(t.id)}
+        @click=${() => void this.run(() => w(this.hass).call("favourite/toggle", { scene: t.id }))}><ha-icon icon="mdi:heart"></ha-icon></button>
+      <button aria-label=${a("copy")} @click=${() => void this.run(() => {
+      var n;
+      return navigator.clipboard.writeText(G("scene_library.activate", ((n = this.target) == null ? void 0 : n.target) ?? {}, { scene: t.id }));
+    })}>
+        <ha-icon icon="mdi:robot"></ha-icon></button></div>`}
+      ${t.image.credit ? i`<p><a href=${t.image.credit.page} target="_blank" rel="noopener noreferrer">${t.image.credit.author}</a> · ${t.image.credit.license}</p>` : l}
+    </section>`;
+  }
+};
+k.properties = {
+  hass: { attribute: !1 },
+  target: { attribute: !1 },
+  favourites: { attribute: !1 },
+  scenes: { state: !0 },
+  query: { state: !0 },
+  category: { state: !0 },
+  detail: { state: !0 },
+  error: { state: !0 },
+  recommended: { state: !0 },
+  readOnly: { type: Boolean },
+  targets: { attribute: !1 },
+  savedScenes: { attribute: !1 },
+  selected: { state: !0 },
+  selecting: { state: !0 },
+  roomSheet: { state: !0 },
+  selectedRooms: { state: !0 },
+  mood: { state: !0 },
+  styleFilter: { state: !0 },
+  favouritesOnly: { state: !0 },
+  busy: { state: !0 },
+  config: { attribute: !1 },
+  startRow: { state: !0 },
+  visibleRows: { state: !0 },
+  columns: { state: !0 }
+}, k.styles = [D, j`
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:14px; padding:16px 0 }
+    .tile { display:grid; gap:6px; justify-items:center; background:none; border:none; position:relative }
+    .picture { width:80px; height:80px; border-radius:50%; display:grid; place-items:center; color:#17212b }
+    .picture img { width:100%; height:100%; border-radius:inherit; object-fit:cover }
+    .tile span:last-child { max-width:110px; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical }
+    .play { position:absolute; right:6px; top:54px; border-radius:50%; background:var(--sl-surface); padding:3px }
+    .gallery-scroll { height:min(70vh,640px); min-height:300px; overflow:auto; overscroll-behavior:contain }
+    .virtual-spacer { pointer-events:none }
+    .virtual-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:14px }
+    .virtual-grid>div { height:140px }
+    .virtual-grid .tile { width:100%; height:100%; align-content:start }
+    .detail { position:fixed; inset:10% 10%; z-index:20; padding:20px; overflow:auto; background:var(--sl-surface); border:1px solid var(--sl-divider); border-radius:20px; box-shadow:0 0 0 100vmax var(--sl-scrim); backdrop-filter:blur(8px) }
+    .hero { width:100%; aspect-ratio:8/5; border-radius:16px; object-fit:cover }
+    .dot { width:24px; height:24px; border-radius:50%; display:inline-block; margin:4px }
+    a { color:var(--sl-accent) } input { width:100% }
+    .horizontal{display:flex;overflow-x:auto;gap:14px;padding:12px 0}.horizontal>div{flex:0 0 110px}
+    .selected{outline:2px solid var(--sl-accent);border-radius:16px}.added{position:absolute;left:2px;top:0;background:var(--sl-surface);border-radius:10px;padding:2px}
+    .sticky{position:sticky;bottom:0;z-index:5;padding:12px;background:var(--sl-surface);border-radius:16px}
+    input[type=checkbox]{width:auto}label{display:flex;gap:12px;align-items:center;margin:12px 0}
+    @media(max-width:499px) { .detail { inset:0; border-radius:0 } }
+  `];
+let _ = k;
+customElements.define("scene-library-gallery", _);
+export {
+  _ as Gallery
+};

@@ -1,0 +1,1383 @@
+{
+  "everyday-relax": {
+    "status": "done",
+    "score": 4.43,
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "score": 4.43
+      }
+    ]
+  },
+  "sunsets-savanna-sunset": {
+    "status": "done",
+    "score": 1.59,
+    "file": "File:Makalali Game Reserve (ZA), Sonnenuntergang -- 2024 -- 1713.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Makalali Game Reserve (ZA), Sonnenuntergang -- 2024 -- 1713.jpg",
+        "score": 1.59
+      }
+    ]
+  },
+  "ocean-blue-lagoon": {
+    "status": "done",
+    "score": -2.58,
+    "file": "File:What S Else (187223313).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:What S Else (187223313).jpeg",
+        "score": -2.58
+      },
+      {
+        "file": "File:Limestone island in Bacuit Bay, El Nido, Palawan, Philippines.jpg",
+        "score": -4.6
+      },
+      {
+        "file": "File:Island lagoon in Bacuit Bay, El Nido, Palawan, Philippines.jpg",
+        "score": -5.64
+      },
+      {
+        "file": "File:Traditional Philippines fishing boat, bangka, banca, El Nido Bay, Palawan.jpg",
+        "score": -6.46
+      },
+      {
+        "file": "File:El Nido Bay, islands, Palawan, Philippines.jpg",
+        "score": -6.59
+      },
+      {
+        "file": "File:Beach in El Nido Bay, Palawan, Philippines.jpg",
+        "score": -6.95
+      }
+    ]
+  },
+  "cities-tokyo": {
+    "status": "done",
+    "score": -7.62,
+    "file": "File:Rainbow Bridge (239497035) (cropped).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Shinjuku nights - Flickr - Franck Michel.jpg",
+        "score": -6.7
+      },
+      {
+        "file": "File:Rainbow Bridge (239497035) (cropped).jpeg",
+        "score": -7.62
+      },
+      {
+        "file": "File:Rainbow Bridge (239497035).jpeg",
+        "score": -7.64
+      }
+    ]
+  },
+  "everyday-energize": {
+    "status": "missing"
+  },
+  "everyday-concentrate": {
+    "status": "missing"
+  },
+  "everyday-read": {
+    "status": "missing"
+  },
+  "everyday-dimmed": {
+    "status": "missing"
+  },
+  "everyday-bright": {
+    "status": "missing"
+  },
+  "everyday-rest": {
+    "status": "missing"
+  },
+  "everyday-morning-coffee": {
+    "status": "missing"
+  },
+  "everyday-cooking": {
+    "status": "done",
+    "score": 4.43,
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "score": 4.43
+      }
+    ]
+  },
+  "space-arctic-aurora": {
+    "status": "done",
+    "score": -6.75,
+    "file": "File:Lynx Project At Yukon Flats National Wildlife Refuge (47518662121).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Lynx Project At Yukon Flats National Wildlife Refuge (47518662121).jpg",
+        "score": -6.75
+      }
+    ]
+  },
+  "everyday-movie-night": {
+    "status": "done",
+    "score": 4.43,
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "score": 4.43
+      }
+    ]
+  },
+  "everyday-gentle-wake": {
+    "status": "done",
+    "score": 4.43,
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "score": 4.43
+      }
+    ]
+  },
+  "daylight-sleep": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "daylight-natural-light": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "daylight-warm-day": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "daylight-cool-day": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "daylight-wake-up": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "daylight-wind-down": {
+    "status": "done",
+    "score": 1.97,
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Over The Hills And Far Away (229284627).jpeg",
+        "score": 1.97
+      },
+      {
+        "file": "File:Light And Shadow (236203817).jpeg",
+        "score": 1.7
+      }
+    ]
+  },
+  "effects-candle": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-fireplace": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-sparkle": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-prism": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-opal": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-underwater": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-cosmos": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-thunderstorm": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-breathe": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-party-pulse": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-glisten": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-enchant": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "effects-sunbeam": {
+    "status": "done",
+    "score": 5.93,
+    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
+        "score": 5.93
+      },
+      {
+        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
+        "score": 3.18
+      }
+    ]
+  },
+  "sunsets-golden-hour": {
+    "status": "done",
+    "score": -3.53,
+    "file": "File:That Golden Hour Light (14871942828).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:That Golden Hour Light (14871942828).jpg",
+        "score": -3.53
+      },
+      {
+        "file": "File:Field with mixed intercropping of oat and rye.jpg",
+        "score": -6.64
+      },
+      {
+        "file": "File:Fields Golden Hour (95316529).jpeg",
+        "score": -11.35
+      },
+      {
+        "file": "File:Flooded field of grass on the border between CondÃƒÂ©-sur-l'Escaut, France and Ath, Belgium during golden hour (DSCF4972).jpg",
+        "score": -13.97
+      },
+      {
+        "file": "File:SuobbattjÃƒÂ¥hkÃƒÂ¥ stream and the Tjakkeli mountain during golden hour, Sarek National Park (DSCF2833).jpg",
+        "score": -15.09
+      },
+      {
+        "file": "File:Stuor DÃƒÂ¡htÃƒÂ¡ lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjÃƒÂ¤llurskog (DSCF2557).jpg",
+        "score": -15.58
+      }
+    ]
+  },
+  "sunsets-pink-dusk": {
+    "status": "done",
+    "score": -0.03,
+    "file": "File:160000-FS-Tahoe-MR-001 (32665645761).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:160000-FS-Tahoe-MR-001 (32665645761).jpg",
+        "score": -0.03
+      },
+      {
+        "file": "File:Twin Peaks In Pink (219502891).jpeg",
+        "score": -1.82
+      },
+      {
+        "file": "File:Dusk Sunset Sky.jpg",
+        "score": -2.86
+      },
+      {
+        "file": "File:Cloud Slide (133295803).jpeg",
+        "score": -3.82
+      },
+      {
+        "file": "File:Sunset sky silhouette.jpg",
+        "score": -6.7
+      },
+      {
+        "file": "File:Pink sky and tree.jpg",
+        "score": -8.29
+      }
+    ]
+  },
+  "sunsets-desert-dawn": {
+    "status": "done",
+    "score": -3.94,
+    "file": "File:Dune Du Pyla (218171515).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Dune Du Pyla (218171515).jpeg",
+        "score": -3.94
+      }
+    ]
+  },
+  "sunsets-tropical-twilight": {
+    "status": "done",
+    "score": -1.92,
+    "file": "File:Tropical Sunset (227988791).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Tropical Sunset (227988791).jpeg",
+        "score": -1.92
+      }
+    ]
+  },
+  "sunsets-red-sky": {
+    "status": "done",
+    "score": 1.25,
+    "file": "File:Red clouds fire on sky.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Red clouds fire on sky.jpg",
+        "score": 1.25
+      },
+      {
+        "file": "File:Red sky sunset (Unsplash).jpg",
+        "score": -4.33
+      },
+      {
+        "file": "File:MarsSunset.jpg",
+        "score": -4.63
+      },
+      {
+        "file": "File:Red sunset behind trees in Brastad 2.jpg",
+        "score": -6.74
+      },
+      {
+        "file": "File:Red sunset behind trees in Brastad 1.jpg",
+        "score": -7.7
+      },
+      {
+        "file": "File:Sky Atmosphere Clouds.jpg",
+        "score": -19.11
+      }
+    ]
+  },
+  "sunsets-lavender-sky": {
+    "status": "done",
+    "score": -4.56,
+    "file": "File:Sky of Lavender (Explore August 2020) - Flickr - @Yancy.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sky of Lavender (Explore August 2020) - Flickr - @Yancy.jpg",
+        "score": -4.56
+      },
+      {
+        "file": "File:Lupburg - Altstadt - Ansicht (2018).jpg",
+        "score": -5.92
+      },
+      {
+        "file": "File:Sunset from Quarry Bay (c3546b36-42e8-4717-b11e-f0e5397fecc7).JPG",
+        "score": -6.23
+      }
+    ]
+  },
+  "sunsets-beach-sunset": {
+    "status": "done",
+    "score": 1.41,
+    "file": "File:Fishing in ocean beach.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Fishing in ocean beach.jpg",
+        "score": 1.41
+      },
+      {
+        "file": "File:Ocean beach sunset.jpg",
+        "score": 0.91
+      },
+      {
+        "file": "File:Sunset at ocean beach.jpg",
+        "score": 0.04
+      },
+      {
+        "file": "File:Plaza Pustkowo 1.jpg",
+        "score": -8.07
+      },
+      {
+        "file": "File:Sunset Ponton Garden Beach Juan Les Pins France (202766947).jpeg",
+        "score": -14.47
+      },
+      {
+        "file": "File:Sunset Ursa Beach (246278841).jpeg",
+        "score": -15.12
+      }
+    ]
+  },
+  "sunsets-cotton-candy-sky": {
+    "status": "done",
+    "score": -6.71,
+    "file": "File:Rocky ride. - Flickr - simon berger.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Rocky ride. - Flickr - simon berger.jpg",
+        "score": -6.71
+      },
+      {
+        "file": "File:NGC 7023- The Iris Nebula (noao-n7023block).jpg",
+        "score": -11.92
+      }
+    ]
+  },
+  "sunsets-prairie-evening": {
+    "status": "done",
+    "score": 0.25,
+    "file": "File:Bierstadt Albert Evening on the Prairie.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Bierstadt Albert Evening on the Prairie.jpg",
+        "score": 0.25
+      },
+      {
+        "file": "File:Evening Splendor (15234172693).jpg",
+        "score": -0.95
+      },
+      {
+        "file": "File:Albert Bierstadt - Evening on the Prairie.jpg",
+        "score": -1.46
+      },
+      {
+        "file": "File:Oenothera pilosella NRCS-01.jpg",
+        "score": -1.85
+      },
+      {
+        "file": "File:Oenothera pilosella NRCS-02.jpg",
+        "score": -3.87
+      },
+      {
+        "file": "File:The Prairie Lily (35829000540).jpg",
+        "score": -5.12
+      }
+    ]
+  },
+  "sunsets-blue-hour": {
+    "status": "done",
+    "score": -2.82,
+    "file": "File:Blue Hour (166978277).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Blue Hour (166978277).jpeg",
+        "score": -2.82
+      },
+      {
+        "file": "File:Blue Hour On The Lake (243537591).jpeg",
+        "score": -3.15
+      },
+      {
+        "file": "File:Sapphire Lake (15465461502).jpg",
+        "score": -5.14
+      },
+      {
+        "file": "File:Lake Tekapo Canterbury NZ.jpg",
+        "score": -6.6
+      },
+      {
+        "file": "File:Stuor DÃƒÂ¡htÃƒÂ¡ lake along the Kungsleden trail during golden hour in Kvikkjokk-Kabla fjÃƒÂ¤llurskog (DSCF2557).jpg",
+        "score": -13.87
+      },
+      {
+        "file": "File:Lac du Salagou - October 2020.jpg",
+        "score": -16.27
+      }
+    ]
+  },
+  "sunsets-lake-sunset": {
+    "status": "done",
+    "score": 1.58,
+    "file": "File:Jokulsarlon lake, Iceland.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Jokulsarlon lake, Iceland.jpg",
+        "score": 1.58
+      },
+      {
+        "file": "File:Sunset reflection (7162820871).jpg",
+        "score": -1.26
+      },
+      {
+        "file": "File:Sunset reflected in water of lake.jpg",
+        "score": -1.52
+      },
+      {
+        "file": "File:Sunset reflection kanuti lake.jpg",
+        "score": -4.38
+      },
+      {
+        "file": "File:Sunset on VÃƒÂ¤ttern lake, Sweden - photo picture image photography boat water reflection water (9586348944).jpg",
+        "score": -7.86
+      },
+      {
+        "file": "File:Nautical twilight sunset over Sandy Lake (DSCF3005).jpg",
+        "score": -11.13
+      }
+    ]
+  },
+  "sunsets-fiery-clouds": {
+    "status": "done",
+    "score": 1.56,
+    "file": "File:Fiery sunset in Santiago 2 (6821830834).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Fiery sunset in Santiago 2 (6821830834).jpg",
+        "score": 1.56
+      },
+      {
+        "file": "File:Fiery sunset in Santiago 1 (6967946705).jpg",
+        "score": 1.19
+      },
+      {
+        "file": "File:Las Descargues - Along the Ridge (28006601062).jpg",
+        "score": -2.67
+      },
+      {
+        "file": "File:Volcano Mt Hood at sunset (27327963174).jpg",
+        "score": -3.03
+      },
+      {
+        "file": "File:Longham Lakes - August Sunset (36154204440).jpg",
+        "score": -4.03
+      },
+      {
+        "file": "File:Fiery South Atlantic Sunset.jpg",
+        "score": -6.23
+      }
+    ]
+  },
+  "sunsets-afterglow": {
+    "status": "done",
+    "score": -0.5,
+    "file": "File:Colorado Morning Afterglow (Explored May 2022) - Flickr - G. Lamar.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Colorado Morning Afterglow (Explored May 2022) - Flickr - G. Lamar.jpg",
+        "score": -0.5
+      }
+    ]
+  },
+  "ocean-coral-reef": {
+    "status": "done",
+    "score": 2.54,
+    "file": "File:Chromis reef fish and staghorn coral underwater scenic.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Chromis reef fish and staghorn coral underwater scenic.jpg",
+        "score": 2.54
+      },
+      {
+        "file": "File:Beds of staghorn coral acropora sp undulate across the sea floor.jpg",
+        "score": 1.66
+      },
+      {
+        "file": "File:Underwater photo of coral reef.jpg",
+        "score": 0.99
+      },
+      {
+        "file": "File:Coral reef fish pacific blue tan paracanthurus hepatus.jpg",
+        "score": 0.86
+      },
+      {
+        "file": "File:Ocean coral reef.jpg",
+        "score": 0.78
+      },
+      {
+        "file": "File:Colorful underwater landscape of a coral reef.jpg",
+        "score": 0.73
+      }
+    ]
+  },
+  "ocean-deep-sea": {
+    "status": "done",
+    "score": -1.4,
+    "file": "File:Aqua (Unsplash).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Aqua (Unsplash).jpg",
+        "score": -1.4
+      },
+      {
+        "file": "File:Physeter macrocephalus (sperm whale) (Wrightsville Beach, North Carolina, USA) 4 (31202885562).jpg",
+        "score": -10.02
+      },
+      {
+        "file": "File:Physeter macrocephalus (sperm whale) (Wrightsville Beach, North Carolina, USA) 2 (31232080981).jpg",
+        "score": -10.14
+      },
+      {
+        "file": "File:Physeter macrocephalus (sperm whale) (Wrightsville Beach, North Carolina, USA) 8 (30539470163).jpg",
+        "score": -12.84
+      },
+      {
+        "file": "File:Physeter macrocephalus (sperm whale) (Wrightsville Beach, North Carolina, USA) 14 (31347087815).jpg",
+        "score": -14.28
+      },
+      {
+        "file": "File:Bahamas (MODIS 2022-01-03).jpg",
+        "score": -16.98
+      }
+    ]
+  },
+  "forest-emerald-isle": {
+    "status": "done",
+    "score": -16.85,
+    "file": "File:Ireland tombs on green hill.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Ireland tombs on green hill.jpg",
+        "score": -16.85
+      },
+      {
+        "file": "File:Woodcock Lane meets Ramsden Lane - geograph.org.uk - 1710189.jpg",
+        "score": -16.91
+      },
+      {
+        "file": "File:Lake, Cannon Hill Park, Birmingham - geograph.org.uk - 1776941.jpg",
+        "score": -20.04
+      },
+      {
+        "file": "File:A View Into The Green (221339963).jpeg",
+        "score": -20.62
+      },
+      {
+        "file": "File:Green Bay (246424031).jpeg",
+        "score": -21.1
+      },
+      {
+        "file": "File:Dramatic Ireland Moll S Gap (230920179).jpeg",
+        "score": -21.62
+      }
+    ]
+  },
+  "ocean-tropical-shore": {
+    "status": "done",
+    "score": -2.02,
+    "file": "File:Kaunakakai, HI, USA - panoramio.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Kaunakakai, HI, USA - panoramio.jpg",
+        "score": -2.02
+      },
+      {
+        "file": "File:DFC 4028 Sunlit shoreline with rocky beach and modern seaside buildings under a clear blue sky.jpg",
+        "score": -5.48
+      },
+      {
+        "file": "File:DFC 0115 A peaceful tropical beach with golden sand swaying palm trees and calm turquoise waters under a blue sky mountains rising in the distance.jpg",
+        "score": -6.62
+      },
+      {
+        "file": "File:DZ6 3545 Quiet morning at the wooden pier in Klaeng Kachet Mueang Rayong - emerald waters a lone fishing boat and the shoreline resort framed by a bright blue sky.jpg",
+        "score": -7.26
+      },
+      {
+        "file": "File:DFC 0116 Empty sandy shoreline lined with palm trees calm turquoise water and a distant city skyline under a partly cloudy sky.jpg",
+        "score": -7.45
+      },
+      {
+        "file": "File:DZ6 3534 Shaded shoreline in Klaeng Kachet Rayong - calm waters lapping around sun-dappled rocks beneath a leaning coastal tree.jpg",
+        "score": -10.18
+      }
+    ]
+  },
+  "ocean-waterfall": {
+    "status": "done",
+    "score": -5.77,
+    "file": "File:Cutting a path (Unsplash).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Chippewa Falls - panoramio.jpg",
+        "score": -3.98
+      },
+      {
+        "file": "File:Cutting a path (Unsplash).jpg",
+        "score": -5.77
+      },
+      {
+        "file": "File:Suns Coming Out (243134659).jpeg",
+        "score": -6.1
+      },
+      {
+        "file": "File:Dsc 0163 1 Jpg (250743449).jpeg",
+        "score": -7.59
+      },
+      {
+        "file": "File:Horner Wood (255752421).jpeg",
+        "score": -7.76
+      },
+      {
+        "file": "File:Rainforest flowing water.jpg",
+        "score": -8.05
+      }
+    ]
+  },
+  "ocean-arctic-sea": {
+    "status": "done",
+    "score": -0.3,
+    "file": "File:Ponds on the Ocean, ICESCAPE.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Ponds on the Ocean, ICESCAPE.jpg",
+        "score": -0.3
+      },
+      {
+        "file": "File:Arct0318 - Flickr - NOAA Photo Library.jpg",
+        "score": -0.82
+      },
+      {
+        "file": "File:Sea ice off Arctic refuge coastal plain.jpg",
+        "score": -1.59
+      },
+      {
+        "file": "File:2011 Winter in Alaska.jpg",
+        "score": -2.64
+      },
+      {
+        "file": "File:Chutes and Fissures in Greenland (17572779961).jpg",
+        "score": -5.29
+      },
+      {
+        "file": "File:Arct0257 - Flickr - NOAA Photo Library.jpg",
+        "score": -6.9
+      }
+    ]
+  },
+  "ocean-mediterranean": {
+    "status": "done",
+    "score": -4.34,
+    "file": "File:Jan Peeters (I) - Ships and a Galley Wrecked on a Rocky Coast.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Jan Peeters (I) - Ships and a Galley Wrecked on a Rocky Coast.jpg",
+        "score": -4.34
+      },
+      {
+        "file": "File:Matthieu van Plattenberg - A Dutch Ship Running on to a Rocky Coast.jpg",
+        "score": -4.46
+      },
+      {
+        "file": "File:Rocas Malas, 07829 Sant Josep de sa Talaia, Illes Balears, Spain - panoramio.jpg",
+        "score": -5.61
+      },
+      {
+        "file": "File:Santorin (GR), Exomytis, Vlychada Beach -- 2017 -- 2791.jpg",
+        "score": -12.49
+      },
+      {
+        "file": "File:Gobio (Gobius cruentatus), Parque natural de la ArrÃ¡bida, Portugal, 2021-09-10, DD 62.jpg",
+        "score": -15.32
+      },
+      {
+        "file": "File:Mt21-128 AgavenblÃ¼ten-Malta.jpg",
+        "score": -16.19
+      }
+    ]
+  },
+  "ocean-tide-pool": {
+    "status": "done",
+    "score": -0.95,
+    "file": "File:Point Pinos (52779637079).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Point Pinos (52779637079).jpg",
+        "score": -0.95
+      },
+      {
+        "file": "File:Point Pinos (52782529024).jpg",
+        "score": -1.38
+      },
+      {
+        "file": "File:-TravelTuesday with My Public Lands (24193693355).jpg",
+        "score": -1.62
+      },
+      {
+        "file": "File:-TravelTuesday with My Public Lands (23825893989).jpg",
+        "score": -1.81
+      },
+      {
+        "file": "File:-TravelTuesday with My Public Lands (23565519824).jpg",
+        "score": -2.35
+      },
+      {
+        "file": "File:-TravelTuesday with My Public Lands (23825795249).jpg",
+        "score": -4.33
+      }
+    ]
+  },
+  "ocean-surf": {
+    "status": "done",
+    "score": -4.11,
+    "file": "File:'Surf at Gloucester' by John Leslie Breck.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:'Surf at Gloucester' by John Leslie Breck.jpg",
+        "score": -4.11
+      },
+      {
+        "file": "File:Ocean islands waves surf.jpg",
+        "score": -4.15
+      },
+      {
+        "file": "File:Mercer Bay.jpg",
+        "score": -5.52
+      },
+      {
+        "file": "File:Breaking Waves at Natural Arches, Laguna, CA 2016 (30998087633).jpg",
+        "score": -6.05
+      },
+      {
+        "file": "File:Cap Ferret - Arcachon - OcÃ©an Atlantique - Picture Image Photography (11257316874).jpg",
+        "score": -6.36
+      },
+      {
+        "file": "File:Uluwatu surf break landscape photo bali travel photos wokshots.jpg",
+        "score": -6.92
+      }
+    ]
+  },
+  "ocean-bioluminescence": {
+    "status": "done",
+    "score": -9.26,
+    "file": "File:Expl2358 - Flickr - NOAA Photo Library.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Expl2358 - Flickr - NOAA Photo Library.jpg",
+        "score": -9.26
+      },
+      {
+        "file": "File:Expl2349 - Flickr - NOAA Photo Library.jpg",
+        "score": -10.04
+      },
+      {
+        "file": "File:Expl2360 - Flickr - NOAA Photo Library.jpg",
+        "score": -10.68
+      },
+      {
+        "file": "File:Expl2357 - Flickr - NOAA Photo Library.jpg",
+        "score": -12.05
+      },
+      {
+        "file": "File:Expl2351 - Flickr - NOAA Photo Library.jpg",
+        "score": -14.36
+      },
+      {
+        "file": "File:Expl2352 - Flickr - NOAA Photo Library.jpg",
+        "score": -15.02
+      }
+    ]
+  },
+  "ocean-rainy-harbour": {
+    "status": "done",
+    "score": -3.04,
+    "file": "File:HKCEC Wan Chai glass wall window view rainy Victoria Harbour ICC IFC 3-points Nov-2012.JPG",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:HKCEC Wan Chai glass wall window view rainy Victoria Harbour ICC IFC 3-points Nov-2012.JPG",
+        "score": -3.04
+      },
+      {
+        "file": "File:HKCEC Wan Chai glass wall window view rainy Kowloon Peninsula K11 ICC Victoria Harbour Nov-2012.JPG",
+        "score": -3.15
+      },
+      {
+        "file": "File:Rainy Marina (3363991708).jpg",
+        "score": -4.31
+      },
+      {
+        "file": "File:A rainy Sydney Saturday-02 (8672909505).jpg",
+        "score": -6.9
+      },
+      {
+        "file": "File:A rainy Sydney Saturday-01 (8672909395).jpg",
+        "score": -7.85
+      },
+      {
+        "file": "File:A rainy Sydney Saturday-06 (8672909773).jpg",
+        "score": -9.18
+      }
+    ]
+  },
+  "ocean-glacier-lake": {
+    "status": "done",
+    "score": -0.13,
+    "file": "File:Lake Tekapo Canterbury NZ.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Lake Tekapo Canterbury NZ.jpg",
+        "score": -0.13
+      },
+      {
+        "file": "File:Tasman Lake and Tasman Glacier.jpg",
+        "score": -0.53
+      },
+      {
+        "file": "File:Peyto Lake-Banff NP-Canada.jpg",
+        "score": -0.62
+      },
+      {
+        "file": "File:Laguna de los Tres color.jpg",
+        "score": -2.41
+      },
+      {
+        "file": "File:Peyto Lake with Caldron Peak (49371897911).jpg",
+        "score": -4.09
+      },
+      {
+        "file": "File:Lake Louise, Banff National Park, Canada.jpg",
+        "score": -5.68
+      }
+    ]
+  },
+  "forest-spring-meadow": {
+    "status": "done",
+    "score": -4.48,
+    "file": "File:Carved meadows in Midden-Drenthe.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Carved meadows in Midden-Drenthe.jpg",
+        "score": -4.48
+      },
+      {
+        "file": "File:Cow parsley along the cart-track.jpg",
+        "score": -5.22
+      },
+      {
+        "file": "File:A photo of evening sunset over the grass fields in Laaghalerveen; Drenthe, 2012.jpg",
+        "score": -5.44
+      },
+      {
+        "file": "File:Dülmen, Kirchspiel, Erdbeerfeld -- 2015 -- 6480.jpg",
+        "score": -8.24
+      },
+      {
+        "file": "File:Dülmen, Naturschutzgebiet -Am Enteborn- -- 2014 -- 0189.jpg",
+        "score": -8.28
+      },
+      {
+        "file": "File:Dülmen, Kirchspiel, Erdbeerfeld -- 2015 -- 6482.jpg",
+        "score": -9.84
+      }
+    ]
+  },
+  "forest-rainforest": {
+    "status": "error",
+    "reason": "No candidate met image budgets: File:Muir Woods, Early Light, Walking Among the Quiet Giants - Flickr - dalecruse.jpg: Image cannot meet 20480-byte budget at quality 60"
+  },
+  "forest-moss": {
+    "status": "done",
+    "score": -1.08,
+    "file": "File:Bali 057 - Ubud - lone leaf.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Bali 057 - Ubud - lone leaf.jpg",
+        "score": -1.08
+      },
+      {
+        "file": "File:Jiri-mountain forest nov 2012.jpg",
+        "score": -2.95
+      },
+      {
+        "file": "File:Time To Become Mossy (32969729).jpeg",
+        "score": -5.94
+      },
+      {
+        "file": "File:Mushroom On Tree (228949513).jpeg",
+        "score": -7.0
+      },
+      {
+        "file": "File:Frances (Appleton) Longfellow to Emmeline (Austin) Wadsworth, 20 July 1839 (534fdebf-2f71-486a-9a3d-2b4d5c00694e).jpg",
+        "score": -9.79
+      },
+      {
+        "file": "File:TJØME Øvre Barkevik (Rødskogen) Forest Trees old leaves (Vårskog, svaberg, nakne trær, grø mose, gammelt løv på bakken, blå himmel) 2021-03-30 IMG 6422.jpg",
+        "score": -10.16
+      }
+    ]
+  },
+  "forest-enchanted-forest": {
+    "status": "done",
+    "score": -2.11,
+    "file": "File:Enchanted Forest entrance on May 21, 2009.JPG",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Enchanted Forest entrance on May 21, 2009.JPG",
+        "score": -2.11
+      },
+      {
+        "file": "File:Enchanted Forest Oregon village.JPG",
+        "score": -2.16
+      },
+      {
+        "file": "File:Enchanted Forest.JPG",
+        "score": -4.48
+      },
+      {
+        "file": "File:Enchanted Forest - Cradle Mountain, Tasmania.jpg",
+        "score": -9.52
+      },
+      {
+        "file": "File:Enchanted Forest - geograph.org.uk - 3213738.jpg",
+        "score": -10.43
+      },
+      {
+        "file": "File:Enchanted forest (Jardim Zoológico de Lisboa) 02.jpg",
+        "score": -10.79
+      }
+    ]
+  },
+  "forest-bamboo-grove": {
+    "status": "done",
+    "score": -5.07,
+    "file": "File:Georgia, Abkhasia, Akhali Atoni - Бамбуковая посадка WMID3981782.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Bamboo Grove (215912603).jpeg",
+        "score": -1.83
+      },
+      {
+        "file": "File:Canoeing at Takow, Formosa.jpg",
+        "score": -4.94
+      },
+      {
+        "file": "File:Georgia, Abkhasia, Akhali Atoni - Бамбуковая посадка WMID3981782.jpg",
+        "score": -5.07
+      }
+    ]
+  },
+  "forest-english-garden": {
+    "status": "done",
+    "score": -4.59,
+    "file": "File:Lodhi Garden - Landscape 1.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Brooklyn Museum - Garden Landscape - Ernest Lawson - overall.jpg",
+        "score": -1.61
+      },
+      {
+        "file": "File:Lodhi Garden - Landscape 1.jpg",
+        "score": -4.59
+      },
+      {
+        "file": "File:863. Botanical Garden of the RAS. Landscape garden.jpg",
+        "score": -14.32
+      },
+      {
+        "file": "File:Starr-100121-1520-Majidea zanquebarica-flowers-Kihei Garden and Landscape Wailuku-Maui (24981236796).jpg",
+        "score": -14.64
+      },
+      {
+        "file": "File:Starr-100121-1521-Majidea zanquebarica-flowers-Kihei Garden and Landscape Wailuku-Maui (24712055740).jpg",
+        "score": -15.95
+      },
+      {
+        "file": "File:Garden of the flowers 花庭 - panoramio.jpg",
+        "score": -16.53
+      }
+    ]
+  },
+  "forest-fern-valley": {
+    "status": "done",
+    "score": -5.5,
+    "file": "File:Little Applegate River (50983689681).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Deidesheim Knauhang 001 2020 07 04.jpg",
+        "score": -4.05
+      },
+      {
+        "file": "File:Little Applegate River (50983689681).jpg",
+        "score": -5.5
+      },
+      {
+        "file": "File:Little Applegate River (50983684261).jpg",
+        "score": -7.51
+      },
+      {
+        "file": "File:Little Applegate River (50983682381).jpg",
+        "score": -7.61
+      },
+      {
+        "file": "File:Little Applegate River (50983787782).jpg",
+        "score": -9.28
+      },
+      {
+        "file": "File:Little Applegate River (50983784587).jpg",
+        "score": -9.82
+      }
+    ]
+  },
+  "forest-pine-forest": {
+    "status": "done",
+    "score": -3.55,
+    "file": "File:Mountains And Mist (118676755).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Mountains And Mist (118676755).jpeg",
+        "score": -3.55
+      },
+      {
+        "file": "File:Ukraine, Krym, Alushta - Кулуар WMID7627768.jpg",
+        "score": -5.9
+      }
+    ]
+  },
+  "forest-greenhouse": {
+    "status": "done",
+    "score": -24.08,
+    "file": "File:Duranta erecta in Tropengewächshäuser des Botanischen Gartens.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Duranta erecta in Tropengewächshäuser des Botanischen Gartens.jpg",
+        "score": -24.08
+      },
+      {
+        "file": "File:Westmount Public Library by Rodrigo Tetsuo Argenton (04).jpg",
+        "score": -28.9
+      }
+    ]
+  },
+  "forest-birch-woods": {
+    "status": "blocked",
+    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+  }
+}

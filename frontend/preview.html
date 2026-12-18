@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scene Library UI fixture</title>
+<style>
+  :root{--primary-background-color:#f4f6fa;--card-background-color:#fff;--primary-text-color:#17212b;--secondary-text-color:#66717e;--primary-color:#298bda;--divider-color:#dce1e8}
+  :root.dark{--primary-background-color:#10141c;--card-background-color:#1c2330;--primary-text-color:#e9edf4;--secondary-text-color:#aab6c6;--divider-color:#344052}
+  body{margin:0;background:#f4f6fa;font:14px system-ui;color:#17212b}aside{padding:10px 24px;border-bottom:1px solid #ccc;display:flex;gap:12px;align-items:center}
+  main{max-width:1000px;margin:auto}button{padding:8px}ha-icon{display:inline-grid;width:24px;height:24px;place-items:center}ha-card{display:block}
+</style>
+<aside><strong>UI fixture</strong><span>No real lights</span><button id="theme">◐</button><button id="locale">EN / NL</button><output id="subscriptions">0 subscriptions</output></aside>
+<main><scene-library-panel></scene-library-panel></main>
+<script type="module">
+  import "/scene_library/static/0.1.0/scene-library-panel.js";
+  class Icon extends HTMLElement {
+    static observedAttributes=["icon"];
+    connectedCallback(){this.attributeChangedCallback();}
+    attributeChangedCallback(){const icon=this.getAttribute("icon")??"";this.textContent=icon.includes("sun")?"☀":icon.includes("play")?"▶":icon.includes("heart")?"♡":icon.includes("close")?"×":icon.includes("power")?"⏻":icon.includes("plus")?"+":icon.includes("cog")?"⚙":icon.includes("creation")?"✦":"◇";}
+  }
+  customElements.define("ha-icon",Icon);
+  const fixture=await (await fetch("/fixture.json")).json();
+  const target={area_id:"living"};
+  const targets=[{id:"living",name:"Living room",target,lights:["light.a","light.b","light.c","light.d"],settings:{}},{id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:["light.e"],settings:{}}];
+  const snapshot={targets,savedScenes:{},favourites:["cities-tokyo"],runningState:{},lightOwner:{},timers:{},daylightProfiles:{},recentColours:["#ff9944","#8855cc"]};
+  for(const [index,scene] of fixture.catalog.filter(scene=>scene.type==="palette").slice(0,8).entries())snapshot.savedScenes[`saved-${index}`]={id:`saved-${index}`,scene:scene.id,target};
+  const listeners=new Set();
+  const panel=document.querySelector("scene-library-panel");
+  function update(){for(const listener of listeners)listener(structuredClone(snapshot));panel.hass={...hass};}
+  const hass={
+    states:Object.fromEntries(["a","b","c","d","e"].map((id,index)=>[`light.${id}`,{state:"on",attributes:{friendly_name:["Sofa","Desk","Corner","Ceiling","Bedside"][index],brightness:180,rgb_color:[255,140,80],supported_color_modes:index===4?["color_temp"]:["rgb"],color_temp_kelvin:3000}}])),
+    locale:{language:"en"},themes:{darkMode:false},user:{is_admin:true},
+    connection:{async subscribeMessage(callback){listeners.add(callback);callback(structuredClone(snapshot));document.querySelector("#subscriptions").textContent=`${listeners.size} subscriptions`;return()=>listeners.delete(callback);}},
+    async callWS(message){
+      const type=message.type.replace("scene_library/","");
+      if(type==="catalog/search")return fixture.catalog;
+      if(type==="catalog/recommend")return fixture.catalog.filter(scene=>scene.fanFavourite);
+      if(type==="target/use"||type==="scene/preview_end")return {};
+      if(type==="daylight/profiles")return {profiles:snapshot.daylightProfiles,defaults:fixture.defaults};
+      if(type==="daylight/preview")return fixture.samples;
+      if(type==="migration/preview")return {entries:[],journals:[]};
+      if(type==="light/control"){for(const id of targets.find(room=>JSON.stringify(room.target)===JSON.stringify(message.target)).lights)hass.states[id].state=message.action==="off"?"off":"on";update();return {};}
+      if(type==="scene/preview")return {};
+      if(type==="favourite/toggle"){snapshot.favourites=snapshot.favourites.includes(message.scene)?snapshot.favourites.filter(id=>id!==message.scene):[...snapshot.favourites,message.scene];update();return {};}
+      if(type==="scene/save"){const id=`saved-${Object.keys(snapshot.savedScenes).length}`;snapshot.savedScenes[id]={id,scene:message.scene,target:message.target};update();return {id};}
+      if(type==="target/save"){targets.find(room=>JSON.stringify(room.target)===JSON.stringify(message.target)).settings={positions:message.positions,spatial_spread:message.spatial_spread};update();return {};}
+      throw new Error(`Unimplemented fixture operation: ${type}`);
+    },
+    async callService(domain,service,data){
+      if(domain!=="scene_library")throw new Error("Fixture only");
+      if(service==="activate"||service==="play"||service==="effect"){snapshot.runningState.living={target:data.target,scene:data.scene??`effects-${data.effect}`};update();}
+      if(service==="stop"){snapshot.runningState={};update();}
+      return {};
+    },
+    fetchWithAuth:fetch,
+  };
+  panel.hass=hass;
+  document.querySelector("#theme").onclick=()=>{hass.themes.darkMode=!hass.themes.darkMode;document.documentElement.classList.toggle("dark",hass.themes.darkMode);document.body.style.background="var(--primary-background-color)";document.body.style.color="var(--primary-text-color)";update();};
+  document.querySelector("#locale").onclick=()=>{hass.locale.language=hass.locale.language==="en"?"nl":"en";update();};
+</script>
+</html>

@@ -1,0 +1,442 @@
+{
+  "title": "Scenebibliotheek",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Scenebibliotheek",
+        "description": "Voeg de lokale scenegalerij en dashboardkaarten toe."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "De scenebibliotheek is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Scenebibliotheek",
+        "data": {
+          "require_admin": "Alleen beheerders",
+          "max_commands_per_second": "Opdrachten per seconde",
+          "default_transition": "Overgang (seconden)",
+          "use_native_effects": "Ingebouwde effecten gebruiken",
+          "resume_after_restart": "Hervatten na herstart",
+          "starter_set": "Startscenes",
+          "expose_to_assist": "Opgeslagen scenes beschikbaar voor Assist"
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {"message": "De scenebibliotheek is niet geladen"},
+    "storage_error": {"message": "De opslagbewerking is mislukt"},
+    "unknown_target": {"message": "Onbekend doel"},
+    "unknown_scene": {"message": "Onbekende scène"},
+    "preview_static_only": {"message": "Alleen statische scènes kunnen worden voorvertoond"},
+    "scene_required": {"message": "Een scène of aangepaste scène is vereist"},
+    "unknown_saved_scene": {"message": "Onbekende opgeslagen scène"},
+    "unknown_upload": {"message": "Onbekende upload"},
+    "unknown_image": {"message": "Onbekende afbeelding"},
+    "target_required": {"message": "Een doel is vereist"},
+    "unknown_scene_entity": {
+      "message": "Onbekende scène-entiteit van de scenebibliotheek: {entity_id}"
+    },
+    "activate_palette_first": {
+      "message": "Activeer eerst een paletscène."
+    },
+    "service_error": {"message": "De service kon niet worden voltooid"},
+    "conflicting_target_selectors": {"message": "Strijdige doelselectors"},
+    "target_no_lights": {"message": "Het doel heeft geen lampen"},
+    "unknown_catalogue_scene": {"message": "Onbekende catalogusscène"},
+    "unknown_effect": {"message": "Onbekend effect"},
+    "unknown_daylight_switch": {"message": "Onbekende daglichtschakelaar"},
+    "unknown_daylight_profile": {"message": "Onbekend daglichtprofiel"},
+    "invalid_daylight_routine": {"message": "Ongeldige routine"},
+    "dynamic_palette_required": {"message": "Voor dynamisch afspelen is een kleurenpalet vereist"},
+    "no_active_runner": {"message": "Er is geen actieve speler in deze kamer"},
+    "timer_scene_required": {"message": "Een scène is vereist"},
+    "invalid_timer_action": {"message": "Ongeldige timeractie"},
+    "invalid_timer_duration": {"message": "De timerduur moet tussen 0 en 1440 minuten liggen"},
+    "invalid_colour": {"message": "Ongeldige kleur"},
+    "invalid_base64_pack": {"message": "Ongeldig base64-pakket"},
+    "invalid_pack": {"message": "Ongeldig pakket"},
+    "pack_scene_required": {"message": "Selecteer ten minste één opgeslagen scène"},
+    "unknown_pack_image": {"message": "Onbekende afbeeldingsverwijzing in het pakket"},
+    "invalid_custom_scene": {"message": "Ongeldige aangepaste scène"},
+    "invalid_scene": {"message": "Ongeldige scène"},
+    "invalid_pack_images": {"message": "Ongeldige afbeeldingsverwijzingen"},
+    "invalid_scene_name": {"message": "Ongeldige scènenaam"},
+    "invalid_profile": {"message": "Ongeldig daglichtprofiel"},
+    "pack_too_large": {"message": "Het pakket is groter dan 20 MB"},
+    "pack_unpacked_too_large": {"message": "Het uitgepakte pakket overschrijdt het toegestane totaal"},
+    "invalid_pack_manifest": {"message": "Ontbrekend of dubbel manifest in het pakket"},
+    "unsafe_pack_path": {"message": "Onveilige padnaam in het pakket"},
+    "unexpected_pack_member": {"message": "Onverwacht bestand in het pakket"},
+    "oversized_pack_image": {"message": "Afbeelding in het pakket is te groot"},
+    "unsupported_pack_version": {"message": "Niet-ondersteunde pakketversie"},
+    "invalid_pack_scenes_images": {"message": "Ongeldige scènes of afbeeldingen in het pakket"},
+    "missing_pack_image": {"message": "Afbeelding ontbreekt in het pakket"},
+    "unreferenced_pack_files": {"message": "Niet-verwezen bestanden in het pakket"},
+    "custom_scene_target_mismatch": {"message": "De aangepaste scène bevat lampen buiten het doel"},
+    "nested_zones_not_supported": {"message": "Geneste zones worden niet ondersteund"}
+  },
+  "services": {
+    "activate": {
+      "name": "Scène activeren",
+      "description": "Pas een catalogus- of opgeslagen scène toe.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "scene": {
+          "name": "Scène",
+          "description": "De identificatie van de catalogus- of opgeslagen scène."
+        },
+        "dynamic": {
+          "name": "Dynamisch",
+          "description": "Speel het kleurenpalet dynamisch af."
+        },
+        "speed": {
+          "name": "Snelheid",
+          "description": "Afspeelsnelheid van 1 tot 5."
+        },
+        "brightness": {
+          "name": "Helderheid",
+          "description": "Helderheid in procenten."
+        },
+        "brightness_mode": {
+          "name": "Helderheidsmodus",
+          "description": "Hoe de helderheid wordt toegepast."
+        },
+        "transition": {
+          "name": "Overgang",
+          "description": "Overgangstijd in seconden."
+        }
+      }
+    },
+    "play": {
+      "name": "Scène afspelen",
+      "description": "Start een dynamisch kleurenpalet.",
+      "fields": {
+        "scene": {
+          "name": "Scène",
+          "description": "De identificatie van de catalogus- of opgeslagen scène."
+        },
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "speed": {
+          "name": "Snelheid",
+          "description": "Afspeelsnelheid van 1 tot 5."
+        },
+        "brightness": {
+          "name": "Helderheid",
+          "description": "Helderheid in procenten."
+        },
+        "brightness_mode": {
+          "name": "Helderheidsmodus",
+          "description": "Hoe de helderheid wordt toegepast."
+        }
+      }
+    },
+    "stop": {
+      "name": "Afspelen stoppen",
+      "description": "Stop actieve scènes en effecten voor het gekozen doel.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        }
+      }
+    },
+    "save_scene": {
+      "name": "Scène opslaan",
+      "description": "Voeg een catalogusscène toe aan een kamer.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "scene": {
+          "name": "Scène",
+          "description": "De identificatie van de catalogus- of opgeslagen scène."
+        },
+        "name": {
+          "name": "Naam",
+          "description": "Naam van de opgeslagen scène."
+        },
+        "dynamic": {
+          "name": "Dynamisch",
+          "description": "Speel het kleurenpalet dynamisch af."
+        }
+      }
+    },
+    "delete_scene": {
+      "name": "Opgeslagen scène verwijderen",
+      "description": "Verwijder een opgeslagen scène, niet de catalogusscène.",
+      "fields": {
+        "scene": {
+          "name": "Scène",
+          "description": "De identificatie van de catalogus- of opgeslagen scène."
+        }
+      }
+    },
+    "effect": {
+      "name": "Effect starten",
+      "description": "Start een effect voor de gekozen lampen.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "effect": {
+          "name": "Effect",
+          "description": "Het te starten effect."
+        },
+        "base_colour": {
+          "name": "Basiskleur",
+          "description": "Basiskleur als hexadecimale waarde."
+        },
+        "speed": {
+          "name": "Snelheid",
+          "description": "Afspeelsnelheid van 1 tot 5."
+        },
+        "brightness": {
+          "name": "Helderheid",
+          "description": "Helderheid in procenten."
+        },
+        "variant": {
+          "name": "Variant",
+          "description": "Identificatie van de effectvariant."
+        }
+      }
+    },
+    "light_timer": {
+      "name": "Lamptimer",
+      "description": "Stel een actie in voor wanneer de timer afloopt.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "minutes": {
+          "name": "Minuten",
+          "description": "Duur van de timer in minuten."
+        },
+        "end_action": {
+          "name": "Eindactie",
+          "description": "Actie wanneer de timer afloopt."
+        },
+        "scene": {
+          "name": "Scène",
+          "description": "De identificatie van de catalogus- of opgeslagen scène."
+        },
+        "colour": {
+          "name": "Kleur",
+          "description": "Kleur als hexadecimale waarde."
+        }
+      }
+    },
+    "daylight_apply": {
+      "name": "Daglicht toepassen",
+      "description": "Pas het daglichtprofiel toe op de gekozen lampen.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "entity_id": {
+          "name": "Daglichtschakelaars",
+          "description": "De te gebruiken daglichtschakelaars."
+        },
+        "lights": {
+          "name": "Lampen",
+          "description": "Beperk de actie tot deze lampen."
+        },
+        "transition": {
+          "name": "Overgang",
+          "description": "Overgangstijd in seconden."
+        },
+        "adapt_brightness": {
+          "name": "Helderheid aanpassen",
+          "description": "Pas de daglichthelderheid toe."
+        },
+        "adapt_color": {
+          "name": "Kleur aanpassen",
+          "description": "Pas de daglichtkleur toe."
+        },
+        "prefer_rgb_color": {
+          "name": "RGB gebruiken",
+          "description": "Gebruik RGB-kleur indien ondersteund."
+        },
+        "turn_on_lights": {
+          "name": "Lampen inschakelen",
+          "description": "Schakel lampen in die uit zijn."
+        }
+      }
+    },
+    "set_manual_control": {
+      "name": "Handmatige bediening",
+      "description": "Geef de lampen vrij of hervat daglicht.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "entity_id": {
+          "name": "Daglichtschakelaars",
+          "description": "De te gebruiken daglichtschakelaars."
+        },
+        "lights": {
+          "name": "Lampen",
+          "description": "Beperk de actie tot deze lampen."
+        },
+        "manual_control": {
+          "name": "Handmatige bediening",
+          "description": "Schakel handmatige bediening in of uit."
+        }
+      }
+    },
+    "daylight_change_settings": {
+      "name": "Daglichtinstellingen wijzigen",
+      "description": "Wijzig tijdelijk of blijvend de instellingen van een profiel.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "entity_id": {
+          "name": "Daglichtschakelaars",
+          "description": "De te gebruiken daglichtschakelaars."
+        },
+        "use_defaults": {
+          "name": "Standaardwaarden",
+          "description": "Kies de instellingen om mee te beginnen."
+        },
+        "persist": {
+          "name": "Opslaan",
+          "description": "Bewaar deze instellingen blijvend."
+        }
+      }
+    },
+    "daylight_routine": {
+      "name": "Daglichtroutine",
+      "description": "Start een routine voor wakker worden of ontspannen.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "routine": {
+          "name": "Routine",
+          "description": "De uit te voeren routine."
+        },
+        "duration": {
+          "name": "Duur",
+          "description": "Duur van de routine in minuten; laat leeg om de profielinstelling te gebruiken."
+        }
+      }
+    },
+    "import_pack": {
+      "name": "Scènepakket importeren",
+      "description": "Importeer een gecodeerd ZIP-pakket. Alleen voor beheerders.",
+      "fields": {
+        "target": {
+          "name": "Doel",
+          "description": "De lampen of kamer om te bedienen."
+        },
+        "pack": {
+          "name": "Pakket",
+          "description": "Scènepakket gecodeerd als base64."
+        }
+      }
+    },
+    "export_pack": {
+      "name": "Scènepakket exporteren",
+      "description": "Maak een gecodeerd ZIP-pakket met opgeslagen scènes en afbeeldingen.",
+      "fields": {
+        "scenes": {
+          "name": "Scènes",
+          "description": "Identificaties van de te exporteren opgeslagen scènes."
+        }
+      }
+    }
+  },
+  "selector": {
+    "brightness_mode": {
+      "options": {
+        "scene": "Scènehelderheid",
+        "keep": "Helderheid behouden",
+        "only_on": "Alleen lampen die aan zijn"
+      }
+    },
+    "effect": {
+      "options": {
+        "candle": "Kaars",
+        "fireplace": "Open haard",
+        "sparkle": "Fonkel",
+        "prism": "Prisma",
+        "opal": "Opaal",
+        "underwater": "Onderwater",
+        "cosmos": "Kosmos",
+        "thunderstorm": "Onweer",
+        "breathe": "Ademen",
+        "party-pulse": "Feestpuls",
+        "glisten": "Glinsteren",
+        "enchant": "Betovering",
+        "sunbeam": "Zonnestraal",
+        "colour-loop": "Kleurencyclus",
+        "random": "Willekeurig"
+      }
+    },
+    "end_action": {
+      "options": {
+        "off": "Uit",
+        "flash": "Knipperen",
+        "scene": "Scène",
+        "colour": "Kleur"
+      }
+    },
+    "use_defaults": {
+      "options": {
+        "current": "Huidig",
+        "configuration": "Configuratie",
+        "factory": "Fabrieksinstellingen"
+      }
+    },
+    "routine": {
+      "options": {
+        "wake_up": "Wakker worden",
+        "wind_down": "Tot rust komen"
+      }
+    }
+  },
+  "device": {
+    "lighting": {
+      "name": "{room} verlichting"
+    }
+  },
+  "entity": {
+    "number": {
+      "speed": {"name": "Snelheid"},
+      "brightness": {"name": "Helderheid"},
+      "daylight_intensity": {"name": "Daglichtintensiteit"}
+    },
+    "select": {
+      "scene": {"name": "Scène"}
+    },
+    "sensor": {
+      "active_scene": {"name": "Actieve scène"},
+      "light_timer": {"name": "Lamptimer"}
+    },
+    "switch": {
+      "dynamic": {"name": "Dynamisch"},
+      "daylight": {"name": "Daglicht"},
+      "sleep": {"name": "Slaap"},
+      "adapt_brightness": {"name": "Helderheid aanpassen"},
+      "adapt_color": {"name": "Kleur aanpassen"}
+    }
+  }
+}

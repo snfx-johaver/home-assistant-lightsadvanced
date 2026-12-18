@@ -1,0 +1,253 @@
+activate:
+  target:
+    entity:
+      domain: light
+  fields:
+    target:
+      selector:
+        object:
+    scene:
+      required: true
+      selector:
+        text:
+    dynamic:
+      selector:
+        boolean:
+    speed:
+      selector:
+        number:
+          min: 1
+          max: 5
+          mode: slider
+    brightness:
+      selector:
+        number:
+          min: 0
+          max: 100
+    brightness_mode:
+      selector:
+        select:
+          translation_key: brightness_mode
+          options: [scene, keep, only_on]
+    transition:
+      selector:
+        number:
+          min: 0
+          max: 3600
+play:
+  target:
+    entity:
+      domain: light
+  fields:
+    scene:
+      required: true
+      selector:
+        text:
+    target:
+      selector:
+        object:
+    speed:
+      selector:
+        number:
+          min: 1
+          max: 5
+    brightness:
+      selector:
+        number:
+          min: 0
+          max: 100
+    brightness_mode:
+      selector:
+        select:
+          translation_key: brightness_mode
+          options: [scene, keep, only_on]
+stop:
+  target:
+    entity:
+      domain: [light, scene]
+  fields:
+    target:
+      selector:
+        object:
+save_scene:
+  fields:
+    target:
+      required: true
+      selector:
+        object:
+    scene:
+      required: true
+      selector:
+        text:
+    name:
+      selector:
+        text:
+    dynamic:
+      selector:
+        boolean:
+delete_scene:
+  fields:
+    scene:
+      required: true
+      selector:
+        text:
+effect:
+  target:
+    entity:
+      domain: light
+  fields:
+    target:
+      selector:
+        object:
+    effect:
+      required: true
+      selector:
+        select:
+          translation_key: effect
+          options: [candle, fireplace, sparkle, prism, opal, underwater, cosmos, thunderstorm, breathe, party-pulse, glisten, enchant, sunbeam, colour-loop, random]
+    base_colour:
+      selector:
+        text:
+    speed:
+      selector:
+        number:
+          min: 1
+          max: 5
+    brightness:
+      selector:
+        number:
+          min: 1
+          max: 100
+    variant:
+      selector:
+        text:
+light_timer:
+  target:
+    entity:
+      domain: light
+  fields:
+    target:
+      selector:
+        object:
+    minutes:
+      required: true
+      selector:
+        number:
+          min: 0.01
+          max: 1440
+    end_action:
+      selector:
+        select:
+          translation_key: end_action
+          options: ["off", flash, scene, colour]
+    scene:
+      selector:
+        text:
+    colour:
+      selector:
+        text:
+daylight_apply:
+  fields:
+    target:
+      selector:
+        object:
+    entity_id:
+      selector:
+        entity:
+          domain: switch
+          integration: scene_library
+          multiple: true
+    lights:
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    transition:
+      selector:
+        number:
+          min: 0
+          max: 3600
+    adapt_brightness:
+      selector:
+        boolean:
+    adapt_color:
+      selector:
+        boolean:
+    prefer_rgb_color:
+      selector:
+        boolean:
+    turn_on_lights:
+      selector:
+        boolean:
+set_manual_control:
+  fields:
+    target:
+      selector:
+        object:
+    entity_id:
+      selector:
+        entity:
+          domain: switch
+          integration: scene_library
+          multiple: true
+    lights:
+      selector:
+        entity:
+          domain: light
+          multiple: true
+    manual_control:
+      selector:
+        boolean:
+daylight_change_settings:
+  fields:
+    target:
+      selector:
+        object:
+    entity_id:
+      selector:
+        entity:
+          domain: switch
+          integration: scene_library
+          multiple: true
+    use_defaults:
+      selector:
+        select:
+          translation_key: use_defaults
+          options: [current, configuration, factory]
+    persist:
+      selector:
+        boolean:
+daylight_routine:
+  fields:
+    target:
+      required: true
+      selector:
+        object:
+    routine:
+      required: true
+      selector:
+        select:
+          translation_key: routine
+          options: [wake_up, wind_down]
+    duration:
+      selector:
+        number:
+          min: 1
+          max: 240
+import_pack:
+  fields:
+    target:
+      required: true
+      selector:
+        object:
+    pack:
+      required: true
+      selector:
+        text:
+          multiline: true
+export_pack:
+  fields:
+    scenes:
+      required: true
+      selector:
+        object:

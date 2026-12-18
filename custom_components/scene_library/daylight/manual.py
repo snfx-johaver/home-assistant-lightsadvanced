@@ -1,0 +1,167 @@
+"""The only external/manual light-change detector in the integration."""
+
+import asyncio
+import logging
+import time
+
+COLOUR_ATTRIBUTES = {
+    "color_temp","color_temp_kelvin","rgb_color","hs_color","xy_color","rgbw_color","rgbww_color",
+    "white","white_value","effect",
+}
+TURN_ON_BRIGHTNESS = {"brightness","brightness_pct","brightness_step","brightness_step_pct"}
+TURN_ON_COLOR = COLOUR_ATTRIBUTES | {"kelvin","color_name"}
+TURN_ON_OTHER = (
+    {"entity_id","area_id","device_id","floor_id","label_id","transition"}
+    | TURN_ON_BRIGHTNESS | TURN_ON_COLOR
+)
+_LOGGER = logging.getLogger(__name__)
+
+
+class ManualDetector:
+    def __init__(self,runtime):
+        self.runtime = runtime
+        self.contexts = {}
+        self.resets = {}
+        self.paused = {}
+        self.turn_ons = {}
+
+    def clear_reset(self,light):
+        task = self.resets.pop(light,None)
+        if task and task is not asyncio.current_task():
+            task.cancel()
+
+    def take_control(self,light,fields=None):
+        self.clear_reset(light)
+        daylight = getattr(self.runtime,"daylight",None)
+        owner = self.runtime.owner.owners.get(light)
+        _,profile = daylight.profile_for(light) if daylight else (None,None)
+        if (fields and owner and owner.kind=="daylight" and profile
+                and profile["take_over_control_mode"]=="pause_changed"):
+            self.paused.setdefault(light,set()).update(fields)
+            token = owner.token
+        else:
+            self.paused.pop(light,None)
+            token = self.runtime.owner.claim([light],"manual")
+        if not profile:
+            return token
+        delay = profile.get("autoreset_control_seconds",0) if profile else 0
+        if delay:
+            self.resets[light] = asyncio.create_task(self._reset_after(light,token,delay))
+        store = getattr(self.runtime,"store",None)
+        if store:
+            store.notify()
+        return token
+
+    async def _reset_after(self,light,token,delay):
+        try:
+            await asyncio.sleep(delay)
+            if not self.runtime.owner.owns(light,token):
+                return
+            _,profile = self.runtime.daylight.profile_for(light)
+            if profile and not self.runtime.daylight.managed_elsewhere(light):
+                await self.runtime.daylight.resume({"entity_id":[light]})
+        except asyncio.CancelledError:
+            raise
+        except Exception:
+            _LOGGER.exception("Could not resume Daylight after manual control for %s",light)
+            self.runtime.hass.bus.async_fire("scene_library_daylight_error",{"light":light})
+        finally:
+            if self.resets.get(light) is asyncio.current_task():
+                self.resets.pop(light,None)
+
+    async def close(self):
+        tasks = list(self.resets.values())
+        self.resets.clear()
+        self.turn_ons.clear()
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks,return_exceptions=True)
+
+    def sent(self,context,transition=0):
+        self.contexts[context.id] = time.monotonic()+max(10,transition+5)
+
+    def record_turn_on(self,light,context,data):
+        now = time.monotonic()
+        self.turn_ons = {key:value for key,value in self.turn_ons.items() if value[0]>now}
+        fields = set()
+        if TURN_ON_BRIGHTNESS.intersection(data):
+            fields.add("brightness")
+        if TURN_ON_COLOR.intersection(data):
+            fields.add("color")
+        self.turn_ons[(light,context.id)] = (now+30,fields,bool(set(data)-TURN_ON_OTHER))
+
+    def forget_turn_on(self,light,context):
+        self.turn_ons.pop((light,context.id),None)
+
+    async def changed(self,event):
+        light = event.data.get("entity_id","")
+        if not light.startswith("light."):
+            return
+        old,new = event.data.get("old_state"),event.data.get("new_state")
+        if new is None:
+            self.clear_reset(light)
+            self.paused.pop(light,None)
+            self.turn_ons = {key:value for key,value in self.turn_ons.items() if key[0]!=light}
+            self.runtime.owner.release([light])
+            return
+        now = time.monotonic()
+        self.contexts = {key:expiry for key,expiry in self.contexts.items() if expiry>now}
+        self.turn_ons = {key:value for key,value in self.turn_ons.items() if value[0]>now}
+        internal = new.context.id in self.contexts or new.context.parent_id in self.contexts
+        if internal:
+            return
+        self.runtime.limiter.last.pop(light,None)
+        if new.state=="off":
+            self.clear_reset(light)
+            self.paused.pop(light,None)
+            self.turn_ons = {key:value for key,value in self.turn_ons.items() if key[0]!=light}
+            daylight = getattr(self.runtime,"daylight",None)
+            if daylight and hasattr(daylight,"turned_off"):
+                daylight.turned_off(light,self.runtime.owner.owners.get(light))
+            self.runtime.owner.release([light])
+        elif old and old.state=="off" and new.state=="on":
+            if hasattr(self.runtime,"daylight"):
+                pending = None
+                for context_id in (new.context.id,new.context.parent_id):
+                    if context_id:
+                        pending = self.turn_ons.pop((light,context_id),None)
+                        if pending:
+                            break
+                if pending and pending[0]>now:
+                    await self.runtime.daylight.turned_on(
+                        light,service_call=True,fields=pending[1],unsupported=pending[2]
+                    )
+                else:
+                    await self.runtime.daylight.turned_on(light)
+        elif old and old.state=="on" and new.state=="on":
+            recorded = False
+            for context_id in (new.context.id,new.context.parent_id):
+                recorded = bool(self.turn_ons.pop((light,context_id),None)) or recorded
+            changed = set()
+            if old.attributes.get("brightness")!=new.attributes.get("brightness"):
+                changed.add("brightness")
+            if any(old.attributes.get(key)!=new.attributes.get(key) for key in COLOUR_ATTRIBUTES):
+                changed.add("color")
+            if light in self.runtime.owner.owners:
+                owner = self.runtime.owner.owners[light]
+                if owner.kind=="daylight" and hasattr(self.runtime,"daylight"):
+                    _,profile = self.runtime.daylight.profile_for(light)
+                    context = new.context
+                    if (profile and not profile["detect_non_ha_changes"]
+                            and not recorded and not context.user_id and not context.parent_id):
+                        return
+                    if profile and profile["detect_color_mode_changes"] and old.attributes.get("color_mode")!=new.attributes.get("color_mode"):
+                        changed.add("color")
+                    if profile and not profile["take_over_control"]:
+                        return
+                    if profile:
+                        if not profile["adapt_brightness"]:
+                            changed.discard("brightness")
+                        if not profile["adapt_color"]:
+                            changed.discard("color")
+                    if profile and profile["take_over_control_mode"]=="pause_changed":
+                        if changed:
+                            self.take_control(light,changed)
+                        return
+                if changed:
+                    self.take_control(light)

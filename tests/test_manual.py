@@ -1,0 +1,244 @@
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+import pytest
+
+from custom_components.scene_library.daylight.manual import ManualDetector
+from custom_components.scene_library.daylight.curves import defaults
+from custom_components.scene_library.engine.owner import Ownership
+
+
+def event(old_brightness,new_brightness,old_color=(255,180,120),new_color=(255,180,120),user_id="user"):
+    context=SimpleNamespace(id="external",parent_id=None,user_id=user_id)
+    state=lambda brightness,color:SimpleNamespace(
+        state="on",attributes={"brightness":brightness,"rgb_color":color},context=context
+    )
+    return SimpleNamespace(data={"entity_id":"light.a","old_state":state(old_brightness,old_color),
+                                 "new_state":state(new_brightness,new_color)})
+
+
+async def test_manual_takeover_respects_daylight_setting_but_scenes_release():
+    profile=defaults()|{"take_over_control":False,"autoreset_control_seconds":0}
+    runtime=SimpleNamespace(owner=Ownership(),limiter=SimpleNamespace(last={}),
+                            daylight=SimpleNamespace(profile_for=lambda _:("room",profile)),
+                            store=SimpleNamespace(notify=lambda:None))
+    detector=ManualDetector(runtime)
+    runtime.owner.claim(["light.a"],"daylight")
+    await detector.changed(event(50,100))
+    assert runtime.owner.owners["light.a"].kind=="daylight"
+    profile["take_over_control"]=True
+    await detector.changed(event(50,100))
+    assert runtime.owner.owners["light.a"].kind=="manual"
+    profile["take_over_control"]=False
+    runtime.owner.claim(["light.a"],"scene")
+    await detector.changed(event(50,100))
+    assert runtime.owner.owners["light.a"].kind=="manual"
+    await detector.close()
+
+
+async def test_pause_changed_keeps_daylight_owner_and_pauses_only_changed_attributes():
+    profile=defaults()|{"take_over_control":True,"take_over_control_mode":"pause_changed"}
+    runtime=SimpleNamespace(owner=Ownership(),limiter=SimpleNamespace(last={}),
+                            daylight=SimpleNamespace(profile_for=lambda _:("room",profile)),
+                            store=SimpleNamespace(notify=lambda:None))
+    detector=ManualDetector(runtime)
+    runtime.owner.claim(["light.a"],"daylight")
+    await detector.changed(event(50,100))
+    assert runtime.owner.owners["light.a"].kind=="daylight"
+    assert detector.paused=={"light.a":{"brightness"}}
+    await detector.changed(event(100,100,(255,180,120),(255,100,80)))
+    assert runtime.owner.owners["light.a"].kind=="daylight"
+    assert detector.paused=={"light.a":{"brightness","color"}}
+    await detector.close()
+
+
+async def test_non_ha_manual_changes_follow_daylight_option():
+    profile=defaults()|{"take_over_control":True}
+    runtime=SimpleNamespace(owner=Ownership(),limiter=SimpleNamespace(last={}),
+                            daylight=SimpleNamespace(profile_for=lambda _:("room",profile)),
+                            store=SimpleNamespace(notify=lambda:None))
+    detector=ManualDetector(runtime)
+    runtime.owner.claim(["light.a"],"daylight")
+    await detector.changed(event(50,100,user_id=None))
+    assert runtime.owner.owners["light.a"].kind=="daylight"
+    profile["detect_non_ha_changes"]=True
+    await detector.changed(event(50,100,user_id=None))
+    assert runtime.owner.owners["light.a"].kind=="manual"
+    await detector.close()
+
+
+async def test_manual_changes_to_disabled_attribute_do_not_pause_daylight():
+    profile=defaults()|{"adapt_brightness":False}
+    runtime=SimpleNamespace(owner=Ownership(),limiter=SimpleNamespace(last={}),
+                            daylight=SimpleNamespace(profile_for=lambda _:("room",profile)),
+                            store=SimpleNamespace(notify=lambda:None))
+    detector=ManualDetector(runtime)
+    runtime.owner.claim(["light.a"],"daylight")
+    await detector.changed(event(50,100))
+    assert runtime.owner.owners["light.a"].kind=="daylight"
+    await detector.close()
+
+
+async def test_recorded_ha_change_without_user_id_is_detected():
+    profile=defaults()
+    runtime=SimpleNamespace(owner=Ownership(),limiter=SimpleNamespace(last={}),
+                            daylight=SimpleNamespace(profile_for=lambda _:("room",profile)),
+                            store=SimpleNamespace(notify=lambda:None))
+    detector=ManualDetector(runtime)
+    runtime.owner.claim(["light.a"],"daylight")
+    context=SimpleNamespace(id="external",parent_id=None,user_id=None)
+    detector.record_turn_on("light.a",context,{"entity_id":["light.a"],"brightness_pct":45})
+    await detector.changed(event(50,100,user_id=None))
+    assert runtime.owner.owners["light.a"].kind=="manual"
+
+
+@pytest.mark.parametrize(("data","bare_only","mode","owner_kind","brightness","color"),[
+    ({"brightness_pct":45},False,"pause_all","daylight",False,True),
+    ({"rgb_color":[1,2,3]},False,"pause_all","daylight",True,False),
+    ({"brightness_pct":45,"rgb_color":[1,2,3]},False,"pause_all","daylight",False,False),
+    ({"brightness_pct":45},True,"pause_all","manual",False,True),
+    ({"brightness_pct":45},True,"pause_changed","daylight",False,True),
+])
+async def test_forwarded_turn_on_preserves_explicit_fields(data,bare_only,mode,owner_kind,brightness,color):
+    from custom_components.scene_library.daylight.manager import DaylightManager
+    profile=defaults()|{"enabled":True,"adapt_only_on_bare_turn_on":bare_only,
+                        "take_over_control_mode":mode,"target":{"entity_id":["light.a"]}}
+    runtime=SimpleNamespace(owner=Ownership(),limiter=SimpleNamespace(last={}),
+                            store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},notify=lambda:None),
+                            targets=SimpleNamespace(resolve=lambda _:["light.a"]))
+    runtime.manual=ManualDetector(runtime)
+    runtime.daylight=DaylightManager(runtime)
+    runtime.daylight.managed_elsewhere=lambda _:False
+    runtime.daylight.apply=AsyncMock()
+    context=SimpleNamespace(id="service",parent_id=None,user_id="user")
+    runtime.manual.record_turn_on("light.a",context,{"entity_id":["light.a"]}|data)
+    device_context=SimpleNamespace(id="state",parent_id="service",user_id="user")
+    old=SimpleNamespace(state="off")
+    new=SimpleNamespace(state="on",context=device_context)
+    await runtime.manual.changed(SimpleNamespace(data={"entity_id":"light.a","old_state":old,"new_state":new}))
+    assert runtime.owner.owners["light.a"].kind==owner_kind
+    if owner_kind=="manual":
+        runtime.daylight.apply.assert_not_awaited()
+    else:
+        assert runtime.daylight.apply.await_args.kwargs["adapt_brightness"] is brightness
+        assert runtime.daylight.apply.await_args.kwargs["adapt_color"] is color
+    if bare_only and mode=="pause_changed":
+        assert runtime.manual.paused["light.a"]=={"brightness"}
+
+
+async def test_external_turn_on_policy_distinguishes_recorded_home_assistant_call():
+    from custom_components.scene_library.daylight.manager import DaylightManager
+    profile=defaults()|{"enabled":True,"manual_control_on_external_turn_on":True,
+                        "target":{"entity_id":["light.a"]}}
+    runtime=SimpleNamespace(owner=Ownership(),limiter=SimpleNamespace(last={}),
+                            store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},notify=lambda:None),
+                            targets=SimpleNamespace(resolve=lambda _:["light.a"]))
+    runtime.manual=ManualDetector(runtime)
+    runtime.daylight=DaylightManager(runtime)
+    runtime.daylight.managed_elsewhere=lambda _:False
+    runtime.daylight.apply=AsyncMock()
+    context=SimpleNamespace(id="service",parent_id=None,user_id="user")
+    transition=lambda:SimpleNamespace(data={"entity_id":"light.a","old_state":SimpleNamespace(state="off"),
+                                            "new_state":SimpleNamespace(state="on",context=context)})
+    runtime.manual.record_turn_on("light.a",context,{"entity_id":["light.a"]})
+    await runtime.manual.changed(transition())
+    assert runtime.owner.owners["light.a"].kind=="daylight"
+    runtime.owner.release(["light.a"])
+    await runtime.manual.changed(transition())
+    assert runtime.owner.owners["light.a"].kind=="manual"
+
+
+async def test_never_return_only_holds_lights_turned_off_during_scene():
+    from custom_components.scene_library.daylight.manager import DaylightManager
+    profile=defaults()|{"enabled":True,"return_after_scene":"never","target":{"entity_id":["light.a"]}}
+    light=SimpleNamespace(state="on",attributes={"supported_color_modes":["rgb"]})
+    runtime=SimpleNamespace(owner=Ownership(),limiter=SimpleNamespace(last={},submit=AsyncMock(return_value=True)),
+                            store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},notify=lambda:None),
+                            targets=SimpleNamespace(resolve=lambda _:["light.a"]),
+                            hass=SimpleNamespace(states=SimpleNamespace(get=lambda _:light)))
+    runtime.manual=ManualDetector(runtime)
+    runtime.daylight=DaylightManager(runtime)
+    runtime.daylight.managed_elsewhere=lambda _:False
+    runtime.daylight.attributes=lambda _:{"brightness_pct":75,"color_temp_kelvin":3500,
+                                          "rgb_color":[255,180,120]}
+    await runtime.daylight.turned_on("light.a")
+    assert runtime.limiter.submit.await_count==1
+
+    runtime.owner.claim(["light.a"],"scene")
+    context=SimpleNamespace(id="off",parent_id=None,user_id="user")
+    await runtime.manual.changed(SimpleNamespace(data={
+        "entity_id":"light.a","old_state":SimpleNamespace(state="on"),
+        "new_state":SimpleNamespace(state="off",context=context),
+    }))
+    runtime.limiter.submit.reset_mock()
+    await runtime.daylight.turned_on("light.a")
+    await runtime.daylight.apply("room")
+    runtime.limiter.submit.assert_not_awaited()
+    await runtime.daylight.resume({"entity_id":["light.a"]})
+    runtime.limiter.submit.assert_awaited_once()
+
+
+async def test_internal_scene_turn_off_records_never_return():
+    from custom_components.scene_library.daylight.manager import DaylightManager
+    from custom_components.scene_library.runtime import Runtime
+
+    profile=defaults()|{"enabled":True,"return_after_scene":"never","target":{"entity_id":["light.a"]}}
+    runtime=SimpleNamespace(owner=Ownership(),command_contexts={},manual=SimpleNamespace(sent=lambda *_:None),
+                            store=SimpleNamespace(data={"daylightProfiles":{"room":profile}}),
+                            targets=SimpleNamespace(resolve=lambda _:["light.a"]),
+                            hass=SimpleNamespace(services=SimpleNamespace(async_call=AsyncMock())))
+    runtime.daylight=DaylightManager(runtime)
+    token=runtime.owner.claim(["light.a"],"scene")
+    await Runtime._send(runtime,"light.a",token,"turn_off",{})
+    assert runtime.daylight.scene_holds=={"light.a"}
+    assert "light.a" not in runtime.owner.owners
+
+
+async def test_manual_auto_reset_does_not_override_new_owner():
+    profile={"autoreset_control_seconds":.01}
+    daylight=SimpleNamespace(profile_for=lambda _:("room",profile),managed_elsewhere=lambda _:False,
+                             resume=AsyncMock())
+    runtime=SimpleNamespace(owner=Ownership(),daylight=daylight)
+    detector=ManualDetector(runtime)
+    detector.take_control("light.a")
+    await detector.resets["light.a"]
+    daylight.resume.assert_awaited_once_with({"entity_id":["light.a"]})
+    daylight.resume.reset_mock()
+    detector.take_control("light.a")
+    task=detector.resets["light.a"]
+    runtime.owner.claim(["light.a"],"scene")
+    await task
+    daylight.resume.assert_not_awaited()
+    assert runtime.owner.owners["light.a"].kind=="scene"
+    await detector.close()
+
+
+async def test_removed_light_clears_partial_manual_pause():
+    runtime=SimpleNamespace(owner=Ownership())
+    detector=ManualDetector(runtime)
+    runtime.owner.claim(["light.a"],"daylight")
+    detector.paused["light.a"]={"brightness"}
+    await detector.changed(SimpleNamespace(data={"entity_id":"light.a","new_state":None}))
+    assert "light.a" not in detector.paused
+    assert "light.a" not in runtime.owner.owners
+
+
+async def test_sleep_reset_only_reclaims_manually_controlled_lights():
+    from custom_components.scene_library.switch import DaylightSwitch
+
+    profile=defaults()|{"target":{"entity_id":["light.a","light.b","light.c"]}}
+    owner=Ownership()
+    owner.claim(["light.a"],"manual")
+    owner.claim(["light.b"],"scene")
+    owner.claim(["light.c"],"daylight")
+    daylight=SimpleNamespace(profiles=lambda:{"room":profile},update_persistent_options=lambda *_:None,
+                             resume=AsyncMock())
+    runtime=SimpleNamespace(daylight=daylight,owner=owner,
+                            targets=SimpleNamespace(resolve=lambda _:["light.a","light.b","light.c"],
+                                                    list=lambda:[]),
+                            manual=SimpleNamespace(paused={"light.b":{"color"},"light.c":{"brightness"}}),
+                            store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},
+                                                  async_save=AsyncMock()))
+    switch=DaylightSwitch(runtime,"room",profile["target"],"sleep")
+    await switch._set(True)
+    daylight.resume.assert_awaited_once_with({"entity_id":["light.a","light.c"]})

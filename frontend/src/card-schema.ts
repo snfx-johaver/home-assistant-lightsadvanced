@@ -1,0 +1,199 @@
+/** Single source for configuration defaults, controls, migration and documentation. */
+export type Control = "toggle"|"text"|"number"|"select"|"target"|"list"|"action"|"scene";
+export interface Field {
+  path:string; section:string; type:string; default:unknown; control:Control;
+  label:{en:string;nl:string}; options?:string[]; min?:number;max?:number;
+  visible?:{path:string;equals:unknown};
+}
+const fields:Field[]=[];
+function field(path:string, value:unknown, control:Control, en:string,nl:string, options?:string[],min?:number,max?:number) {
+  fields.push({path,section:path.includes(".")?path.split(".")[0]:"layout",type:typeof value,
+    default:value,control,label:{en,nl},options,min,max});
+}
+const select=(path:string,value:string,options:string[],en:string,nl:string)=>field(path,value,"select",en,nl,options);
+const toggle=(path:string,value:boolean,en:string,nl:string)=>field(path,value,"toggle",en,nl);
+const list=(path:string,value:unknown[],en:string,nl:string,options?:string[])=>field(path,value,"list",en,nl,options);
+const text=(path:string,en:string,nl:string,value="")=>field(path,value,"text",en,nl);
+const tabs=["scenes","daylight","effects","gallery","create","lights"];
+
+field("target",{},"target","Target","Doel");
+select("show_target_switcher","auto",["auto","always","never"],"Target switcher","Kamerkeuze");
+select("target_switcher_style","pills",["pills","dropdown","avatars"],"Switcher style","Keuzestijl");
+select("view","full",["full","room","scenes","daylight","effects","gallery","lights","chips","scene"],"View","Weergave");
+select("layout","default",["default","horizontal","vertical"],"Layout","Indeling");
+toggle("fill_container",false,"Fill container","Container vullen");
+select("density","comfortable",["compact","comfortable","spacious"],"Density","Dichtheid");
+toggle("side_by_side",false,"Side by side","Naast elkaar");
+toggle("header.show",true,"Show header","Kop tonen");
+text("header.name","Name","Naam");text("header.icon","Icon","Pictogram");
+select("header.icon_type","photo",["photo","icon","none"],"Icon type","Pictogramtype");
+text("header.icon_color","Icon colour","Pictogramkleur","auto");
+select("header.primary_info","name",["name","scene","none"],"Primary information","Hoofdinformatie");
+select("header.secondary_info","scene_state",["scene_state","owner","brightness","kelvin","lights_on","none"],"Secondary information","Extra informatie");
+select("header.background","gradient",["gradient","tint","photo","none"],"Background","Achtergrond");
+for(const [key,en,nl] of [
+  ["show_power","Power","Aan/uit"],["show_play","Play","Afspelen"],
+  ["show_daylight_button","Daylight","Daglicht"],["show_brightness","Brightness","Helderheid"],
+]) toggle(`header.${key}`,true,en,nl);
+field("header.tap_action",{action:"scene-library",sl_action:"open-panel"},"action","Tap action","Tikactie");
+field("header.hold_action",{action:"more-info"},"action","Hold action","Vasthoudactie");
+field("header.double_tap_action",{action:"scene-library",sl_action:"toggle-daylight"},"action","Double tap","Dubbele tik");
+toggle("chips.show",true,"Show chips","Chips tonen");
+select("chips.alignment","start",["start","center","end","justify"],"Alignment","Uitlijning");
+list("chips.items",["mode","now_playing"],"Chips","Chips",["mode","now_playing","manual","sleep","timer","lux","scene","daylight","effect","target","action","template"]);
+toggle("tabs.show",true,"Show tabs","Tabbladen tonen");
+select("tabs.style","icons",["icons","icons_label_active","icons_labels","segmented"],"Tab style","Tabbladstijl");
+select("tabs.position","top",["top","bottom"],"Tab position","Tabbladpositie");
+select("tabs.default","scenes",tabs,"Default tab","Starttabblad");
+list("tabs.items",tabs,"Tabs","Tabbladen",tabs);
+select("scenes.source","my_scenes",["my_scenes","favourites","pinned","recommended"],"Scene source","Scenebron");
+field("scenes.pinned",[],"scene","Pinned scenes","Vastgezette scènes");
+for(const [key,en,nl] of [
+  ["show_daylight_tile","Daylight tile","Daglichttegel"],["show_recipes","Recipes","Lichtrecepten"],
+  ["show_add_tile","Add tile","Toevoegtegel"],["show_names","Names","Namen"],
+  ["show_play_overlay","Play overlay","Afspeelknop"],["show_favourite_badge","Favourite badge","Favorietenbadge"],
+]) toggle(`scenes.${key}`,true,en,nl);
+select("scenes.tile_style","round",["round","square","mushroom"],"Tile style","Tegelstijl");
+select("scenes.tile_size","medium",["small","medium","large"],"Tile size","Tegelgrootte");
+field("scenes.columns",4,"number","Columns (0 = auto)","Kolommen (0 = automatisch)",undefined,0,8);
+field("scenes.rows",2,"number","Rows (0 = auto)","Rijen (0 = automatisch)",undefined,0,6);
+select("scenes.tap_action","activate",["activate","play","edit","none"],"Tap action","Tikactie");
+select("scenes.hold_action","edit",["activate","play","edit","none"],"Hold action","Vasthoudactie");
+select("scenes.double_tap_action","play",["activate","play","edit","none"],"Double tap","Dubbele tik");
+select("daylight.dial_size","medium",["small","medium","large"],"Dial size","Wijzerplaatgrootte");
+for(const [key,en,nl] of [
+  ["show_sleep","Sleep","Slapen"],["show_intensity","Intensity","Intensiteit"],
+  ["show_routines","Routines","Routines"],["show_resume","Resume","Hervatten"],
+  ["show_curve_source","Curve source","Curvebron"],
+]) toggle(`daylight.${key}`,true,en,nl);
+select("daylight.allow_settings","admin",["admin","everyone","never"],"Settings access","Instellingentoegang");
+list("effects.items",[],"Effects (empty = all)","Effecten (leeg = alle)",["candle","fireplace","sparkle","prism","opal","underwater","cosmos","thunderstorm","breathe","party-pulse","glisten","enchant","sunbeam","colour-loop","random"]);
+for(const [key,en,nl] of [
+  ["show_variants","Variants","Varianten"],["show_base_colour","Base colour","Basiskleur"],
+  ["show_speed","Speed","Snelheid"],["show_brightness","Brightness","Helderheid"],
+]) toggle(`effects.${key}`,true,en,nl);
+list("gallery.rows",["for_this_room","in_season","fan_favourites","recipes","moods","occasions","styles","categories"],"Gallery rows","Galerijrijen",["for_this_room","in_season","fan_favourites","recipes","moods","occasions","styles","categories"]);
+list("gallery.categories",[],"Categories (empty = all)","Categorieën (leeg = alle)");
+for(const [key,en,nl] of [
+  ["show_search","Search","Zoeken"],["allow_add","Add scenes","Scènes toevoegen"],
+  ["allow_multi_room_add","Multiple rooms","Meerdere kamers"],["allow_preview","Preview","Voorbeeld"],
+]) toggle(`gallery.${key}`,true,en,nl);
+for(const [key,en,nl] of [
+  ["allow_custom","Custom scenes","Eigen scènes"],["allow_photo","Photo scenes","Fotoscènes"],
+  ["allow_effects_per_light","Per-light effects","Effecten per lamp"],
+]) toggle(`create.${key}`,true,en,nl);
+toggle("lights.show",true,"Show lights","Lampen tonen");
+select("lights.style","cards",["cards","avatars","mushroom"],"Light style","Lampstijl");
+list("lights.include",[],"Include lights","Lampen opnemen");list("lights.exclude",[],"Exclude lights","Lampen uitsluiten");
+for(const [key,en,nl] of [
+  ["show_owner_badge","Owner badge","Eigenaarsbadge"],["show_capability_badge","Capability badge","Mogelijkhedenbadge"],
+  ["show_recent_colours","Recent colours","Recente kleuren"],
+]) toggle(`lights.${key}`,true,en,nl);
+select("lights.tap_action","toggle",["toggle","light-sheet","none"],"Light tap","Lamptik");
+select("lights.hold_action","light-sheet",["toggle","light-sheet","none"],"Light hold","Lamp vasthouden");
+toggle("controls.show",true,"Show controls","Bediening tonen");
+toggle("controls.collapsible_controls",true,"Collapsible controls","Inklapbare bediening");
+list("controls.items",["brightness","color_temp","color","speed"],"Controls","Bediening",["brightness","color_temp","color","speed"]);
+select("controls.slider_style","pill",["pill","mushroom","hue"],"Slider style","Schuifregelaarstijl");
+select("now_playing.scope","target",["target","home"],"Playback scope","Afspeelbereik");
+toggle("now_playing.show_stop",true,"Stop button","Stopknop");
+toggle("timer.show_button",true,"Timer button","Timerknop");
+list("timer.presets",[5,15,30,60],"Timer minutes","Timerminuten");
+select("timer.end_action","flash",["flash","off","scene"],"Timer end action","Timereindactie");
+select("appearance.theme_tokens","auto",["auto","mushroom","ha"],"Theme tokens","Themawaarden");
+text("appearance.corner_radius","Corner radius","Hoekstraal","theme");
+select("appearance.shape","circle",["circle","rounded_square"],"Shape","Vorm");
+toggle("appearance.animate",true,"Animation","Animatie");
+select("appearance.image_quality","thumb",["thumb","card"],"Image quality","Beeldkwaliteit");
+toggle("appearance.show_credits_link",true,"Credits link","Bronvermelding");
+toggle("access.hide_admin_settings_for_non_admins",true,"Hide admin settings","Beheerinstellingen verbergen");
+toggle("access.read_only",false,"Read only","Alleen lezen");
+field("scene","","scene","Scene","Scene");
+toggle("show_play",true,"Play button","Afspeelknop");
+toggle("dynamic",false,"Dynamic","Dynamisch");
+field("speed",3,"number","Speed","Snelheid",undefined,1,5);
+field("brightness",100,"number","Brightness","Helderheid",undefined,0,100);
+select("brightness_mode","scene",["scene","keep","only_on"],"Brightness mode","Helderheidsmodus");
+select("tile_style","round",["round","mushroom","picture"],"Scene tile","Scenetegel");
+toggle("show_header",true,"Show header","Kop tonen");
+toggle("show_lights",true,"Show lights","Lampen tonen");
+
+export const CARD_SCHEMA:readonly Field[]=fields;
+export type CardConfig=Record<string,unknown>;
+export const PRESETS:Record<string,CardConfig>={
+  full:{view:"full"},room:{view:"room"},scenes:{view:"scenes",header:{show:false}},
+  daylight:{view:"daylight"},chips:{view:"chips",header:{show:false}},
+  wall:{view:"full",side_by_side:true,density:"spacious",fill_container:true},
+};
+export function getPath(config:CardConfig,path:string):unknown {
+  let value:unknown=config;
+  for(const key of path.split(".")) {
+    if(!value||typeof value!=="object"||Array.isArray(value)) return undefined;
+    value=(value as CardConfig)[key];
+  }
+  return value;
+}
+export function setPath(config:CardConfig,path:string,value:unknown) {
+  const keys=path.split("."),result=structuredClone(config);
+  let object=result;
+  for(const key of keys.slice(0,-1)) {
+    const existing=object[key];
+    if(!existing||typeof existing!=="object"||Array.isArray(existing)) object[key]={};
+    object=object[key] as CardConfig;
+  }
+  object[keys.at(-1)!]=value;
+  return result;
+}
+export function migrateConfig(input:CardConfig):CardConfig {
+  let config=structuredClone(input);
+  if(Array.isArray(config.tabs)) config.tabs={items:config.tabs};
+  if(config.columns!==undefined) { config=setPath(config,"scenes.columns",config.columns);delete config.columns; }
+  if(config.show_now_playing!==undefined) {
+    const chips=getPath(config,"chips.items");
+    const items=Array.isArray(chips)?chips:["mode"];
+    config=setPath(config,"chips.items",config.show_now_playing?[...new Set([...items,"now_playing"])]:items.filter(item=>item!=="now_playing"));
+    delete config.show_now_playing;
+  }
+  if(getPath(config,"scenes.columns")==="auto") config=setPath(config,"scenes.columns",0);
+  if(getPath(config,"scenes.rows")==="auto") config=setPath(config,"scenes.rows",0);
+  config.config_version=2;
+  return config;
+}
+export function resolveConfig(input:CardConfig):CardConfig {
+  let config=migrateConfig(input);
+  for(const field of CARD_SCHEMA) if(getPath(config,field.path)===undefined) config=setPath(config,field.path,structuredClone(field.default));
+  return config;
+}
+export function nonDefaults(input:CardConfig):CardConfig {
+  const config=migrateConfig(input);
+  function prune(object:CardConfig,prefix=""):CardConfig {
+    const result:CardConfig={};
+    for(const [key,value] of Object.entries(object)) {
+      const path=prefix?`${prefix}.${key}`:key,field=CARD_SCHEMA.find(field=>field.path===path);
+      if(field && JSON.stringify(value)===JSON.stringify(field.default)) continue;
+      if(!field&&value&&typeof value==="object"&&!Array.isArray(value)) {
+        const nested=prune(value as CardConfig,path);if(Object.keys(nested).length) result[key]=nested;
+      } else result[key]=value;
+    }
+    return result;
+  }
+  return prune(config);
+}
+export function unknownKeys(config:CardConfig,prefix=""):string[] {
+  return Object.entries(config).flatMap(([key,value])=>{
+    const path=prefix?`${prefix}.${key}`:key;
+    if(["type","config_version","visibility","grid_options"].includes(path)||CARD_SCHEMA.some(field=>field.path===path)) return [];
+    if(value&&typeof value==="object"&&!Array.isArray(value)) return unknownKeys(value as CardConfig,path);
+    return [path];
+  });
+}
+export function validateConfig(config:CardConfig):string[] {
+  return CARD_SCHEMA.flatMap(field=>{
+    const value=getPath(config,field.path);
+    if(value===undefined) return [];
+    if(field.control==="select"&&!field.options?.includes(String(value))) return [field.path];
+    if(field.control==="toggle"&&typeof value!=="boolean") return [field.path];
+    if(field.control==="number"&&(typeof value!=="number"||!Number.isFinite(value)||value<(field.min??-Infinity)||value>(field.max??Infinity))) return [field.path];
+    return [];
+  });
+}
