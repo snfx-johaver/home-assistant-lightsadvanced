@@ -11,6 +11,22 @@ const snapshot:Snapshot={targets:[target],savedScenes:{},favourites:[],lightOwne
 afterEach(()=>document.body.replaceChildren());
 
 describe("daylight card options",()=>{
+  it("uses the configured routine duration",async()=>{
+    const view=new DaylightView();
+    const callWS=vi.fn().mockResolvedValue([]);
+    view.hass={
+      states:{},locale:{language:"en"},themes:{darkMode:false},user:{is_admin:false},
+      connection:{subscribeMessage:vi.fn()},callWS,callService:vi.fn(),fetchWithAuth:vi.fn(),
+    } as unknown as Hass;
+    view.target=target;
+    document.body.append(view);
+    await view.updateComplete;
+    view.shadowRoot!.querySelector<HTMLButtonElement>('button[aria-label="Wake up"]')!.click();
+    await vi.waitFor(()=>expect(callWS).toHaveBeenCalledWith({
+      type:"scene_library/daylight/routine",target:target.target,routine:"wake_up",
+    }));
+  });
+
   it("hides only the curve source control and preserves its value",async()=>{
     const room=new RoomView();
     room.config={view:"daylight"};

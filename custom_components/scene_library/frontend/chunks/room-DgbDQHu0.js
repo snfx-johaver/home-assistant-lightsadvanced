@@ -1360,7 +1360,7 @@ const de = class de extends te {
       const g = this.option("view", "full");
       this.tab = ["full", "room"].includes(g) ? this.option("tabs.default", "scenes") : g, this.toggleAttribute("fill-container", this.option("fill_container", !1));
     }
-    if (e.has("tab") && (this.tab === "gallery" && import("./gallery-Y8EBTUAw.js"), this.tab === "daylight" && import("./daylight-view-BjbAHTDr.js"), this.tab === "create" && import("./create-view-CwwmWZ9V.js"), this.tab === "settings" && import("./settings-view-C-O8m1aH.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
+    if (e.has("tab") && (this.tab === "gallery" && import("./gallery-DUbgRkab.js"), this.tab === "daylight" && import("./daylight-view-CO-Nt_Zc.js"), this.tab === "create" && import("./create-view-Ds7Zy3xA.js"), this.tab === "settings" && import("./settings-view-DMk2WzxI.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
       const g = await fetch("/scene_library/catalog/effects.json");
       if (!g.ok) throw new Error(`HTTP ${g.status}`);
       this.effects = await g.json();
@@ -1413,7 +1413,7 @@ const de = class de extends te {
     var i, s;
     if (this.readOnly || !this.hass || !this.canEditScene(e)) throw new Error(S((i = this.hass) == null ? void 0 : i.locale.language, "scene_edit_unavailable"));
     const t = JSON.stringify(this.target.target);
-    await import("./create-view-CwwmWZ9V.js"), !(!this.isConnected || this.readOnly || t !== JSON.stringify((s = this.target) == null ? void 0 : s.target) || !this.canEditScene(e)) && (this.editingTarget = t, this.editScene = e, this.tab = "create");
+    await import("./create-view-Ds7Zy3xA.js"), !(!this.isConnected || this.readOnly || t !== JSON.stringify((s = this.target) == null ? void 0 : s.target) || !this.canEditScene(e)) && (this.editingTarget = t, this.editScene = e, this.tab = "create");
   }
   closeSceneEditor() {
     const e = this.editScene, t = this.editingTarget;
@@ -1476,17 +1476,17 @@ const de = class de extends te {
     return d`<div class=${`row chips ${this.option("chips.alignment", "start")}`}>${p}</div>`;
   }
   async openGallery() {
-    await import("./gallery-Y8EBTUAw.js"), this.tab = "gallery";
+    await import("./gallery-DUbgRkab.js"), this.tab = "gallery";
   }
   async openDaylight() {
-    await import("./daylight-view-BjbAHTDr.js"), this.tab = "daylight";
+    await import("./daylight-view-CO-Nt_Zc.js"), this.tab = "daylight";
   }
   async openCreate() {
-    await import("./create-view-CwwmWZ9V.js"), this.tab = "create", this.editScene = "";
+    await import("./create-view-Ds7Zy3xA.js"), this.tab = "create", this.editScene = "";
   }
   lightAction(e, t, i) {
     i === "toggle" ? this.control(() => E(this.hass).call("light/control", { target: { entity_id: [e] }, action: "toggle" })) : i === "light-sheet" && this.control(async () => {
-      await import("./light-sheet-D22GO5Hc.js"), this.sheetFocus = t, this.lightSheet = e;
+      await import("./light-sheet-Df86oitz.js"), this.sheetFocus = t, this.lightSheet = e;
     });
   }
   controlsTemplate(e, t) {

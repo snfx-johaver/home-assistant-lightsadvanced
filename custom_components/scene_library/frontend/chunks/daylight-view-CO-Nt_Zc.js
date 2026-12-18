@@ -1,5 +1,5 @@
-import { i as m, g as p, t as b, a as f, c as n, A as l, b as a, o as _, p as g, e as v } from "./room-H5t-c3LQ.js";
-import "./sun-dial-C1klYufY.js";
+import { i as m, g as p, t as b, a as f, c as n, A as l, b as a, o as _, p as g, e as v } from "./room-DgbDQHu0.js";
+import "./sun-dial-DH-es5cb.js";
 const h = class h extends m {
   constructor() {
     super(...arguments), this.profile = {}, this.samples = [], this.error = "", this.readOnly = !1, this.room = "", this.showCurveSource = !0, this.configController = { hostUpdated: () => {
@@ -55,7 +55,7 @@ const h = class h extends m {
       ${this.readOnly ? l : a`<div class="row"><button aria-label=${t("daylight")} @click=${() => void this.run(() => this.hass.callService("scene_library", "activate", { target: this.target.target, scene: "daylight-natural-light" }))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>
       <button aria-label=${t("sleep")} @click=${() => void this.run(() => this.hass.callService("scene_library", "activate", { target: this.target.target, scene: "daylight-sleep" }))}><ha-icon icon="mdi:weather-night"></ha-icon></button>
       <button aria-label=${t("resume")} @click=${() => void this.run(() => n(this.hass).call("daylight/resume", { target: this.target.target }))}><ha-icon icon="mdi:hand-back-right-off"></ha-icon></button>
-      ${["wake_up", "wind_down"].map((i) => a`<button aria-label=${_(this.hass.locale.language, i)} @click=${() => void this.run(() => n(this.hass).call("daylight/routine", { target: this.target.target, routine: i, duration: 30 }))}><ha-icon icon=${i === "wake_up" ? "mdi:weather-sunset-up" : "mdi:weather-sunset-down"}></ha-icon></button>`)}</div>`}
+      ${["wake_up", "wind_down"].map((i) => a`<button aria-label=${_(this.hass.locale.language, i)} @click=${() => void this.run(() => n(this.hass).call("daylight/routine", { target: this.target.target, routine: i }))}><ha-icon icon=${i === "wake_up" ? "mdi:weather-sunset-up" : "mdi:weather-sunset-down"}></ha-icon></button>`)}</div>`}
       ${(r = this.hass.user) != null && r.is_admin && !this.readOnly ? a`
         <label>${t("brightness")}<input type="range" min="0" max="100" .value=${String(this.profile.intensity ?? 100)}
           @change=${(i) => this.change("intensity", Number(i.target.value))}></label>
