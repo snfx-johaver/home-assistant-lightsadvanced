@@ -205,11 +205,11 @@ export class RoomView extends LitElement {
     const lightOwners=[...new Set((target?.lights??[]).map(id=>this.snapshot?.lightOwner[id]?.kind).filter((kind):kind is string=>Boolean(kind)))];
     const brightnessValues=headerLights.map(light=>Number(light.attributes.brightness)).filter(value=>Number.isFinite(value));
     const kelvinValues=headerLights.map(light=>Number(light.attributes.color_temp_kelvin)).filter(value=>Number.isFinite(value));
-    const secondaryInfo=headerInfo==="scene_state"?(running?"Playing":"Idle")
+    const secondaryInfo=headerInfo==="scene_state"?label(running?"playing":"idle")
       :headerInfo==="owner"?lightOwners.join(", ")
       :headerInfo==="brightness"&&brightnessValues.length?`${Math.round(brightnessValues.reduce((sum,value)=>sum+value,0)/brightnessValues.length/255*100)}%`
       :headerInfo==="kelvin"&&kelvinValues.length?`${Math.round(kelvinValues.reduce((sum,value)=>sum+value,0)/kelvinValues.length)} K`
-      :headerInfo==="lights_on"?`${headerLights.filter(light=>light.state==="on").length}/${headerLights.length} lights on`
+      :headerInfo==="lights_on"?`${headerLights.filter(light=>light.state==="on").length}/${headerLights.length} ${label("lights_on")}`
       :"";
     const headerBackground=this.option("header.background","gradient");
     const firstColour=headerLights.find(light=>Array.isArray(light.attributes.rgb_color))?.attributes.rgb_color as number[]|undefined;

@@ -66,6 +66,16 @@ describe("room card options",()=>{
       .toEqual(["Scenes","Lights","Settings"]);
   });
 
+  it("localizes room header status in Dutch",async()=>{
+    const element=await room({view:"room",header:{secondary_info:"scene_state"}});
+    element.hass={...element.hass!,locale:{language:"nl"}};
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelector(".header-secondary")?.textContent).toBe("Bezig");
+    element.config={view:"room",header:{secondary_info:"lights_on"}};
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelector(".header-secondary")?.textContent).toBe("3/3 lampen aan");
+  });
+
   it("controls chip visibility and alignment",async()=>{
     const element=await room({view:"chips",chips:{alignment:"end"}});
     const root=element.shadowRoot!;
