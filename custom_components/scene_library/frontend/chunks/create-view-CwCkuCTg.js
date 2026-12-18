@@ -1,4 +1,4 @@
-import { i as B, t as N, a as P, e as c, c as S, A as d, b as r, d as O } from "./room-CXPPqQHb.js";
+import { i as B, t as N, a as P, e as c, c as S, A as d, b as r, d as O } from "./room-DYVvA8hV.js";
 import { c as L } from "./copy-action-DaGKNTFy.js";
 const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cosmos", "thunderstorm", "breathe", "party-pulse", "glisten", "enchant", "sunbeam", "colour-loop", "random"], y = class y extends B {
   constructor() {
@@ -262,6 +262,7 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
             aria-label=${`${t("add_light")} ${((n = this.hass.states[e]) == null ? void 0 : n.attributes.friendly_name) ?? e} (${e})`}
             @click=${() => void this.run(() => this.addLight(e))}>${t("add")} ${((p = this.hass.states[e]) == null ? void 0 : p.attributes.friendly_name) ?? e}</button>`;
     })}</div>` : d}
+      <slot name="recent-scenes"></slot>
       ${!this.editScene && !this.allowCustom && !this.photo ? r`<p class="muted">${t("photo_required")}</p>` : d}
       <button data-save aria-label=${t("save")} ?disabled=${this.saving || !this.editScene && !this.allowCustom && (!this.allowPhoto || !this.photo)} @click=${() => void this.submit()}><ha-icon icon="mdi:content-save"></ha-icon></button>
       ${this.editScene ? r`<button ?disabled=${this.saving} @click=${() => this.dispatchEvent(new CustomEvent("scene-edit-cancelled", { bubbles: !0, composed: !0 }))}>${t("cancel")}</button>

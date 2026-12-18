@@ -41,6 +41,11 @@ and unknown-key warnings. Advanced options are exposed in the editor; not all
 are consumed by the current renderer yet. The registered views share components
 and Mushroom-compatible CSS tokens without depending on Mushroom.
 
+The standalone scene card shows one configured tile and can show a separate
+Play button for supported scenes. Home-wide recent scenes appear in the room,
+light sheet and Create editor. Replay from the room view applies to the selected
+target; saved scenes from other targets are not shown.
+
 ```yaml
 type: custom:scene-library-card
 target:
