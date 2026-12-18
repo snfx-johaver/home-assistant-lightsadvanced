@@ -332,6 +332,7 @@ after changing the schema. `0` is the editor representation of auto rows/columns
 | `timer.show_button` | `true` | toggle | Timer button / Timerknop |
 | `timer.presets` | `[5,15,30,60]` | list | Timer minutes / Timerminuten |
 | `timer.end_action` | `"flash"` | select | Timer end action / Timereindactie |
+| `timer.colour` | `"#ffaa66"` | colour | Timer end colour / Timereindkleur |
 | `appearance.theme_tokens` | `"auto"` | select | Theme tokens / Themawaarden |
 | `appearance.corner_radius` | `"theme"` | text | Corner radius / Hoekstraal |
 | `appearance.shape` | `"circle"` | select | Shape / Vorm |
