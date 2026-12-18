@@ -123,26 +123,38 @@ def target_schema(fields, *, required=True):
 
 ACTIVATE_SCHEMA = target_schema({
     vol.Required("scene"):str,
-    vol.Optional("dynamic",default=False):bool,
-    vol.Optional("speed",default=3):vol.All(vol.Coerce(int),vol.Range(min=1,max=5)),
+    vol.Optional("dynamic"):bool,
+    vol.Optional("speed"):vol.All(vol.Coerce(int),vol.Range(min=1,max=5)),
     vol.Optional("brightness"):vol.All(vol.Coerce(float),vol.Range(min=0,max=100)),
-    vol.Optional("brightness_mode",default="scene"):vol.In(("scene","keep","only_on")),
+    vol.Optional("brightness_mode"):vol.In(("scene","keep","only_on")),
     vol.Optional("transition"):vol.All(vol.Coerce(float),vol.Range(min=0,max=3600)),
 })
 
 
 def register(hass):
+    def apply_saved_options(runtime, identifier, data):
+        saved = runtime.store.data.get("savedScenes", {}).get(identifier, {})
+        data.setdefault("dynamic",saved.get("dynamic",False))
+        data.setdefault("speed",saved.get("speed",3))
+        data.setdefault("brightness_mode",saved.get("brightness_mode","scene"))
+        if "brightness" not in data and data["brightness_mode"] != "keep" and saved.get("brightness") is not None:
+            data["brightness"] = saved["brightness"]
+
     async def activate(call):
         from .websocket import get_runtime
 
         runtime = get_runtime(hass)
         data = dict(call.data)
         try:
-            scene = runtime.activator.scene(data.pop("scene"))
+            identifier = data.pop("scene")
+            scene = runtime.activator.scene(identifier)
+            apply_saved_options(runtime,identifier,data)
             dynamic = data.pop("dynamic",False)
             speed = data.pop("speed",3)
             if dynamic:
                 return await runtime.runners.play(scene=scene,speed=speed,**data)
+            if scene["type"] == "effect":
+                data["speed"] = speed
             return await runtime.activator.activate(scene=scene,**data)
         except (ValueError, vol.Invalid) as err:
             translated_error(err)
@@ -177,7 +189,9 @@ def register(hass):
         runtime = get_runtime(hass)
         data = dict(call.data)
         try:
-            scene = runtime.activator.scene(data.pop("scene"))
+            identifier = data.pop("scene")
+            scene = runtime.activator.scene(identifier)
+            apply_saved_options(runtime,identifier,data)
             data.pop("dynamic",None)
             return await runtime.runners.play(scene=scene,**data)
         except (ValueError, vol.Invalid) as err:

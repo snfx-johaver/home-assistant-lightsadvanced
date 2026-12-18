@@ -14,6 +14,7 @@ export interface Snapshot {
 }
 export interface SavedScene {
   id:string; scene:string; target:Record<string,string>; name?:string; dynamic?:boolean;
+  brightness?:number; brightness_mode?:"scene"|"keep"|"only_on"; speed?:number;
   uploads?:{thumb:string;card:string};
   custom?:{uploads?:{thumb?:string;card?:string};lights?:Record<string,{colour?:string;kelvin?:number;brightness:number;effect?:string}>};
 }

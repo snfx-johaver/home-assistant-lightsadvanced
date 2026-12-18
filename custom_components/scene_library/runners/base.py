@@ -105,8 +105,12 @@ class RunnerManager:
         self.tasks[key] = (task,token,lights)
         self.runtime.store.notify()
 
-    def start_custom(self,target,scene,lights,token):
-        self._start(target,scene["id"],lights,token,"custom",3,scene["brightness"],per_light=scene["lights"])
+    def start_custom(self,target,scene,lights,token, *, brightness=None):
+        per_light = scene["lights"] if brightness is None else {
+            light:{**settings,"brightness":brightness} for light,settings in scene["lights"].items()
+        }
+        self._start(target,scene["id"],lights,token,"custom",3,
+                    scene["brightness"] if brightness is None else brightness,per_light=per_light)
 
     async def _run(self,key,lights,token,mode,controls):
         runtime = self.runtime

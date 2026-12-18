@@ -63,6 +63,11 @@ The custom `data.target` selector supports areas, floors, labels, entities,
 devices and custom zones. `activate`, `play`, `effect` and `light_timer` also
 accept Home Assistant's native top-level target block.
 
+Saved-scene editing supports a brightness override, brightness mode and dynamic
+speed where the scene type supports them. Services using a saved-scene ID use
+those settings unless the service call supplies its own values. In `keep` mode,
+the saved brightness override is retained but not applied.
+
 ```yaml
 action: scene_library.activate
 target:

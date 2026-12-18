@@ -2,12 +2,35 @@
 
 import hashlib
 import json
+import math
 from uuid import uuid4
 
 import voluptuous as vol
 
 from .engine.colour import hex_rgb
 from .runners.effects import NAMES
+
+_UNSET = object()
+
+
+def validate_playback_options(options):
+    result = {}
+    if "brightness" in options:
+        value = options["brightness"]
+        if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))
+                                  or not math.isfinite(value) or not 0 <= value <= 100):
+            raise ValueError("Brightness must be between 0 and 100")
+        result["brightness"] = value
+    if "brightness_mode" in options:
+        if options["brightness_mode"] not in ("scene", "keep", "only_on"):
+            raise ValueError("Invalid brightness mode")
+        result["brightness_mode"] = options["brightness_mode"]
+    if "speed" in options:
+        speed = options["speed"]
+        if isinstance(speed, bool) or not isinstance(speed, int) or not 1 <= speed <= 5:
+            raise ValueError("Speed must be an integer between 1 and 5")
+        result["speed"] = speed
+    return result
 
 
 LIGHT_SCHEMA = vol.Schema({
@@ -66,6 +89,8 @@ async def save_scene(runtime, target, scene, *, name=None, dynamic=False, custom
         raise ValueError("Unknown catalogue scene")
     identifier = f"{target_key(target)}-{scene}"
     value = {"id":identifier,"scene":scene,"target":target,"dynamic":dynamic}
+    existing = runtime.store.data["savedScenes"].get(identifier,{})
+    value.update({key:existing[key] for key in ("brightness","brightness_mode","speed") if key in existing})
     if name:
         value["name"] = name
     if custom:
@@ -75,7 +100,8 @@ async def save_scene(runtime, target, scene, *, name=None, dynamic=False, custom
     return value
 
 
-async def update_scene(runtime, identifier, target, *, name, dynamic, uploads=None, lights=None):
+async def update_scene(runtime, identifier, target, *, name, dynamic, uploads=None, lights=None,
+                       brightness=_UNSET, brightness_mode=_UNSET, speed=_UNSET):
     saved = runtime.store.data["savedScenes"].get(identifier)
     if saved is None:
         raise ValueError("Unknown saved scene")
@@ -85,6 +111,10 @@ async def update_scene(runtime, identifier, target, *, name, dynamic, uploads=No
         raise ValueError("Scene name must be at most 80 characters")
     if not isinstance(dynamic, bool):
         raise ValueError("Dynamic must be a boolean")
+    playback = validate_playback_options({
+        key:value for key,value in {"brightness":brightness,"brightness_mode":brightness_mode,"speed":speed}.items()
+        if value is not _UNSET
+    })
     custom = saved.get("custom")
     if lights is not None:
         if not isinstance(custom, dict):
@@ -104,6 +134,11 @@ async def update_scene(runtime, identifier, target, *, name, dynamic, uploads=No
             raise ValueError("Unknown upload")
 
     updated = {**saved, "dynamic": dynamic}
+    for key,value in playback.items():
+        if value is None:
+            updated.pop(key,None)
+        else:
+            updated[key] = value
     if name.strip():
         updated["name"] = name.strip()
     else:

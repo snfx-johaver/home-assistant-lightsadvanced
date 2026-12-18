@@ -1,5 +1,7 @@
 import asyncio
 import random
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
@@ -8,6 +10,8 @@ from custom_components.scene_library.engine.colour import hex_rgb, rgb_xy, xy_rg
 from custom_components.scene_library.engine.distribute import distribute, smart_next
 from custom_components.scene_library.engine.owner import Ownership
 from custom_components.scene_library.engine.limiter import CommandLimiter
+from custom_components.scene_library.engine.activate import Activator
+from custom_components.scene_library.runners.base import RunnerManager
 
 
 def test_colour_maths_and_invalid_hex():
@@ -103,3 +107,44 @@ async def test_limiter_refuses_group_at_submission_and_if_membership_changes_whi
     assert not await task
     send.assert_not_awaited()
     await limiter.close()
+
+
+async def test_custom_scene_respects_explicit_and_keep_brightness_overrides():
+    state=SimpleNamespace(state="on",attributes={"supported_color_modes":["brightness"],"brightness":128})
+    runtime=SimpleNamespace(
+        runners=SimpleNamespace(stop=AsyncMock(),start_custom=Mock()),
+        targets=SimpleNamespace(resolve=lambda target:["light.a"]),
+        hass=SimpleNamespace(states=SimpleNamespace(get=lambda light:state,is_state=lambda light,status:status=="on")),
+        owner=SimpleNamespace(claim=Mock(return_value="token")),limiter=SimpleNamespace(submit=AsyncMock(return_value=True)),
+        options={"default_transition":1},
+        store=SimpleNamespace(data={"targetSettings":{},"recentColours":[],"recentScenes":[]},async_save=AsyncMock()),
+    )
+    scene={"id":"custom","type":"custom","brightness":70,"palette":["#123456"],
+           "lights":{"light.a":{"brightness":17,"effect":"candle"}}}
+    activate=Activator(runtime).activate
+    await activate({"area_id":"living"},scene)
+    assert runtime.limiter.submit.await_args.args[3]["brightness_pct"] == 17
+    runtime.runners.start_custom.assert_called_with({"area_id":"living"},scene,["light.a"],"token",brightness=None)
+    await activate({"area_id":"living"},scene,brightness=42)
+    assert runtime.limiter.submit.await_args.args[3]["brightness_pct"] == 42
+    runtime.runners.start_custom.assert_called_with({"area_id":"living"},scene,["light.a"],"token",brightness=42)
+    await activate({"area_id":"living"},scene,brightness_mode="keep")
+    assert runtime.limiter.submit.await_args.args[3]["brightness_pct"] == pytest.approx(128/255*100)
+
+
+def test_custom_effect_runner_preserves_or_overrides_per_light_brightness():
+    runner=RunnerManager(None)
+    runner._start=Mock()
+    scene={"id":"custom","brightness":70,"lights":{"light.a":{"brightness":17,"effect":"candle"}}}
+    runner.start_custom({},scene,["light.a"],"token")
+    assert runner._start.call_args.kwargs["per_light"]["light.a"]["brightness"] == 17
+    runner.start_custom({},scene,["light.a"],"token",brightness=42)
+    assert runner._start.call_args.kwargs["per_light"]["light.a"]["brightness"] == 42
+    assert scene["lights"]["light.a"]["brightness"] == 17
+
+
+async def test_static_effect_activation_forwards_speed():
+    runtime=SimpleNamespace(runners=SimpleNamespace(stop=AsyncMock(),effect=AsyncMock()),
+                            targets=SimpleNamespace(resolve=lambda target:["light.a"]))
+    await Activator(runtime).activate({"area_id":"living"},{"type":"effect","effect":"candle"},speed=5)
+    runtime.runners.effect.assert_awaited_once_with({"area_id":"living"},"candle",brightness=None,speed=5)

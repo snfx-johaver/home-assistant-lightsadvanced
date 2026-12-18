@@ -10,7 +10,7 @@ import stat
 from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED, BadZipFile
 
-from .saved import target_key, validate_custom
+from .saved import target_key, validate_custom, validate_playback_options
 from .upload import validate_image,write_upload
 
 MAX_PACK = 20 * 1024 * 1024
@@ -122,6 +122,9 @@ async def import_pack(runtime,encoded,target):
             raise ValueError("Unknown catalogue scene")
         identifier = f"{target_key(target)}-{namespace}-{index}"
         value = {"id":identifier,"scene":scene,"target":target,"dynamic":bool(saved.get("dynamic",False))}
+        value.update({key:value for key,value in validate_playback_options({
+            key:saved[key] for key in ("brightness","brightness_mode","speed") if key in saved
+        }).items() if value is not None})
         if custom:
             value["custom"] = custom
         if "uploads" in saved:

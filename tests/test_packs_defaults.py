@@ -33,12 +33,21 @@ async def test_catalogue_pack_round_trip_and_default_restore_preserves_user_name
     assert len(runtime.store.data["savedScenes"])==8
     first=next(iter(runtime.store.data["savedScenes"]))
     runtime.store.data["savedScenes"][first]["name"]="Personal"
+    runtime.store.data["savedScenes"][first].update(brightness=25,brightness_mode="only_on",speed=4)
     assert await restore_defaults(runtime,target)==[]
     assert runtime.store.data["savedScenes"][first]["name"]=="Personal"
     pack=await export_pack(runtime,[first])
     imported=await import_pack(runtime,pack["pack"],target)
     assert len(imported["imported"])==1
-    assert runtime.store.data["savedScenes"][imported["imported"][0]]["name"]=="Personal"
+    restored=runtime.store.data["savedScenes"][imported["imported"][0]]
+    assert restored["name"]=="Personal"
+    assert (restored["brightness"],restored["brightness_mode"],restored["speed"])==(25,"only_on",4)
+    runtime.store.data["savedScenes"][first]["speed"]=6
+    invalid=await export_pack(runtime,[first])
+    before=dict(runtime.store.data["savedScenes"])
+    with pytest.raises(ValueError,match="Speed"):
+        await import_pack(runtime,invalid["pack"],target)
+    assert runtime.store.data["savedScenes"]==before
 
 
 async def test_changed_scene_images_survive_export_and_namespaced_import(tmp_path):

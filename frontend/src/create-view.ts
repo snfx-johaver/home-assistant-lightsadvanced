@@ -9,7 +9,7 @@ type LightSettings = {colour?:string;kelvin?:number;brightness:number;effect?:st
 const effects=["candle","fireplace","sparkle","prism","opal","underwater","cosmos","thunderstorm","breathe","party-pulse","glisten","enchant","sunbeam","colour-loop","random"];
 
 export class CreateView extends LitElement {
-  static properties = { hass:{attribute:false},target:{attribute:false},editScene:{type:String},savedScene:{attribute:false},dynamicSupported:{type:Boolean},name:{state:true},dynamic:{state:true},saving:{state:true},lights:{state:true},photo:{state:true},palette:{state:true},focusX:{state:true},focusY:{state:true},error:{state:true} };
+  static properties = { hass:{attribute:false},target:{attribute:false},editScene:{type:String},savedScene:{attribute:false},dynamicSupported:{type:Boolean},brightnessSupported:{type:Boolean},brightnessModeSupported:{type:Boolean},name:{state:true},dynamic:{state:true},sceneBrightness:{state:true},brightnessMode:{state:true},sceneSpeed:{state:true},saving:{state:true},lights:{state:true},photo:{state:true},palette:{state:true},focusX:{state:true},focusY:{state:true},error:{state:true} };
   static styles = [theme,css`
     label { display:grid;gap:6px;margin:12px 0 } .light { display:grid;grid-template-columns:1fr 60px 1fr;gap:8px;align-items:center;margin:10px 0 }
     canvas { width:100%;border-radius:16px } .dot { width:36px;height:36px;border-radius:50%;padding:0 }
@@ -21,7 +21,12 @@ export class CreateView extends LitElement {
   editScene="";
   savedScene?:SavedScene;
   dynamicSupported=false;
+  brightnessSupported=true;
+  brightnessModeSupported=true;
   dynamic=false;
+  sceneBrightness:number|null=null;
+  brightnessMode:"scene"|"keep"|"only_on"="scene";
+  sceneSpeed=3;
   saving=false;
   lights:Record<string,LightSettings>={};
   photo?:ImageBitmap;
@@ -40,6 +45,9 @@ export class CreateView extends LitElement {
       this.photo?.close();this.photo=undefined;this.cropped=undefined;this.palette=[];
       this.name=this.savedScene.name??"";
       this.dynamic=this.savedScene.dynamic??false;
+      this.sceneBrightness=this.savedScene.brightness??null;
+      this.brightnessMode=this.savedScene.brightness_mode??"scene";
+      this.sceneSpeed=this.savedScene.speed??3;
       this.lights=structuredClone(this.savedScene.custom?.lights??{});
       this.lightsDirty=false;
     }
@@ -100,6 +108,10 @@ export class CreateView extends LitElement {
     if (!this.editScene&&!this.name.trim()) throw new Error(t(this.hass!.locale.language,"name"));
     if(this.name.trim().length>80) throw new Error(t(this.hass!.locale.language,"name"));
     if(this.editScene&&this.dynamic&&!this.dynamicSupported) throw new Error(t(this.hass!.locale.language,"dynamic_unavailable"));
+    if(this.editScene&&((this.brightnessSupported&&this.sceneBrightness!==null&&
+      (!Number.isFinite(this.sceneBrightness)||this.sceneBrightness<0||this.sceneBrightness>100))
+      ||(this.dynamicSupported&&(!Number.isInteger(this.sceneSpeed)||this.sceneSpeed<1||this.sceneSpeed>5))))
+      throw new Error(t(this.hass!.locale.language,"invalid_playback_settings"));
     if(this.editScene&&this.lightsDirty&&Object.values(this.lights).some(light=>
       !Number.isFinite(light.brightness)||light.brightness<0||light.brightness>100
       ||(light.kelvin!==undefined&&(!Number.isInteger(light.kelvin)||light.kelvin<1000||light.kelvin>10000))
@@ -107,6 +119,9 @@ export class CreateView extends LitElement {
       throw new Error(t(this.hass!.locale.language,"invalid_light_settings"));
     const editingScene=this.editScene,editingTargetId=this.target?.id,editingTarget=JSON.stringify(this.target?.target);
     const name=this.name.trim(),dynamic=this.dynamic,cropped=this.cropped;
+    const playback={...(this.brightnessSupported?{brightness:this.sceneBrightness}:{}),
+      ...(this.brightnessModeSupported?{brightness_mode:this.brightnessMode}:{}),
+      ...(this.dynamicSupported?{speed:this.sceneSpeed}:{})};
     const lights=this.editScene&&this.savedScene?.custom?.lights&&this.lightsDirty?structuredClone(this.lights):undefined;
     const ensureEditContext=()=>{
       if(editingScene&&(!this.isConnected||!editingTargetId||this.editScene!==editingScene
@@ -134,7 +149,7 @@ export class CreateView extends LitElement {
     if(editingScene){
       ensureEditContext();
       await client(this.hass!).call("scene/update",{scene:editingScene,target:this.target!.target,
-        name,dynamic,...(cropped?{uploads}:{}),...(lights?{lights}:{})});
+        name,dynamic,...playback,...(cropped?{uploads}:{}),...(lights?{lights}:{})});
     }else await client(this.hass!).call("scene/save",{target:this.target!.target,custom:{
       name:{en:this.name,nl:this.name},type:this.photo?"photo":"custom",lights:this.lights,uploads,
     }});
@@ -148,8 +163,18 @@ export class CreateView extends LitElement {
       ${this.editScene?html`<h3>${label("edit_scene")}</h3>`:nothing}
       <label>${label("name")}<input name="scene-name" maxlength="80" .value=${this.name} @input=${(event:Event)=>{this.name=(event.target as HTMLInputElement).value;}}></label>
       ${this.editScene?html`<span class="muted">${label("default_scene_name")}</span>
+        ${this.brightnessSupported?html`<label>${label("scene_brightness")}<input type="number" min="0" max="100" step="any"
+          .value=${this.sceneBrightness===null?"":String(this.sceneBrightness)} ?disabled=${this.brightnessMode==="keep"}
+          @input=${(event:Event)=>{const input=event.target as HTMLInputElement;this.sceneBrightness=input.value===""?null:input.valueAsNumber;}}></label>
+          <span class="muted">${label("default_brightness")}</span>`:nothing}
+        ${this.brightnessModeSupported?html`<label>${label("brightness_mode")}<select .value=${this.brightnessMode}
+          @change=${(event:Event)=>{this.brightnessMode=(event.target as HTMLSelectElement).value as "scene"|"keep"|"only_on";}}>
+          ${["scene","keep","only_on"].map(mode=>html`<option value=${mode} ?selected=${mode===this.brightnessMode}>${choiceName(this.hass!.locale.language,mode)}</option>`)}</select></label>
+          ${this.brightnessMode==="only_on"?html`<span class="muted">${label("only_on")}</span>`:nothing}`:nothing}
         <label><input type="checkbox" .checked=${this.dynamic} ?disabled=${!this.dynamicSupported&&!this.dynamic}
           @change=${(event:Event)=>{this.dynamic=(event.target as HTMLInputElement).checked;}}>${label("dynamic")}</label>
+        ${this.dynamicSupported?html`<label>${label("speed")}<input type="number" min="1" max="5" step="1" .value=${String(this.sceneSpeed)}
+          @input=${(event:Event)=>{this.sceneSpeed=(event.target as HTMLInputElement).valueAsNumber;}}></label>`:nothing}
         ${!this.dynamicSupported?html`<span class="muted">${label("dynamic_unavailable")}</span>`:nothing}`:nothing}
       <label>${label("photo")}<input type="file" accept="image/jpeg,image/png,image/webp" @change=${(event:Event)=>void this.run(()=>this.choose(event))}></label>
       ${this.photo?html`<canvas width="480" height="300"></canvas><div class="row">

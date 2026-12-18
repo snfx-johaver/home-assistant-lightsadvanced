@@ -14,18 +14,29 @@ describe("saved scene editor",()=>{
     editor.target={id:"living",name:"Living",target:{area_id:"living"},lights:[]};
     editor.editScene="saved";
     editor.dynamicSupported=true;
-    editor.savedScene={id:"saved",scene:"one",target:{area_id:"living"},name:"Old",dynamic:false};
+    editor.savedScene={id:"saved",scene:"one",target:{area_id:"living"},name:"Old",dynamic:false,
+      brightness:45,brightness_mode:"only_on",speed:4};
     document.body.append(editor);
     await editor.updateComplete;
     const name=editor.shadowRoot!.querySelector<HTMLInputElement>('input[name="scene-name"]')!;
     const dynamic=editor.shadowRoot!.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    const brightness=editor.shadowRoot!.querySelector<HTMLInputElement>('input[type="number"][max="100"]')!;
+    const speed=editor.shadowRoot!.querySelector<HTMLInputElement>('input[type="number"][max="5"]')!;
+    const mode=editor.shadowRoot!.querySelector<HTMLSelectElement>("select")!;
     expect(name.value).toBe("Old");
+    expect(brightness.value).toBe("45");expect(speed.value).toBe("4");expect(mode.value).toBe("only_on");
     name.value="  New  ";name.dispatchEvent(new Event("input",{bubbles:true}));
     dynamic.checked=true;dynamic.dispatchEvent(new Event("change",{bubbles:true}));
+    brightness.value="0";brightness.dispatchEvent(new Event("input",{bubbles:true}));
+    speed.value="5";speed.dispatchEvent(new Event("input",{bubbles:true}));
     await editor["save"]();
     expect(hass.callWS).toHaveBeenCalledWith({
       type:"scene_library/scene/update",scene:"saved",target:{area_id:"living"},name:"New",dynamic:true,
+      brightness:0,brightness_mode:"only_on",speed:5,
     });
+    mode.value="keep";mode.dispatchEvent(new Event("change",{bubbles:true}));
+    await editor.updateComplete;
+    expect(brightness.disabled).toBe(true);
   });
 
   it("edits custom per-light settings and rejects invalid temperatures",async()=>{
@@ -46,6 +57,7 @@ describe("saved scene editor",()=>{
     await editor["save"]();
     expect(hass.callWS).toHaveBeenCalledWith({
       type:"scene_library/scene/update",scene:"saved",target:{area_id:"living"},name:"",dynamic:false,
+      brightness:null,brightness_mode:"scene",speed:3,
       lights:{"light.a":{colour:"#112233",brightness:30,effect:"candle"}},
     });
     const kelvin=editor.shadowRoot!.querySelector<HTMLInputElement>('input[aria-label="Kelvin"]')!;
@@ -66,6 +78,30 @@ describe("saved scene editor",()=>{
     document.body.append(editor);
     await editor.updateComplete;
     expect(editor.shadowRoot!.querySelector<HTMLInputElement>('input[type="checkbox"]')?.disabled).toBe(true);
+    await editor["save"]();
+    expect(hass.callWS).toHaveBeenCalledWith({
+      type:"scene_library/scene/update",scene:"saved",target:{area_id:"living"},name:"",dynamic:false,
+      brightness:null,brightness_mode:"scene",
+    });
+  });
+
+  it("validates playback options and preserves unsupported hidden fields",async()=>{
+    const hass={locale:{language:"en"},themes:{darkMode:false},states:{},
+      connection:{subscribeMessage:vi.fn()},callWS:vi.fn().mockResolvedValue({})} as unknown as Hass;
+    const editor=new CreateView();
+    editor.hass=hass;
+    editor.target={id:"living",name:"Living",target:{area_id:"living"},lights:[]};
+    editor.editScene="saved";
+    editor.dynamicSupported=true;
+    editor.savedScene={id:"saved",scene:"one",target:{area_id:"living"},brightness:45,brightness_mode:"keep",speed:4};
+    document.body.append(editor);
+    await editor.updateComplete;
+    editor.sceneBrightness=101;
+    await expect(editor["save"]()).rejects.toThrow("Check brightness and speed");
+    editor.sceneBrightness=0;editor.sceneSpeed=2.5;
+    await expect(editor["save"]()).rejects.toThrow("Check brightness and speed");
+    expect(hass.callWS).not.toHaveBeenCalled();
+    editor.brightnessSupported=false;editor.brightnessModeSupported=false;editor.dynamicSupported=false;
     await editor["save"]();
     expect(hass.callWS).toHaveBeenCalledWith({
       type:"scene_library/scene/update",scene:"saved",target:{area_id:"living"},name:"",dynamic:false,
@@ -93,6 +129,7 @@ describe("saved scene editor",()=>{
     await editor["save"]();
     expect(hass.callWS).toHaveBeenCalledWith({
       type:"scene_library/scene/update",scene:"saved",target:{area_id:"living"},name:"Original",dynamic:true,
+      brightness:null,brightness_mode:"scene",speed:3,
       uploads:{card:"card-id",thumb:"thumb-id"},
     });
     expect(saved).toHaveBeenCalledTimes(1);

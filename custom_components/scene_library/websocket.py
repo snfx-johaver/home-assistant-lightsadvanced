@@ -182,13 +182,16 @@ def register(hass):
     async def update(runtime, connection, msg):
         from .saved import update_scene
         return await update_scene(runtime,msg["scene"],msg["target"],name=msg["name"],
-                                  dynamic=msg["dynamic"],uploads=msg.get("uploads"),lights=msg.get("lights"))
+                                  dynamic=msg["dynamic"],uploads=msg.get("uploads"),lights=msg.get("lights"),
+                                  **{key:msg[key] for key in ("brightness","brightness_mode","speed") if key in msg})
 
     register_command(hass,"scene/update",{
         vol.Required("scene"):str,vol.Required("target"):dict,
         vol.Required("name"):vol.All(str,vol.Length(max=80)),vol.Required("dynamic"):bool,
         vol.Optional("uploads"):{vol.Required("thumb"):str,vol.Required("card"):str},
         vol.Optional("lights"):dict,
+        vol.Optional("brightness"):vol.Any(None, int, float),
+        vol.Optional("brightness_mode"):str,vol.Optional("speed"):int,
     },update)
     register_command(hass,"scene/delete",{vol.Required("scene"):str},delete)
 

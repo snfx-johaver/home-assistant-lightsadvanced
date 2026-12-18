@@ -21,8 +21,9 @@ class Activator:
         return self.runtime.catalog.by_id[identifier]
 
     async def activate(self, target, scene, *, brightness=None, brightness_mode="scene",
-                       transition=None, kind="scene", token=None):
+                       transition=None, kind="scene", token=None, speed=3):
         runtime = self.runtime
+        override_brightness = brightness is not None or brightness_mode == "keep"
         if token is None:
             await runtime.runners.stop(target)
         lights = runtime.targets.resolve(target)
@@ -33,7 +34,7 @@ class Activator:
         if scene["type"] in ("daylight", "routine"):
             return await runtime.daylight.activate(target, scene)
         if scene["type"] == "effect":
-            return await runtime.runners.effect(target, scene["effect"], brightness=brightness)
+            return await runtime.runners.effect(target, scene["effect"], brightness=brightness, speed=speed)
         if brightness_mode == "keep" and brightness is None:
             levels = [runtime.hass.states.get(light).attributes.get("brightness",255)/255*100
                       for light in lights if runtime.hass.states.is_state(light,"on")]
@@ -55,7 +56,7 @@ class Activator:
                 state.attributes,
                 rgb=hex_rgb(per_light.get("colour", assigned[light])),
                 kelvin=per_light.get("kelvin",scene.get("kelvin")),
-                brightness=per_light.get("brightness", brightness),
+                brightness=brightness if override_brightness else per_light.get("brightness", brightness),
                 transition=runtime.options["default_transition"] if transition is None else transition,
                 rgb_only=light in settings.get("color-rgb-only", []),
                 effect=None,
@@ -65,7 +66,8 @@ class Activator:
         results = await asyncio.gather(*futures)
         effect_lights = [light for light in affected if scene.get("lights",{}).get(light,{}).get("effect")]
         if effect_lights:
-            runtime.runners.start_custom(target,scene,effect_lights,token)
+            runtime.runners.start_custom(target,scene,effect_lights,token,
+                                         brightness=brightness if override_brightness else None)
         colours = scene.get("palette",[])
         runtime.store.data["recentColours"] = list(dict.fromkeys(colours+runtime.store.data["recentColours"]))[:8]
         runtime.store.data["recentScenes"] = [scene["id"]] + [

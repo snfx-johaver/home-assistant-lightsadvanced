@@ -67,6 +67,33 @@ async def test_activate_unknown_scene_has_translatable_error():
     assert raised.value.translation_key == "unknown_scene"
 
 
+async def test_saved_scene_playback_defaults_and_explicit_service_overrides():
+    scene={"id":"palette","type":"palette","palette":["#123456"]}
+    saved={"dynamic":True,"speed":5,"brightness":35,"brightness_mode":"only_on"}
+    runtime=SimpleNamespace(store=SimpleNamespace(data={"savedScenes":{"saved":saved}}),
+        activator=SimpleNamespace(scene=Mock(return_value=scene),activate=AsyncMock()),
+        runners=SimpleNamespace(play=AsyncMock()))
+    hass=SimpleNamespace(data={"scene_library":{"runtime":runtime}},services=SimpleNamespace(async_register=Mock()))
+    register(hass)
+    activate=next(call.args[2] for call in hass.services.async_register.call_args_list if call.args[1]=="activate")
+    play=next(call.args[2] for call in hass.services.async_register.call_args_list if call.args[1]=="play")
+    target={"area_id":"living"}
+    await activate(SimpleNamespace(data=ACTIVATE_SCHEMA({"scene":"saved","target":target})))
+    runtime.runners.play.assert_awaited_once_with(target=target,scene=scene,speed=5,brightness=35,brightness_mode="only_on")
+    await activate(SimpleNamespace(data=ACTIVATE_SCHEMA({
+        "scene":"saved","target":target,"dynamic":False,"brightness_mode":"keep","speed":1,
+    })))
+    runtime.activator.activate.assert_awaited_once_with(target=target,scene=scene,brightness_mode="keep")
+    await play(SimpleNamespace(data=ACTIVATE_SCHEMA({"scene":"saved","target":target,"speed":2,"brightness":60})))
+    assert runtime.runners.play.await_args.kwargs == {
+        "target":target,"scene":scene,"speed":2,"brightness":60,"brightness_mode":"only_on",
+    }
+    effect={"id":"effect","type":"effect","effect":"candle"}
+    runtime.activator.scene.return_value=effect
+    await activate(SimpleNamespace(data=ACTIVATE_SCHEMA({"scene":"saved","target":target,"dynamic":False})))
+    assert runtime.activator.activate.await_args.kwargs["speed"] == 5
+
+
 async def test_effect_unknown_effect_has_translatable_error():
     runtime = SimpleNamespace(
         runners=SimpleNamespace(effect=AsyncMock(side_effect=ValueError("Unknown effect"))),

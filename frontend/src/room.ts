@@ -363,7 +363,8 @@ export class RoomView extends LitElement {
     const view=this.option("view","full"),chipsOnly=view==="chips";
     const showScenes=["scenes","full","room","scene"].includes(view)&&["scenes","scene","room"].includes(this.tab);
     const running=Object.values(this.snapshot?.runningState??{}).find(value=>JSON.stringify(value.target)===JSON.stringify(target?.target));
-    const activeSaved=running&&Object.values(this.snapshot?.savedScenes??{}).find(saved=>saved.id===running.scene||saved.scene===running.scene);
+    const activeSaved=running&&Object.values(this.snapshot?.savedScenes??{}).find(saved=>
+      (saved.id===running.scene||saved.scene===running.scene)&&JSON.stringify(saved.target)===JSON.stringify(target?.target));
     const activeCustom=(activeSaved as (SavedScene & {custom?:CatalogScene})|undefined)?.custom;
     const activeCatalog=running&&(activeCustom??this.catalog?.get(activeSaved?.scene??running.scene));
     const activeScene=running&&(activeSaved?.name??activeCatalog?.name[hass.locale.language.startsWith("nl")?"nl":"en"]??running.scene);
@@ -425,6 +426,8 @@ export class RoomView extends LitElement {
     const editedDefinition=(editedSaved as (SavedScene & {custom?:CatalogScene})|undefined)?.custom
       ??(editedSaved?this.catalog?.get(editedSaved.scene):undefined);
     const dynamicSupported=editedDefinition?.type==="effect"||Boolean(editedDefinition?.palette?.length);
+    const brightnessSupported=editedDefinition?.type!=="daylight"&&editedDefinition?.type!=="routine";
+    const brightnessModeSupported=brightnessSupported&&editedDefinition?.type!=="effect";
     const switcher=this.option("show_target_switcher","auto");
     const switcherStyle=this.option("target_switcher_style","pills");
     const targets=this.snapshot?.targets??[];
@@ -461,7 +464,7 @@ export class RoomView extends LitElement {
         ${headerInfo!=="none"&&secondaryInfo?html`<span class="header-secondary" data-info=${headerInfo}>${secondaryInfo}</span>`:nothing}
         </div></div><div class="row">
         ${!this.readOnly&&this.option("header.show_play",true)?html`<button aria-label=${`${label("play")} ${activeScene??""}`} ?disabled=${!running}
-          @click=${()=>running&&this.action({action:"scene-library",sl_action:"play"},running.scene)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}
+          @click=${()=>running&&this.action({action:"scene-library",sl_action:"play"},activeSaved?.id??running.scene)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}
         ${!this.readOnly&&this.option("header.show_daylight_button",true)?html`<button aria-label=${label("daylight")} @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>`:nothing}
         ${!this.readOnly&&this.option("header.show_power",true)?html`<button aria-label=${label("power")} @click=${()=>void this.control(()=>client(hass).call("light/control",{target:target.target,action:"toggle"}))}><ha-icon icon="mdi:power"></ha-icon></button>`:nothing}
         </div></div>${!this.readOnly&&this.option("header.show_brightness",true)?html`<input type="range" min="1" max="100" aria-label=${label("brightness")} .value=${String(this.brightness)}
@@ -512,6 +515,7 @@ export class RoomView extends LitElement {
         ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly}></scene-library-daylight-view>`:nothing}
         ${this.tab==="create"&&!this.readOnly&&(!this.editScene||(this.canEditScene(this.editScene)&&this.editingTarget===JSON.stringify(target.target)))?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene}
           .savedScene=${editedSaved} .dynamicSupported=${dynamicSupported}
+          .brightnessSupported=${brightnessSupported} .brightnessModeSupported=${brightnessModeSupported}
           @scene-edit-cancelled=${()=>this.closeSceneEditor()}
           @scene-saved=${()=>this.closeSceneEditor()}></scene-library-create-view>`:nothing}
         ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}></scene-library-settings-view>`:nothing}
