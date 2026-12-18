@@ -128,13 +128,6 @@ Services: scene_library.daylight_apply (≙ adaptive_lighting.apply: entity_id/l
 WebSocket: daylight/profiles (list/save/delete), daylight/preview (24 h curve samples), daylight/resume, daylight/routine.
 Ownership: daylight takes lights at turn-on in a Daylight room; a scene/effect takes them until off, another scene, or Daylight tap; then Daylight returns at next turn-on unless return_after_scene: never. Routines take only lights owned by daylight or none. Natural Light/Warm/Cool day are Daylight presets; Nightlight is the Sleep tile; wake/fall-asleep effects do not exist in the effect runner.
 
-Preview backend status:
-
-- With effective takeover enabled, an off-to-on event without a correlated Home Assistant turn-on is manual unless `detect_non_ha_changes` is enabled and `manual_control_on_external_turn_on` is disabled. Like [upstream Adaptive Lighting](https://github.com/basnijholt/adaptive-lighting/blob/5d71b09926f9dbb441a023b3db235648f7455b3d/custom_components/adaptive_lighting/switch.py), `detect_non_ha_changes`, `adapt_only_on_bare_turn_on`, and `manual_control_on_external_turn_on` imply takeover when enabled. `detect_color_mode_changes` controls mode-only external updates to already-on lights; equivalent reported RGB (or XY when RGB is not shared) does not pause color with the flag disabled. This detector still compares reported state changes, not Adaptive Lighting's command-history and significant-change checks.
-- A `return_after_scene: never` hold recorded at scene turn-off persists across restart until explicit Daylight resume/activation or removal of the persistent policy. Manual pauses, their timers, and live scene ownership tokens are not restored by this feature.
-- `expand_light_groups: false` is not honored: the resolver expands groups and the final command gate rejects group entities. Ownership and queued commands are keyed by entity ID; sending to a group ID without member-level claims would allow another owner to command the same lights. Adaptive Lighting coexistence checks still use resolved member lights.
-- `auto_adjust_sunset` is accepted but does not freeze sunset slots: evaluation uses each day's sunset when anchors are confirmed, and the spec does not define the reference date/time to use when adjustment is turned off. No fixed-time behavior is implied. Adaptive Lighting equivalence is not claimed, and automatic automation/script rewriting remains disabled.
-
 Migration wizard (panel Settings, admin): detect Adaptive Lighting config entries; preview old vs new on the sun dial; import every option; optionally adopt the old entity IDs (switch.adaptive_lighting_<name>, _sleep_mode, _adapt_brightness, _adapt_color) so automations keep working; rewrite UI-managed automations/scripts by swapping only the service name; disable (not delete) the Adaptive Lighting entries; one-click rollback. Coexistence guard: if Adaptive Lighting still manages a light, Scene Library shows mdi:sun-compass on it and never sends Daylight commands to it.
 
 ==================================================================
@@ -174,15 +167,12 @@ chips: show true, alignment start|center|end|justify, items [mode, now_playing, 
 tabs: show true, style icons|icons_label_active|icons_labels|segmented, position top|bottom, default scenes, items [scenes, daylight, effects, gallery, create, lights]
 scenes: source my_scenes|favourites|pinned|recommended, pinned [], show_daylight_tile, show_recipes, show_add_tile (true), tile_style round|square|mushroom, tile_size small|medium|large (40|56|72 px), columns 4 (2–8|auto), rows 2 (1–6|auto), show_names, show_play_overlay, show_favourite_badge, tap_action activate, hold_action edit, double_tap_action play
 daylight: dial_size small|medium|large, show_sleep, show_intensity, show_routines, show_resume, show_curve_source, allow_settings admin|everyone|never
-Preview permission boundary: `never` hides profile editing; `everyone` does not grant non-admin users permission to save Daylight profiles.
 effects: items all|[ids], show_variants, show_base_colour, show_speed, show_brightness
 gallery: rows [for_this_room, in_season, fan_favourites, recipes, moods, occasions, styles, categories], categories all, show_search, allow_add, allow_multi_room_add, allow_preview
 create: allow_custom, allow_photo, allow_effects_per_light
-Custom and photo creation can be enabled independently. These switches do not prevent editing a saved scene; disabling photo or per-light effect controls preserves existing photos and effects.
 lights: show, style cards|avatars|mushroom, include [], exclude [], show_owner_badge, show_capability_badge, show_recent_colours, tap_action toggle, hold_action light-sheet
 controls: show, collapsible_controls true, items [brightness, color_temp, color, speed], slider_style pill|mushroom|hue
 now_playing: scope target|home, show_stop; timer: show_button, presets [5,15,30,60], end_action flash|off|scene
-In full, room, and chips views, the timer button schedules the selected preset for the current target. `scene` requires explicit scene selection. A new timer replaces the current timer for that target; there is no cancel control. Read-only cards can show timer status through the timer chip but cannot schedule timers.
 appearance: theme_tokens auto|mushroom|ha, corner_radius theme|px, shape circle|rounded_square, animate true, image_quality thumb|card, show_credits_link
 access: hide_admin_settings_for_non_admins true, read_only false
 Smaller cards share header options and add: room-card (target, scenes subset, show_lights, controls, background); scene-card (scene picker with thumbnails, target, show_play, dynamic, speed, brightness, brightness_mode, tile_style round|mushroom|picture); daylight-card (target, daylight options, show_header); effect-card (target, effects options, layout strip|grid); gallery-card (target, gallery options); chips-card (chips list).

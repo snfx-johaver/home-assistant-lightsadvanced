@@ -81,7 +81,7 @@ async def test_translatable_websocket_errors(commands, name, msg, key, message):
             activator=SimpleNamespace(scene=lambda scene: {"type": "dynamic"}),
             store=SimpleNamespace(data={"savedScenes": {"saved": {"name": "Saved"}}, "uploads": {}}),
         )}
-    connection = SimpleNamespace(send_result=Mock(), send_error=Mock(), require_admin=Mock())
+    connection = SimpleNamespace(send_result=Mock(), send_error=Mock(), user=SimpleNamespace(is_admin=True))
     await handlers[f"scene_library/{name}"](hass, connection, {"id": 1, **msg})
     call = connection.send_error.call_args
     error = error_message(*call.args, **call.kwargs)["error"]
@@ -155,7 +155,7 @@ async def test_saved_scene_validation_sends_translatable_error(commands, name, e
     saved = {"id": "saved", "scene": "one", "target": target}
     store = SimpleNamespace(data={"savedScenes": {"saved": saved}}, async_save=AsyncMock())
     hass.data["scene_library"] = {"runtime": SimpleNamespace(store=store)}
-    connection = SimpleNamespace(send_result=Mock(), send_error=Mock(), require_admin=Mock())
+    connection = SimpleNamespace(send_result=Mock(), send_error=Mock())
     changes = {"name": "", "dynamic": False} if name == "update" else {}
     await handlers[f"scene_library/scene/{name}"](
         hass, connection, {"id": 1, "scene": "saved", "target": target, **changes, **extra},

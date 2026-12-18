@@ -150,6 +150,12 @@ The room card honours configured tab order/position, playback scope, light
 inclusion/exclusion, light tap/hold actions, and the effect list, variants and
 basic effect-control visibility. The gallery honours search, preview, add and
 multi-room add visibility options.
+Custom and photo creation can be enabled independently; disabling photo or
+per-light effect controls preserves existing saved photos and effects. The
+timer button in full, room and chips views replaces the current timer for the
+target. The scene end action requires a scene selection. Read-only cards can
+display timer status but cannot schedule a timer. Daylight profile writes still
+require an administrator, regardless of the card's `allow_settings` value.
 Daylight settings, card-editor choices, effect variants, migration warnings,
 Home Assistant action names, descriptions, selectors, device/entity names and
 saved-scene aliases have English and Dutch labels. Some backend error strings
@@ -175,13 +181,17 @@ independently while retaining Daylight ownership. Autoreset resumes only while
 that ownership remains current. Explicit brightness and colour in recorded
 turn-on calls are preserved on the initial adaptation; `adapt_only_on_bare_turn_on`
 also holds the specified attributes under manual control. Matching depends on the
-light integration retaining the service context in state updates. Scene-return
-holds are in memory and do not survive a restart. See [NOTICE](NOTICE) for Adaptive Lighting
+light integration retaining the service context in state updates.
+`return_after_scene: never` holds recorded at scene turn-off survive restart;
+live ownership and manual pauses are not restored. See [NOTICE](NOTICE) for Adaptive Lighting
 attribution. A failed profile update is logged and emits a
 `scene_library_daylight_error` event without stopping updates for other profiles.
 For ownership safety, light groups are always expanded into individual lights,
 even when a migrated Daylight profile sets `expand_light_groups` to `false`.
 This option is preserved but direct group-command parity is not implemented.
+Disabling `auto_adjust_sunset` does not yet freeze sunset-anchored slots.
+External changes are inferred from reported states and service context, not
+Adaptive Lighting's command history and significant-change checks.
 Wake Up currently supports the specified `sun` source: it ramps from the
 profile's sleep settings to the selected Daylight curve over the configured
 duration. The selected curve may be sun-based or timeslots. Wind Down ramps
