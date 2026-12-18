@@ -103,8 +103,9 @@ python tools/image_guard.py
 
 The tool only downloads Commons' scaled `thumburl` renditions. It rejects
 unknown, NC, ND and GFDL-only licences and defaults to rejecting BY-SA. It
-honours request spacing, Retry-After, dimensions and byte budgets, and persists
-progress after each scene. The **Fetch scene images** workflow can resume the
+honours request spacing (5 seconds by default; `--request-interval` can lower
+it to no faster than 1 request/second), Retry-After, dimensions and byte budgets,
+and persists progress after each scene. The **Fetch scene images** workflow can resume the
 same job and opens a separate review PR. Review the contact sheet before
 accepting photographs: automated title filtering is not a people/logo detector.
 The Savanna Sunset photo is CC BY-SA 4.0 and was fetched with the explicit

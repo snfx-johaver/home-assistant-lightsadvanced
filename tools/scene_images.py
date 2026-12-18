@@ -160,13 +160,16 @@ class BlockedHost(RuntimeError):
 
 
 class Commons:
-    def __init__(self, contact):
+    def __init__(self, contact, min_request_interval=5.0):
+        if not math.isfinite(min_request_interval) or min_request_interval < 1:
+            raise ValueError("Commons request interval must be at least one second")
         self.session = requests.Session()
         self.session.headers["User-Agent"] = (
             "SceneLibraryImageTool/1.0 "
             "(https://github.com/snfx-johaver/home-assistant-lightsadvanced; "
             f"{contact})"
         )
+        self.min_request_interval = min_request_interval
         self.last_request = 0.
 
     def get(self, url, **kwargs):
@@ -179,7 +182,7 @@ class Commons:
         elif not is_scaled_rendition(url):
             raise ValueError("Only scaled Commons image renditions are allowed")
         for attempt in range(5):
-            time.sleep(max(0., self.last_request + 1 - time.monotonic()))
+            time.sleep(max(0., self.last_request + self.min_request_interval - time.monotonic()))
             self.last_request = time.monotonic()
             try:
                 response = self.session.get(url, timeout=45, allow_redirects=False, **kwargs)
@@ -270,7 +273,10 @@ def main(argv=None):
     parser.add_argument("--refresh", action="store_true")
     parser.add_argument("--allow-sa", action="store_true")
     parser.add_argument("--update-palettes", action="store_true")
+    parser.add_argument("--request-interval", type=float, default=5.0)
     args = parser.parse_args(argv)
+    if not math.isfinite(args.request_interval) or args.request_interval < 1:
+        parser.error("--request-interval must be at least one second")
     source = json.loads((ROOT / "tools" / "catalog_source.json").read_text(encoding="utf-8"))
     scenes = json.loads((CATALOG / "catalog.json").read_text(encoding="utf-8")) if (CATALOG / "catalog.json").exists() else source
     picks = json.loads((ROOT / "tools" / "picks.json").read_text(encoding="utf-8"))
@@ -281,7 +287,7 @@ def main(argv=None):
     only = set(filter(None, args.only.split(",")))
     if only - {scene["id"] for scene in scenes}:
         parser.error("Unknown scene IDs")
-    commons = Commons(args.contact)
+    commons = Commons(args.contact, args.request_interval)
     for scene in scenes:
         identifier = scene["id"]
         if only and identifier not in only:

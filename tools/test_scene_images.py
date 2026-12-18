@@ -7,7 +7,7 @@ from PIL import Image
 import pytest
 
 from scene_images import (
-    candidate, encode, extract_palette, is_scaled_rendition, license_kind,
+    Commons, candidate, encode, extract_palette, is_scaled_rendition, license_kind,
     prepare_rendition, write_outputs,
 )
 
@@ -67,6 +67,33 @@ def test_quality_budget_never_silently_exceeded():
     image = Image.fromarray(rng.integers(0,256,(400,640,3), dtype=np.uint8))
     with pytest.raises(ValueError):
         encode(image,(480,300),[.5,.5],78,100)
+
+
+def test_commons_enforces_configured_request_interval(monkeypatch):
+    sleeps = []
+    times = iter((11.0, 15.0))
+    monkeypatch.setattr("scene_images.time.monotonic", lambda: next(times))
+    monkeypatch.setattr("scene_images.time.sleep", sleeps.append)
+
+    class Response:
+        status_code = 200
+
+        @staticmethod
+        def raise_for_status():
+            return None
+
+    commons = Commons("https://github.com/snfx-johaver/home-assistant-lightsadvanced", 5)
+    commons.last_request = 10.0
+    monkeypatch.setattr(commons.session, "get", lambda *args, **kwargs: Response())
+    commons.get(
+        "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Sunset.jpg/960px-Sunset.jpg"
+    )
+    assert sleeps == [4.0]
+
+
+def test_commons_rejects_request_intervals_faster_than_one_per_second():
+    with pytest.raises(ValueError, match="at least one second"):
+        Commons("https://github.com/snfx-johaver/home-assistant-lightsadvanced", 0.5)
 
 
 def test_output_catalog_and_credits(tmp_path):
