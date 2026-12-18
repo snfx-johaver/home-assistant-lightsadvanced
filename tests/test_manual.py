@@ -160,6 +160,51 @@ async def test_same_token_reclaim_and_non_numeric_reports_preserve_manual_detect
     assert runtime.owner.owners[light].kind=="manual"
 
 
+@pytest.mark.parametrize(("scenario","expected"),[
+    ("native","daylight"),("tracked","manual"),("mode_change","manual"),
+    ("no_baseline","manual"),("same_token_reclaim","manual"),("new_color_command","manual"),
+    ("effect_change","manual"),("disabled_axis","daylight"),
+])
+async def test_temperature_threshold_only_uses_comparable_current_owner_commands(scenario,expected):
+    from custom_components.scene_library.runtime import Runtime
+
+    profile=defaults()|{"detect_non_ha_changes":True,"adapt_color":scenario!="disabled_axis"}
+    runtime=SimpleNamespace(store=SimpleNamespace(data={},notify=lambda:None),command_contexts={},
+                            hass=SimpleNamespace(services=SimpleNamespace(async_call=AsyncMock())),
+                            limiter=SimpleNamespace(last={}),
+                            daylight=SimpleNamespace(profile_for=lambda _:("room",profile)))
+    runtime.owner=Ownership(lambda:Runtime._owners_changed(runtime))
+    runtime.manual=ManualDetector(runtime)
+    light="light.a"
+    token=runtime.owner.claim([light],"daylight")
+    if scenario not in ("no_baseline","disabled_axis"):
+        await Runtime._send(runtime,light,token,"turn_on",{"color_temp_kelvin":3500})
+    if scenario=="same_token_reclaim":
+        runtime.owner.claim([light],"daylight",token=token)
+    if scenario=="new_color_command":
+        await Runtime._send(runtime,light,token,"turn_on",{"xy_color":[.4,.4]})
+    if scenario=="tracked":
+        runtime.manual.record_turn_on(light,SimpleNamespace(id="external"),{"color_temp_kelvin":3475})
+
+    async def report(before,after,**extra):
+        change=event(128,128,new_color=(255,190,115),user_id=None)
+        change.data["old_state"].attributes.update(color_mode="color_temp",color_temp_kelvin=before)
+        change.data["new_state"].attributes.update({"color_mode":"color_temp","color_temp_kelvin":after}|extra)
+        await runtime.manual.changed(change)
+
+    extra={"color_mode":"rgb","color_temp_kelvin":None} if scenario=="mode_change" else {}
+    if scenario=="effect_change":
+        extra={"effect":"candle"}
+    await report(3500,3475,**extra)
+    assert runtime.owner.owners[light].kind==expected
+    if scenario=="native":
+        await Runtime._send(runtime,light,token,"turn_on",{"brightness_pct":50})
+        await report(3475,3400)
+        assert runtime.owner.owns(light,token)
+        await report(3400,3375)
+        assert runtime.owner.owners[light].kind=="manual"
+
+
 @pytest.mark.parametrize(("detect_mode","rgb","paused"),[
     (True,(255,180,120),{"color"}),
     (False,(255,180,120),set()),

@@ -10,6 +10,8 @@ COLOUR_ATTRIBUTES = {
 }
 TURN_ON_BRIGHTNESS = {"brightness","brightness_pct","brightness_step","brightness_step_pct"}
 BRIGHTNESS_CHANGE = 25  # Adaptive Lighting's threshold on Home Assistant's 0-255 scale.
+KELVIN_CHANGE = 100
+KELVIN_REPORT_FIELDS = {"color_temp_kelvin","color_temp","rgb_color","hs_color","xy_color"}
 TURN_ON_COLOR = COLOUR_ATTRIBUTES | {"kelvin","color_name"}
 TURN_ON_OTHER = (
     {"entity_id","area_id","device_id","floor_id","label_id","transition"}
@@ -47,14 +49,27 @@ class ManualDetector:
         self.paused = {}
         self.turn_ons = {}
         self.brightness_commands = {}
+        self.temperature_commands = {}
 
-    def prune_brightness_commands(self):
+    def prune_daylight_commands(self):
         owners = self.runtime.owner.owners
-        for light,(owner,_) in tuple(self.brightness_commands.items()):
-            if owners.get(light) is not owner:
-                del self.brightness_commands[light]
+        for commands in (self.brightness_commands,self.temperature_commands):
+            for light,(owner,_) in tuple(commands.items()):
+                if owners.get(light) is not owner:
+                    del commands[light]
 
-    def record_daylight_brightness(self,light,owner,data):
+    def record_daylight_command(self,light,owner,data):
+        self._record_daylight_brightness(light,owner,data)
+        fields = TURN_ON_COLOR.intersection(data)
+        if not fields:
+            return
+        kelvin = data.get("color_temp_kelvin")
+        if fields=={"color_temp_kelvin"} and type(kelvin) is int and kelvin>0:
+            self.temperature_commands[light] = (owner,kelvin)
+        else:
+            self.temperature_commands.pop(light,None)
+
+    def _record_daylight_brightness(self,light,owner,data):
         if "brightness_pct" in data:
             percent = data["brightness_pct"]
             brightness = round(255*percent/100) if _comparable_brightness(percent) and percent<=100 else None
@@ -66,6 +81,17 @@ class ManualDetector:
             self.brightness_commands[light] = (owner,brightness)
         else:
             self.brightness_commands.pop(light,None)
+
+    def _small_temperature_change(self,light,owner,old,new):
+        baseline_owner,requested = self.temperature_commands.get(light,(None,None))
+        if (baseline_owner is not owner
+                or old.get("color_mode")!="color_temp" or new.get("color_mode")!="color_temp"):
+            return False
+        previous,reported = old.get("color_temp_kelvin"),new.get("color_temp_kelvin")
+        # HA derives mired, RGB, HS and XY from the native Kelvin report in this mode.
+        return (type(previous) is int and previous>0 and type(reported) is int and reported>0
+                and previous!=reported and abs(reported-requested)<=KELVIN_CHANGE
+                and all(old.get(key)==new.get(key) for key in COLOUR_ATTRIBUTES-KELVIN_REPORT_FIELDS))
 
     def clear_reset(self,light):
         task = self.resets.pop(light,None)
@@ -116,6 +142,7 @@ class ManualDetector:
         self.resets.clear()
         self.turn_ons.clear()
         self.brightness_commands.clear()
+        self.temperature_commands.clear()
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks,return_exceptions=True)
@@ -178,6 +205,8 @@ class ManualDetector:
                 else:
                     await self.runtime.daylight.turned_on(light)
         elif old and old.state=="on" and new.state=="on":
+            if new.attributes.get("color_mode")!="color_temp":
+                self.temperature_commands.pop(light,None)
             recorded = False
             for context_id in (new.context.id,new.context.parent_id):
                 recorded = bool(self.turn_ons.pop((light,context_id),None)) or recorded
@@ -203,7 +232,9 @@ class ManualDetector:
                             if (baseline_owner is owner and _comparable_brightness(reported)
                                     and abs(reported-requested)<=BRIGHTNESS_CHANGE):
                                 changed.discard("brightness")
-                        if _external_color_change(old.attributes,new.attributes,profile["detect_color_mode_changes"]):
+                        if (_external_color_change(old.attributes,new.attributes,profile["detect_color_mode_changes"])
+                                and ("color" in self.paused.get(light,())
+                                     or not self._small_temperature_change(light,owner,old.attributes,new.attributes))):
                             changed.add("color")
                         else:
                             changed.discard("color")

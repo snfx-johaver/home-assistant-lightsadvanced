@@ -1,5 +1,5 @@
-import { i as D, t as N, a as O, h as b, c as d, A as r, b as o, z as x, B as w, e as q } from "./room-Cq6gcZHZ.js";
-import "./sun-dial-DXlcZryM.js";
+import { i as D, t as N, a as O, h as b, c as m, A as r, b as o, z as x, B as w, e as q } from "./room-CHYWx9bW.js";
+import "./sun-dial-CmqTqOAX.js";
 const k = (p) => "anchor" in p ? `sunset:${p.offset ?? 0}` : p.time, g = class g extends D {
   constructor() {
     super(...arguments), this.config = {}, this.profile = {}, this.samples = [], this.error = "", this.readOnly = !1, this.room = "", this.latestRun = 0;
@@ -30,22 +30,22 @@ const k = (p) => "anchor" in p ? `sunset:${p.offset ?? 0}` : p.time, g = class g
     if (!t || typeof t != "object") return String(t);
     const e = "message" in t && typeof t.message == "string" ? t.message : String(t), s = this.hass;
     if (!(s != null && s.loadBackendTranslation) || !("translation_domain" in t) || t.translation_domain !== "scene_library" || !("translation_key" in t) || typeof t.translation_key != "string" || !t.translation_key.startsWith("daylight_profile_")) return e;
-    const i = "translation_placeholders" in t ? t.translation_placeholders : void 0, n = i && typeof i == "object" ? Object.fromEntries(Object.entries(i).filter(([, a]) => typeof a == "string")) : void 0, l = `component.scene_library.exceptions.${t.translation_key}.message`;
-    return s.loadBackendTranslation("exceptions", "scene_library").then((a) => a(l, n) || e, () => e);
+    const i = "translation_placeholders" in t ? t.translation_placeholders : void 0, a = i && typeof i == "object" ? Object.fromEntries(Object.entries(i).filter(([, n]) => typeof n == "string")) : void 0, l = `component.scene_library.exceptions.${t.translation_key}.message`;
+    return s.loadBackendTranslation("exceptions", "scene_library").then((n) => n(l, a) || e, () => e);
   }
   async load() {
     var s;
-    const t = this.target, e = await d(this.hass).call("daylight/profiles");
+    const t = this.target, e = await m(this.hass).call("daylight/profiles");
     !this.isConnected || ((s = this.target) == null ? void 0 : s.id) !== t.id || (this.loadedTarget = t, this.slotDraft = void 0, this.slotError = void 0, this.profile = Object.values(e.profiles).find((i) => JSON.stringify(i.target) === JSON.stringify(t.target)) ?? { ...e.defaults, target: t.target }, await this.preview());
   }
   async preview() {
-    var s, i, n;
+    var s, i, a;
     const t = this.profile, e = (s = this.target) == null ? void 0 : s.id;
     try {
-      const l = await d(this.hass).call("daylight/preview", { profile: t });
+      const l = await m(this.hass).call("daylight/preview", { profile: t });
       this.profile === t && ((i = this.target) == null ? void 0 : i.id) === e && (this.samples = l);
     } catch (l) {
-      if (this.profile === t && ((n = this.target) == null ? void 0 : n.id) === e) throw l;
+      if (this.profile === t && ((a = this.target) == null ? void 0 : a.id) === e) throw l;
     }
   }
   change(t, e) {
@@ -66,6 +66,14 @@ const k = (p) => "anchor" in p ? `sunset:${p.offset ?? 0}` : p.time, g = class g
   editDialSlot(t) {
     const e = t.detail, s = this.slots[e];
     !this.canEditSettings || this.profile.curve_source !== "timeslots" || this.slotDraft || !s || !("time" in s) || (this.slotError = void 0, this.slotDraft = { index: e, sunset: !1, dial: !0 }, this.focusSlotControl('.dial-slot [name="time"]'));
+  }
+  moveDialSlot(t) {
+    var a;
+    const { handle: e, time: s } = t.detail, i = this.slots[e.index];
+    if (!(!this.canEditSettings || this.profile.curve_source !== "timeslots" || this.slotDraft || i !== e.slot || !("time" in i) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(s)) && !this.applySlot(e.index, { ...i, time: s })) {
+      const l = (a = this.renderRoot.querySelector(".slots")) == null ? void 0 : a.closest("details");
+      l && (l.open = !0);
+    }
   }
   closeSlot(t) {
     var s;
@@ -92,32 +100,30 @@ const k = (p) => "anchor" in p ? `sunset:${p.offset ?? 0}` : p.time, g = class g
     if (!this.canEditSettings || this.profile.curve_source !== "timeslots" || !s || !e.reportValidity()) return;
     const i = new FormData(e);
     if (s.dial) {
-      const a = this.slots[s.index];
-      a && "time" in a && this.applySlot(s.index, { ...a, time: String(i.get("time")) });
+      const c = this.slots[s.index];
+      c && "time" in c && this.applySlot(s.index, { ...c, time: String(i.get("time")) }) && this.closeSlot(s.index);
       return;
     }
-    const n = { kelvin: Number(i.get("kelvin")), brightness: Number(i.get("brightness")) }, l = s.sunset ? { ...n, anchor: "sunset", offset: Number(i.get("offset")) * 60 } : { ...n, time: String(i.get("time")) };
-    this.applySlot(s.index, l);
+    const a = { kelvin: Number(i.get("kelvin")), brightness: Number(i.get("brightness")) }, l = s.sunset ? { ...a, anchor: "sunset", offset: Number(i.get("offset")) * 60 } : { ...a, time: String(i.get("time")) }, n = s.index < 0 ? this.slots.length : s.index;
+    this.applySlot(s.index, l) && this.closeSlot(n);
   }
   applySlot(t, e) {
-    if (this.slots.some((i, n) => n !== t && k(i) === k(e))) {
-      this.slotError = "duplicate_time_slot";
-      return;
-    }
-    const s = t < 0 ? [...this.slots, e] : this.slots.map((i, n) => n === t ? e : i);
-    this.updateSlots(s) && this.closeSlot(t < 0 ? s.length - 1 : t);
+    if (this.slots.some((i, a) => a !== t && k(i) === k(e)))
+      return this.slotError = "duplicate_time_slot", !1;
+    const s = t < 0 ? [...this.slots, e] : this.slots.map((i, a) => a === t ? e : i);
+    return this.updateSlots(s);
   }
   slotEditor(t) {
     const e = this.slotDraft, s = e && this.slots[e.index];
     return o`<section class="slots" aria-labelledby="slot-heading">
       <h3 id="slot-heading">${t("time_slots")}</h3>
-      <ol>${this.slots.map((i, n) => o`<li>
+      <ol>${this.slots.map((i, a) => o`<li>
         <span>${"time" in i ? i.time : `${t("sunset_anchor")} (${(i.offset ?? 0) / 60} ${t("minutes")})`}
           &middot; ${i.kelvin} K &middot; ${i.brightness}%</span>
-        <button id="edit-slot-${n}" type="button" ?disabled=${!!e}
-          aria-label=${`${t("edit_time_slot")} ${n + 1}`} @click=${() => this.editSlot(n)}>${t("edit_time_slot")}</button>
-        <button type="button" ?disabled=${!!e} aria-label=${`${t("remove_time_slot")} ${n + 1}`}
-          @click=${() => this.removeSlot(n)}>${t("remove")}</button>
+        <button id="edit-slot-${a}" type="button" ?disabled=${!!e}
+          aria-label=${`${t("edit_time_slot")} ${a + 1}`} @click=${() => this.editSlot(a)}>${t("edit_time_slot")}</button>
+        <button type="button" ?disabled=${!!e} aria-label=${`${t("remove_time_slot")} ${a + 1}`}
+          @click=${() => this.removeSlot(a)}>${t("remove")}</button>
       </li>`)}</ol>
       ${e != null && e.dial ? r : e ? o`<form @submit=${this.submitSlot}><fieldset>
         <legend>${e.index < 0 ? t("add_time_slot") : `${t("edit_time_slot")} ${e.index + 1}`}</legend>
@@ -143,7 +149,7 @@ const k = (p) => "anchor" in p ? `sunset:${p.offset ?? 0}` : p.time, g = class g
   render() {
     var v, y, S;
     if (!this.hass || !this.target) return r;
-    const t = (h) => q(this.hass.locale.language, h), e = (v = this.hass.config) == null ? void 0 : v.latitude, s = (y = this.hass.config) == null ? void 0 : y.longitude, i = typeof e == "number" && Number.isFinite(e) && Math.abs(e) <= 90 && typeof s == "number" && Number.isFinite(s) && Math.abs(s) <= 180, n = {
+    const t = (h) => q(this.hass.locale.language, h), e = (v = this.hass.config) == null ? void 0 : v.latitude, s = (y = this.hass.config) == null ? void 0 : y.longitude, i = typeof e == "number" && Number.isFinite(e) && Math.abs(e) <= 90 && typeof s == "number" && Number.isFinite(s) && Math.abs(s) <= 180, a = {
       "mdi:thermometer": ["min_brightness", "max_brightness", "min_color_temp", "max_color_temp", "prefer_rgb_color", "use_xy_for_color_temp"],
       "mdi:chart-bell-curve": ["brightness_mode", "brightness_mode_time_dark", "brightness_mode_time_light", "color_temp_mode", "color_temp_mode_time_dark", "color_temp_mode_time_light", "curve_source", "auto_adjust_sunset"],
       "mdi:weather-sunset": ["sunrise_time", "min_sunrise_time", "max_sunrise_time", "sunrise_offset", "sunset_time", "min_sunset_time", "max_sunset_time", "sunset_offset"],
@@ -152,18 +158,18 @@ const k = (p) => "anchor" in p ? `sunset:${p.offset ?? 0}` : p.time, g = class g
       "mdi:hand-back-right": ["take_over_control", "take_over_control_mode", "detect_non_ha_changes", "detect_color_mode_changes", "autoreset_control_seconds", "adapt_only_on_bare_turn_on", "manual_control_on_external_turn_on", "reset_manual_control_on_sleep_mode_change"],
       "mdi:tune": ["intercept", "multi_light_intercept", "separate_turn_on_commands", "send_split_delay", "skip_redundant_commands", "include_config_in_attributes", "expand_light_groups"],
       "mdi:brightness-auto": ["lux_sensor", "low_lux", "high_lux", "daylight_max_brightness", "weather_entity", "cloudy_boost", "brightness_offset", "kelvin_offset", "schedule_entity", "turn_off_at_minimum"]
-    }, l = b(this.config, "daylight.dial_size"), a = this.canEditSettings && this.profile.curve_source === "timeslots", m = a ? this.slots.flatMap((h, u) => {
+    }, l = b(this.config, "daylight.dial_size"), n = this.canEditSettings && this.profile.curve_source === "timeslots", c = n ? this.slots.flatMap((h, d) => {
       if (!("time" in h)) return [];
       const [_, E] = h.time.split(":").map(Number);
-      return [{ index: u, hour: _ + E / 60, label: `${t("edit_time_slot")} ${u + 1}: ${h.time}` }];
-    }) : [], c = (S = this.slotDraft) != null && S.dial ? this.slotDraft : void 0, f = a && c ? this.slots[c.index] : void 0;
+      return [{ index: d, hour: _ + E / 60, label: `${t("edit_time_slot")} ${d + 1}: ${h.time}`, slot: h }];
+    }) : [], u = (S = this.slotDraft) != null && S.dial ? this.slotDraft : void 0, f = n && u ? this.slots[u.index] : void 0;
     return o`<scene-library-sun-dial class=${l === "small" ? "dial-small" : l === "large" ? "dial-large" : ""} .samples=${this.samples}
-      .handles=${m} .editing=${!!this.slotDraft} .selectedHandle=${c == null ? void 0 : c.index}
-      @dial-slot-select=${this.editDialSlot}></scene-library-sun-dial>
-      ${c && f && "time" in f ? o`<form class="dial-slot" @submit=${this.submitSlot}>
+      .handles=${c} .editing=${!!this.slotDraft} .selectedHandle=${u == null ? void 0 : u.index}
+      @dial-slot-select=${this.editDialSlot} @dial-slot-move=${this.moveDialSlot}></scene-library-sun-dial>
+      ${u && f && "time" in f ? o`<form class="dial-slot" @submit=${this.submitSlot}>
         <label>${t("fixed_time")}<input name="time" type="time" required .value=${f.time}></label>
         <button type="submit">${t("apply_time_slot")}</button>
-        <button type="button" @click=${() => this.closeSlot(c.index)}>${t("cancel")}</button>
+        <button type="button" @click=${() => this.closeSlot(u.index)}>${t("cancel")}</button>
         ${this.slotError ? o`<div role="alert">${t(this.slotError)}</div>` : r}
       </form>` : r}
       ${this.error ? o`<div class="error" role="alert">${this.error}</div>` : r}
@@ -174,17 +180,17 @@ const k = (p) => "anchor" in p ? `sunset:${p.offset ?? 0}` : p.time, g = class g
           </div>` : r}
       ${this.readOnly ? r : o`<div class="row"><button aria-label=${t("daylight")} @click=${() => this.control(() => this.hass.callService("scene_library", "activate", { target: this.target.target, scene: "daylight-natural-light" }))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>
       ${this.show("sleep") ? o`<button aria-label=${t("sleep")} @click=${() => this.control(() => this.hass.callService("scene_library", "activate", { target: this.target.target, scene: "daylight-sleep" }))}><ha-icon icon="mdi:weather-night"></ha-icon></button>` : r}
-      ${this.show("resume") ? o`<button aria-label=${t("resume")} @click=${() => this.control(() => d(this.hass).call("daylight/resume", { target: this.target.target }))}><ha-icon icon="mdi:hand-back-right-off"></ha-icon></button>` : r}
-      ${this.show("routines") ? ["wake_up", "wind_down"].map((h) => o`<button aria-label=${x(this.hass.locale.language, h)} @click=${() => this.control(() => d(this.hass).call("daylight/routine", { target: this.target.target, routine: h }))}><ha-icon icon=${h === "wake_up" ? "mdi:weather-sunset-up" : "mdi:weather-sunset-down"}></ha-icon></button>`) : r}</div>`}
+      ${this.show("resume") ? o`<button aria-label=${t("resume")} @click=${() => this.control(() => m(this.hass).call("daylight/resume", { target: this.target.target }))}><ha-icon icon="mdi:hand-back-right-off"></ha-icon></button>` : r}
+      ${this.show("routines") ? ["wake_up", "wind_down"].map((h) => o`<button aria-label=${x(this.hass.locale.language, h)} @click=${() => this.control(() => m(this.hass).call("daylight/routine", { target: this.target.target, routine: h }))}><ha-icon icon=${h === "wake_up" ? "mdi:weather-sunset-up" : "mdi:weather-sunset-down"}></ha-icon></button>`) : r}</div>`}
       ${this.canEditSettings ? o`
         ${this.show("intensity") ? o`<label>${t("brightness")}<input type="range" min="0" max="100" .value=${String(this.profile.intensity ?? 100)}
           @change=${(h) => this.change("intensity", Number(h.target.value))}></label>` : r}
-        ${Object.entries(n).map(([h, u]) => o`<details><summary><ha-icon icon=${h}></ha-icon>
-          ${u.includes("curve_source") && this.profile.curve_source === "timeslots" ? t("time_slots") : r}</summary><div class="options">
-          ${u.map((_) => _ === "curve_source" && !this.show("curve_source") ? r : this.field(_))}
-        </div>${u.includes("curve_source") && this.profile.curve_source === "timeslots" ? this.slotEditor(t) : r}</details>`)}
+        ${Object.entries(a).map(([h, d]) => o`<details><summary><ha-icon icon=${h}></ha-icon>
+          ${d.includes("curve_source") && this.profile.curve_source === "timeslots" ? t("time_slots") : r}</summary><div class="options">
+          ${d.map((_) => _ === "curve_source" && !this.show("curve_source") ? r : this.field(_))}
+        </div>${d.includes("curve_source") && this.profile.curve_source === "timeslots" ? this.slotEditor(t) : r}</details>`)}
         <button aria-label=${t("save")} ?disabled=${!!this.slotDraft} @click=${() => {
-      this.canEditSettings && !this.slotDraft && this.control(() => d(this.hass).call("daylight/profiles", { action: "save", target: this.target.target, profile: this.profile }));
+      this.canEditSettings && !this.slotDraft && this.control(() => m(this.hass).call("daylight/profiles", { action: "save", target: this.target.target, profile: this.profile }));
     }}><ha-icon icon="mdi:content-save"></ha-icon></button>
       ` : r}`;
   }
@@ -197,13 +203,13 @@ const k = (p) => "anchor" in p ? `sunset:${p.offset ?? 0}` : p.time, g = class g
       sleep_rgb_or_color_temp: ["color_temp", "rgb_color"],
       intensity_floor: ["sleep", "minimum"],
       take_over_control_mode: ["pause_all", "pause_changed"]
-    }, i = ((l = this.hass) == null ? void 0 : l.locale.language) ?? "en", n = x(i, t);
-    return o`<label>${n}${t === "curve_source" ? o`<select @change=${(a) => this.change(t, a.target.value)}>
-      ${s[t].map((a) => o`<option value=${a} .selected=${String(e) === a}>${w(i, a)}</option>`)}</select>` : s[t] ? o`<select .value=${String(e)} @change=${(a) => this.change(t, a.target.value)}>
-      ${s[t].map((a) => o`<option value=${a}>${w(i, a)}</option>`)}</select>` : typeof e == "boolean" ? o`<input type="checkbox" .checked=${e} @change=${(a) => this.change(t, a.target.checked)}>` : o`<input type=${typeof e == "number" ? "number" : t.endsWith("_time") ? "time" : "text"} .value=${e == null ? "" : String(e)}
-        @change=${(a) => {
-      const m = a.target;
-      this.change(t, typeof e == "number" ? Number(m.value) : m.value || null);
+    }, i = ((l = this.hass) == null ? void 0 : l.locale.language) ?? "en", a = x(i, t);
+    return o`<label>${a}${t === "curve_source" ? o`<select @change=${(n) => this.change(t, n.target.value)}>
+      ${s[t].map((n) => o`<option value=${n} .selected=${String(e) === n}>${w(i, n)}</option>`)}</select>` : s[t] ? o`<select .value=${String(e)} @change=${(n) => this.change(t, n.target.value)}>
+      ${s[t].map((n) => o`<option value=${n}>${w(i, n)}</option>`)}</select>` : typeof e == "boolean" ? o`<input type="checkbox" .checked=${e} @change=${(n) => this.change(t, n.target.checked)}>` : o`<input type=${typeof e == "number" ? "number" : t.endsWith("_time") ? "time" : "text"} .value=${e == null ? "" : String(e)}
+        @change=${(n) => {
+      const c = n.target;
+      this.change(t, typeof e == "number" ? Number(c.value) : c.value || null);
     }}>`}
       </label>`;
   }

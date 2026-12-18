@@ -190,8 +190,9 @@ polar night; this does not establish parity for non-default profiles.
 Transitions and offsets use elapsed time across daylight saving changes. When
 both sunrise and sunset are fixed, an early-morning sunset can end the previous
 day's light period. Administrators can add, edit and remove fixed and sunset-relative
-slots in Daylight curve settings. The dial's fixed-time handles open a time input
-without dragging. Apply updates the preview; Save persists the profile.
+slots in Daylight curve settings. Drag a fixed-time handle around the dial and
+release to update the preview, or select a handle to open a time input and choose
+Apply. Save persists the profile.
 The editor keeps two distinct fixed times or a fixed slot at midnight
 so the curve still works without sunset data. Manual control honours `take_over_control` and
 `detect_non_ha_changes`; `pause_changed` pauses brightness and colour
@@ -200,10 +201,11 @@ that ownership remains current. Explicit brightness and colour in recorded
 turn-on calls are preserved on the initial adaptation; `adapt_only_on_bare_turn_on`
 also holds the specified attributes under manual control. Matching depends on the
 light integration retaining the service context in state updates. With non-HA
-change detection enabled, small untracked brightness reports are compared with
-the last brightness command sent successfully by the current Daylight owner.
-Explicit manual changes and reports without a reliable baseline retain their
-existing behavior. Upstream refresh/recheck and colour thresholds are not implemented.
+change detection enabled, small untracked brightness and native Kelvin reports
+are compared with the relevant command sent successfully by the current Daylight
+owner. Explicit manual changes and reports without a reliable baseline retain
+their existing behavior. Upstream refresh/recheck and other colour-mode
+thresholds are not implemented.
 `return_after_scene: never` holds recorded at scene turn-off survive restart;
 live ownership and manual pauses are not restored. See [NOTICE](NOTICE) for Adaptive Lighting
 attribution. A failed profile update is logged and emits a
