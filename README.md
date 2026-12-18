@@ -199,9 +199,11 @@ independently while retaining Daylight ownership. Autoreset resumes only while
 that ownership remains current. Explicit brightness and colour in recorded
 turn-on calls are preserved on the initial adaptation; `adapt_only_on_bare_turn_on`
 also holds the specified attributes under manual control. Matching depends on the
-light integration retaining the service context in state updates. Untracked
-brightness changes are not compared against the last commanded brightness as
-they are in Adaptive Lighting; a quantized device report can take manual ownership.
+light integration retaining the service context in state updates. With non-HA
+change detection enabled, small untracked brightness reports are compared with
+the last brightness command sent successfully by the current Daylight owner.
+Explicit manual changes and reports without a reliable baseline retain their
+existing behavior. Upstream refresh/recheck and colour thresholds are not implemented.
 `return_after_scene: never` holds recorded at scene turn-off survive restart;
 live ownership and manual pauses are not restored. See [NOTICE](NOTICE) for Adaptive Lighting
 attribution. A failed profile update is logged and emits a

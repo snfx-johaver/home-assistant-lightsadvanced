@@ -1,3 +1,4 @@
+import asyncio
 import json
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
@@ -66,6 +67,97 @@ async def test_non_ha_manual_changes_follow_daylight_option():
     await detector.changed(event(50,100,user_id=None))
     assert runtime.owner.owners["light.a"].kind=="manual"
     await detector.close()
+
+
+async def test_untracked_brightness_uses_last_successful_daylight_dispatch():
+    from custom_components.scene_library.engine.limiter import CommandLimiter
+    from custom_components.scene_library.runtime import Runtime
+
+    profile=defaults()|{"detect_non_ha_changes":True}
+    runtime=SimpleNamespace(store=SimpleNamespace(data={},notify=lambda:None),command_contexts={},
+                            hass=SimpleNamespace(services=SimpleNamespace(async_call=AsyncMock())),
+                            daylight=SimpleNamespace(profile_for=lambda _:("room",profile)))
+    runtime.owner=Ownership(lambda:Runtime._owners_changed(runtime))
+    runtime.manual=ManualDetector(runtime)
+
+    async def immediate(_):
+        pass
+
+    runtime.limiter=CommandLimiter(lambda *args:Runtime._send(runtime,*args),runtime.owner,sleep=immediate)
+    light="light.a"
+    token=runtime.owner.claim([light],"daylight")
+    try:
+        superseded=asyncio.create_task(runtime.limiter.submit(light,token,"turn_on",{"brightness_pct":90}))
+        sent=asyncio.create_task(runtime.limiter.submit(light,token,"turn_on",{"brightness_pct":50}))
+        assert await asyncio.gather(superseded,sent)==[False,True]
+        assert await runtime.limiter.submit(light,token,"turn_on",{"color_temp_kelvin":3500})
+        runtime.hass.services.async_call.side_effect=RuntimeError("light offline")
+        with pytest.raises(RuntimeError,match="light offline"):
+            await runtime.limiter.submit(light,token,"turn_on",{"brightness_pct":90})
+        runtime.hass.services.async_call.side_effect=None
+        # Upstream compares against the requested 128, not against each adjacent report.
+        for before,after in ((128,127),(127,118),(118,108),(108,103)):
+            await runtime.manual.changed(event(before,after,user_id=None))
+            assert runtime.owner.owns(light,token)
+        await runtime.manual.changed(event(103,98,user_id=None))
+        assert runtime.owner.owners[light].kind=="manual"
+
+        # Daylight reuses its profile token; takeover must invalidate the old baseline.
+        runtime.owner.claim([light],"daylight",token=token)
+        await runtime.manual.changed(event(128,127,user_id=None))
+        assert runtime.owner.owners[light].kind=="manual"
+        runtime.owner.claim([light],"daylight",token=token)
+        assert await runtime.limiter.submit(light,token,"turn_on",{"brightness_pct":50})
+        context=SimpleNamespace(id="external",parent_id=None)
+        runtime.manual.record_turn_on(light,context,{"brightness":127})
+        await runtime.manual.changed(event(128,127,user_id=None))
+        assert runtime.owner.owners[light].kind=="manual"
+    finally:
+        await runtime.limiter.close()
+
+
+@pytest.mark.parametrize("intervening_owner",[None,"scene"])
+async def test_dispatch_completion_cannot_restore_baseline_after_reclaim(intervening_owner):
+    from custom_components.scene_library.runtime import Runtime
+
+    profile=defaults()|{"detect_non_ha_changes":True}
+    runtime=SimpleNamespace(store=SimpleNamespace(data={},notify=lambda:None),command_contexts={},
+                            limiter=SimpleNamespace(last={}),
+                            daylight=SimpleNamespace(profile_for=lambda _:("room",profile)))
+    runtime.owner=Ownership(lambda:Runtime._owners_changed(runtime))
+    runtime.manual=ManualDetector(runtime)
+    light="light.a"
+    token=runtime.owner.claim([light],"daylight")
+
+    async def take_over_during_send(*args,**kwargs):
+        if intervening_owner:
+            runtime.owner.claim([light],intervening_owner)
+        runtime.owner.claim([light],"daylight",token=token)
+
+    runtime.hass=SimpleNamespace(services=SimpleNamespace(async_call=take_over_during_send))
+    await Runtime._send(runtime,light,token,"turn_on",{"brightness_pct":50})
+    await runtime.manual.changed(event(128,127,user_id=None))
+    assert runtime.owner.owners[light].kind=="manual"
+
+
+@pytest.mark.parametrize(("reclaim","reported"),[(True,127),(False,"127"),(False,None)])
+async def test_same_token_reclaim_and_non_numeric_reports_preserve_manual_detection(reclaim,reported):
+    from custom_components.scene_library.runtime import Runtime
+
+    profile=defaults()|{"detect_non_ha_changes":True}
+    runtime=SimpleNamespace(store=SimpleNamespace(data={},notify=lambda:None),command_contexts={},
+                            hass=SimpleNamespace(services=SimpleNamespace(async_call=AsyncMock())),
+                            limiter=SimpleNamespace(last={}),
+                            daylight=SimpleNamespace(profile_for=lambda _:("room",profile)))
+    runtime.owner=Ownership(lambda:Runtime._owners_changed(runtime))
+    runtime.manual=ManualDetector(runtime)
+    light="light.a"
+    token=runtime.owner.claim([light],"daylight")
+    await Runtime._send(runtime,light,token,"turn_on",{"brightness_pct":50})
+    if reclaim:
+        runtime.owner.claim([light],"daylight",token=token)
+    await runtime.manual.changed(event(128,reported,user_id=None))
+    assert runtime.owner.owners[light].kind=="manual"
 
 
 @pytest.mark.parametrize(("detect_mode","rgb","paused"),[

@@ -9,6 +9,7 @@ COLOUR_ATTRIBUTES = {
     "white","white_value","effect",
 }
 TURN_ON_BRIGHTNESS = {"brightness","brightness_pct","brightness_step","brightness_step_pct"}
+BRIGHTNESS_CHANGE = 25  # Adaptive Lighting's threshold on Home Assistant's 0-255 scale.
 TURN_ON_COLOR = COLOUR_ATTRIBUTES | {"kelvin","color_name"}
 TURN_ON_OTHER = (
     {"entity_id","area_id","device_id","floor_id","label_id","transition"}
@@ -20,6 +21,10 @@ _LOGGER = logging.getLogger(__name__)
 def takes_over_control(profile):
     return any(profile[key] for key in ("take_over_control","detect_non_ha_changes",
                "adapt_only_on_bare_turn_on","manual_control_on_external_turn_on"))
+
+
+def _comparable_brightness(value):
+    return type(value) in (int,float) and 0<value<=255
 
 
 def _external_color_change(old,new,detect_mode):
@@ -41,6 +46,26 @@ class ManualDetector:
         self.resets = {}
         self.paused = {}
         self.turn_ons = {}
+        self.brightness_commands = {}
+
+    def prune_brightness_commands(self):
+        owners = self.runtime.owner.owners
+        for light,(owner,_) in tuple(self.brightness_commands.items()):
+            if owners.get(light) is not owner:
+                del self.brightness_commands[light]
+
+    def record_daylight_brightness(self,light,owner,data):
+        if "brightness_pct" in data:
+            percent = data["brightness_pct"]
+            brightness = round(255*percent/100) if _comparable_brightness(percent) and percent<=100 else None
+        elif "brightness" in data:
+            brightness = data["brightness"]
+        else:
+            return
+        if _comparable_brightness(brightness):
+            self.brightness_commands[light] = (owner,brightness)
+        else:
+            self.brightness_commands.pop(light,None)
 
     def clear_reset(self,light):
         task = self.resets.pop(light,None)
@@ -90,6 +115,7 @@ class ManualDetector:
         tasks = list(self.resets.values())
         self.resets.clear()
         self.turn_ons.clear()
+        self.brightness_commands.clear()
         for task in tasks:
             task.cancel()
         await asyncio.gather(*tasks,return_exceptions=True)
@@ -170,6 +196,13 @@ class ManualDetector:
                                     or (untracked and not profile["detect_non_ha_changes"])):
                         return
                     if profile and untracked:
+                        if "brightness" in changed and "brightness" not in self.paused.get(light,()):
+                            baseline_owner,requested = self.brightness_commands.get(light,(None,None))
+                            reported = new.attributes.get("brightness")
+                            # Unlike upstream, keep detecting changes when we have no reliable reference.
+                            if (baseline_owner is owner and _comparable_brightness(reported)
+                                    and abs(reported-requested)<=BRIGHTNESS_CHANGE):
+                                changed.discard("brightness")
                         if _external_color_change(old.attributes,new.attributes,profile["detect_color_mode_changes"]):
                             changed.add("color")
                         else:
