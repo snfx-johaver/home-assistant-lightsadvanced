@@ -1,4 +1,6 @@
 from datetime import datetime,timedelta,timezone
+from zoneinfo import ZoneInfo
+
 import pytest
 import voluptuous as vol
 from custom_components.scene_library.daylight.curves import defaults,evaluate,ramp,timeslot,sun_events,sun_position
@@ -25,6 +27,51 @@ def test_default_curve_reference_values(hour,position,brightness,kelvin):
     assert result["sun_position"] == pytest.approx(position)
     assert result["brightness_pct"] == pytest.approx(brightness)
     assert result["color_temp_kelvin"] == kelvin
+
+
+# SunLightSettings.brightness_and_color(..., is_sleep=False), with upstream
+# defaults and Astral 2.2, from Adaptive Lighting revision
+# 5d71b09926f9dbb441a023b3db235648f7455b3d (color_and_brightness.py).
+@pytest.mark.parametrize(("zone","latitude","longitude","day","samples"),[
+    pytest.param("Europe/Amsterdam",52.37,4.90,"2026-03-29",[
+        (3,-.950740405,5.876699904,2000),
+        (9,.444866899,100,3555),
+        (21,-.280931303,72.187801029,2000),
+    ],id="amsterdam-dst-spring-forward"),
+    pytest.param("Europe/Amsterdam",52.37,4.90,"2026-12-21",[
+        (9,.097563125,100,2340),
+        (12,.972321241,100,5405),
+        (18,-.338511388,66.487372563,2000),
+    ],id="amsterdam-winter-solstice"),
+    pytest.param("Australia/Sydney",-33.87,151.21,"2026-06-21",[
+        (6,-.264196338,73.844562566,2000),
+        (9,.644576663,100,4255),
+        (12,.999888489,100,5500),
+    ],id="sydney-winter-solstice"),
+    pytest.param("Europe/Oslo",69.65,18.96,"2026-06-21",[
+        (0,.045770068,100,2160),
+        (12,.995579788,100,5485),
+    ],id="tromso-midnight-sun"),
+    pytest.param("Europe/Oslo",69.65,18.96,"2026-12-21",[
+        (9,-.346076928,65.738384126,2000),
+        (12,.639333025,100,4240),
+        (15,-.427320198,57.695300387,2000),
+    ],id="tromso-polar-night"),
+])
+def test_default_solar_curve_against_upstream_samples(zone,latitude,longitude,day,samples):
+    profile = defaults()
+    date = datetime.fromisoformat(day).date()
+    tz = ZoneInfo(zone)
+    daily_events = [
+        sun_events(date+timedelta(days=offset),latitude,longitude,zone,profile)
+        for offset in (-1,0,1)
+    ]
+    for hour,position,brightness,kelvin in samples:
+        now = datetime(date.year,date.month,date.day,hour,tzinfo=tz)
+        result = evaluate(now,profile,daily_events)
+        assert result["sun_position"] == pytest.approx(position,abs=1e-8), now
+        assert result["brightness_pct"] == pytest.approx(brightness,abs=1e-6), now
+        assert result["color_temp_kelvin"] == kelvin, now
 
 
 def test_timeslot_sunset_anchor_and_fade_then_hold():

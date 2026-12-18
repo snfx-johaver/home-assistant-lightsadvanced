@@ -42,6 +42,21 @@ afterEach(()=>{
 });
 
 describe("room card options",()=>{
+  it("only bypasses Mushroom tokens in HA mode and preserves an explicit corner radius",async()=>{
+    const element=await room({view:"room"});
+    expect(element.hasAttribute("ha-theme-tokens")).toBe(false);
+    for(const mode of ["ha","mushroom","auto"]) {
+      element.config={view:"room",appearance:{theme_tokens:mode,corner_radius:"16px"}};
+      await element.updateComplete;
+      expect(element.hasAttribute("ha-theme-tokens")).toBe(mode==="ha");
+      expect(element.style.getPropertyValue("--sl-corner-radius")).toBe("16px");
+    }
+    element.config={view:"room",appearance:{theme_tokens:"ha",corner_radius:"theme"}};
+    await element.updateComplete;
+    expect(element.hasAttribute("ha-theme-tokens")).toBe(true);
+    expect(element.style.getPropertyValue("--sl-corner-radius")).toBe("");
+  });
+
   it("uses the configured image size for saved tiles and lets cards opt out of button motion",async()=>{
     const scene:CatalogScene={
       id:"ocean",name:{en:"Ocean",nl:"Oceaan"},category:"ocean",type:"palette",

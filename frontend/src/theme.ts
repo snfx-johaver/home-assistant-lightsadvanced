@@ -8,7 +8,7 @@ export const theme = css`
     --sl-text:var(--primary-text-color); --sl-text-2:var(--secondary-text-color);
     --sl-accent:var(--primary-color); --sl-divider:var(--divider-color);
     --sl-spacing:var(--mush-spacing,12px);
-    --sl-radius:var(--mush-card-border-radius,var(--ha-card-border-radius,12px));
+    --sl-radius:var(--sl-corner-radius,var(--mush-card-border-radius,var(--ha-card-border-radius,12px)));
     --sl-icon-size:var(--mush-icon-size,40px); --sl-shape-radius:var(--mush-icon-border-radius,50%);
     --sl-control-h:var(--mush-control-height,42px); --sl-control-r:var(--mush-control-border-radius,12px);
     --sl-chip-h:var(--mush-chip-height,36px); --sl-chip-r:var(--mush-chip-border-radius,19px);
