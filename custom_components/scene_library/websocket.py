@@ -47,7 +47,7 @@ def register_command(hass, name, schema, handler, *, admin=False):
                 connection.send_error(msg["id"], "invalid_request", str(err))
                 return
             try:
-                translated_error(err)
+                translated_error(err, only_if_known=True)
             except ServiceValidationError as translated:
                 connection.send_error(
                     msg["id"], "invalid_request", str(translated),
@@ -55,6 +55,8 @@ def register_command(hass, name, schema, handler, *, admin=False):
                     translation_domain=translated.translation_domain,
                     translation_placeholders=translated.translation_placeholders,
                 )
+            else:
+                connection.send_error(msg["id"], "invalid_request", str(err))
         except OSError:
             _LOGGER.exception("Scene Library storage operation failed")
             connection.send_error(

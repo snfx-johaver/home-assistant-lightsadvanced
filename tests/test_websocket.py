@@ -158,16 +158,26 @@ async def test_storage_and_downstream_errors_preserve_wire_contract(monkeypatch)
     assert error["translation_key"] == "example_error"
     assert error["translation_placeholders"] == {"name": "value"}
 
-    handler.side_effect = ValueError("No runner is active in this room")
+    handler.side_effect = ValueError("Unrecognized runtime failure")
     await handlers[0](hass, connection, {"id": 3})
     call = connection.send_error.call_args
     error = error_message(*call.args, **call.kwargs)["error"]
     assert error["code"] == "invalid_request"
-    assert error["message"] == "No runner is active in this room"
-    assert error["translation_key"] == "no_active_runner"
-    assert error["translation_domain"] == "scene_library"
+    assert error == {
+        "code": "invalid_request",
+        "message": "Unrecognized runtime failure",
+    }
+
+    handler.side_effect = vol.Invalid("Unrelated validation failure")
+    await handlers[0](hass, connection, {"id": 4})
+    call = connection.send_error.call_args
+    error = error_message(*call.args, **call.kwargs)["error"]
+    assert error == {
+        "code": "invalid_request",
+        "message": "Unrelated validation failure",
+    }
 
     handler.side_effect = None
     handler.return_value = {"ok": True}
-    await handlers[0](hass, connection, {"id": 4})
-    connection.send_result.assert_called_once_with(4, {"ok": True})
+    await handlers[0](hass, connection, {"id": 5})
+    connection.send_result.assert_called_once_with(5, {"ok": True})

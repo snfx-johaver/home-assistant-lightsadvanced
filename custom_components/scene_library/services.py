@@ -10,7 +10,7 @@ TARGET = vol.All(dict, vol.Length(min=1))
 SELECTORS = ("entity_id","area_id","device_id","floor_id","label_id")
 
 
-def translated_error(error):
+def translated_error(error, *, only_if_known=False):
     """Convert service runtime failures to Home Assistant exception translations."""
     if isinstance(error, (HomeAssistantError, ServiceValidationError)):
         raise error
@@ -18,6 +18,8 @@ def translated_error(error):
     key = "service_error"
     placeholders = None
     if isinstance(error, vol.Invalid):
+        if only_if_known:
+            return
         key = "invalid_profile"
     exact = {
         "Unknown scene": ("unknown_scene", None),
@@ -38,7 +40,6 @@ def translated_error(error):
         "Invalid base64 pack": ("invalid_base64_pack", None),
         "Invalid pack": ("invalid_pack", None),
         "Select at least one saved scene": ("pack_scene_required", None),
-        "Target has no lights": ("target_no_lights", None),
         "Pack exceeds 20 MB": ("pack_too_large", None),
         "Pack exceeds unpacked budget": ("pack_unpacked_too_large", None),
         "Missing or duplicate pack manifest": ("invalid_pack_manifest", None),
@@ -52,26 +53,39 @@ def translated_error(error):
         "Custom scene contains lights outside its target": ("custom_scene_target_mismatch", None),
         "Nested zones are not supported": ("nested_zones_not_supported", None),
     }
+    recognized = False
     if message in exact:
         key, placeholders = exact[message]
+        recognized = True
     elif message.startswith("Unknown effect:"):
         key = "unknown_effect"
+        recognized = True
     elif message.startswith("Unknown zone:"):
         key = "unknown_target"
+        recognized = True
     elif message.startswith("Unknown pack image"):
         key = "unknown_pack_image"
+        recognized = True
     elif message.startswith("Invalid custom scene"):
         key = "invalid_custom_scene"
+        recognized = True
     elif message.startswith("Invalid scene"):
         key = "invalid_scene"
+        recognized = True
     elif message.startswith("Invalid image references"):
         key = "invalid_pack_images"
+        recognized = True
     elif message.startswith("Invalid scene name"):
         key = "invalid_scene_name"
-    elif message.startswith("Invalid ") and "colour" in message.lower():
+        recognized = True
+    elif (
+        message.startswith("Invalid ") and "colour" in message.lower()
+        or message.startswith("Expected #RRGGBB colour")
+    ):
         key = "invalid_colour"
-    elif message.startswith("Expected #RRGGBB colour"):
-        key = "invalid_colour"
+        recognized = True
+    if only_if_known and not recognized:
+        return
     raise ServiceValidationError(
         message,
         translation_domain=DOMAIN,
