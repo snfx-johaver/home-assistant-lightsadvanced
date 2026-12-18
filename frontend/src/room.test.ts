@@ -36,16 +36,26 @@ async function room(config:Record<string,unknown>,state:Snapshot=snapshot,catalo
   return element;
 }
 
-afterEach(()=>document.body.replaceChildren());
+afterEach(()=>{
+  document.body.replaceChildren();
+  vi.unstubAllGlobals();
+});
 
 describe("room card options",()=>{
   it("uses the chosen timer end colour without sending it for other actions or exposing a read-only picker",async()=>{
+    const writeText=vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator",{clipboard:{writeText}});
     const config={view:"room",timer:{end_action:"colour",colour:"#123456",presets:[5]}};
     const element=await room(config);
     const root=element.shadowRoot!;
     const picker=root.querySelector<HTMLInputElement>('.timer input[name="colour"]')!;
     expect(picker.value).toBe("#123456");
     picker.value="#abcdef";
+    root.querySelector<HTMLButtonElement>('.timer button[name="copy"]')!.click();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(
+      'action: scene_library.light_timer\ntarget: {"area_id":"living"}\ndata:\n  "minutes": 5\n  "end_action": "colour"\n  "colour": "#abcdef"\n',
+    );
+    expect(element.hass!.callService).not.toHaveBeenCalled();
     root.querySelector<HTMLButtonElement>(".timer button")!.click();
     expect(element.hass!.callService).toHaveBeenNthCalledWith(1,"scene_library","light_timer",{
       target:target.target,minutes:5,end_action:"colour",colour:"#abcdef",
@@ -69,6 +79,8 @@ describe("room card options",()=>{
   };
 
   it("applies standalone tile styles and separates the optional play affordance from tile activation",async()=>{
+    const writeText=vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator",{clipboard:{writeText}});
     const config={view:"scene",scene:"ocean",speed:4,brightness:60,brightness_mode:"only_on"};
     const element=await room({...config,tile_style:"picture"},snapshot,[historyCatalog]);
     const root=element.shadowRoot!;
@@ -81,6 +93,12 @@ describe("room card options",()=>{
     const data={scene:"ocean",target:target.target,speed:4,brightness:60,brightness_mode:"only_on"};
     expect(element.hass!.callService).toHaveBeenNthCalledWith(1,"scene_library","activate",data);
     expect(element.hass!.callService).toHaveBeenNthCalledWith(2,"scene_library","play",data);
+    const copy=()=>root.querySelector<HTMLButtonElement>('[aria-label="Copy dynamic action: Ocean"]');
+    copy()!.click();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(
+      'action: scene_library.play\ntarget: {"area_id":"living"}\ndata:\n  "scene": "ocean"\n  "speed": 4\n  "brightness": 60\n  "brightness_mode": "only_on"\n',
+    );
+    expect(element.hass!.callService).toHaveBeenCalledTimes(2);
     element.config={...config,tile_style:"mushroom",show_play:false,dynamic:true};
     await element.updateComplete;
     expect(root.querySelector(".standalone-scene.mushroom")).not.toBeNull();
@@ -92,6 +110,7 @@ describe("room card options",()=>{
     expect(root.querySelector(".standalone-scene.round")).not.toBeNull();
     expect(play()).toBeNull();
     expect(tile().disabled).toBe(true);
+    expect(copy()).toBeNull();
     tile().click();
     expect(element.hass!.callService).toHaveBeenCalledTimes(3);
   });
@@ -133,16 +152,26 @@ describe("room card options",()=>{
   });
 
   it("uses valid timer presets and an explicitly selected scene without hiding read-only timer status",async()=>{
+    const writeText=vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator",{clipboard:{writeText}});
     const saved={id:"saved",scene:"custom-1",name:"Evening",target:target.target};
     const state={...snapshot,savedScenes:{saved},timers:{living:{target:target.target,ends_at:"2026-12-18T18:00:00Z",end_action:"off"}}};
     const config={view:"room",chips:{items:["timer"]},timer:{presets:[2.5,2.5,0,1441,15],end_action:"scene"}};
     const element=await room(config,state);
     const root=element.shadowRoot!;
-    const buttons=[...root.querySelectorAll<HTMLButtonElement>(".timer button")];
+    const buttons=[...root.querySelectorAll<HTMLButtonElement>(".timer button:not([name])")];
+    const copy=root.querySelector<HTMLButtonElement>('.timer button[name="copy"][value="2.5"]')!;
     expect(buttons.map(button=>button.value)).toEqual(["2.5","15"]);
     buttons[0].click();
+    copy.click();
     expect(element.hass!.callService).not.toHaveBeenCalled();
+    expect(writeText).not.toHaveBeenCalled();
     root.querySelector<HTMLSelectElement>(".timer select")!.value="saved";
+    copy.click();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(
+      'action: scene_library.light_timer\ntarget: {"area_id":"living"}\ndata:\n  "minutes": 2.5\n  "end_action": "scene"\n  "scene": "saved"\n',
+    );
+    expect(element.hass!.callService).not.toHaveBeenCalled();
     buttons[0].click();
     await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledExactlyOnceWith(
       "scene_library","light_timer",{target:target.target,minutes:2.5,end_action:"scene",scene:"saved"},
@@ -733,6 +762,8 @@ describe("room card options",()=>{
   });
 
   it("offers localized effect variants and sends their stable identifiers",async()=>{
+    const writeText=vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator",{clipboard:{writeText}});
     const element=await room({view:"effects",effects:{show_variants:true}});
     element.hass!.locale.language="nl";
     element.effects=[{id:"candle",name:{en:"Candle",nl:"Kaars"},variants:["classic","rose"]}];
@@ -745,9 +776,40 @@ describe("room card options",()=>{
     await Promise.resolve();
     expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","effect",
       expect.objectContaining({effect:"candle",variant:"classic",target:target.target}));
+    element.baseColour="#123456";
+    element.speed=4;
+    element.brightness=65;
+    await element.updateComplete;
+    root.querySelector<HTMLButtonElement>('[aria-label="Effectactie kopiëren: Kaars - Klassiek"]')!.click();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(
+      'action: scene_library.effect\ntarget: {"area_id":"living"}\ndata:\n  "effect": "candle"\n  "variant": "classic"\n  "base_colour": "#123456"\n  "speed": 4\n  "brightness": 65\n',
+    );
+    expect(element.hass!.callService).toHaveBeenCalledTimes(1);
     element.config={view:"effects",effects:{show_variants:false},controls:{show:false}};
     await element.updateComplete;
     expect(root.querySelector("details")).toBeNull();
+    element.config={view:"effects",access:{read_only:true}};
+    await element.updateComplete;
+    expect(root.querySelector('[aria-label^="Effectactie kopiëren"]')).toBeNull();
+  });
+
+  it("copies a light-sheet effect for the individual light, not the room",async()=>{
+    const writeText=vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator",{clipboard:{writeText}});
+    const element=await room({view:"room",lights:{tap_action:"light-sheet"}});
+    element.shadowRoot!.querySelector<HTMLButtonElement>(".light")!.click();
+    const {LightSheet}=await import("./light-sheet");
+    const getSheet=()=>element.shadowRoot!.querySelector<InstanceType<typeof LightSheet>>("scene-library-light-sheet");
+    await vi.waitFor(()=>expect(getSheet()).not.toBeNull());
+    const sheet=getSheet()!;
+    sheet.effects=[{id:"candle",name:{en:"Candle",nl:"Kaars"},variants:["classic"]}];
+    sheet.showEffects=true;
+    await sheet.updateComplete;
+    sheet.shadowRoot!.querySelector<HTMLButtonElement>('[aria-label^="Copy effect action"]')!.click();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(
+      'action: scene_library.effect\ntarget: {"entity_id":["light.a"]}\ndata:\n  "effect": "candle"\n  "variant": "classic"\n',
+    );
+    expect(element.hass!.callService).not.toHaveBeenCalled();
   });
 
   it("runs the hold action without also running the tap action",async()=>{

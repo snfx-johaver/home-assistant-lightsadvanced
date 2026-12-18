@@ -45,6 +45,24 @@ afterEach(()=>{
 });
 
 describe("gallery card options",()=>{
+  it("copies dynamic activation only for a playable detail with a selected target",async()=>{
+    const writeText=vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator",{clipboard:{writeText}});
+    const element=await gallery({});
+    const button=()=>element.shadowRoot!.querySelector<HTMLButtonElement>('[aria-label="Dynamische actie kopiëren"]');
+    expect(button()).toBeNull();
+    element.detail={...scene,type:"palette",palette:["#112233","#445566"]};
+    element.target={...target,target:{zone_id:"custom"}};
+    await element.updateComplete;
+    button()!.click();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(
+      'action: scene_library.activate\ndata:\n  "scene": "example"\n  "dynamic": true\n  "target": {"zone_id":"custom"}\n',
+    );
+    element.readOnly=true;
+    await element.updateComplete;
+    expect(button()).toBeNull();
+  });
+
   it("hides search, preview and adding when disabled",async()=>{
     const element=await gallery({gallery:{show_search:false,allow_preview:false,allow_add:false}});
     const root=element.shadowRoot!;

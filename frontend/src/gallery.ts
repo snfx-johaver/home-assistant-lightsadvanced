@@ -5,7 +5,7 @@ import { client } from "./ws-client";
 import { sceneName, sceneBackground,inSeason, type CatalogScene } from "./catalog-types";
 import { theme } from "./theme";
 import { t,tagName } from "./i18n";
-import { copyAction } from "./copy-action";
+import { writeAction } from "./copy-action";
 import { getPath,type CardConfig } from "./card-schema";
 
 export class Gallery extends LitElement {
@@ -307,8 +307,11 @@ export class Gallery extends LitElement {
       ${this.option("gallery.allow_add",true)?html`<button aria-label=${label("add")} ?disabled=${!this.target} @click=${()=>void this.run(async()=>{await this.close();this.selected=new Set([scene.id]);await this.chooseRooms();})}><ha-icon icon="mdi:plus"></ha-icon></button>`:nothing}
       <button aria-label=${label("favourites")} aria-pressed=${this.favourites.includes(scene.id)}
         @click=${()=>void this.run(()=>client(this.hass!).call("favourite/toggle",{scene:scene.id}))}><ha-icon icon="mdi:heart"></ha-icon></button>
-      <button aria-label=${label("copy")} @click=${()=>void this.run(()=>navigator.clipboard.writeText(copyAction("scene_library.activate",this.target?.target??{},{scene:scene.id})))}>
-        <ha-icon icon="mdi:robot"></ha-icon></button></div>`:nothing}
+      <button aria-label=${label("copy")} @click=${()=>void this.run(()=>writeAction("scene_library.activate",this.target?.target??{},{scene:scene.id}))}>
+        <ha-icon icon="mdi:robot"></ha-icon></button>
+      ${this.target&&scene.palette?.length?html`<button aria-label=${label("copy_play")} @click=${()=>{
+        if(this.target&&!this.readOnly) void this.run(()=>writeAction("scene_library.activate",this.target!.target,{scene:scene.id,dynamic:true}));
+      }}><ha-icon icon="mdi:content-copy"></ha-icon></button>`:nothing}</div>`:nothing}
       ${scene.image.credit?html`<p><a href=${scene.image.credit.page} target="_blank" rel="noopener noreferrer">${scene.image.credit.author}</a> · ${scene.image.credit.license}</p>`:nothing}
     </section>`;
   }

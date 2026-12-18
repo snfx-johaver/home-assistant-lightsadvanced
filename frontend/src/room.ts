@@ -8,6 +8,7 @@ import { sceneName,sceneBackground,type CatalogScene } from "./catalog-types";
 import type { SavedScene } from "./ws-client";
 import { DEFAULT_TIMER_COLOUR,TIMER_END_ACTIONS,getPath,type CardConfig } from "./card-schema";
 import { performAction } from "./actions";
+import { writeAction } from "./copy-action";
 import { choiceName } from "./editor-i18n";
 type OptionValue<T> = T extends string ? string : T extends number ? number : T extends boolean ? boolean : T;
 
@@ -206,6 +207,12 @@ export class RoomView extends LitElement {
     try { await work(); this.error = ""; } catch (error) { this.error = String(error); }
   }
   private async control(work:()=>Promise<unknown>) { if(!this.readOnly) await this.run(work); }
+  private copyButton(label:string,service:string,target:Target,data:()=>Record<string,unknown>) {
+    if(this.readOnly) return nothing;
+    return html`<button type="button" aria-label=${label} title=${label} @click=${()=>{
+      if(this.target?.id===target.id) void this.control(()=>writeAction(service,target.target,data()));
+    }}><ha-icon icon="mdi:content-copy"></ha-icon></button>`;
+  }
   private canEditScene(id:string) {
     return !!this.target&&Object.values(this.snapshot?.savedScenes??{}).some(saved=>saved.id===id
       &&JSON.stringify(saved.target)===JSON.stringify(this.target?.target));
@@ -250,24 +257,25 @@ export class RoomView extends LitElement {
     this.action({action:"scene-library",sl_action:action,
       ...(action==="activate"&&saved.dynamic?{data:{dynamic:true}}:{})},saved.id);
   }
-  private standaloneScene(scene:CatalogScene,language:string) {
+  private standaloneScene(scene:CatalogScene,language:string,target:Target) {
     const name=sceneName(scene,language);
     const style=this.option("tile_style","round");
     const tileStyle=style==="mushroom"||style==="picture"?style:"round";
     const playable=scene.type==="effect"||Boolean(scene.palette?.length);
     const showPlay=!this.readOnly&&playable&&this.option("show_play",true);
-    const activate=(sl_action:"play"|"activate")=>this.action({
-      action:"scene-library",sl_action,data:{
-        speed:this.option("speed",3),brightness:this.option("brightness",100),
-        brightness_mode:this.option("brightness_mode","scene"),
-      },
-    },scene.id);
+    const playback={
+      speed:this.option("speed",3),brightness:this.option("brightness",100),
+      brightness_mode:this.option("brightness_mode","scene"),
+    };
+    const dynamic=this.option("dynamic",false);
+    const activate=(sl_action:"play"|"activate")=>this.action({action:"scene-library",sl_action,data:playback},scene.id);
     return html`<div class=${`scene-tile standalone-scene ${tileStyle}${showPlay?" has-play":""}`}>
-      <button class="scene" ?disabled=${this.readOnly} @click=${()=>activate(this.option("dynamic",false)?"play":"activate")}>
+      <button class="scene" ?disabled=${this.readOnly} @click=${()=>activate(dynamic?"play":"activate")}>
         <span class="scene-picture" style=${`background:${sceneBackground(scene)}`}></span><span>${name}</span>
       </button>
       ${showPlay?html`<button class="play-overlay" aria-label=${`${t(language,"play")} ${name}`}
         @click=${()=>activate("play")}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}
+      ${playable&&(showPlay||dynamic)?this.copyButton(`${t(language,"copy_play")}: ${name}`,"scene_library.play",target,()=>({scene:scene.id,...playback})):nothing}
     </div>`;
   }
   private recentScenesTemplate(hass:Hass,target:Target,interactive:boolean) {
@@ -371,9 +379,15 @@ export class RoomView extends LitElement {
         const values=new FormData(form),scene=values.get("scene");
         if(!this.showTimer||this.target?.id!==target.id||!minutes.includes(duration)
           ||(scenes&&(typeof scene!=="string"||!scenes.has(scene)))) return;
+        const data={minutes:duration,end_action:endAction,
+          ...(endAction==="scene"&&typeof scene==="string"?{scene}:{}),
+          ...(endAction==="colour"?{colour:values.get("colour")}: {})};
+        if(event.submitter?.getAttribute("name")==="copy") {
+          void this.control(()=>writeAction("scene_library.light_timer",target.target,data));
+          return;
+        }
         void this.control(async()=>{
-          await performAction({action:"scene-library",sl_action:"timer",minutes:duration,end_action:endAction,
-            ...(endAction==="colour"?{colour:values.get("colour")}: {})},
+          await performAction({action:"scene-library",sl_action:"timer",...data},
             {hass,target:target.target,scene:typeof scene==="string"?scene:undefined,host:this});
           const details=form.closest("details");
           if(details){details.open=false;details.querySelector("summary")?.focus();}
@@ -385,8 +399,12 @@ export class RoomView extends LitElement {
         ${endAction==="colour"?html`<label>${label("colour")}
           <input type="color" name="colour" .value=${this.option("timer.colour",DEFAULT_TIMER_COLOUR)}>
         </label>`:nothing}
-        ${scenes&&!scenes.size?html`<span>${label("no_scenes")}</span>`:minutes.map(value=>html`
-          <button type="submit" value=${value}>${value} ${label("minutes")}</button>`)}
+        ${scenes&&!scenes.size?html`<span>${label("no_scenes")}</span>`:minutes.map(value=>{
+          const copyLabel=`${label("copy_timer")}: ${value} ${label("minutes")}`;
+          return html`<span class="row"><button type="submit" value=${value}>${value} ${label("minutes")}</button>
+            <button type="submit" name="copy" value=${value} aria-label=${copyLabel} title=${copyLabel}>
+              <ha-icon icon="mdi:content-copy"></ha-icon></button></span>`;
+        })}
       </form>
     </details>`);
   }
@@ -634,14 +652,15 @@ export class RoomView extends LitElement {
             ${this.option("scenes.show_names",true)?html`<span>${saved.name??sceneName(scene,hass.locale.language)}</span>`:nothing}
           </button>${scene.palette?.length&&this.option("scenes.show_play_overlay",true)&&!this.readOnly?html`
             <button class="play-overlay" aria-label=${`${label("play")} ${saved.name??sceneName(scene,hass.locale.language)}`}
-              @click=${()=>this.action({action:"scene-library",sl_action:"play"},saved.id)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}
+              @click=${()=>this.action({action:"scene-library",sl_action:"play"},saved.id)}><ha-icon icon="mdi:play"></ha-icon></button>
+            ${this.copyButton(`${label("copy_play")}: ${saved.name??sceneName(scene,hass.locale.language)}`,"scene_library.play",target,()=>({scene:saved.id}))}`:nothing}
             ${this.snapshot?.favourites.includes(scene.id)&&this.option("scenes.show_favourite_badge",true)?html`
               <span class="favourite-badge" role="img" aria-label=${label("favourites")}><ha-icon icon="mdi:heart"></ha-icon></span>`:nothing}
             ${!this.readOnly&&source!=="recommended"?html`<button aria-label=${label("photo")} @click=${()=>void this.run(()=>this.openSceneEditor(saved.id))}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`:nothing}</div>`;
         })}${showAddTile?html`<button class="scene" aria-label=${label("add")}
           @click=${()=>void this.run(()=>this.openGallery())}><span class="scene-picture" style="background:var(--sl-tile)"><ha-icon icon="mdi:plus"></ha-icon></span>${this.option("scenes.show_names",true)?html`<span>${label("add")}</span>`:nothing}</button>`:nothing}</div>`:nothing}
         ${showScenes?this.recentScenesTemplate(hass,target,true):nothing}
-        ${standalone?this.standaloneScene(standalone,hass.locale.language):nothing}
+        ${standalone?this.standaloneScene(standalone,hass.locale.language,target):nothing}
         ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .targets=${this.snapshot?.targets} .savedScenes=${this.snapshot?.savedScenes} .readOnly=${this.readOnly} .favourites=${this.snapshot?.favourites} .config=${this.config}></scene-library-gallery>`:nothing}
         ${this.tab==="daylight"?keyed(target.id,html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly} .config=${this.config}></scene-library-daylight-view>`):nothing}
         ${this.tab==="create"&&!this.readOnly&&(this.editScene?this.canEditScene(this.editScene)&&this.editingTarget===JSON.stringify(target.target):this.canCreate)?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene}
@@ -655,13 +674,21 @@ export class RoomView extends LitElement {
           @scene-saved=${()=>this.closeSceneEditor()}>${this.recentScenesTemplate(hass,target,false)}</scene-library-create-view>`:nothing}
         ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}
           .showCreditsLink=${this.option("appearance.show_credits_link",true)}></scene-library-settings-view>`:nothing}
-        ${this.tab==="effects"?html`<div class="row">${this.effects.filter(effect=>!this.option("effects.items",[] as string[]).length||this.option("effects.items",[] as string[]).includes(effect.id)).map(effect=>html`<div><button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
-          target:target.target,effect:effect.id,base_colour:this.baseColour,speed:this.speed,brightness:this.brightness,
-        }))}><ha-icon icon="mdi:creation"></ha-icon>${effect.name[hass.locale.language.startsWith("nl")?"nl":"en"]}</button>
-        ${this.option("effects.show_variants",true)&&effect.variants.length?html`<details><summary>${label("variants")}</summary>${effect.variants.map(variant=>html`
-          <button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
-            target:target.target,effect:effect.id,variant,base_colour:this.baseColour,speed:this.speed,brightness:this.brightness,
-          }))}>${choiceName(hass.locale.language,variant)}</button>`)}</details>`:nothing}</div>`)}</div>
+        ${this.tab==="effects"?html`<div class="row">${this.effects.filter(effect=>!this.option("effects.items",[] as string[]).length||this.option("effects.items",[] as string[]).includes(effect.id)).map(effect=>{
+          const name=effect.name[hass.locale.language.startsWith("nl")?"nl":"en"];
+          const effectData=(variant?:string)=>({effect:effect.id,...(variant?{variant}:{}),
+            base_colour:this.baseColour,speed:this.speed,brightness:this.brightness});
+          const playEffect=(variant?:string)=>void this.control(()=>hass.callService("scene_library","effect",{
+            target:target.target,...effectData(variant),
+          }));
+          return html`<div><button ?disabled=${this.readOnly} @click=${()=>playEffect()}><ha-icon icon="mdi:creation"></ha-icon>${name}</button>
+            ${this.copyButton(`${label("copy_effect")}: ${name}`,"scene_library.effect",target,()=>effectData())}
+            ${this.option("effects.show_variants",true)&&effect.variants.length?html`<details><summary>${label("variants")}</summary>${effect.variants.map(variant=>{
+              const variantName=choiceName(hass.locale.language,variant);
+              return html`<button ?disabled=${this.readOnly} @click=${()=>playEffect(variant)}>${variantName}</button>
+                ${this.copyButton(`${label("copy_effect")}: ${name} - ${variantName}`,"scene_library.effect",target,()=>effectData(variant))}`;
+            })}</details>`:nothing}</div>`;
+        })}</div>
           ${!this.readOnly&&this.option("effects.show_base_colour",true)?html`<input type="color" aria-label=${label("colour")} .value=${this.baseColour} @input=${(event:Event)=>{this.baseColour=(event.target as HTMLInputElement).value;}}>`:nothing}
           ${!this.readOnly&&this.option("effects.show_speed",true)?html`<label>${label("speed")}<input type="range" min="1" max="5" .value=${String(this.speed)} @input=${(event:Event)=>{this.speed=Number((event.target as HTMLInputElement).value);}}></label>`:nothing}
           ${!this.readOnly&&this.option("effects.show_brightness",true)?html`<label>${label("brightness")}<input type="range" min="1" max="100" .value=${String(this.brightness)} @input=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);}}></label>`:nothing}`:nothing}

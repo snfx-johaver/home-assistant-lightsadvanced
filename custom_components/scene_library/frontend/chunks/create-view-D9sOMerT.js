@@ -1,5 +1,4 @@
-import { i as B, t as N, a as P, e as c, c as S, A as d, b as r, d as O } from "./room-alhUMiEE.js";
-import { c as L } from "./copy-action-DaGKNTFy.js";
+import { i as B, t as N, a as P, e as c, w as L, c as S, A as d, b as r, d as O } from "./room-zfKT_zDo.js";
 const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cosmos", "thunderstorm", "breathe", "party-pulse", "glisten", "enchant", "sunbeam", "colour-loop", "random"], y = class y extends B {
   constructor() {
     super(...arguments), this.name = "", this.editScene = "", this.allowCustom = !0, this.allowPhoto = !0, this.allowEffectsPerLight = !0, this.sceneIds = [], this.dynamicSupported = !1, this.brightnessSupported = !0, this.brightnessModeSupported = !0, this.shuffleSupported = !1, this.spatialSupported = !1, this.spatial = !1, this.spatialDirty = !1, this.dynamic = !1, this.sceneBrightness = null, this.brightnessMode = "scene", this.sceneSpeed = 3, this.saving = !1, this.lights = {}, this.palette = [], this.focusX = 0.5, this.focusY = 0.5, this.error = "", this.room = "", this.initializedScene = "", this.lightsDirty = !1, this.removedLights = {}, this.spatialTarget = "", this.spatialBaseline = !1;
@@ -7,8 +6,8 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
   willUpdate(t) {
     var s, i, h, a, e, n;
     if (t.has("target")) {
-      const p = JSON.stringify((s = this.target) == null ? void 0 : s.target), l = ((h = (i = this.target) == null ? void 0 : i.settings) == null ? void 0 : h.spatial_spread) ?? !1;
-      (p !== this.spatialTarget || !this.spatialDirty) && (this.spatial = l), this.spatialTarget = p, this.spatialBaseline = l, this.spatialDirty = this.spatial !== l;
+      const u = JSON.stringify((s = this.target) == null ? void 0 : s.target), l = ((h = (i = this.target) == null ? void 0 : i.settings) == null ? void 0 : h.spatial_spread) ?? !1;
+      (u !== this.spatialTarget || !this.spatialDirty) && (this.spatial = l), this.spatialTarget = u, this.spatialBaseline = l, this.spatialDirty = this.spatial !== l;
     }
     this.editScene ? ((a = this.savedScene) == null ? void 0 : a.id) === this.editScene && this.initializedScene !== this.editScene && (this.initializedScene = this.editScene, (e = this.photo) == null || e.close(), this.photo = void 0, this.cropped = void 0, this.palette = [], this.name = this.savedScene.name ?? "", this.dynamic = this.savedScene.dynamic ?? !1, this.sceneBrightness = this.savedScene.brightness ?? null, this.brightnessMode = this.savedScene.brightness_mode ?? "scene", this.sceneSpeed = this.savedScene.speed ?? 3, this.lights = structuredClone(((n = this.savedScene.custom) == null ? void 0 : n.lights) ?? {}), this.lightsDirty = !1, this.removedLights = {}) : this.initializedScene = "";
   }
@@ -55,7 +54,7 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
   }
   async copySavedAction() {
     const { scene: t, target: s } = this.editContext();
-    await navigator.clipboard.writeText(L("scene_library.activate", s, { scene: t }));
+    await L("scene_library.activate", s, { scene: t });
   }
   async reorder(t) {
     const { scene: s, target: i } = this.editContext();
@@ -78,11 +77,11 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
     await S(this.hass).call("target/save", { target: s, spatial_spread: i }), this.isConnected && this.editScene === t && JSON.stringify((a = this.target) == null ? void 0 : a.target) === JSON.stringify(s) && (this.spatialBaseline = i, this.spatialDirty = this.spatial !== i);
   }
   crop() {
-    var p;
+    var u;
     const t = this.renderRoot.querySelector("canvas");
     if (!t || !this.photo) return;
     const s = t.getContext("2d", { willReadFrequently: !0 });
-    if (!s) throw new Error(c((p = this.hass) == null ? void 0 : p.locale.language, "canvas_unavailable"));
+    if (!s) throw new Error(c((u = this.hass) == null ? void 0 : u.locale.language, "canvas_unavailable"));
     const i = Math.max(480 / this.photo.width, 300 / this.photo.height), h = 480 / i, a = 300 / i;
     s.drawImage(this.photo, (this.photo.width - h) * this.focusX, (this.photo.height - a) * this.focusY, h, a, 0, 0, 480, 300), this.cropped = t;
     const e = s.getImageData(0, 0, 480, 300).data, n = /* @__PURE__ */ new Map();
@@ -132,35 +131,35 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
     if (this.editScene && this.lightsDirty && !Object.keys(this.lights).length)
       throw new Error(c(this.hass.locale.language, "light_assignment_required"));
     if (this.editScene && this.lightsDirty && Object.keys(this.lights).some((o) => {
-      var u;
-      return !((u = this.target) != null && u.lights.includes(o));
+      var p;
+      return !((p = this.target) != null && p.lights.includes(o));
     }))
       throw new Error(c(this.hass.locale.language, "light_assignment_outside_target"));
     if (this.editScene && this.lightsDirty && Object.values(this.lights).some((o) => !Number.isFinite(o.brightness) || o.brightness < 0 || o.brightness > 100 || o.kelvin !== void 0 && (!Number.isInteger(o.kelvin) || o.kelvin < 1e3 || o.kelvin > 1e4) || o.colour !== void 0 && !/^#[0-9a-f]{6}$/i.test(o.colour)))
       throw new Error(c(this.hass.locale.language, "invalid_light_settings"));
-    const s = this.editScene, i = (b = this.target) == null ? void 0 : b.id, h = JSON.stringify((_ = this.target) == null ? void 0 : _.target), a = this.name.trim(), e = this.dynamic, n = Object.fromEntries(Object.entries(this.lights).map(([o, u]) => {
+    const s = this.editScene, i = (b = this.target) == null ? void 0 : b.id, h = JSON.stringify((_ = this.target) == null ? void 0 : _.target), a = this.name.trim(), e = this.dynamic, n = Object.fromEntries(Object.entries(this.lights).map(([o, p]) => {
       var v, $, f, C;
       return [
         o,
-        this.allowEffectsPerLight ? u : { ...u, effect: (C = (f = ($ = (v = this.savedScene) == null ? void 0 : v.custom) == null ? void 0 : $.lights) == null ? void 0 : f[o]) == null ? void 0 : C.effect }
+        this.allowEffectsPerLight ? p : { ...p, effect: (C = (f = ($ = (v = this.savedScene) == null ? void 0 : v.custom) == null ? void 0 : $.lights) == null ? void 0 : f[o]) == null ? void 0 : C.effect }
       ];
-    })), p = {
+    })), u = {
       ...this.brightnessSupported ? { brightness: this.sceneBrightness } : {},
       ...this.brightnessModeSupported ? { brightness_mode: this.brightnessMode } : {},
       ...this.dynamicSupported ? { speed: this.sceneSpeed } : {}
     }, l = this.editScene && ((k = (x = this.savedScene) == null ? void 0 : x.custom) != null && k.lights) && this.lightsDirty ? n : void 0, g = () => {
-      var o, u;
+      var o, p;
       if (s && (!this.isConnected || !i || this.editScene !== s || ((o = this.target) == null ? void 0 : o.id) !== i || JSON.stringify(this.target.target) !== h))
-        throw new Error(c((u = this.hass) == null ? void 0 : u.locale.language, "target_unavailable"));
+        throw new Error(c((p = this.hass) == null ? void 0 : p.locale.language, "target_unavailable"));
     }, m = {};
     if (t)
       for (const o of ["card", "thumb"]) {
-        const u = document.createElement("canvas");
-        u.width = o === "card" ? 480 : 256, u.height = o === "card" ? 300 : 256;
-        const v = u.getContext("2d");
+        const p = document.createElement("canvas");
+        p.width = o === "card" ? 480 : 256, p.height = o === "card" ? 300 : 256;
+        const v = p.getContext("2d");
         if (!v) throw new Error(c((E = this.hass) == null ? void 0 : E.locale.language, "canvas_unavailable"));
         o === "thumb" ? v.drawImage(t, 90, 0, 300, 300, 0, 0, 256, 256) : v.drawImage(t, 0, 0);
-        const $ = await this.blob(u);
+        const $ = await this.blob(p);
         g();
         const f = await this.hass.fetchWithAuth(`/api/scene_library/upload/${o}`, {
           method: "POST",
@@ -175,7 +174,7 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
       target: this.target.target,
       name: a,
       dynamic: e,
-      ...p,
+      ...u,
       ...t ? { uploads: m } : {},
       ...l ? { lights: l } : {}
     })) : await S(this.hass).call("scene/save", { target: this.target.target, custom: {
@@ -235,12 +234,12 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
         <input aria-label=${t("crop_vertical")} type="range" min="0" max="1" step=".01" .value=${String(this.focusY)} @input=${(e) => {
       this.focusY = Number(e.target.value);
     }}>
-      </div><div class="row">${this.editScene ? d : this.palette.map((e, n) => r`<input type="color" aria-label=${`${t("colour")} ${n + 1}`} .value=${e} @change=${(p) => {
-      this.palette = this.palette.map((l, g) => g === n ? p.target.value : l), this.assignPalette();
+      </div><div class="row">${this.editScene ? d : this.palette.map((e, n) => r`<input type="color" aria-label=${`${t("colour")} ${n + 1}`} .value=${e} @change=${(u) => {
+      this.palette = this.palette.map((l, g) => g === n ? u.target.value : l), this.assignPalette();
     }}>`)}</div>` : d}
       ${!this.editScene || (i = (s = this.savedScene) == null ? void 0 : s.custom) != null && i.lights ? r`<div class="lights">${Object.entries(this.lights).map(([e, n]) => {
-      var p, l;
-      return r`<div class="light"><span>${((p = this.hass.states[e]) == null ? void 0 : p.attributes.friendly_name) ?? e}</span>
+      var u, l;
+      return r`<div class="light"><span>${((u = this.hass.states[e]) == null ? void 0 : u.attributes.friendly_name) ?? e}</span>
         <input type="color" aria-label=${t("colour")} .value=${n.colour ?? "#ffb880"} @input=${(g) => this.setLight(e, { colour: g.target.value, kelvin: void 0 })}>
         <input type="range" aria-label=${t("brightness")} min="0" max="100" .value=${String(n.brightness)} @input=${(g) => this.setLight(e, { brightness: Number(g.target.value) })}>
         <ha-icon icon="mdi:thermometer"></ha-icon><input type="number" aria-label="Kelvin" min="1000" max="10000" .value=${String(n.kelvin ?? 3e3)} @change=${(g) => this.setLight(e, { kelvin: Number(g.target.value), colour: void 0 })}>
@@ -256,11 +255,11 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
         ${Object.keys(this.lights).some((e) => !this.target.lights.includes(e)) ? r`
           <p role="status">${t("light_assignment_outside_target")}</p>` : d}
         <div class="row">${this.target.lights.filter((e) => !(e in this.lights)).map((e) => {
-      var n, p;
+      var n, u;
       return r`
           <button data-add-light=${e} ?disabled=${this.saving}
             aria-label=${`${t("add_light")} ${((n = this.hass.states[e]) == null ? void 0 : n.attributes.friendly_name) ?? e} (${e})`}
-            @click=${() => void this.run(() => this.addLight(e))}>${t("add")} ${((p = this.hass.states[e]) == null ? void 0 : p.attributes.friendly_name) ?? e}</button>`;
+            @click=${() => void this.run(() => this.addLight(e))}>${t("add")} ${((u = this.hass.states[e]) == null ? void 0 : u.attributes.friendly_name) ?? e}</button>`;
     })}</div>` : d}
       <slot name="recent-scenes"></slot>
       ${!this.editScene && !this.allowCustom && !this.photo ? r`<p class="muted">${t("photo_required")}</p>` : d}
