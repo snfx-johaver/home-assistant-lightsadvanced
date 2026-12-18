@@ -283,6 +283,7 @@ export class CreateView extends LitElement {
           <button data-add-light=${light} ?disabled=${this.saving}
             aria-label=${`${label("add_light")} ${this.hass!.states[light]?.attributes.friendly_name??light} (${light})`}
             @click=${()=>void this.run(()=>this.addLight(light))}>${label("add")} ${this.hass!.states[light]?.attributes.friendly_name??light}</button>`)}</div>`:nothing}
+      <slot name="recent-scenes"></slot>
       ${!this.editScene&&!this.allowCustom&&!this.photo?html`<p class="muted">${label("photo_required")}</p>`:nothing}
       <button data-save aria-label=${label("save")} ?disabled=${this.saving||(!this.editScene&&!this.allowCustom&&(!this.allowPhoto||!this.photo))} @click=${()=>void this.submit()}><ha-icon icon="mdi:content-save"></ha-icon></button>
       ${this.editScene?html`<button ?disabled=${this.saving} @click=${()=>this.dispatchEvent(new CustomEvent("scene-edit-cancelled",{bubbles:true,composed:true}))}>${label("cancel")}</button>
