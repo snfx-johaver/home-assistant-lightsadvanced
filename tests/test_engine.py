@@ -6,7 +6,9 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 
 from custom_components.scene_library.engine.capabilities import classify, command
-from custom_components.scene_library.engine.colour import hex_rgb, rgb_xy, xy_rgb, lab_distance, hue_angle
+from custom_components.scene_library.engine.colour import (
+    hex_rgb, hue_angle, lab_distance, nearest_kelvin, rgb_lab, rgb_xy, xy_rgb,
+)
 from custom_components.scene_library.engine.distribute import distribute, smart_next
 from custom_components.scene_library.engine.owner import Ownership
 from custom_components.scene_library.engine.limiter import CommandLimiter
@@ -132,6 +134,63 @@ async def test_custom_scene_respects_explicit_and_keep_brightness_overrides():
     assert runtime.limiter.submit.await_args.args[3]["brightness_pct"] == pytest.approx(128/255*100)
 
 
+@pytest.mark.parametrize(("spatial", "third_available"), [(False, True), (True, True), (False, False)])
+async def test_static_palette_covers_available_colour_lights_in_mixed_room(
+    monkeypatch, spatial, third_available,
+):
+    monkeypatch.setattr(random, "shuffle", lambda colours: None)
+    modes = {
+        "light.z_rgb": "rgb", "light.ambiance": "color_temp", "light.dim": "brightness",
+        "light.m_rgb": "rgb", "light.relay": "onoff", "light.dim_two": "brightness",
+        "light.a_rgb": "rgb",
+    }
+    lights = list(modes)
+    states = {
+        light: SimpleNamespace(
+            state="on" if third_available or light != "light.a_rgb" else "unavailable",
+            attributes={"supported_color_modes": [mode]},
+        )
+        for light, mode in modes.items()
+    }
+    target = {
+        "area_id": "living", "spatial_spread": spatial,
+        "positions": {
+            light: {"h": rank / len(lights)}
+            for light, rank in zip(lights, (6, 2, 3, 1, 4, 5, 0), strict=True)
+        },
+    }
+    palette = ["#440022", "#aa6622", "#ffeedd"]
+    scene = {
+        "id": "palette", "type": "palette", "brightness": 70, "palette": palette,
+        "spread": {"mode": "height"},
+    }
+    submit = AsyncMock(return_value=True)
+    owner = Ownership()
+    runtime = SimpleNamespace(
+        runners=SimpleNamespace(stop=AsyncMock()),
+        targets=SimpleNamespace(resolve=lambda _: lights),
+        hass=SimpleNamespace(states=states),
+        owner=owner, limiter=SimpleNamespace(submit=submit), options={"default_transition": 1},
+        store=SimpleNamespace(data={"recentColours": [], "recentScenes": []}, async_save=AsyncMock()),
+    )
+    result = await Activator(runtime).activate(target, scene)
+    expected_order = lights if third_available else lights[:-1]
+    assert result["applied_lights"] == expected_order
+    assert [call.args[0] for call in submit.await_args_list] == expected_order
+    assert all(call.args[1] == result["owner"] for call in submit.await_args_list)
+    assert all(owner.owns(light, result["owner"]) for light in expected_order)
+    payloads = {light: payload for light, _, _, payload in (call.args for call in submit.await_args_list)}
+    colours = [tuple(payloads[light]["rgb_color"]) for light in expected_order if modes[light] == "rgb"]
+    assert set(colours) == {hex_rgb(colour) for colour in palette[:len(colours)]}
+    if spatial:
+        assert colours == sorted(colours, key=lambda rgb: rgb_lab(rgb)[0], reverse=True)
+    assert payloads["light.ambiance"] == {
+        "brightness_pct": 70, "color_temp_kelvin": nearest_kelvin(hex_rgb(palette[0 if spatial else 1])),
+    }
+    assert payloads["light.dim"] == {"brightness_pct": 70}
+    assert payloads["light.relay"] == {}
+
+
 def test_custom_effect_runner_preserves_or_overrides_per_light_brightness():
     runner=RunnerManager(None)
     runner._start=Mock()
@@ -175,3 +234,41 @@ async def test_dynamic_neighbours_require_spread_and_room_setting(monkeypatch,sp
     assert choose.call_args.kwargs["neighbours"] is neighbours
     limiter.submit.assert_awaited_once()
     owner.release.assert_called_once_with(["light.a"],"token")
+
+
+async def test_dynamic_ticks_hold_average_palette_warmth_on_ambiance_light(monkeypatch):
+    lights = ["light.rgb", "light.ambiance", "light.dim", "light.relay"]
+    states = {
+        light: SimpleNamespace(state="on", attributes={"supported_color_modes": [mode]})
+        for light, mode in zip(lights, ("rgb", "color_temp", "brightness", "onoff"), strict=True)
+    }
+    owner = Ownership()
+    token = owner.claim(lights, "scene")
+    ticks = iter(("#ff0000", "#ffff88"))
+
+    def advance(colours, *_args, **_kwargs):
+        colour = next(ticks)
+        return dict.fromkeys(colours, colour)
+
+    monkeypatch.setattr("custom_components.scene_library.runners.base.next_colours", advance)
+    runtime = SimpleNamespace(owner=owner, hass=SimpleNamespace(states=states))
+    runner = RunnerManager(runtime)
+    runner.wakes["room"] = asyncio.Event()
+
+    async def submit(light, *_args):
+        if light == "light.relay":
+            runner.wakes["room"].set()
+            if runtime.limiter.submit.await_count == 8:
+                owner.release(lights, token)
+
+    runtime.limiter = SimpleNamespace(submit=AsyncMock(side_effect=submit))
+    await asyncio.wait_for(runner._run("room", lights, token, "dynamic", {
+        "speed": 3, "brightness": 60, "palette": ["#ff0000", "#ffff88"],
+    }), timeout=2)
+    payloads = [call.args[3] for call in runtime.limiter.submit.await_args_list]
+    assert [payloads[i]["rgb_color"] for i in (0, 4)] == [[255, 0, 0], [255, 255, 136]]
+    assert payloads[1] == payloads[5] == {
+        "brightness_pct": 60, "color_temp_kelvin": nearest_kelvin((255, 128, 68)),
+    }
+    assert payloads[2] == payloads[6] == {"brightness_pct": 60}
+    assert payloads[3] == payloads[7] == {}

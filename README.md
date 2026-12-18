@@ -82,6 +82,9 @@ the scene palette rather than being excluded from playback.
 For scenes with position-aware spread, the editor also exposes the existing
 room-wide spatial setting, saved separately from the scene. Light positions are
 configured in room settings. Smart shuffle is always used for dynamic palettes.
+Static palettes use each distinct colour when enough available colour-capable
+lights are selected. White-ambiance lights translate their assigned colours to
+white temperatures and do not count toward that capacity.
 
 ```yaml
 action: scene_library.activate
