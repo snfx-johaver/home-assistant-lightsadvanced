@@ -51,6 +51,31 @@ describe("room card options",()=>{
     expect(root.querySelector('[aria-label="Stop elsewhere"]')).not.toBeNull();
   });
 
+  it("supports icon and labeled tab styles",async()=>{
+    const element=await room({view:"full",tabs:{items:["scenes","lights"],style:"icons_label_active"}});
+    const root=element.shadowRoot!;
+    let buttons=[...root.querySelectorAll("nav.tabs button")];
+    expect(root.querySelector("nav.tabs")?.classList.contains("icons_label_active")).toBe(true);
+    expect(buttons.map(button=>button.querySelector("span")?.textContent?.trim()))
+      .toEqual(["Scenes","Lights","Settings"]);
+    element.config={...element.config,tabs:{items:["scenes","lights"],style:"segmented"}};
+    await element.updateComplete;
+    buttons=[...root.querySelectorAll("nav.tabs button")];
+    expect(root.querySelector("nav.tabs")?.classList.contains("segmented")).toBe(true);
+    expect(buttons.map(button=>button.querySelector("span")?.textContent?.trim()))
+      .toEqual(["Scenes","Lights","Settings"]);
+  });
+
+  it("controls chip visibility and alignment",async()=>{
+    const element=await room({view:"chips",chips:{alignment:"end"}});
+    const root=element.shadowRoot!;
+    expect(root.querySelector(".chips")?.classList.contains("end")).toBe(true);
+    expect(root.querySelector(".chips")?.textContent).toContain("local");
+    element.config={...element.config,chips:{show:false,alignment:"center"}};
+    await element.updateComplete;
+    expect(root.querySelector(".chips")).toBeNull();
+  });
+
   it("filters lights and effect controls",async()=>{
     const element=await room({view:"room",lights:{include:["light.a","light.b"],exclude:["light.b"]}});
     expect([...element.shadowRoot!.querySelectorAll(".light")].map(button=>button.textContent))

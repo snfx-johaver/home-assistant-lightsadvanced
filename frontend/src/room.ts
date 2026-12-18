@@ -34,7 +34,16 @@ export class RoomView extends LitElement {
     .scene-tile { position:relative;display:grid;justify-items:center }
     .play-overlay { position:absolute;top:18px;left:50%;transform:translateX(-50%);border:0;border-radius:50%;background:var(--sl-scrim);color:white;padding:6px;line-height:1 }
     .favourite-badge { position:absolute;top:0;right:0;display:grid;place-items:center;color:var(--sl-accent);background:var(--sl-surface);border-radius:50%;width:22px;height:22px }
-    main { display:flex; flex-direction:column } nav.tabs.bottom { order:10 }
+    main { display:flex; flex-direction:column } nav.tabs { display:flex; gap:6px; align-items:center }
+    .chips { display:flex; gap:6px; flex-wrap:wrap }
+    .chips.center { justify-content:center }
+    .chips.end { justify-content:flex-end }
+    .chips.justify { justify-content:space-between }
+    nav.tabs.bottom { order:10 }
+    nav.tabs.icons_label_active button:not([aria-pressed=true]) span { display:none }
+    nav.tabs.icons_labels button,nav.tabs.segmented button { display:flex; align-items:center; justify-content:center; gap:6px }
+    nav.tabs.segmented { padding:4px; border-radius:var(--sl-radius); background:var(--sl-tile) }
+    nav.tabs.segmented button[aria-pressed=true] { border-radius:var(--sl-radius); background:var(--sl-surface) }
     @container(max-width:299px) { .scenes,.lights,nav.tabs { display:none } }
     @container(min-width:900px) { main.side-by-side { display:grid;grid-template-columns:1fr 1fr;gap:16px } }
   `];
@@ -218,6 +227,7 @@ export class RoomView extends LitElement {
       {id:"create",icon:"mdi:plus-circle"},{id:"lights",icon:"mdi:lightbulb-group"},
     ] as const;
     const tabItems=this.option("tabs.items",["scenes","daylight","effects","gallery","create","lights"]);
+    const tabsStyle=this.option("tabs.style","icons");
     const included=this.option("lights.include",[] as string[]),excluded=this.option("lights.exclude",[] as string[]);
     return html`<main class=${this.option("side_by_side",false)?"side-by-side":""}>
       ${this.option("show_target_switcher","auto")!=="never"&&!Object.keys(this.option("target",{})).length?html`
@@ -236,16 +246,20 @@ export class RoomView extends LitElement {
         </div>${!this.readOnly&&this.option("header.show_brightness",true)?html`<input type="range" min="1" max="100" aria-label=${label("brightness")} .value=${String(this.brightness)}
           @change=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);void this.control(()=>client(hass).call("light/control",{target:target.target,brightness:this.brightness}));}}>`:nothing}
         </header>`:nothing}
-        <div class="row">${Object.values(this.snapshot?.runningState??{})
+        ${this.option("chips.show",true)?html`<div class=${`row chips ${this.option("chips.alignment","start")}`}>${Object.values(this.snapshot?.runningState??{})
           .filter(running=>this.option("now_playing.scope","target")==="home"||JSON.stringify(running.target)===JSON.stringify(target.target))
           .map(running=>this.option("now_playing.show_stop",true)&&!this.readOnly?html`
           <button aria-label=${`${label("stop")} ${running.scene}`} @click=${()=>void this.control(()=>hass.callService("scene_library","stop",{target:running.target}))}>
             <ha-icon icon="mdi:stop-circle"></ha-icon>${running.scene}</button>`:html`<span>${running.scene}</span>`)}</div>
-        ${!chipsOnly&&this.option("tabs.show",true)&&["full","room"].includes(view)?html`<nav class=${`tabs ${this.option("tabs.position","top")}`}>
+          `:nothing}
+        ${!chipsOnly&&this.option("tabs.show",true)&&["full","room"].includes(view)?html`<nav class=${`tabs ${tabsStyle} ${this.option("tabs.position","top")}`}>
           ${tabItems.map(id=>tabs.find(tab=>tab.id===id)).filter(tab=>tab&&(!this.readOnly||tab.id!=="create"))
             .map(tab=>html`<button aria-label=${label(tab!.id)} aria-pressed=${this.tab===tab!.id}
-              @click=${()=>{this.tab=tab!.id;}}><ha-icon icon=${tab!.icon}></ha-icon></button>`)}
-          ${!this.readOnly?html`<button aria-label=${label("settings")} @click=${()=>{this.tab="settings";}}><ha-icon icon="mdi:cog"></ha-icon></button>`:nothing}</nav>`:nothing}
+              @click=${()=>{this.tab=tab!.id;}}><ha-icon icon=${tab!.icon}></ha-icon>
+              ${tabsStyle==="icons"?nothing:html`<span>${label(tab!.id)}</span>`}</button>`)}
+          ${!this.readOnly?html`<button aria-label=${label("settings")} aria-pressed=${this.tab==="settings"}
+            @click=${()=>{this.tab="settings";}}><ha-icon icon="mdi:cog"></ha-icon>
+            ${tabsStyle==="icons"?nothing:html`<span>${label("settings")}</span>`}</button>`:nothing}</nav>`:nothing}
         ${!this.readOnly&&!chipsOnly&&this.option("create.allow_custom",true)&&["full","room"].includes(view)?html`<button aria-label=${label("create")} @click=${()=>void this.run(()=>this.openCreate())}><ha-icon icon="mdi:plus-circle"></ha-icon></button>`:nothing}
         ${showScenes?html`<div class="scenes" style=${`--scene-tile-size:${({small:40,medium:56,large:72} as const)[this.option("scenes.tile_size","medium") as "small"|"medium"|"large"]??56}px;grid-template-columns:repeat(${this.option("scenes.columns",4)||4},minmax(0,1fr))`}>${!this.readOnly&&this.option("scenes.show_daylight_tile",true)?html`<button class="scene" aria-label=${label("daylight")}
           @click=${()=>this.action({action:"scene-library",sl_action:"toggle-daylight"})}><span class="scene-picture" style="background:linear-gradient(140deg,#d9e8ff,#ffcc85)"><ha-icon icon="mdi:white-balance-sunny"></ha-icon></span>${this.option("scenes.show_names",true)?html`<span>${label("daylight")}</span>`:nothing}</button>`:nothing}
