@@ -1,5 +1,5 @@
 /** Single source for configuration defaults, controls, migration and documentation. */
-export type Control = "toggle"|"text"|"number"|"select"|"target"|"list"|"action"|"scene"|"colour";
+export type Control = "toggle"|"text"|"textarea"|"number"|"select"|"target"|"list"|"action"|"scene"|"colour";
 export const TIMER_END_ACTIONS=["flash","off","scene","colour"];
 export const DEFAULT_TIMER_COLOUR="#ffaa66";
 export function isHexColour(value:unknown):value is string {
@@ -50,6 +50,7 @@ const whenActionChip={path:"chips.items",includes:"action"};
 field("chips.action.label","","text","Action chip label","Label actiechip",undefined,undefined,undefined,whenActionChip);
 field("chips.action.icon","","text","Action chip icon","Pictogram actiechip",undefined,undefined,undefined,whenActionChip);
 field("chips.action.tap_action",{action:"none"},"action","Action chip tap action","Tikactie actiechip",undefined,undefined,undefined,whenActionChip);
+field("chips.template.content","","textarea","Template chip (admin only, on demand)","Sjabloonchip (alleen beheerders, op aanvraag)",undefined,undefined,undefined,{path:"chips.items",includes:"template"});
 toggle("tabs.show",true,"Show tabs","Tabbladen tonen");
 select("tabs.style","icons",["icons","icons_label_active","icons_labels","segmented"],"Tab style","Tabbladstijl");
 select("tabs.position","top",["top","bottom"],"Tab position","Tabbladpositie");
