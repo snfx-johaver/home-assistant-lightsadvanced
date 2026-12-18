@@ -1,4 +1,4 @@
-import { i as O, t as A, a as R, c as u, e as y, g as z, A as n, h as d, k as x, b as a, l as q, m } from "./room-CXuXviqe.js";
+import { i as O, t as A, a as R, c as u, e as y, g as z, A as n, h as d, k as x, b as a, l as q, m } from "./room-BDC2beyn.js";
 function F($, t, e) {
   if (!/^[a-z_]+\.[a-z_]+$/.test($)) throw new Error("Invalid service");
   return `action: ${$}

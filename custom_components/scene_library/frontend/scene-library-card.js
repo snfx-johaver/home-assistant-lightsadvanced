@@ -1,12 +1,12 @@
-import { i as l, t as u, r as f, v as h, b as m } from "./chunks/room-CXuXviqe.js";
-const i = class i extends l {
+import { i as l, t as u, a as f, r as h, v as g, b as d } from "./chunks/room-BDC2beyn.js";
+const r = class r extends l {
   constructor() {
     super(...arguments), this.config = {};
   }
   setConfig(e) {
-    const t = f({ view: this.constructor.defaultView, ...e }), s = h(t);
+    const t = h({ view: this.constructor.defaultView, ...e }), s = g(t);
     if (s.length) throw new Error(`Scene Library: ${s.join(", ")}`);
-    this.config = t;
+    this.config = t, this.toggleAttribute("fill-container", t.fill_container === !0);
   }
   getCardSize() {
     return this.getGridOptions().rows;
@@ -16,29 +16,29 @@ const i = class i extends l {
     return { columns: t, rows: s, min_columns: n, min_rows: a };
   }
   static async getConfigElement() {
-    return await import("./chunks/card-editor-DmJ1QDJ-.js"), document.createElement("scene-library-card-editor");
+    return await import("./chunks/card-editor-CfDe7mop.js"), document.createElement("scene-library-card-editor");
   }
   static getStubConfig() {
     return { type: "custom:scene-library-card" };
   }
   render() {
-    return m`<ha-card><scene-library-room-view .hass=${this.hass} .config=${this.config}></scene-library-room-view></ha-card>`;
+    return d`<ha-card><scene-library-room-view .hass=${this.hass} .config=${this.config}></scene-library-room-view></ha-card>`;
   }
 };
-i.properties = { hass: { attribute: !1 }, config: { state: !0 } }, i.defaultView = "full", i.styles = u;
-let o = i;
+r.properties = { hass: { attribute: !1 }, config: { state: !0 } }, r.defaultView = "full", r.styles = [u, f`:host([fill-container]), :host([fill-container]) ha-card { height:100% }`];
+let o = r;
 customElements.define("scene-library-card", o);
 const c = window;
 (c.customCards ?? (c.customCards = [])).push({ type: "scene-library-card", name: "Scene Library", preview: !0, description: "Local scene gallery" });
-for (const [r, e] of [["room", "room"], ["scene", "scene"], ["daylight", "daylight"], ["effect", "effects"], ["chips", "chips"], ["gallery", "gallery"]]) {
+for (const [i, e] of [["room", "room"], ["scene", "scene"], ["daylight", "daylight"], ["effect", "effects"], ["chips", "chips"], ["gallery", "gallery"]]) {
   const s = class s extends o {
     static getStubConfig() {
-      return { type: `custom:scene-library-${r}-card`, view: e };
+      return { type: `custom:scene-library-${i}-card`, view: e };
     }
   };
   s.defaultView = e;
   let t = s;
-  customElements.define(`scene-library-${r}-card`, t), c.customCards.push({ type: `scene-library-${r}-card`, name: `Scene Library ${r}`, preview: !0, description: `${r} controls` });
+  customElements.define(`scene-library-${i}-card`, t), c.customCards.push({ type: `scene-library-${i}-card`, name: `Scene Library ${i}`, preview: !0, description: `${i} controls` });
 }
 export {
   o as SceneLibraryCard
