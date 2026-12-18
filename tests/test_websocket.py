@@ -11,6 +11,7 @@ from homeassistant.components.websocket_api.messages import error_message
 from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.scene_library import websocket
+from custom_components.scene_library.daylight.migrate import MigrationManager
 
 
 def test_translation_keys_match_source_and_websocket_errors_are_localized():
@@ -36,6 +37,9 @@ def test_translation_keys_match_source_and_websocket_errors_are_localized():
         dutch["exceptions"][key]["message"] != english["exceptions"][key]["message"]
         for key in source["exceptions"]
     )
+    for catalog in (source, english, dutch):
+        message = catalog["exceptions"]["migration_unrecognised_options"]["message"]
+        assert "test_option" in message.format(options="test_option")
 
 
 @pytest.fixture
@@ -116,6 +120,36 @@ async def test_runner_speed_updates_only_the_requested_target(commands):
     assert error["message"] == "No runner is active in this room"
     assert error["translation_key"] == "no_active_runner"
     assert error["translation_domain"] == "scene_library"
+
+
+async def test_migration_validation_translates_unknown_options_without_writing(commands):
+    hass, handlers = commands
+    entry = SimpleNamespace(
+        domain="adaptive_lighting",
+        data={"lights": ["light.a"], "z_option": True, "a_option": True},
+        options={},
+    )
+    config_entries = SimpleNamespace(async_get_entry=Mock(return_value=entry))
+    store = SimpleNamespace(data={}, async_save=AsyncMock())
+    runtime = SimpleNamespace(hass=SimpleNamespace(config_entries=config_entries), store=store)
+    runtime.migration = MigrationManager(runtime)
+    hass.data["scene_library"] = {"runtime": runtime}
+    connection = SimpleNamespace(
+        send_result=Mock(), send_error=Mock(), user=SimpleNamespace(is_admin=True)
+    )
+    await handlers["scene_library/migration/apply"](
+        hass, connection, {"id": 1, "entry_id": "old", "acknowledge_unverified": True},
+    )
+    call = connection.send_error.call_args
+    assert error_message(*call.args, **call.kwargs)["error"] == {
+        "code": "invalid_request",
+        "message": "Unrecognised options require review: a_option, z_option",
+        "translation_domain": "scene_library",
+        "translation_key": "migration_unrecognised_options",
+        "translation_placeholders": {"options": "a_option, z_option"},
+    }
+    connection.send_result.assert_not_called()
+    store.async_save.assert_not_awaited()
 
 
 async def test_scene_update_validates_target_and_preserves_saved_data(commands):

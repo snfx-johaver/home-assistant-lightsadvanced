@@ -3,6 +3,7 @@
 from copy import deepcopy
 from uuid import uuid4
 
+from ..errors import ValidationError
 from ..saved import target_key
 from .curves import defaults
 from .schema import validate_profile
@@ -48,26 +49,44 @@ class MigrationManager:
     async def apply(self,entry_id, *, acknowledge_unverified=False,disable_original=False,
                     adopt_entity_ids=False):
         if not acknowledge_unverified:
-            raise ValueError("Acknowledge the unverified parity warnings before importing")
+            raise ValidationError(
+                "Acknowledge the unverified parity warnings before importing",
+                "migration_acknowledgement_required",
+            )
         hass = self.runtime.hass
         entry = hass.config_entries.async_get_entry(entry_id)
         if entry is None or entry.domain!="adaptive_lighting":
-            raise ValueError("Unknown Adaptive Lighting entry")
+            raise ValidationError("Unknown Adaptive Lighting entry", "migration_unknown_entry")
         if any(journal["entry_id"]==entry_id and journal["status"]!="rolled_back"
                for journal in self.runtime.store.data.get("migrationBackups",{}).values()):
-            raise ValueError("Roll back the previous import before importing this entry again")
+            raise ValidationError(
+                "Roll back the previous import before importing this entry again",
+                "migration_entry_already_imported",
+            )
         imported = import_options(entry.data,entry.options)
         profile = imported["profile"]
         if imported["unrecognised"]:
-            raise ValueError("Unrecognised options require review: "+", ".join(imported["unrecognised"]))
+            options = ", ".join(imported["unrecognised"])
+            raise ValidationError(
+                f"Unrecognised options require review: {options}",
+                "migration_unrecognised_options",
+                placeholders={"options": options},
+            )
         if adopt_entity_ids and not disable_original:
-            raise ValueError("Entity adoption requires disabling the old entry")
+            raise ValidationError(
+                "Entity adoption requires disabling the old entry", "migration_adoption_requires_disable"
+            )
         key = target_key(profile["target"])
         if any(journal["key"]==key and journal["status"]!="rolled_back"
                for journal in self.runtime.store.data.get("migrationBackups",{}).values()):
-            raise ValueError("Roll back the previous import for this target before importing another entry")
+            raise ValidationError(
+                "Roll back the previous import for this target before importing another entry",
+                "migration_target_already_imported",
+            )
         if not self.runtime.targets.resolve(profile["target"]):
-            raise ValueError("The old entry has no available target lights")
+            raise ValidationError(
+                "The old entry has no available target lights", "migration_no_target_lights"
+            )
         journal_id = uuid4().hex
         journal = {
             "entry_id":entry.entry_id,"key":key,
@@ -112,10 +131,15 @@ class MigrationManager:
                     break
                 await asyncio.sleep(.05)
             if not new_id:
-                raise ValueError("New Daylight entity has not registered; adoption rolled back")
+                raise ValidationError(
+                    "New Daylight entity has not registered; adoption rolled back",
+                    "migration_adoption_entity_missing",
+                )
             backup = old.entity_id+"_scene_library_backup"
             if registry.async_get(backup):
-                raise ValueError("Entity backup ID already exists")
+                raise ValidationError(
+                    "Entity backup ID already exists", "migration_adoption_backup_exists"
+                )
             # Journal each rename before mutating the registry, so interrupted imports can roll back.
             journal["renames"].append({"old":old.entity_id,"backup":backup,"new":new_id})
             await self.runtime.store.async_save()
@@ -125,7 +149,7 @@ class MigrationManager:
     async def rollback(self,journal_id):
         journal = self.runtime.store.data.get("migrationBackups",{}).get(journal_id)
         if not journal:
-            raise ValueError("Unknown rollback journal")
+            raise ValidationError("Unknown rollback journal", "migration_unknown_journal")
         if journal.get("status")=="rolled_back":
             return {"rolled_back":journal_id}
         from homeassistant.config_entries import ConfigEntryDisabler
@@ -135,7 +159,10 @@ class MigrationManager:
             if registry.async_get(rename["backup"]):
                 if registry.async_get(rename["old"]):
                     if registry.async_get(rename["new"]):
-                        raise ValueError("Rollback entity ID is occupied; resolve registry conflict first")
+                        raise ValidationError(
+                            "Rollback entity ID is occupied; resolve registry conflict first",
+                            "migration_rollback_entity_conflict",
+                        )
                     registry.async_update_entity(rename["old"],new_entity_id=rename["new"])
                 registry.async_update_entity(rename["backup"],new_entity_id=rename["old"])
         previous = journal["previous_profile"]
