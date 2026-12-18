@@ -124,6 +124,12 @@ def test_resume_reads_review_state_as_utf8(tmp_path, monkeypatch):
     state_path.write_text('{"one":{"status":"done","file":"Été"}}', encoding="utf-8")
     monkeypatch.setattr(scene_images, "ROOT", tmp_path)
     monkeypatch.setattr(scene_images, "CATALOG", catalog)
+    monkeypatch.setattr(
+        scene_images, "write_outputs",
+        lambda scenes, credits, state: write_outputs(
+            scenes, credits, state, root=tmp_path, catalog=catalog
+        ),
+    )
     original_read_text = Path.read_text
 
     def read_text(path, *args, **kwargs):
