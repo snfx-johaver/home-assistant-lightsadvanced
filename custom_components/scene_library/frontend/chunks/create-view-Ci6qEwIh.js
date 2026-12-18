@@ -1,4 +1,4 @@
-import { i as B, t as N, a as P, e as c, y as L, c as S, A as d, b as r, d as O } from "./room-Cq6gcZHZ.js";
+import { i as B, t as N, a as P, e as c, y as L, c as S, A as d, b as r, d as O } from "./room-CHYWx9bW.js";
 const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cosmos", "thunderstorm", "breathe", "party-pulse", "glisten", "enchant", "sunbeam", "colour-loop", "random"], y = class y extends B {
   constructor() {
     super(...arguments), this.name = "", this.editScene = "", this.allowCustom = !0, this.allowPhoto = !0, this.allowEffectsPerLight = !0, this.sceneIds = [], this.dynamicSupported = !1, this.brightnessSupported = !0, this.brightnessModeSupported = !0, this.shuffleSupported = !1, this.spatialSupported = !1, this.spatial = !1, this.spatialDirty = !1, this.dynamic = !1, this.sceneBrightness = null, this.brightnessMode = "scene", this.sceneSpeed = 3, this.saving = !1, this.lights = {}, this.palette = [], this.focusX = 0.5, this.focusY = 0.5, this.error = "", this.room = "", this.initializedScene = "", this.lightsDirty = !1, this.removedLights = {}, this.spatialTarget = "", this.spatialBaseline = !1;
