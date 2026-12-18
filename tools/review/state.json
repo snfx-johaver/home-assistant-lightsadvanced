@@ -1361,6 +1361,22 @@
     ]
   },
   "forest-greenhouse": {
+    "status": "done",
+    "score": -24.08,
+    "file": "File:Duranta erecta in Tropengewächshäuser des Botanischen Gartens.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Duranta erecta in Tropengewächshäuser des Botanischen Gartens.jpg",
+        "score": -24.08
+      },
+      {
+        "file": "File:Westmount Public Library by Rodrigo Tetsuo Argenton (04).jpg",
+        "score": -28.9
+      }
+    ]
+  },
+  "forest-birch-woods": {
     "status": "blocked",
     "reason": "Commons retry budget exhausted: commons.wikimedia.org"
   }

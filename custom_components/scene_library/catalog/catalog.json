@@ -3157,14 +3157,29 @@
     ],
     "image": {
       "query": "greenhouse tropical plants foliage",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-greenhouse.webp",
+        "card": "images/card/forest-greenhouse.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Duranta erecta in Tropengewächshäuser des Botanischen Gartens.jpg",
+        "author": "Krzysztof Golik",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ADuranta_erecta_in_Tropengew%C3%A4chsh%C3%A4user_des_Botanischen_Gartens.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#b4ca52",
+      "#1f380e",
+      "#3a5f19",
+      "#77992f",
+      "#5b8065"
+    ],
     "palette": [
       "#d3df9e",
       "#9dcb8c",

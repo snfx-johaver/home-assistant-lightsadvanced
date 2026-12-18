@@ -176,6 +176,12 @@ File:Little Applegate River (50983689681).jpg — BLM Oregon & Washington
 
 [Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3ALittle_Applegate_River_%2850983689681%29.jpg)
 
+## forest-greenhouse
+
+File:Duranta erecta in Tropengewächshäuser des Botanischen Gartens.jpg — Krzysztof Golik
+
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Commons](https://commons.wikimedia.org/wiki/File%3ADuranta_erecta_in_Tropengew%C3%A4chsh%C3%A4user_des_Botanischen_Gartens.jpg)
+
 ## forest-moss
 
 File:Bali 057 - Ubud - lone leaf.jpg — mckaysavage
