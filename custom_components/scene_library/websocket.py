@@ -5,9 +5,10 @@ import logging
 import voluptuous as vol
 from homeassistant.components import websocket_api
 from homeassistant.core import callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 
 from .const import DOMAIN
+from .services import translated_error
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -42,7 +43,18 @@ def register_command(hass, name, schema, handler, *, admin=False):
                 translation_placeholders=err.translation_placeholders,
             )
         except (ValueError, KeyError, vol.Invalid) as err:
-            connection.send_error(msg["id"], "invalid_request", str(err))
+            if isinstance(err, KeyError):
+                connection.send_error(msg["id"], "invalid_request", str(err))
+                return
+            try:
+                translated_error(err)
+            except ServiceValidationError as translated:
+                connection.send_error(
+                    msg["id"], "invalid_request", str(translated),
+                    translation_key=translated.translation_key,
+                    translation_domain=translated.translation_domain,
+                    translation_placeholders=translated.translation_placeholders,
+                )
         except OSError:
             _LOGGER.exception("Scene Library storage operation failed")
             connection.send_error(
