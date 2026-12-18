@@ -238,6 +238,7 @@ def register(hass):
         key = target_key(target)
         if msg["action"]=="delete":
             runtime.store.data["daylightProfiles"].pop(key,None)
+            runtime.daylight.clear_profile_holds(key)
             runtime.daylight.overrides.pop(key,None)
             runtime.daylight.tokens.pop(key,None)
             runtime.owner.release([light for light in runtime.targets.resolve(target)

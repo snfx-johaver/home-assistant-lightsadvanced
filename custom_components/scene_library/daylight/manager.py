@@ -11,6 +11,7 @@ from ..engine.capabilities import command
 from ..saved import target_key
 from .curves import defaults, evaluate, sun_events
 from .lux import LuxCap
+from .manual import takes_over_control
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -56,7 +57,6 @@ class DaylightManager:
         self.routines = {}
         self.configuration = {}
         self.overrides = {}
-        self.scene_holds = set()
         self.group_warning = set()
 
     def profiles(self):
@@ -77,6 +77,8 @@ class DaylightManager:
 
     def change(self,key,profile, *, persist=False):
         if persist:
+            if profile.get("return_after_scene")!="never":
+                self.clear_profile_holds(key)
             self.runtime.store.data["daylightProfiles"][key] = deepcopy(profile)
             self.overrides.pop(key,None)
             self.configuration[key] = deepcopy(profile)
@@ -175,7 +177,7 @@ class DaylightManager:
         for light in eligible:
             self.runtime.manual.clear_reset(light)
             self.runtime.manual.paused.pop(light,None)
-            self.scene_holds.discard(light)
+            self.runtime.store.data.get("daylightSceneHolds",{}).pop(light,None)
         token = self.runtime.owner.claim(eligible,"daylight")
         self.tokens[key] = token
         await self.runtime.store.async_save()
@@ -184,23 +186,40 @@ class DaylightManager:
 
     def turned_off(self,light,owner):
         if owner and owner.kind=="scene":
-            _,profile = self.profile_for(light)
+            key,profile = self.profile_for(light)
             if profile and profile.get("return_after_scene")=="never":
-                self.scene_holds.add(light)
+                holds = self.runtime.store.data.setdefault("daylightSceneHolds",{})
+                if holds.get(light)!=key:
+                    holds[light] = key
+                    return True
+        return False
 
-    def scene_held(self,light,profile):
-        if profile.get("return_after_scene")!="never":
-            self.scene_holds.discard(light)
-        return light in self.scene_holds
+    def clear_profile_holds(self,key):
+        holds = self.runtime.store.data.get("daylightSceneHolds",{})
+        for light in [light for light,profile_key in holds.items() if profile_key==key]:
+            del holds[light]
+
+    def scene_held(self,light,key,profile):
+        held_key = self.runtime.store.data.get("daylightSceneHolds",{}).get(light)
+        if held_key is None:
+            return False
+        if held_key!=key:
+            profile = self.profiles().get(held_key,{})
+            if not profile.get("enabled") or light not in self.runtime.targets.resolve(profile["target"]):
+                return False
+        return profile.get("return_after_scene")=="never"
 
     async def turned_on(self,light, *, service_call=False,fields=None,unsupported=False):
         key,profile = self.profile_for(light)
-        if not profile or self.managed_elsewhere(light) or self.scene_held(light,profile):
+        if not profile or self.managed_elsewhere(light) or self.scene_held(light,key,profile):
             return
         owner = self.runtime.owner.owners.get(light)
         if owner and owner.kind not in ("daylight",):
             return
-        if unsupported or (profile["manual_control_on_external_turn_on"] and not service_call):
+        external_manual = not service_call and takes_over_control(profile) and (
+            not profile["detect_non_ha_changes"] or profile["manual_control_on_external_turn_on"]
+        )
+        if unsupported or (external_manual and (profile["adapt_brightness"] or profile["adapt_color"])):
             self.runtime.manual.take_control(light)
             return
         token = self.token(key)
@@ -246,7 +265,7 @@ class DaylightManager:
         for light in lights:
             state = self.runtime.hass.states.get(light)
             if (not state or state.state in ("unavailable","unknown")
-                    or self.scene_held(light,profile) or self.managed_elsewhere(light)):
+                    or self.scene_held(light,key,profile) or self.managed_elsewhere(light)):
                 continue
             if state.state=="off" and not turn_on_lights:
                 continue
@@ -320,15 +339,24 @@ class DaylightManager:
         lights = self.runtime.targets.resolve(target)
         self.runtime.owner.release(lights)
         manual = getattr(self.runtime,"manual",None)
+        holds = self.runtime.store.data.get("daylightSceneHolds",{})
+        cleared = False
         for light in lights:
-            self.scene_holds.discard(light)
+            if light in holds:
+                del holds[light]
+                cleared = True
             if manual:
                 manual.clear_reset(light)
                 manual.paused.pop(light,None)
-            key,profile = self.profile_for(light)
-            if profile and not self.managed_elsewhere(light):
-                self.runtime.owner.claim([light],"daylight",token=self.token(key))
-                await self.apply(key,lights=[light])
+        try:
+            for light in lights:
+                key,profile = self.profile_for(light)
+                if profile and not self.managed_elsewhere(light):
+                    self.runtime.owner.claim([light],"daylight",token=self.token(key),only_from={"none"})
+                    await self.apply(key,lights=[light])
+        finally:
+            if cleared:
+                await self.runtime.store.async_save()
         return lights
 
     async def routine(self,target,routine,duration=None):
