@@ -1607,7 +1607,7 @@ const me = class me extends ae {
       const c = this.option("view", "full"), r = ["full", "room"].includes(c) ? this.option("tabs.default", "scenes") : c;
       this.tab = r === "create" && !this.canCreate && !this.editScene ? "scenes" : r, this.toggleAttribute("fill-container", this.option("fill_container", !1)), this.toggleAttribute("no-motion", !this.option("appearance.animate", !0));
     }
-    if (e.has("tab") && (this.tab === "gallery" && import("./gallery-DAKaW5dU.js"), this.tab === "daylight" && import("./daylight-view-0kjVNdTG.js"), this.tab === "create" && import("./create-view-Ctbl98ur.js"), this.tab === "settings" && import("./settings-view-CE4UXG2w.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
+    if (e.has("tab") && (this.tab === "gallery" && import("./gallery-BnOUpdof.js"), this.tab === "daylight" && import("./daylight-view-CbayP31C.js"), this.tab === "create" && import("./create-view-BJigYx_j.js"), this.tab === "settings" && import("./settings-view-D1YIfyY-.js"), this.tab === "effects" && !this.effects.length && this.run(async () => {
       const c = await fetch("/scene_library/catalog/effects.json");
       if (!c.ok) throw new Error(`HTTP ${c.status}`);
       this.effects = await c.json();
@@ -1666,7 +1666,7 @@ const me = class me extends ae {
     var i, s;
     if (this.readOnly || !this.hass || !this.canEditScene(e)) throw new Error($((i = this.hass) == null ? void 0 : i.locale.language, "scene_edit_unavailable"));
     const t = JSON.stringify(this.target.target);
-    await import("./create-view-Ctbl98ur.js"), !(!this.isConnected || this.readOnly || t !== JSON.stringify((s = this.target) == null ? void 0 : s.target) || !this.canEditScene(e)) && (this.editingTarget = t, this.editScene = e, this.tab = "create");
+    await import("./create-view-BJigYx_j.js"), !(!this.isConnected || this.readOnly || t !== JSON.stringify((s = this.target) == null ? void 0 : s.target) || !this.canEditScene(e)) && (this.editingTarget = t, this.editScene = e, this.tab = "create");
   }
   closeSceneEditor() {
     const e = this.editScene, t = this.editingTarget;
@@ -1778,13 +1778,13 @@ const me = class me extends ae {
     return u`<div class=${`row chips ${this.option("chips.alignment", "start")}`}>${h}</div>`;
   }
   async openGallery() {
-    await import("./gallery-DAKaW5dU.js"), this.tab = "gallery";
+    await import("./gallery-BnOUpdof.js"), this.tab = "gallery";
   }
   async openDaylight() {
-    await import("./daylight-view-0kjVNdTG.js"), this.tab = "daylight";
+    await import("./daylight-view-CbayP31C.js"), this.tab = "daylight";
   }
   async openCreate() {
-    await import("./create-view-Ctbl98ur.js"), !(!this.isConnected || !this.canCreate) && (this.tab = "create", this.editScene = "");
+    await import("./create-view-BJigYx_j.js"), !(!this.isConnected || !this.canCreate) && (this.tab = "create", this.editScene = "");
   }
   timerTemplate(e, t, i) {
     var g;
@@ -1842,7 +1842,7 @@ const me = class me extends ae {
   }
   lightAction(e, t, i) {
     i === "toggle" ? this.control(() => N(this.hass).call("light/control", { target: { entity_id: [e] }, action: "toggle" })) : i === "light-sheet" && this.control(async () => {
-      await import("./light-sheet-DaeJWUnc.js"), this.sheetFocus = t, this.lightSheet = e;
+      await import("./light-sheet-DizTiHiq.js"), this.sheetFocus = t, this.lightSheet = e;
     });
   }
   controlsTemplate(e, t) {
