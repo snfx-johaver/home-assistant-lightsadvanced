@@ -45,6 +45,57 @@ afterEach(()=>{
 });
 
 describe("gallery card options",()=>{
+  it("plays and copies a gallery tile's adjusted speed and brightness without changing quick Play",async()=>{
+    const writeText=vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator",{clipboard:{writeText}});
+    const element=await gallery({gallery:{rows:[]}});
+    const callService=vi.fn().mockResolvedValue({});
+    element.hass={...element.hass!,callService};
+    element.detail=undefined;
+    element.scenes=[{...scene,type:"palette",palette:["#112233","#445566"]}];
+    await element.updateComplete;
+    const root=element.shadowRoot!;
+    const menu=root.querySelector<HTMLButtonElement>(".tile-playback")!;
+    const dialog=root.querySelector<HTMLDialogElement>(".tile-playback-dialog")!;
+    dialog.showModal=vi.fn();
+    dialog.close=vi.fn();
+    menu.click();
+    expect(dialog.showModal).toHaveBeenCalledOnce();
+    const speed=dialog.querySelector<HTMLInputElement>('[name="speed"]')!;
+    const brightness=dialog.querySelector<HTMLInputElement>('[name="brightness"]')!;
+    expect([speed.value,brightness.value]).toEqual(["3","80"]);
+    speed.value="5";brightness.value="20";
+    dialog.querySelector<HTMLButtonElement>('button[type="button"]')!.click();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(
+      'action: scene_library.play\ntarget: {"area_id":"living"}\ndata:\n  "scene": "example"\n  "speed": 5\n  "brightness": 20\n',
+    );
+    dialog.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    root.querySelector<HTMLButtonElement>(".play")!.click();
+    expect(callService).toHaveBeenNthCalledWith(1,"scene_library","play",{target:target.target,scene:"example",speed:5,brightness:20});
+    expect(callService).toHaveBeenNthCalledWith(2,"scene_library","activate",{target:target.target,scene:"example",dynamic:true});
+    element.readOnly=true;
+    await element.updateComplete;
+    expect(root.querySelector(".play,.tile-playback,.tile-playback-dialog")).toBeNull();
+  });
+
+  it("copies dynamic activation only for a playable detail with a selected target",async()=>{
+    const writeText=vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal("navigator",{clipboard:{writeText}});
+    const element=await gallery({});
+    const button=()=>element.shadowRoot!.querySelector<HTMLButtonElement>('[aria-label="Dynamische actie kopiëren"]');
+    expect(button()).toBeNull();
+    element.detail={...scene,type:"palette",palette:["#112233","#445566"]};
+    element.target={...target,target:{zone_id:"custom"}};
+    await element.updateComplete;
+    button()!.click();
+    expect(writeText).toHaveBeenCalledExactlyOnceWith(
+      'action: scene_library.activate\ndata:\n  "scene": "example"\n  "dynamic": true\n  "target": {"zone_id":"custom"}\n',
+    );
+    element.readOnly=true;
+    await element.updateComplete;
+    expect(button()).toBeNull();
+  });
+
   it("hides search, preview and adding when disabled",async()=>{
     const element=await gallery({gallery:{show_search:false,allow_preview:false,allow_add:false}});
     const root=element.shadowRoot!;

@@ -4,6 +4,7 @@ import {client} from "./ws-client";
 import {theme} from "./theme";
 import {t} from "./i18n";
 import {choiceName} from "./editor-i18n";
+import {writeAction} from "./copy-action";
 
 function wheelHex(hue:number,saturation:number){
   const c=saturation,x=c*(1-Math.abs((hue/60)%2-1)),m=1-c;
@@ -64,9 +65,17 @@ export class LightSheet extends LitElement{
         .value=${String(state.attributes.color_temp_kelvin??3000)} @change=${(event:Event)=>void this.run(()=>this.send({kelvin:Number((event.target as HTMLInputElement).value)}))}>`:nothing}
       <div class="row recent">${this.recent.map(colour=>html`<button style=${`background:${colour}`} aria-label=${colour} @click=${()=>void this.run(()=>this.send({colour}))}></button>`)}</div>
       <slot name="recent-scenes"></slot>
-      ${this.showEffects?html`<div>${this.effects.map(effect=>html`<details><summary>${effect.name[this.hass!.locale.language.startsWith("nl")?"nl":"en"]}</summary>
-        ${effect.variants.map(variant=>html`<button class="effect" @click=${()=>void this.run(()=>this.hass!.callService("scene_library","effect",{target:{entity_id:[this.entity]},effect:effect.id,variant}))}>${choiceName(this.hass!.locale.language,variant)}</button>`)}
-      </details>`)}</div>`:nothing}
+      ${this.showEffects?html`<div>${this.effects.map(effect=>{
+        const language=this.hass!.locale.language,name=effect.name[language.startsWith("nl")?"nl":"en"];
+        return html`<details><summary>${name}</summary>${effect.variants.map(variant=>{
+          const variantName=choiceName(language,variant);
+          const copyLabel=`${label("copy_effect")}: ${name} - ${variantName}`;
+          const data={effect:effect.id,variant};
+          return html`<button class="effect" @click=${()=>void this.run(()=>this.hass!.callService("scene_library","effect",{target:{entity_id:[this.entity]},...data}))}>${variantName}</button>
+            <button type="button" aria-label=${copyLabel} title=${copyLabel}
+              @click=${()=>void this.run(()=>writeAction("scene_library.effect",{entity_id:[this.entity]},data))}><ha-icon icon="mdi:content-copy"></ha-icon></button>`;
+        })}</details>`;
+      })}</div>`:nothing}
     </section>`;
   }
 }

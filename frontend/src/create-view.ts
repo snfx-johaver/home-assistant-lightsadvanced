@@ -4,7 +4,7 @@ import { client, type Target, type SavedScene } from "./ws-client";
 import { t } from "./i18n";
 import { theme } from "./theme";
 import { choiceName } from "./editor-i18n";
-import { copyAction } from "./copy-action";
+import { writeAction } from "./copy-action";
 
 type LightSettings = {colour?:string;kelvin?:number;brightness:number;effect?:string};
 const effects=["candle","fireplace","sparkle","prism","opal","underwater","cosmos","thunderstorm","breathe","party-pulse","glisten","enchant","sunbeam","colour-loop","random"];
@@ -105,7 +105,7 @@ export class CreateView extends LitElement {
   }
   private async copySavedAction() {
     const {scene,target}=this.editContext();
-    await navigator.clipboard.writeText(copyAction("scene_library.activate",target,{scene}));
+    await writeAction("scene_library.activate",target,{scene});
   }
   private async reorder(direction:"up"|"down") {
     const {scene,target}=this.editContext();

@@ -1,12 +1,14 @@
 import { LitElement, html, css, nothing } from "lit";
+import { keyed } from "lit/directives/keyed.js";
 import type { Hass } from "./types";
 import type { Target,SavedScene } from "./ws-client";
 import { client } from "./ws-client";
 import { sceneName, sceneBackground,inSeason, type CatalogScene } from "./catalog-types";
 import { theme } from "./theme";
 import { t,tagName } from "./i18n";
-import { copyAction } from "./copy-action";
+import { writeAction } from "./copy-action";
 import { getPath,type CardConfig } from "./card-schema";
+import { tilePlayback,tilePlaybackStyles } from "./tile-playback";
 
 export class Gallery extends LitElement {
   static properties = {
@@ -18,7 +20,7 @@ export class Gallery extends LitElement {
     favouritesOnly:{state:true},busy:{state:true},config:{attribute:false},
     startRow:{state:true},visibleRows:{state:true},columns:{state:true},
   };
-  static styles = [theme, css`
+  static styles = [theme,tilePlaybackStyles, css`
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:14px; padding:16px 0 }
     .tile { display:grid; gap:6px; justify-items:center; background:none; border:none; position:relative }
     .picture { width:80px; height:80px; border-radius:50%; display:grid; place-items:center; color:#17212b }
@@ -179,6 +181,7 @@ export class Gallery extends LitElement {
   }
   private tiles(scenes:CatalogScene[],horizontal=false,virtualized=false,startIndex=0,navigationScenes=scenes) {
     const language = this.hass!.locale.language;
+    const target=this.target;
     return html`<div class=${horizontal?"horizontal":virtualized?"virtual-grid":"grid"}
       @keydown=${(event:KeyboardEvent)=>void this.tileKeys(event,horizontal,virtualized,navigationScenes,startIndex)}>${scenes.map((scene,index)=>html`
       <div class=${this.selected.has(scene.id)?"selected":""} style="position:relative"><button class="tile" data-scene-index=${startIndex+index}
@@ -191,7 +194,17 @@ export class Gallery extends LitElement {
             :html`<ha-icon icon=${scene.type==="effect"?"mdi:creation":scene.type==="daylight"?"mdi:white-balance-sunny":"mdi:palette"}></ha-icon>`}
         </span><span>${sceneName(scene,language)}</span>
       </button>${Object.values(this.savedScenes).some(saved=>saved.scene===scene.id)?html`<span class="added">✓ ${Object.values(this.savedScenes).filter(saved=>saved.scene===scene.id).length}</span>`:nothing}
-      ${scene.palette&&!this.readOnly ? html`<button class="play" aria-label=${`${t(language,"play")} ${sceneName(scene,language)}`} @click=${()=>this.activate(scene,true)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}</div>
+      ${scene.palette&&!this.readOnly ? html`<button class="play" aria-label=${`${t(language,"play")} ${sceneName(scene,language)}`} @click=${()=>this.activate(scene,true)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}
+      ${target&&!this.readOnly&&(scene.palette?.length??0)>1?keyed(JSON.stringify([target.target,scene.id]),
+        tilePlayback(language,sceneName(scene,language),{speed:3,brightness:scene.brightness},
+          playback=>{
+            if(this.hass&&!this.readOnly&&this.target?.id===target.id)
+              void this.run(()=>this.hass!.callService("scene_library","play",{target:target.target,scene:scene.id,...playback}));
+          },
+          playback=>{
+            if(!this.readOnly&&this.target?.id===target.id)
+              void this.run(()=>writeAction("scene_library.play",target.target,{scene:scene.id,...playback}));
+          })):nothing}</div>
     `)}</div>`;
   }
   private async tileKeys(event:KeyboardEvent,horizontal:boolean,virtualized:boolean,scenes:CatalogScene[],startIndex:number){
@@ -307,8 +320,11 @@ export class Gallery extends LitElement {
       ${this.option("gallery.allow_add",true)?html`<button aria-label=${label("add")} ?disabled=${!this.target} @click=${()=>void this.run(async()=>{await this.close();this.selected=new Set([scene.id]);await this.chooseRooms();})}><ha-icon icon="mdi:plus"></ha-icon></button>`:nothing}
       <button aria-label=${label("favourites")} aria-pressed=${this.favourites.includes(scene.id)}
         @click=${()=>void this.run(()=>client(this.hass!).call("favourite/toggle",{scene:scene.id}))}><ha-icon icon="mdi:heart"></ha-icon></button>
-      <button aria-label=${label("copy")} @click=${()=>void this.run(()=>navigator.clipboard.writeText(copyAction("scene_library.activate",this.target?.target??{},{scene:scene.id})))}>
-        <ha-icon icon="mdi:robot"></ha-icon></button></div>`:nothing}
+      <button aria-label=${label("copy")} @click=${()=>void this.run(()=>writeAction("scene_library.activate",this.target?.target??{},{scene:scene.id}))}>
+        <ha-icon icon="mdi:robot"></ha-icon></button>
+      ${this.target&&scene.palette?.length?html`<button aria-label=${label("copy_play")} @click=${()=>{
+        if(this.target&&!this.readOnly) void this.run(()=>writeAction("scene_library.activate",this.target!.target,{scene:scene.id,dynamic:true}));
+      }}><ha-icon icon="mdi:content-copy"></ha-icon></button>`:nothing}</div>`:nothing}
       ${scene.image.credit?html`<p><a href=${scene.image.credit.page} target="_blank" rel="noopener noreferrer">${scene.image.credit.author}</a> · ${scene.image.credit.license}</p>`:nothing}
     </section>`;
   }

@@ -1,7 +1,7 @@
 """Shared integration constants."""
 
 DOMAIN = "scene_library"
-VERSION = "0.1.4"
+VERSION = "0.1.5"
 DEFAULT_OPTIONS = {
     "require_admin": False,
     "max_commands_per_second": 10,

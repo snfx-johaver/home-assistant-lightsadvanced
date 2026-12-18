@@ -71,6 +71,11 @@ the saved brightness override is retained but not applied.
 In the saved-scene editor, moving a scene or confirming deletion takes effect
 immediately; copying an action uses the saved scene, not unsaved edits. Pinned
 card scene lists retain their configured order.
+The timer presets, effect controls and dynamic scene controls also offer copy
+buttons for Home Assistant action YAML. Copying uses the selected target and
+settings without starting the action. On playable multi-colour gallery and room
+tiles, the Play settings menu lets you set speed and brightness for one run or
+copy those settings as YAML without changing the saved scene.
 Custom-scene assignments can be added from the current target or removed in
 the editor; at least one is required. Unassigned target lights continue to use
 the scene palette rather than being excluded from playback.
