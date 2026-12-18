@@ -3,6 +3,7 @@ import {afterEach, describe, expect, it, vi} from "vitest";
 import {RoomView} from "./room";
 import type {Hass} from "./types";
 import type {Snapshot} from "./ws-client";
+import type {CatalogScene} from "./catalog-types";
 
 const target={id:"living",name:"Living",target:{area_id:"living"},lights:["light.a","light.b","light.c"]};
 const snapshot:Snapshot={
@@ -13,10 +14,10 @@ const snapshot:Snapshot={
   },
 };
 
-async function room(config:Record<string,unknown>) {
+async function room(config:Record<string,unknown>,state:Snapshot=snapshot,catalog:CatalogScene[] = []) {
   const element=new RoomView();
   element.config=config;
-  element.snapshot=snapshot;
+  element.snapshot=state;
   element.effects=[
     {id:"candle",name:{en:"Candle",nl:"Kaars"},variants:[]},
     {id:"prism",name:{en:"Prism",nl:"Prisma"},variants:[]},
@@ -25,7 +26,8 @@ async function room(config:Record<string,unknown>) {
     states:Object.fromEntries(target.lights.map(id=>[id,{state:"on",attributes:{friendly_name:id}}])),
     locale:{language:"en"},themes:{darkMode:false},
     connection:{subscribeMessage:vi.fn().mockResolvedValue(()=>{})},
-    callWS:vi.fn().mockResolvedValue([]),callService:vi.fn(),fetchWithAuth:vi.fn(),
+    callWS:vi.fn().mockImplementation(({type}: {type:string})=>Promise.resolve(type==="scene_library/catalog/search"?catalog:[])),
+    callService:vi.fn(),fetchWithAuth:vi.fn(),
   } as unknown as Hass;
   document.body.append(element);
   await element.updateComplete;
@@ -73,6 +75,34 @@ describe("room card options",()=>{
     element.config={view:"scenes",scenes:{tile_size:"medium"}};
     await element.updateComplete;
     expect(root.querySelector(".scenes")?.getAttribute("style")).toContain("--scene-tile-size:56px");
+  });
+
+  it("honours scene play-overlay and favourite-badge options",async()=>{
+    const paletteScene:CatalogScene={
+      id:"colourful",name:{en:"Colourful",nl:"Kleurrijk"},category:"ocean",type:"palette",
+      palette:["#ff0000","#0000ff"],brightness:100,moods:[],occasions:[],style:"vivid",
+      fanFavourite:false,roomFit:[],image:{query:"",files:{}},
+    };
+    const whiteScene:CatalogScene={...paletteScene,id:"white",name:{en:"White",nl:"Wit"},type:"white",palette:undefined};
+    const state:Snapshot={...snapshot,favourites:["colourful"],savedScenes:{
+      saved:{id:"saved",scene:"colourful",target:target.target},
+      white:{id:"white-saved",scene:"white",target:target.target},
+    }};
+    const element=await room({view:"scenes"},state,[paletteScene,whiteScene]);
+    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector(".play-overlay")).not.toBeNull());
+    const root=element.shadowRoot!;
+    expect(root.querySelector(".favourite-badge")).not.toBeNull();
+    expect(root.querySelector(".scene-tile:has(.scene[aria-label='White']) .favourite-badge")).toBeNull();
+    expect(root.querySelectorAll(".play-overlay")).toHaveLength(1);
+    root.querySelector<HTMLButtonElement>(".play-overlay")!.click();
+    await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledWith(
+      "scene_library","play",{target:target.target,scene:"saved"},
+    ));
+
+    element.config={view:"scenes",scenes:{show_play_overlay:false,show_favourite_badge:false}};
+    await element.updateComplete;
+    expect(root.querySelector(".play-overlay")).toBeNull();
+    expect(root.querySelector(".favourite-badge")).toBeNull();
   });
 
   it("uses the configured light tap action",async()=>{

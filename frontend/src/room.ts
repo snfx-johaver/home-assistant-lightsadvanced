@@ -20,6 +20,9 @@ export class RoomView extends LitElement {
     .scene { border:none;background:none;display:grid;justify-items:center;gap:6px;position:relative }
     .scene-picture { width:var(--scene-tile-size,56px);height:var(--scene-tile-size,56px);border-radius:50%;display:grid;place-items:center;outline:2px solid transparent;outline-offset:3px }
     .scene[aria-pressed=true] .scene-picture { outline-color:var(--sl-accent) }
+    .scene-tile { position:relative;display:grid;justify-items:center }
+    .play-overlay { position:absolute;top:18px;left:50%;transform:translateX(-50%);border:0;border-radius:50%;background:var(--sl-scrim);color:white;padding:6px;line-height:1 }
+    .favourite-badge { position:absolute;top:0;right:0;display:grid;place-items:center;color:var(--sl-accent);background:var(--sl-surface);border-radius:50%;width:22px;height:22px }
     main { display:flex; flex-direction:column } nav.tabs.bottom { order:10 }
     @container(max-width:299px) { .scenes,.lights,nav.tabs { display:none } }
     @container(min-width:900px) { main.side-by-side { display:grid;grid-template-columns:1fr 1fr;gap:16px } }
@@ -190,13 +193,18 @@ export class RoomView extends LitElement {
           if(!scene) return nothing;
           const image=saved.uploads?.thumb??saved.custom?.uploads?.thumb;
           const background=image&&this.images[image]?`url(${JSON.stringify(this.images[image].url)}) center/cover`:sceneBackground(scene);
-          return html`<div><button class="scene" ?disabled=${this.readOnly} aria-label=${saved.name??sceneName(scene,hass.locale.language)}
+          return html`<div class="scene-tile"><button class="scene" ?disabled=${this.readOnly} aria-label=${saved.name??sceneName(scene,hass.locale.language)}
             aria-pressed=${Object.values(this.snapshot?.runningState??{}).some(running=>running.scene===scene.id)}
             @click=${()=>this.action({action:"scene-library",sl_action:this.option("scenes.tap_action","activate")},saved.id)}
             @dblclick=${()=>this.action({action:"scene-library",sl_action:this.option("scenes.double_tap_action","play")},saved.id)}>
             <span class="scene-picture" style=${`background:${background}`}><ha-icon icon=${scene.type==="daylight"?"mdi:white-balance-sunny":"mdi:palette"}></ha-icon></span>
             ${this.option("scenes.show_names",true)?html`<span>${saved.name??sceneName(scene,hass.locale.language)}</span>`:nothing}
-          </button>${!this.readOnly?html`<button aria-label=${label("photo")} @click=${()=>void this.run(async()=>{await import("./create-view");this.editScene=saved.id;this.tab="create";})}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`:nothing}</div>`;
+          </button>${scene.palette?.length&&this.option("scenes.show_play_overlay",true)&&!this.readOnly?html`
+            <button class="play-overlay" aria-label=${`${label("play")} ${saved.name??sceneName(scene,hass.locale.language)}`}
+              @click=${()=>this.action({action:"scene-library",sl_action:"play"},saved.id)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}
+            ${this.snapshot?.favourites.includes(scene.id)&&this.option("scenes.show_favourite_badge",true)?html`
+              <span class="favourite-badge" role="img" aria-label=${label("favourites")}><ha-icon icon="mdi:heart"></ha-icon></span>`:nothing}
+            ${!this.readOnly?html`<button aria-label=${label("photo")} @click=${()=>void this.run(async()=>{await import("./create-view");this.editScene=saved.id;this.tab="create";})}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`:nothing}</div>`;
         })}</div>`:nothing}
         ${view==="scene"&&this.catalog?.get(this.option("scene",""))?html`<button class="scene" ?disabled=${this.readOnly}
           @click=${()=>this.action({action:"scene-library",sl_action:this.option("dynamic",false)?"play":"activate",data:{speed:this.option("speed",3),brightness:this.option("brightness",100),brightness_mode:this.option("brightness_mode","scene")}},this.option("scene",""))}>

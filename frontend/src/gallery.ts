@@ -138,6 +138,12 @@ export class Gallery extends LitElement {
     const defaultRows=["for_this_room","in_season","fan_favourites","recipes","moods","occasions","styles","categories"];
     const configuredRows=this.option<unknown>("gallery.rows",defaultRows);
     const rows=Array.isArray(configuredRows)?configuredRows.filter((row):row is string=>typeof row==="string"):defaultRows;
+    const configuredCategories=this.option<unknown>("gallery.categories",[]);
+    const allowedCategories=Array.isArray(configuredCategories)
+      ?configuredCategories.filter((category):category is string=>typeof category==="string")
+      :[];
+    const categories=[...new Set(this.scenes.map(scene=>scene.category))]
+      .filter(category=>!allowedCategories.length||allowedCategories.includes(category));
     const filtered = this.scenes.filter(scene=>(!this.category || scene.category===this.category)
       &&(!this.mood||scene.moods.includes(this.mood))&&(!this.styleFilter||scene.style===this.styleFilter)
       &&(!this.favouritesOnly||this.favourites.includes(scene.id))
@@ -166,7 +172,7 @@ export class Gallery extends LitElement {
           const styles=[...new Set(this.scenes.map(scene=>scene.style))];
           return styles.length?html`<section class="gallery-row" data-gallery-row=${row}><h3>${label("styles")}</h3><nav>${styles.map(style=>html`<button @click=${()=>{this.styleFilter=style;this.page=0;}}>${tagName(language,style)}</button>`)}</nav></section>`:nothing;
         }
-        case "categories": return html`<section class="gallery-row" data-gallery-row=${row}><nav>${[...new Set(this.scenes.map(scene=>scene.category))].map(category=>html`<button aria-pressed=${this.category===category}
+        case "categories": return html`<section class="gallery-row" data-gallery-row=${row}><nav>${categories.map(category=>html`<button aria-pressed=${this.category===category}
           @click=${()=>{this.category=category;this.page=0;}}>${tagName(language,category)}</button>`)}</nav></section>`;
         default: return nothing;
       }

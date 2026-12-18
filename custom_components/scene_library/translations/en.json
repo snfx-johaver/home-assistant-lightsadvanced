@@ -37,6 +37,7 @@
     "unknown_saved_scene": {"message": "Unknown saved scene"},
     "unknown_upload": {"message": "Unknown upload"},
     "unknown_image": {"message": "Unknown image"},
+    "target_required": {"message": "A target is required"},
     "unknown_scene_entity": {
       "message": "Unknown Scene Library scene entity: {entity_id}"
     },

@@ -1,5 +1,7 @@
 """Tests for Scene Library websocket error responses."""
 
+import json
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
@@ -8,6 +10,31 @@ from homeassistant.components.websocket_api.messages import error_message
 from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.scene_library import websocket
+
+
+def test_translation_keys_match_source_and_websocket_errors_are_localized():
+    root = Path(__file__).parents[1] / "custom_components" / "scene_library"
+    source = json.loads((root / "strings.json").read_text(encoding="utf-8"))
+    english = json.loads((root / "translations" / "en.json").read_text(encoding="utf-8"))
+    dutch = json.loads((root / "translations" / "nl.json").read_text(encoding="utf-8"))
+
+    def keys(value, prefix=""):
+        return {
+            path
+            for name, child in value.items()
+            for path in (
+                keys(child, f"{prefix}{name}.")
+                if isinstance(child, dict)
+                else (f"{prefix}{name}",)
+            )
+        }
+
+    assert keys(source) == keys(english) == keys(dutch)
+    assert set(source["exceptions"]) == set(english["exceptions"]) == set(dutch["exceptions"])
+    assert all(
+        dutch["exceptions"][key]["message"] != english["exceptions"][key]["message"]
+        for key in source["exceptions"]
+    )
 
 
 @pytest.fixture
@@ -40,6 +67,7 @@ def commands(monkeypatch):
         ("scene/image", {"scene": "missing", "uploads": {"thumb": "missing", "card": "missing"}}, "unknown_saved_scene", "Unknown saved scene"),
         ("scene/image", {"scene": "saved", "uploads": {"thumb": "missing", "card": "missing"}}, "unknown_upload", "Unknown upload"),
         ("upload/sign", {"image": "missing"}, "unknown_image", "Unknown image"),
+        ("daylight/profiles", {"action": "save"}, "target_required", "A target is required"),
     ],
 )
 async def test_translatable_websocket_errors(commands, name, msg, key, message):
@@ -51,7 +79,7 @@ async def test_translatable_websocket_errors(commands, name, msg, key, message):
             activator=SimpleNamespace(scene=lambda scene: {"type": "dynamic"}),
             store=SimpleNamespace(data={"savedScenes": {"saved": {"name": "Saved"}}, "uploads": {}}),
         )}
-    connection = SimpleNamespace(send_result=Mock(), send_error=Mock())
+    connection = SimpleNamespace(send_result=Mock(), send_error=Mock(), require_admin=Mock())
     await handlers[f"scene_library/{name}"](hass, connection, {"id": 1, **msg})
     call = connection.send_error.call_args
     error = error_message(*call.args, **call.kwargs)["error"]

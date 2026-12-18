@@ -63,6 +63,38 @@ describe("gallery card options",()=>{
     expect(root.querySelector('[data-gallery-row="styles"]')).not.toBeNull();
   });
 
+  it("limits category choices to the configured categories and keeps other filters",async()=>{
+    const element=await gallery({gallery:{rows:["categories"],categories:["everyday"]}});
+    element.detail=undefined;
+    const matching={...scene,moods:["cozy"]};
+    const otherEveryday={...scene,id:"other",name:{en:"Other",nl:"Anders"},moods:[]};
+    const holiday={...scene,id:"holiday",category:"holidays",name:{en:"Holiday",nl:"Vakantie"},moods:["cozy"]};
+    element.scenes=[matching,otherEveryday,holiday];
+    await element.updateComplete;
+
+    const root=element.shadowRoot!;
+    const choices=root.querySelectorAll<HTMLButtonElement>('[data-gallery-row="categories"] button');
+    expect(choices).toHaveLength(1);
+    element.query="Example";
+    element.mood="cozy";
+    choices[0].click();
+    await element.updateComplete;
+    expect(element.category).toBe("everyday");
+    expect(element.query).toBe("Example");
+    expect(element.mood).toBe("cozy");
+    expect([...root.querySelectorAll(".grid .tile span:last-child")].map(tile=>tile.textContent?.trim()))
+      .toEqual(["Voorbeeld"]);
+  });
+
+  it("shows every scene category when the configured list is empty",async()=>{
+    const element=await gallery({gallery:{rows:["categories"],categories:[]}});
+    element.detail=undefined;
+    element.scenes=[scene,{...scene,id:"holiday",category:"holidays",name:{en:"Holiday",nl:"Vakantie"}}];
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelectorAll<HTMLButtonElement>('[data-gallery-row="categories"] button'))
+      .toHaveLength(2);
+  });
+
   it("adds directly to the current room when multiple-room adding is disabled",async()=>{
     const element=await gallery({gallery:{allow_multi_room_add:false}});
     element.shadowRoot!.querySelector<HTMLButtonElement>('[aria-label="Toevoegen"]')!.click();

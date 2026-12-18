@@ -186,7 +186,11 @@ def register(hass):
         connection.require_admin()
         target = msg.get("target")
         if not target:
-            raise ValueError("A target is required")
+            raise HomeAssistantError(
+                "A target is required",
+                translation_domain=DOMAIN,
+                translation_key="target_required",
+            )
         key = target_key(target)
         if msg["action"]=="delete":
             runtime.store.data["daylightProfiles"].pop(key,None)

@@ -309,3 +309,122 @@ async def test_wind_down_can_leave_lights_on(monkeypatch):
                                 get=lambda _:SimpleNamespace(attributes={"supported_color_modes":["rgb"]}))))
     await routines.run_routine(runtime,{},["light.a"],token,"wind_down",1,lights_off=False)
     assert [call.args[2] for call in runtime.limiter.submit.await_args_list]==["turn_on"]
+
+
+@pytest.fixture
+def daylight_command_setup():
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+    from custom_components.scene_library.daylight.manager import DaylightManager
+    from custom_components.scene_library.engine.owner import Ownership
+
+    profile=defaults()|{"target":{"entity_id":["light.a"]},"skip_redundant_commands":True}
+    light=SimpleNamespace(state="on",attributes={
+        "supported_color_modes":["color_temp"],"supported_features":32,
+        "color_mode":"color_temp","brightness":128,"color_temp_kelvin":3500,
+    })
+    runtime=SimpleNamespace(
+        store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},notify=lambda:None),
+        owner=Ownership(),targets=SimpleNamespace(resolve=lambda _:["light.a"]),
+        hass=SimpleNamespace(states=SimpleNamespace(get=lambda _:light)),
+        limiter=SimpleNamespace(submit=AsyncMock(return_value=True)),
+        manual=SimpleNamespace(paused={}),
+    )
+    manager=DaylightManager(runtime)
+    manager.managed_elsewhere=lambda _:False
+    manager.attributes=lambda _:{"brightness_pct":50,"color_temp_kelvin":3500,"rgb_color":[255,180,120]}
+    return manager,runtime,profile,light
+
+
+async def test_skip_redundant_uses_current_state_and_is_opt_in(daylight_command_setup):
+    manager,runtime,profile,light=daylight_command_setup
+    assert await manager.apply("room")==["light.a"]
+    runtime.limiter.submit.assert_not_awaited()
+
+    profile["skip_redundant_commands"]=False
+    assert await manager.apply("room")==["light.a"]
+    runtime.limiter.submit.assert_awaited_once()
+
+    profile["skip_redundant_commands"]=True
+    runtime.limiter.submit.reset_mock()
+    light.attributes["brightness"]=127
+    assert await manager.apply("room")==["light.a"]
+    runtime.limiter.submit.assert_awaited_once()
+
+
+@pytest.mark.parametrize("change",[
+    {"color_mode":"rgb"}, {"color_temp_kelvin":None}, {"brightness":None},
+])
+async def test_skip_redundant_requires_known_active_attributes(daylight_command_setup,change):
+    manager,runtime,_,light=daylight_command_setup
+    light.attributes.update(change)
+    assert await manager.apply("room")==["light.a"]
+    runtime.limiter.submit.assert_awaited_once()
+
+
+async def test_skip_redundant_color_sequence_and_manual_ownership(daylight_command_setup):
+    manager,runtime,profile,light=daylight_command_setup
+    profile.update(sleep=True,sleep_rgb_or_color_temp="rgb_color")
+    light.attributes.update(supported_color_modes=["rgb"],color_mode="rgb",rgb_color=(255,180,120))
+    assert await manager.apply("room")==["light.a"]
+    runtime.limiter.submit.assert_not_awaited()
+    light.attributes["rgb_color"]=(255,180,121)
+    runtime.owner.claim(["light.a"],"manual")
+    assert await manager.apply("room")==[]
+    runtime.limiter.submit.assert_not_awaited()
+
+
+async def test_skip_redundant_respects_partial_pause_and_explicit_turn_on(daylight_command_setup):
+    manager,runtime,_,light=daylight_command_setup
+    runtime.manual.paused["light.a"]={"brightness"}
+    light.attributes["brightness"]=1
+    assert await manager.apply("room")==["light.a"]
+    runtime.limiter.submit.assert_not_awaited()
+    light.state="off"
+    assert await manager.apply("room",turn_on_lights=True)==["light.a"]
+    runtime.limiter.submit.assert_awaited_once()
+    assert "brightness_pct" not in runtime.limiter.submit.await_args.args[3]
+
+
+@pytest.mark.parametrize(("brightness","kelvin","expected"),[
+    (128,3600,[{"color_temp_kelvin","transition"}]),
+    (127,3500,[{"brightness_pct"}]),
+    (127,3600,[{"brightness_pct"},{"color_temp_kelvin","transition"}]),
+])
+async def test_skip_redundant_with_split_commands(daylight_command_setup,brightness,kelvin,expected):
+    manager,runtime,profile,light=daylight_command_setup
+    profile["separate_turn_on_commands"]=True
+    light.attributes.update(brightness=brightness,color_temp_kelvin=kelvin)
+    assert await manager.apply("room")==["light.a"]
+    fields=[set(call.args[3]) for call in runtime.limiter.submit.await_args_list]
+    assert fields==expected
+
+
+async def test_skip_redundant_does_not_hide_failed_split_command(daylight_command_setup):
+    manager,runtime,profile,light=daylight_command_setup
+    profile["separate_turn_on_commands"]=True
+    light.attributes["brightness"]=127
+    runtime.limiter.submit.return_value=False
+    assert await manager.apply("room")==[]
+    runtime.limiter.submit.assert_awaited_once()
+
+
+async def test_skip_redundant_rechecks_state_between_split_commands(daylight_command_setup):
+    manager,runtime,profile,light=daylight_command_setup
+    profile["separate_turn_on_commands"]=True
+    light.attributes["brightness"]=127
+
+    async def submit(*args):
+        light.attributes["color_temp_kelvin"]=3600
+        return True
+
+    runtime.limiter.submit.side_effect=submit
+    assert await manager.apply("room")==["light.a"]
+    assert runtime.limiter.submit.await_count==2
+
+
+async def test_skip_redundant_preserves_turn_off_at_minimum(daylight_command_setup):
+    manager,runtime,profile,_=daylight_command_setup
+    profile.update(turn_off_at_minimum=True,min_brightness=50)
+    assert await manager.apply("room")==["light.a"]
+    assert runtime.limiter.submit.await_args.args[2:] == ("turn_off",{})

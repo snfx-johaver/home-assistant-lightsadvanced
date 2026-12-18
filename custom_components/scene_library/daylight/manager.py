@@ -13,6 +13,36 @@ from .lux import LuxCap
 
 _LOGGER = logging.getLogger(__name__)
 
+_COLOR_FIELDS = {
+    "color_temp_kelvin":"color_temp", "rgb_color":"rgb", "rgbw_color":"rgbw",
+    "rgbww_color":"rgbww", "hs_color":"hs", "xy_color":"xy",
+}
+
+
+def _redundant(state,service,data):
+    """Compare only known, active light attributes, never cached commands."""
+    if service!="turn_on" or state.state!="on":
+        return False
+    attributes = state.attributes
+    for field,value in data.items():
+        if field=="transition":
+            continue
+        if field=="brightness_pct":
+            if attributes.get("brightness")!=round(255*value/100):
+                return False
+        elif field in _COLOR_FIELDS:
+            if attributes.get("color_mode")!=_COLOR_FIELDS[field]:
+                return False
+            current = attributes.get(field)
+            if isinstance(value,(list,tuple)):
+                if not isinstance(current,(list,tuple)) or tuple(current)!=tuple(value):
+                    return False
+            elif current!=value:
+                return False
+        else:
+            return False
+    return True
+
 
 class DaylightManager:
     def __init__(self,runtime):
@@ -210,10 +240,22 @@ class DaylightManager:
                     data.pop(field,None)
             if not data:
                 continue
+            skip = profile["skip_redundant_commands"]
+            if skip and _redundant(state,service,data):
+                result.append(light)
+                continue
             if profile["separate_turn_on_commands"] and "brightness_pct" in data and len(data)>1:
                 level = data.pop("brightness_pct")
-                await self.runtime.limiter.submit(light,token,service,{"brightness_pct":level})
-                await asyncio.sleep(profile["send_split_delay"]/1000)
+                level_data = {"brightness_pct":level}
+                level_applied = True
+                if not skip or not _redundant(state,service,level_data):
+                    level_applied = await self.runtime.limiter.submit(light,token,service,level_data)
+                    await asyncio.sleep(profile["send_split_delay"]/1000)
+                current = self.runtime.hass.states.get(light) if skip else None
+                if current and _redundant(current,service,data):
+                    if level_applied and self.runtime.owner.owns(light,token):
+                        result.append(light)
+                    continue
             if await self.runtime.limiter.submit(light,token,service,data):
                 result.append(light)
         self.last_apply[key] = datetime.now().timestamp()

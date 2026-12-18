@@ -37,6 +37,7 @@
     "unknown_saved_scene": {"message": "Onbekende opgeslagen scène"},
     "unknown_upload": {"message": "Onbekende upload"},
     "unknown_image": {"message": "Onbekende afbeelding"},
+    "target_required": {"message": "Een doel is vereist"},
     "unknown_scene_entity": {
       "message": "Onbekende scène-entiteit van de scenebibliotheek: {entity_id}"
     },
