@@ -1,6 +1,7 @@
 from io import BytesIO
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 from PIL import Image
@@ -72,8 +73,10 @@ def test_quality_budget_never_silently_exceeded():
 def test_commons_enforces_configured_request_interval(monkeypatch):
     sleeps = []
     times = iter((11.0, 15.0))
-    monkeypatch.setattr("scene_images.time.monotonic", lambda: next(times))
-    monkeypatch.setattr("scene_images.time.sleep", sleeps.append)
+    monkeypatch.setattr(
+        "scene_images.time",
+        SimpleNamespace(monotonic=lambda: next(times), sleep=sleeps.append),
+    )
 
     class Response:
         status_code = 200
