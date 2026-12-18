@@ -55,36 +55,49 @@ def sun_events(day, latitude, longitude, zone, profile):
 
     tz = ZoneInfo(zone)
     observer = Observer(latitude,longitude)
-    noon = astral.sun.noon(observer,day,tzinfo=tz)
-    midnight = astral.sun.midnight(observer,day,tzinfo=tz)
-    next_midnight = astral.sun.midnight(observer,day+timedelta(days=1),tzinfo=tz)
-    events = {}
-    for event in ("sunrise","sunset"):
+    noon = astral.sun.noon(observer,day)
+    midnight = astral.sun.midnight(observer,day)
+
+    def horizon_time(event,event_day):
+        def fixed_time(value):
+            return datetime.combine(event_day,time.fromisoformat(value),tzinfo=tz).astimezone(timezone.utc)
+
         fixed = profile.get(f"{event}_time")
         if fixed:
-            value = datetime.combine(day,time.fromisoformat(fixed),tzinfo=tz)
+            value = fixed_time(fixed)
         else:
             try:
-                value = getattr(astral.sun,event)(observer,day,tzinfo=tz)
+                value = getattr(astral.sun,event)(observer,event_day,tzinfo=tz).astimezone(timezone.utc)
             except ValueError:
-                polar_day = astral.sun.elevation(observer,noon)+astral.sun.elevation(observer,midnight)>0
-                value = (
-                    midnight+timedelta(minutes=30) if event=="sunrise" else next_midnight-timedelta(minutes=30)
-                ) if polar_day else noon+timedelta(minutes=-30 if event=="sunrise" else 30)
-        value = datetime.fromtimestamp(value.timestamp()+profile.get(f"{event}_offset",0),tz)
+                event_noon = astral.sun.noon(observer,event_day,tzinfo=tz)
+                event_midnight = astral.sun.midnight(observer,event_day,tzinfo=tz)
+                polar_day = astral.sun.elevation(observer,event_noon)+astral.sun.elevation(observer,event_midnight)>0
+                if polar_day:
+                    value = (
+                        event_midnight+timedelta(minutes=30) if event=="sunrise" else
+                        astral.sun.midnight(observer,event_day+timedelta(days=1),tzinfo=tz)-timedelta(minutes=30)
+                    )
+                else:
+                    value = event_noon+timedelta(minutes=-30 if event=="sunrise" else 30)
+                value = value.astimezone(timezone.utc)
+        value += timedelta(seconds=profile.get(f"{event}_offset",0))
         for bound,operator in (("min",max),("max",min)):
             if configured := profile.get(f"{bound}_{event}_time"):
-                value = operator(value,datetime.combine(day,time.fromisoformat(configured),tzinfo=tz))
-        events[event] = value
+                value = operator(value,fixed_time(configured))
+        return value
+
+    sunrise,sunset = (horizon_time(event,day) for event in ("sunrise","sunset"))
     if any(profile.get(key) for key in ("sunrise_time","sunset_time","min_sunrise_time",
                                        "max_sunrise_time","min_sunset_time","max_sunset_time")):
-        sunrise,sunset = events["sunrise"],events["sunset"]
         if sunrise >= sunset:
             raise ValueError("Sunrise must precede sunset in fixed-time profiles")
         noon = sunrise+(sunset-sunrise)/2
-        midnight = sunset+((sunrise+timedelta(days=1))-sunset)/2
-    events.update(noon=noon,midnight=midnight)
-    return events
+        # A fixed sunset can be paired with a moving sunrise or span a DST transition.
+        next_sunrise = horizon_time("sunrise",day+timedelta(days=1))
+        midnight = sunset+(next_sunrise-sunset)/2
+    return {name:value.astimezone(tz) for name,value in (
+        ("sunrise",sunrise),("sunset",sunset),("noon",noon),("midnight",midnight),
+    )}
 
 
 def sun_position(now, events):
