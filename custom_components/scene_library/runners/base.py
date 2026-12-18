@@ -130,7 +130,8 @@ class RunnerManager:
                 wait = interval(controls["speed"]) if mode=="dynamic" else 60
                 sends = []
                 if mode == "dynamic":
-                    colours = next_colours(colours,palette,spatial=controls.get("spatial",False))
+                    colours = next_colours(colours,palette,
+                                           spatial=bool(controls.get("spatial") and controls.get("spread")))
                 for light in active:
                     state = runtime.hass.states.get(light)
                     if not state or state.state in ("unavailable","unknown"):

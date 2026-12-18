@@ -148,3 +148,30 @@ async def test_static_effect_activation_forwards_speed():
                             targets=SimpleNamespace(resolve=lambda target:["light.a"]))
     await Activator(runtime).activate({"area_id":"living"},{"type":"effect","effect":"candle"},speed=5)
     runtime.runners.effect.assert_awaited_once_with({"area_id":"living"},"candle",brightness=None,speed=5)
+
+
+@pytest.mark.parametrize(("spatial","spread","neighbours"),[
+    (True,None,False),
+    (True,{"mode":"height"},True),
+    (False,{"mode":"height"},False),
+    (False,None,False),
+])
+async def test_dynamic_neighbours_require_spread_and_room_setting(monkeypatch,spatial,spread,neighbours):
+    from custom_components.scene_library.runners import dynamic
+    choose=Mock(return_value="#ff0000")
+    monkeypatch.setattr(dynamic,"smart_next",choose)
+    state=SimpleNamespace(state="on",attributes={"supported_color_modes":["rgb"]})
+    owner=SimpleNamespace(owns=Mock(side_effect=[True,False]),release=Mock())
+    limiter=SimpleNamespace(submit=AsyncMock())
+    runtime=SimpleNamespace(owner=owner,limiter=limiter,hass=SimpleNamespace(
+        states=SimpleNamespace(get=lambda light:state)))
+    runner=RunnerManager(runtime)
+    runner.wakes["room"]=asyncio.Event()
+    runner.wakes["room"].set()
+    controls={"speed":3,"brightness":60,"palette":["#ff0000","#00ff00"],
+              "spatial":spatial,"spread":spread,"positions":{"light.a":{"x":.5,"y":.5,"h":.5}}}
+    await runner._run("room",["light.a"],"token","dynamic",controls)
+    choose.assert_called_once()
+    assert choose.call_args.kwargs["neighbours"] is neighbours
+    limiter.submit.assert_awaited_once()
+    owner.release.assert_called_once_with(["light.a"],"token")
