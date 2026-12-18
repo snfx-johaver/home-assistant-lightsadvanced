@@ -42,6 +42,31 @@ afterEach(()=>{
 });
 
 describe("room card options",()=>{
+  it("dispatches a configured action chip on the current room and renders it as text in read-only mode",async()=>{
+    const config={view:"chips",chips:{items:["target","action","template"],action:{
+      label:"Evening",icon:"mdi:moon-waning-crescent",tap_action:{action:"scene-library",sl_action:"activate",scene:"daylight-sleep"},
+    }}};
+    const bedroom={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
+    const element=await room(config,{...snapshot,targets:[target,bedroom]});
+    const root=element.shadowRoot!;
+    const button=()=>root.querySelector<HTMLButtonElement>(".chips button.chip");
+    expect(button()?.textContent?.trim()).toBe("Evening");
+    expect(button()?.querySelector("ha-icon")?.getAttribute("icon")).toBe("mdi:moon-waning-crescent");
+    element.selected=bedroom.id;
+    await element.updateComplete;
+    button()!.click();
+    expect(element.hass!.callService).toHaveBeenCalledExactlyOnceWith(
+      "scene_library","activate",{target:bedroom.target,scene:"daylight-sleep"},
+    );
+    const writable=button()!;
+    element.config={...config,access:{read_only:true}};
+    writable.click();
+    await element.updateComplete;
+    expect(button()).toBeNull();
+    expect([...root.querySelectorAll(".chips .chip")].map(chip=>chip.textContent?.trim())).toEqual(["Bedroom","Evening"]);
+    expect(element.hass!.callService).toHaveBeenCalledTimes(1);
+  });
+
   it("only bypasses Mushroom tokens in HA mode and preserves an explicit corner radius",async()=>{
     const element=await room({view:"room"});
     expect(element.hasAttribute("ha-theme-tokens")).toBe(false);

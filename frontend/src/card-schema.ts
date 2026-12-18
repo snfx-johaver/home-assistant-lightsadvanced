@@ -8,7 +8,7 @@ export function isHexColour(value:unknown):value is string {
 export interface Field {
   path:string; section:string; type:string; default:unknown; control:Control;
   label:{en:string;nl:string}; options?:string[]; min?:number;max?:number;
-  visible?:{path:string;equals:unknown};
+  visible?:{path:string}&({equals:unknown}|{includes:string});
 }
 const fields:Field[]=[];
 function field(path:string, value:unknown, control:Control, en:string,nl:string, options?:string[],min?:number,max?:number,visible?:Field["visible"]) {
@@ -46,6 +46,10 @@ field("header.double_tap_action",{action:"scene-library",sl_action:"toggle-dayli
 toggle("chips.show",true,"Show chips","Chips tonen");
 select("chips.alignment","start",["start","center","end","justify"],"Alignment","Uitlijning");
 list("chips.items",["mode","now_playing"],"Chips","Chips",["mode","now_playing","manual","sleep","timer","lux","scene","daylight","effect","target","action","template"]);
+const whenActionChip={path:"chips.items",includes:"action"};
+field("chips.action.label","","text","Action chip label","Label actiechip",undefined,undefined,undefined,whenActionChip);
+field("chips.action.icon","","text","Action chip icon","Pictogram actiechip",undefined,undefined,undefined,whenActionChip);
+field("chips.action.tap_action",{action:"none"},"action","Action chip tap action","Tikactie actiechip",undefined,undefined,undefined,whenActionChip);
 toggle("tabs.show",true,"Show tabs","Tabbladen tonen");
 select("tabs.style","icons",["icons","icons_label_active","icons_labels","segmented"],"Tab style","Tabbladstijl");
 select("tabs.position","top",["top","bottom"],"Tab position","Tabbladpositie");
@@ -139,6 +143,12 @@ export function getPath(config:CardConfig,path:string):unknown {
     value=(value as CardConfig)[key];
   }
   return value;
+}
+export function isFieldVisible(config:CardConfig,field:Field) {
+  const condition=field.visible;
+  if(!condition) return true;
+  const value=getPath(config,condition.path);
+  return "includes" in condition?Array.isArray(value)&&value.includes(condition.includes):value===condition.equals;
 }
 export function setPath(config:CardConfig,path:string,value:unknown) {
   const keys=path.split("."),result=structuredClone(config);

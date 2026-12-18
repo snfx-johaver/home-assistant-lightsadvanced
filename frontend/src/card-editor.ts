@@ -1,5 +1,5 @@
 import { LitElement,html,css,nothing } from "lit";
-import { CARD_SCHEMA,PRESETS,TIMER_END_ACTIONS,DEFAULT_TIMER_COLOUR,getPath,setPath,resolveConfig,nonDefaults,unknownKeys,type CardConfig,type Field } from "./card-schema";
+import { CARD_SCHEMA,PRESETS,TIMER_END_ACTIONS,DEFAULT_TIMER_COLOUR,getPath,isFieldVisible,setPath,resolveConfig,nonDefaults,unknownKeys,type CardConfig,type Field } from "./card-schema";
 import { SL_ACTIONS } from "./actions";
 import type { Hass } from "./types";
 import type { CatalogScene } from "./catalog-types";
@@ -46,7 +46,11 @@ export class CardEditor extends LitElement {
     }}>${choiceName(language,name)}</button>`)}<button aria-label=${t(language,"undo")} ?disabled=${!this.undo} @click=${()=>{if(this.undo){this.config=this.undo;this.undo=undefined;this.change("view",this.config.view);}}}><ha-icon icon="mdi:undo"></ha-icon></button></div>
     ${unknownKeys(this.config).map(key=>html`<span class="unused">${nl?"Ongebruikte sleutel":"Unused key"}: ${key}</span>`)}
     ${[...new Set(CARD_SCHEMA.map(field=>field.section))].map(section=>html`<details><summary>${sectionName(language,section)}</summary>
-      ${CARD_SCHEMA.filter(field=>field.section===section&&(!field.visible||getPath(this.config,field.visible.path)===field.visible.equals)).map(field=>html`<label>${field.label[nl?"nl":"en"]}${this.control(field)}</label>`)}
+      ${CARD_SCHEMA.filter(field=>field.section===section&&isFieldVisible(this.config,field)).map(field=>{
+        const label=field.label[nl?"nl":"en"];
+        return field.control==="action"?html`<fieldset><legend>${label}</legend>${this.control(field)}</fieldset>`
+          :html`<label>${label}${this.control(field)}</label>`;
+      })}
     </details>`)}`;
   }
   private control(field:Field) {
@@ -93,7 +97,10 @@ export class CardEditor extends LitElement {
     const update=(key:string,next:unknown)=>this.change(path,{...value,[key]:next});
     const language=this.hass?.locale.language??"en";
     const timer=value.action==="scene-library"&&value.sl_action==="timer";
-    return html`<select .value=${String(value.action??"none")} @change=${(event:Event)=>update("action",(event.target as HTMLSelectElement).value)}>
+    return html`<select aria-label=${choiceName(language,"action")} .value=${String(value.action??"none")} @change=${(event:Event)=>{
+      const action=(event.target as HTMLSelectElement).value;
+      this.change(path,{...value,action,...(action==="scene-library"&&!value.sl_action?{sl_action:"activate"}:{})});
+    }}>
       ${["none","scene-library","more-info","toggle","navigate","url","perform-action","assist"].map(action=>html`<option value=${action}>${choiceName(language,action)}</option>`)}</select>
       ${value.action==="scene-library"?html`<select .value=${String(value.sl_action??"activate")} @change=${(event:Event)=>update("sl_action",(event.target as HTMLSelectElement).value)}>
         ${SL_ACTIONS.map(action=>html`<option value=${action}>${choiceName(language,action)}</option>`)}</select>`:nothing}

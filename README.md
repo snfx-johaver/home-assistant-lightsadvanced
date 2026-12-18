@@ -365,3 +365,5 @@ after changing the schema. `0` is the editor representation of auto rows/columns
 Set `appearance.animate: false` to disable button transitions and press effects in the card and its sheets. The card respects the system reduced-motion preference regardless of this setting. This option does not change light or scene playback.
 
 `appearance.theme_tokens: ha` ignores Mushroom tokens and uses Home Assistant's theme tokens where available, then Scene Library defaults. `auto` (default) and `mushroom` both prefer Mushroom tokens when the theme supplies them, with the same fallbacks and no Mushroom dependency. An explicit `appearance.corner_radius` (for example, `16px`) takes precedence in all three modes.
+
+Add **Action** to the chip list to configure one action chip in the visual editor. Its label, icon, and tap action are stored under `chips.action`, while `chips.items` remains a list of strings. In read-only cards it shows the label and icon without running the action. Template chips are not evaluated.
