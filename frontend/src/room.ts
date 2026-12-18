@@ -6,13 +6,16 @@ import { t } from "./i18n";
 import { theme } from "./theme";
 import { imageVariant,sceneName,sceneBackground,type CatalogScene,type ImageQuality } from "./catalog-types";
 import type { SavedScene } from "./ws-client";
-import { DEFAULT_TIMER_COLOUR,TIMER_END_ACTIONS,getPath,type CardConfig } from "./card-schema";
+import { DEFAULT_TIMER_COLOUR,TIMER_END_ACTIONS,getPath,isHexColour,type CardConfig } from "./card-schema";
 import { performAction } from "./actions";
 import { writeAction } from "./copy-action";
 import { tilePlayback,tilePlaybackStyles } from "./tile-playback";
 import { choiceName } from "./editor-i18n";
 import "./template-chip";
 type OptionValue<T> = T extends string ? string : T extends number ? number : T extends boolean ? boolean : T;
+const MIN_TIMER_MINUTES=.01,MAX_TIMER_MINUTES=1440;
+const isTimerDuration=(minutes:unknown):minutes is number=>typeof minutes==="number"
+  &&minutes>=MIN_TIMER_MINUTES&&minutes<=MAX_TIMER_MINUTES;
 
 export class RoomView extends LitElement {
   static properties = { hass:{attribute:false}, config:{attribute:false}, snapshot:{state:true}, selected:{state:true}, error:{state:true}, tab:{state:true},effects:{state:true},speed:{state:true},brightness:{state:true},baseColour:{state:true},images:{state:true},editScene:{state:true},lightSheet:{state:true},recommended:{state:true} };
@@ -43,6 +46,8 @@ export class RoomView extends LitElement {
     .timer { margin-block:8px }
     .timer summary { cursor:pointer; padding:8px 0 }
     .timer form { flex-wrap:wrap }
+    .timer-custom { flex-wrap:wrap }
+    .timer input[name="duration"] { width:7em }
     :host([fill-container]) { height:100% }
     :host([fill-container]) main { min-height:100% }
     .header-secondary { color:var(--sl-text-2); font-size:var(--sl-sub-size) }
@@ -388,9 +393,9 @@ export class RoomView extends LitElement {
   }
   private timerTemplate(hass:Hass,target:Target,roomScenes:SavedScene[]) {
     const presets=this.option("timer.presets",[5,15,30,60]);
-    const minutes=Array.isArray(presets)?[...new Set(presets.filter(value=>typeof value==="number"&&Number.isFinite(value)&&value>=.01&&value<=1440))]:[];
+    const minutes=Array.isArray(presets)?[...new Set(presets.filter(isTimerDuration))]:[];
     const endAction=this.option("timer.end_action","flash");
-    if(!this.showTimer||!minutes.length||!TIMER_END_ACTIONS.includes(endAction)) return nothing;
+    if(!this.showTimer||!TIMER_END_ACTIONS.includes(endAction)) return nothing;
     const language=hass.locale.language;
     const label=(key:Parameters<typeof t>[1])=>t(language,key);
     const scenes=endAction==="scene"?new Map([
@@ -402,17 +407,28 @@ export class RoomView extends LitElement {
     ]):undefined;
     return keyed(target.id,html`<details class="timer">
       <summary><ha-icon icon="mdi:timer-outline"></ha-icon>${label("timer")}</summary>
-      <form class="row" @submit=${(event:SubmitEvent)=>{
+      <form class="row" novalidate @submit=${(event:SubmitEvent)=>{
         event.preventDefault();
         const form=event.currentTarget as HTMLFormElement;
-        const duration=Number(event.submitter?.getAttribute("value"));
+        if(!this.showTimer||this.target?.id!==target.id||!event.submitter) return;
+        const action=event.submitter.getAttribute("name");
+        const custom=action==="start-custom"||action==="copy-custom";
+        const input=form.elements.namedItem("duration");
+        const duration=custom&&input instanceof HTMLInputElement?input.valueAsNumber:Number(event.submitter.getAttribute("value"));
+        if(custom) {
+          if(!(input instanceof HTMLInputElement)||!input.reportValidity()||!isTimerDuration(duration)) return;
+        } else if(!minutes.includes(duration)) return;
+        if(scenes) {
+          const select=form.elements.namedItem("scene");
+          if(!(select instanceof HTMLSelectElement)||!select.reportValidity()||!scenes.has(select.value)) return;
+        }
         const values=new FormData(form),scene=values.get("scene");
-        if(!this.showTimer||this.target?.id!==target.id||!minutes.includes(duration)
-          ||(scenes&&(typeof scene!=="string"||!scenes.has(scene)))) return;
+        const colour=values.get("colour");
+        if(endAction==="colour"&&!isHexColour(colour)) { this.error=label("invalid_timer_colour");return; }
         const data={minutes:duration,end_action:endAction,
           ...(endAction==="scene"&&typeof scene==="string"?{scene}:{}),
-          ...(endAction==="colour"?{colour:values.get("colour")}: {})};
-        if(event.submitter?.getAttribute("name")==="copy") {
+          ...(endAction==="colour"?{colour}: {})};
+        if(action==="copy"||action==="copy-custom") {
           void this.control(()=>writeAction("scene_library.light_timer",target.target,data));
           return;
         }
@@ -429,12 +445,19 @@ export class RoomView extends LitElement {
         ${endAction==="colour"?html`<label>${label("colour")}
           <input type="color" name="colour" .value=${this.option("timer.colour",DEFAULT_TIMER_COLOUR)}>
         </label>`:nothing}
-        ${scenes&&!scenes.size?html`<span>${label("no_scenes")}</span>`:minutes.map(value=>{
-          const copyLabel=`${label("copy_timer")}: ${value} ${label("minutes")}`;
-          return html`<span class="row"><button type="submit" value=${value}>${value} ${label("minutes")}</button>
-            <button type="submit" name="copy" value=${value} aria-label=${copyLabel} title=${copyLabel}>
-              <ha-icon icon="mdi:content-copy"></ha-icon></button></span>`;
-        })}
+        ${scenes&&!scenes.size?html`<span>${label("no_scenes")}</span>`:html`
+          <div class="row timer-custom"><label>${label("timer_custom_duration")}
+            <input name="duration" type="number" min=${MIN_TIMER_MINUTES} max=${MAX_TIMER_MINUTES} step="any" required>
+          </label>
+          <button type="submit" name="start-custom">${label("start_timer")}</button>
+          <button type="submit" name="copy-custom" aria-label=${label("copy_timer")} title=${label("copy_timer")}>
+            <ha-icon icon="mdi:content-copy"></ha-icon></button></div>
+          ${minutes.map(value=>{
+            const copyLabel=`${label("copy_timer")}: ${value} ${label("minutes")}`;
+            return html`<span class="row"><button type="submit" value=${value}>${value} ${label("minutes")}</button>
+              <button type="submit" name="copy" value=${value} aria-label=${copyLabel} title=${copyLabel}>
+                <ha-icon icon="mdi:content-copy"></ha-icon></button></span>`;
+          })}`}
       </form>
     </details>`);
   }

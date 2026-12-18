@@ -166,8 +166,9 @@ multi-room add visibility options.
 Custom and photo creation can be enabled independently; disabling photo or
 per-light effect controls preserves existing saved photos and effects. The
 timer button in full, room and chips views replaces the current timer for the
-target. The scene end action requires a scene selection. Read-only cards can
-display timer status but cannot schedule a timer. Daylight profile writes still
+target. Choose a preset or enter a custom duration from 0.01 to 1440 minutes;
+Start and Copy use the selected duration. The scene end action requires a scene
+selection. Read-only cards can display timer status but cannot schedule a timer. Daylight profile writes still
 require an administrator, regardless of the card's `allow_settings` value.
 Daylight settings, card-editor choices, effect variants, migration warnings,
 Home Assistant action names, descriptions, selectors, device/entity names and

@@ -16,6 +16,7 @@ const en = {
   undo:"Undo",up:"Up",down:"Down",power:"Power",
   timer:"Timer",minutes:"min",scene:"Scene",photo_required:"Choose a photo to create a scene",
   invalid_timer_colour:"Timer end colour must use #RRGGBB",
+  timer_custom_duration:"Custom duration (min)",start_timer:"Start timer",
   recent_home_scenes:"Recent scenes in this home",
   crop_horizontal:"Horizontal crop",crop_vertical:"Vertical crop",height:"Height",
   canvas_unavailable:"Image editing is unavailable",webp_unavailable:"WebP conversion is unavailable",
@@ -53,6 +54,7 @@ const en = {
   save_room_distribution:"Save room distribution",smart_shuffle_info:"Smart shuffle is always used for dynamic palette playback.",
 };
 const nl:Record<keyof typeof en,string> = {
+  timer_custom_duration:"Aangepaste duur (min)",start_timer:"Timer starten",
   template_chip_loading:"Sjabloon wordt verwerkt...",
   template_chip_render:"Sjabloon verwerken",
   template_chip_read_only:"Sjabloon niet beschikbaar in alleen-lezenmodus",

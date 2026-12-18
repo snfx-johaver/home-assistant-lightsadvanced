@@ -184,25 +184,26 @@ describe("room card options",()=>{
   it("uses the chosen timer end colour without sending it for other actions or exposing a read-only picker",async()=>{
     const writeText=vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator",{clipboard:{writeText}});
-    const config={view:"room",timer:{end_action:"colour",colour:"#123456",presets:[5]}};
+    const config={view:"room",timer:{end_action:"colour",colour:"#123456",presets:[]}};
     const element=await room(config);
     const root=element.shadowRoot!;
     const picker=root.querySelector<HTMLInputElement>('.timer input[name="colour"]')!;
     expect(picker.value).toBe("#123456");
     picker.value="#abcdef";
-    root.querySelector<HTMLButtonElement>('.timer button[name="copy"]')!.click();
+    root.querySelector<HTMLInputElement>('.timer input[name="duration"]')!.value="0.01";
+    root.querySelector<HTMLButtonElement>('.timer button[name="copy-custom"]')!.click();
     expect(writeText).toHaveBeenCalledExactlyOnceWith(
-      'action: scene_library.light_timer\ntarget: {"area_id":"living"}\ndata:\n  "minutes": 5\n  "end_action": "colour"\n  "colour": "#abcdef"\n',
+      'action: scene_library.light_timer\ntarget: {"area_id":"living"}\ndata:\n  "minutes": 0.01\n  "end_action": "colour"\n  "colour": "#abcdef"\n',
     );
     expect(element.hass!.callService).not.toHaveBeenCalled();
-    root.querySelector<HTMLButtonElement>(".timer button")!.click();
+    root.querySelector<HTMLButtonElement>('.timer button[name="start-custom"]')!.click();
     expect(element.hass!.callService).toHaveBeenNthCalledWith(1,"scene_library","light_timer",{
-      target:target.target,minutes:5,end_action:"colour",colour:"#abcdef",
+      target:target.target,minutes:0.01,end_action:"colour",colour:"#abcdef",
     });
-    element.config={...config,timer:{...config.timer,end_action:"off"}};
+    element.config={...config,timer:{...config.timer,end_action:"off",presets:[5]}};
     await element.updateComplete;
     expect(root.querySelector('.timer input[name="colour"]')).toBeNull();
-    root.querySelector<HTMLButtonElement>(".timer button")!.click();
+    root.querySelector<HTMLButtonElement>('.timer button[value="5"]:not([name])')!.click();
     expect(element.hass!.callService).toHaveBeenNthCalledWith(2,"scene_library","light_timer",{
       target:target.target,minutes:5,end_action:"off",
     });
@@ -290,7 +291,7 @@ describe("room card options",()=>{
     expect(element.hass!.callService).toHaveBeenCalledTimes(1);
   });
 
-  it("uses valid timer presets and an explicitly selected scene without hiding read-only timer status",async()=>{
+  it("validates custom timer duration and scene for Start and Copy without blocking presets or read-only status",async()=>{
     const writeText=vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal("navigator",{clipboard:{writeText}});
     const saved={id:"saved",scene:"custom-1",name:"Evening",target:target.target};
@@ -300,12 +301,25 @@ describe("room card options",()=>{
     const root=element.shadowRoot!;
     const buttons=[...root.querySelectorAll<HTMLButtonElement>(".timer button:not([name])")];
     const copy=root.querySelector<HTMLButtonElement>('.timer button[name="copy"][value="2.5"]')!;
+    const input=root.querySelector<HTMLInputElement>('.timer input[name="duration"]')!;
+    const startCustom=root.querySelector<HTMLButtonElement>('.timer button[name="start-custom"]')!;
+    const copyCustom=root.querySelector<HTMLButtonElement>('.timer button[name="copy-custom"]')!;
     expect(buttons.map(button=>button.value)).toEqual(["2.5","15"]);
     buttons[0].click();
     copy.click();
+    input.value="7.125";
+    startCustom.click();
+    copyCustom.click();
     expect(element.hass!.callService).not.toHaveBeenCalled();
     expect(writeText).not.toHaveBeenCalled();
     root.querySelector<HTMLSelectElement>(".timer select")!.value="saved";
+    for(const invalid of ["","0.009","1440.01"]) {
+      input.value=invalid;
+      startCustom.click();
+      copyCustom.click();
+    }
+    expect(element.hass!.callService).not.toHaveBeenCalled();
+    expect(writeText).not.toHaveBeenCalled();
     copy.click();
     expect(writeText).toHaveBeenCalledExactlyOnceWith(
       'action: scene_library.light_timer\ntarget: {"area_id":"living"}\ndata:\n  "minutes": 2.5\n  "end_action": "scene"\n  "scene": "saved"\n',
@@ -315,6 +329,15 @@ describe("room card options",()=>{
     await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledExactlyOnceWith(
       "scene_library","light_timer",{target:target.target,minutes:2.5,end_action:"scene",scene:"saved"},
     ));
+    input.value="7.125";
+    copyCustom.click();
+    expect(writeText).toHaveBeenLastCalledWith(
+      'action: scene_library.light_timer\ntarget: {"area_id":"living"}\ndata:\n  "minutes": 7.125\n  "end_action": "scene"\n  "scene": "saved"\n',
+    );
+    startCustom.click();
+    expect(element.hass!.callService).toHaveBeenLastCalledWith(
+      "scene_library","light_timer",{target:target.target,minutes:7.125,end_action:"scene",scene:"saved"},
+    );
     element.config={...config,timer:{...config.timer,show_button:false}};
     await element.updateComplete;
     expect(root.querySelector(".timer")).toBeNull();
