@@ -16,6 +16,15 @@ export class RoomView extends LitElement {
     :host { container-type:inline-size } main { padding:var(--sl-spacing) } header { padding:20px; border-radius:var(--sl-radius); background:var(--sl-tile) }
     .lights { display:flex; gap:12px; overflow-x:auto; padding:16px 0 }
     .light { min-width:90px; max-width:140px; min-height:100px; border-radius:20px; display:grid; place-items:center }
+    .controls { display:flex; gap:12px; align-items:end; padding:12px 0 }
+    .controls label { flex:1; min-width:120px; display:grid; gap:6px; color:var(--sl-text-2); font-size:var(--sl-sub-size) }
+    .controls input[type=range] { height:var(--sl-control-h); border-radius:var(--sl-control-r) }
+    .controls input.control-colour { width:100%; height:var(--sl-control-h); padding:4px; border-radius:var(--sl-control-r) }
+    .controls-mushroom input.control-range { border-radius:999px }
+    .controls-hue input.control-kelvin { accent-color:#ffb35c }
+    .collapsible-controls { margin-top:8px }
+    .collapsible-controls summary { height:var(--sl-control-h); display:flex; align-items:center; border-radius:var(--sl-control-r); background:var(--sl-tile); padding:0 12px; cursor:pointer }
+    @container(max-width:499px) { .controls { flex-wrap:wrap } .controls label { flex-basis:140px } }
     .scenes { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:16px 0 }
     .scene { border:none;background:none;display:grid;justify-items:center;gap:6px;position:relative }
     .scene-picture { width:var(--scene-tile-size,56px);height:var(--scene-tile-size,56px);border-radius:50%;display:grid;place-items:center;outline:2px solid transparent;outline-offset:3px }
@@ -130,6 +139,28 @@ export class RoomView extends LitElement {
       void this.control(async()=>{await import("./light-sheet");this.sheetFocus=trigger;this.lightSheet=id;});
     }
   }
+  private controlsTemplate(hass:Hass,target:Target) {
+    if(!this.option("controls.show",true)||this.readOnly) return nothing;
+    const items=this.option("controls.items",["brightness","color_temp","color","speed"]);
+    const style=this.option("controls.slider_style","pill");
+    const lights=target.lights.map(id=>hass.states[id]).filter(state=>state);
+    const minimum=Math.max(...lights.map(state=>Number(state.attributes.min_color_temp_kelvin??2000)).filter(value=>Number.isFinite(value)),2000);
+    const maximum=Math.min(...lights.map(state=>Number(state.attributes.max_color_temp_kelvin??6500)).filter(value=>Number.isFinite(value)),6500);
+    const kelvin=lights.map(state=>Number(state.attributes.color_temp_kelvin)).find(value=>Number.isFinite(value))??3000;
+    const controls=html`${items.includes("brightness")?html`<label>${t(hass.locale.language,"brightness")}<input class="control-range" type="range" min="1" max="100" aria-label=${t(hass.locale.language,"brightness")} .value=${String(this.brightness)}
+      @change=${(event:Event)=>{this.brightness=Number((event.target as HTMLInputElement).value);void this.control(()=>client(hass).call("light/control",{target:target.target,brightness:this.brightness}));}}></label>`:nothing}
+      ${items.includes("color_temp")?html`<label>Kelvin<input class="control-range control-kelvin" type="range" min=${minimum} max=${maximum} aria-label="Kelvin" .value=${String(kelvin)}
+        @change=${(event:Event)=>{const value=Number((event.target as HTMLInputElement).value);void this.control(()=>client(hass).call("light/control",{target:target.target,kelvin:value}));}}></label>`:nothing}
+      ${items.includes("color")?html`<label>${t(hass.locale.language,"colour")}<input class="control-colour" type="color" aria-label=${t(hass.locale.language,"colour")} .value=${this.baseColour}
+        @change=${(event:Event)=>{const value=(event.target as HTMLInputElement).value;this.baseColour=value;void this.control(()=>client(hass).call("light/control",{target:target.target,colour:value}));}}></label>`:nothing}
+      ${items.includes("speed")?html`<label>${t(hass.locale.language,"speed")}<input class="control-range" type="range" min="1" max="5" aria-label=${t(hass.locale.language,"speed")} .value=${String(this.speed)}
+        @change=${(event:Event)=>{this.speed=Number((event.target as HTMLInputElement).value);const entity=Object.keys(hass.states).find(id=>id.startsWith("number.")&&id.includes(target.id)&&id.endsWith("_speed"))??Object.keys(hass.states).find(id=>id.startsWith("number.")&&id.endsWith("_speed"))??`number.${target.id}_speed`;
+          void this.control(()=>hass.callService("number","set_value",{entity_id:entity,value:this.speed}));}}></label>`:nothing}`;
+    const row=html`<section class=${`controls controls-${style}`} aria-label="Controls">${controls}</section>`;
+    return this.option("controls.collapsible_controls",true)
+      ?html`<details class="collapsible-controls"><summary>Controls</summary>${row}</details>`
+      :row;
+  }
   private cancelHold() {
     if(this.holdTimer!==undefined) clearTimeout(this.holdTimer);
     this.holdTimer=undefined;
@@ -238,6 +269,7 @@ export class RoomView extends LitElement {
             @click=${(event:Event)=>{if(this.heldLight===id){this.heldLight="";return;}this.lightAction(id,event.currentTarget as HTMLElement,this.option("lights.tap_action","toggle"));}}><ha-icon icon="mdi:lightbulb-outline"></ha-icon>
             <span>${light.attributes.friendly_name ?? id}</span><span class="muted">${light.state}</span></button>`;
         })}</div>`:nothing}` : html`<ha-icon icon="mdi:lightbulb-group-outline"></ha-icon>`}
+        ${target?this.controlsTemplate(hass,target):nothing}
       ${this.lightSheet&&!this.readOnly?html`<scene-library-light-sheet .hass=${hass} .entity=${this.lightSheet} .recent=${this.snapshot?.recentColours??[]} @sheet-close=${()=>{this.lightSheet="";this.sheetFocus?.focus();}}></scene-library-light-sheet>`:nothing}
     </main>`;
   }

@@ -55,7 +55,7 @@ describe("room card options",()=>{
     const element=await room({view:"room",lights:{include:["light.a","light.b"],exclude:["light.b"]}});
     expect([...element.shadowRoot!.querySelectorAll(".light")].map(button=>button.textContent))
       .toEqual([expect.stringContaining("light.a")]);
-    element.config={view:"effects",effects:{items:["prism"],show_base_colour:false,show_speed:false,show_brightness:true}};
+    element.config={view:"effects",effects:{items:["prism"],show_base_colour:false,show_speed:false,show_brightness:true},controls:{show:false}};
     await element.updateComplete;
     await element.updateComplete;
     expect(element.shadowRoot!.textContent).toContain("Prism");
@@ -192,7 +192,7 @@ describe("room card options",()=>{
     await Promise.resolve();
     expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","effect",
       expect.objectContaining({effect:"candle",variant:"classic",target:target.target}));
-    element.config={view:"effects",effects:{show_variants:false}};
+    element.config={view:"effects",effects:{show_variants:false},controls:{show:false}};
     await element.updateComplete;
     expect(root.querySelector("details")).toBeNull();
   });
@@ -229,5 +229,59 @@ describe("room card options",()=>{
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("renders and controls only the configured room control items",async()=>{
+    const element=await room({view:"room",controls:{
+      show:true,
+      collapsible_controls:false,
+      items:["brightness","color_temp","color"],
+      slider_style:"hue",
+    }});
+    const root=element.shadowRoot!;
+    expect(root.querySelector("details.collapsible-controls")).toBeNull();
+    expect(root.querySelector("section.controls-hue")).not.toBeNull();
+    expect(root.querySelectorAll(".controls input")).toHaveLength(3);
+    expect(root.querySelector('input[aria-label="Brightness"]')).not.toBeNull();
+    expect(root.querySelector('input[aria-label="Colour"]')).not.toBeNull();
+    expect(root.querySelector('input.control-kelvin')).not.toBeNull();
+
+    const brightness=root.querySelector<HTMLInputElement>('input[aria-label="Brightness"]')!;
+    brightness.value="45";
+    brightness.dispatchEvent(new Event("change",{bubbles:true}));
+    await vi.waitFor(()=>expect(element.hass!.callWS).toHaveBeenCalledWith({
+      type:"scene_library/light/control",target:target.target,brightness:45,
+    }));
+
+    vi.mocked(element.hass!.callWS).mockClear();
+    const colour=root.querySelector<HTMLInputElement>('input[aria-label="Colour"]')!;
+    colour.value="#abcdef";
+    colour.dispatchEvent(new Event("change",{bubbles:true}));
+    await vi.waitFor(()=>expect(element.hass!.callWS).toHaveBeenCalledWith({
+      type:"scene_library/light/control",target:target.target,colour:"#abcdef",
+    }));
+  });
+
+  it("supports collapsed controls and the configured speed control",async()=>{
+    const element=await room({view:"room",controls:{
+      show:true,
+      collapsible_controls:true,
+      items:["speed"],
+      slider_style:"mushroom",
+    }});
+    const root=element.shadowRoot!;
+    expect(root.querySelector("details.collapsible-controls")).not.toBeNull();
+    expect(root.querySelector("section.controls-mushroom")).not.toBeNull();
+    expect(root.querySelectorAll(".controls input")).toHaveLength(1);
+    const speed=root.querySelector<HTMLInputElement>('input[aria-label="Speed"], .controls input[max="5"]')!;
+    speed.value="5";
+    speed.dispatchEvent(new Event("change",{bubbles:true}));
+    await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledWith(
+      "number","set_value",{entity_id:"number.living_speed",value:5},
+    ));
+
+    element.config={view:"room",controls:{show:false}};
+    await element.updateComplete;
+    expect(root.querySelector(".controls")).toBeNull();
   });
 });
