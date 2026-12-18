@@ -39,6 +39,35 @@ async function room(config:Record<string,unknown>,state:Snapshot=snapshot,catalo
 afterEach(()=>document.body.replaceChildren());
 
 describe("room card options",()=>{
+  it("applies target switcher visibility and styles without changing fixed targets",async()=>{
+    const bedroom={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
+    const element=await room({view:"room",target_switcher_style:"dropdown"},{...snapshot,targets:[target,bedroom]});
+    const root=element.shadowRoot!;
+    const dropdown=root.querySelector<HTMLSelectElement>(".target-switcher select")!;
+    expect(dropdown).not.toBeNull();
+    dropdown.value="bedroom";
+    dropdown.dispatchEvent(new Event("change",{bubbles:true}));
+    await element.updateComplete;
+    expect(element.target?.id).toBe("bedroom");
+    element.config={view:"room",target_switcher_style:"avatars"};
+    await element.updateComplete;
+    expect(root.querySelector<HTMLButtonElement>('.target-avatars button[aria-label="Bedroom"]')?.textContent).toBe("B");
+    element.config={view:"room",show_target_switcher:"never"};
+    await element.updateComplete;
+    expect(root.querySelector(".target-switcher")).toBeNull();
+    element.config={view:"room",target:target.target,show_target_switcher:"always"};
+    await element.updateComplete;
+    expect(root.querySelector(".target-switcher")).toBeNull();
+    expect(element.target?.id).toBe("living");
+    element.config={view:"room",show_target_switcher:"always"};
+    element.snapshot={...snapshot,targets:[target]};
+    await element.updateComplete;
+    expect(root.querySelectorAll(".target-switcher button")).toHaveLength(1);
+    element.config={view:"room",show_target_switcher:"auto"};
+    await element.updateComplete;
+    expect(root.querySelector(".target-switcher")).toBeNull();
+  });
+
   it("uses configured tabs and playback scope",async()=>{
     const element=await room({view:"full",tabs:{items:["lights","scenes"],position:"bottom"},now_playing:{scope:"target",show_stop:false}});
     const root=element.shadowRoot!;
@@ -294,6 +323,7 @@ describe("room card options",()=>{
       palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
     const state:Snapshot={...snapshot,savedScenes:{one:{id:"saved",scene:"one",target:target.target}}};
     const element=await room({view:"room",scenes:{hold_action:"edit"}},state,[scene]);
+    await import("./create-view");
     await vi.waitFor(()=>expect(element.shadowRoot!.querySelector('.scene[aria-label="One"]')).not.toBeNull());
     const tile=element.shadowRoot!.querySelector<HTMLButtonElement>('.scene[aria-label="One"]')!;
     const sheet=vi.fn();
@@ -308,6 +338,7 @@ describe("room card options",()=>{
       await vi.advanceTimersByTimeAsync(300);
       expect(sheet).toHaveBeenCalledTimes(1);
       expect((sheet.mock.calls[0][0] as CustomEvent).detail).toMatchObject({sheet:"scene",scene:"saved"});
+      expect(element.editScene).toBe("saved");
       expect(element.hass!.callService).not.toHaveBeenCalled();
       tile.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1}));
       tile.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:2}));
@@ -316,6 +347,44 @@ describe("room card options",()=>{
       expect(element.hass!.callService).toHaveBeenCalledTimes(1);
       expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","play",{target:target.target,scene:"saved"});
     } finally { vi.useRealTimers(); }
+  });
+
+  it("opens the saved scene photo editor, restores focus on cancel, and closes it on target change",async()=>{
+    const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
+      palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
+    const bedroom={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
+    const state:Snapshot={...snapshot,targets:[target,bedroom],savedScenes:{one:{id:"saved",scene:"one",target:target.target}}};
+    const element=await room({view:"room"},state,[scene]);
+    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector('.scene[aria-label="One"]')).not.toBeNull());
+    const open=()=>element.dispatchEvent(new CustomEvent("scene-library-sheet",{
+      detail:{sheet:"scene",scene:"saved"},bubbles:true,composed:true,
+    }));
+    open();
+    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector("scene-library-create-view")).not.toBeNull());
+    const editor=element.shadowRoot!.querySelector("scene-library-create-view")!;
+    await (editor as HTMLElement & {updateComplete:Promise<unknown>}).updateComplete;
+    expect(editor.shadowRoot?.textContent).toContain("Edit scene photo");
+    expect(editor.shadowRoot?.activeElement?.getAttribute("type")).toBe("file");
+    editor.dispatchEvent(new CustomEvent("scene-edit-cancelled",{bubbles:true,composed:true}));
+    await element.updateComplete;
+    await Promise.resolve();
+    expect(element.shadowRoot!.activeElement?.getAttribute("data-scene-id")).toBe("saved");
+    open();
+    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector("scene-library-create-view")).not.toBeNull());
+    element.selected="bedroom";
+    await element.updateComplete;
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelector("scene-library-create-view")).toBeNull();
+    expect(element.editScene).toBe("");
+  });
+
+  it("refuses to edit an unsaved or different-room scene",async()=>{
+    const state:Snapshot={...snapshot,savedScenes:{other:{id:"other",scene:"one",target:{area_id:"bedroom"}}}};
+    const element=await room({view:"room"},state);
+    element.dispatchEvent(new CustomEvent("scene-library-sheet",{detail:{sheet:"scene",scene:"other"}}));
+    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector(".error")?.textContent)
+      .toContain("not saved in the selected room"));
+    expect(element.shadowRoot!.querySelector("scene-library-create-view")).toBeNull();
   });
 
   it("keeps taps on different scenes independent and cancels holds on scroll",async()=>{

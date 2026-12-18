@@ -61,6 +61,7 @@ export class RoomView extends LitElement {
     .chips.center { justify-content:center }
     .chips.end { justify-content:flex-end }
     .chips.justify { justify-content:space-between }
+    .target-avatars button { min-width:var(--sl-icon-size); min-height:var(--sl-icon-size); border-radius:50% }
     nav.tabs.bottom { order:10 }
     nav.tabs.icons_label_active button:not([aria-pressed=true]) span { display:none }
     nav.tabs.icons_labels button,nav.tabs.segmented button { display:flex; align-items:center; justify-content:center; gap:6px }
@@ -80,6 +81,7 @@ export class RoomView extends LitElement {
   brightness=70;
   baseColour="#ffaa66";
   images:Record<string,{url:string;expires:number}>={};editScene="";
+  private editingTarget="";
   recommended:CatalogScene[]=[];
   private recommendationTarget="";
   private recommendationVersion=0;
@@ -106,6 +108,12 @@ export class RoomView extends LitElement {
   private option<T>(path:string,fallback:T):OptionValue<T> { return (getPath(this.config,path)??fallback) as OptionValue<T>; }
   private get readOnly(){return this.option("access.read_only",false);}
   protected updated(changed:Map<PropertyKey,unknown>) {
+    if(this.editScene&&(!this.canEditScene(this.editScene)||this.editingTarget!==JSON.stringify(this.target?.target)
+      ||this.readOnly||this.tab!=="create")) {
+      this.editScene="";
+      this.editingTarget="";
+      if(this.tab==="create") this.tab="scenes";
+    }
     if(this.hass&&changed.has("snapshot")){
       for(const saved of Object.values(this.snapshot?.savedScenes??{})){
         const identifier=saved.uploads?.thumb??saved.custom?.uploads?.thumb;
@@ -161,9 +169,13 @@ export class RoomView extends LitElement {
       void this.run(()=>client(this.hass!).call("target/use",{target:this.target!.target}));
     }
   }
-  connectedCallback() { super.connectedCallback(); if (this.hass) this.requestUpdate("hass"); }
+  connectedCallback() {
+    super.connectedCallback();
+    this.addEventListener("scene-library-sheet",this.onSheet);
+    if (this.hass) this.requestUpdate("hass");
+  }
   disconnectedCallback() {
-    super.disconnectedCallback(); this.unsubscribe?.(); this.subscription = undefined; this.cancelHold(); this.cancelGestureHold();
+    super.disconnectedCallback(); this.removeEventListener("scene-library-sheet",this.onSheet); this.unsubscribe?.(); this.subscription = undefined; this.cancelHold(); this.cancelGestureHold();
     for(const timer of this.gestureClicks.values()) clearTimeout(timer);
     this.gestureClicks.clear(); this.recommendationTarget=""; this.recommendationVersion++;
   }
@@ -171,6 +183,35 @@ export class RoomView extends LitElement {
     try { await work(); this.error = ""; } catch (error) { this.error = String(error); }
   }
   private async control(work:()=>Promise<unknown>) { if(!this.readOnly) await this.run(work); }
+  private canEditScene(id:string) {
+    return !!this.target&&Object.values(this.snapshot?.savedScenes??{}).some(saved=>saved.id===id
+      &&JSON.stringify(saved.target)===JSON.stringify(this.target?.target));
+  }
+  private onSheet=(event:Event)=>{
+    if(event.composedPath()[0]!==this) return;
+    const detail=(event as CustomEvent<{sheet?:string;scene?:string}>).detail;
+    if(detail?.sheet==="scene") void this.run(()=>this.openSceneEditor(detail.scene??""));
+  };
+  private async openSceneEditor(id:string) {
+    if(this.readOnly||!this.hass||!this.canEditScene(id)) throw new Error(t(this.hass?.locale.language,"scene_edit_unavailable"));
+    const target=JSON.stringify(this.target!.target);
+    await import("./create-view");
+    if(!this.isConnected||this.readOnly||target!==JSON.stringify(this.target?.target)||!this.canEditScene(id)) return;
+    this.editingTarget=target;
+    this.editScene=id;
+    this.tab="create";
+  }
+  private closeSceneEditor() {
+    const scene=this.editScene,target=this.editingTarget;
+    this.editScene="";
+    this.editingTarget="";
+    this.tab="scenes";
+    void this.updateComplete.then(()=>{
+      if(target!==JSON.stringify(this.target?.target)) return;
+      [...this.renderRoot.querySelectorAll<HTMLButtonElement>(".scene[data-scene-id]")]
+        .find(button=>button.dataset.sceneId===scene)?.focus();
+    });
+  }
   private action(action:CardConfig,scene?:string) {
     if(!this.hass||!this.target||this.readOnly) return;
     void this.control(()=>performAction(action,{hass:this.hass!,target:this.target!.target,scene,host:this,
@@ -376,14 +417,24 @@ export class RoomView extends LitElement {
     const iconColourStyle=iconColour!=="auto"&&/^[a-z][a-z0-9_-]*$/i.test(iconColour)
       ?`--header-icon-rgb:var(--rgb-${iconColour}-color, var(--rgb-primary-color, 3, 169, 244));--header-icon-color:rgb(var(--header-icon-rgb));`:"";
     const iconPhoto=iconType==="photo"&&target?.picture?`background-image:url(${JSON.stringify(target.picture)});`:"";
+    const switcher=this.option("show_target_switcher","auto");
+    const switcherStyle=this.option("target_switcher_style","pills");
+    const targets=this.snapshot?.targets??[];
+    const showSwitcher=!Object.keys(this.option("target",{})).length
+      &&(switcher==="always"||(switcher==="auto"&&targets.length>1));
     const headerTap=()=>this.action(this.option("header.tap_action",{action:"scene-library",sl_action:"open-panel"}));
     const headerHold=()=>this.action(this.option("header.hold_action",{action:"more-info"}));
     const headerDouble=()=>this.action(this.option("header.double_tap_action",{action:"scene-library",sl_action:"toggle-daylight"}));
     const headerDoubleEnabled=this.option("header.double_tap_action",{action:"scene-library",sl_action:"toggle-daylight"}).action!=="none";
     return html`<main class=${this.option("side_by_side",false)?"side-by-side":""}>
-      ${this.option("show_target_switcher","auto")!=="never"&&!Object.keys(this.option("target",{})).length?html`
-      <nav aria-label=${label("target")}>${this.snapshot?.targets.map(room => html`
-        <button aria-pressed=${room.id === target?.id} @click=${()=>{ this.selected = room.id; }}>${room.name}</button>`)}</nav>
+      ${showSwitcher?html`
+      <nav class=${`target-switcher target-${switcherStyle}`} aria-label=${label("target")}>
+        ${switcherStyle==="dropdown"?html`<select aria-label=${label("target")} .value=${target?.id??""}
+          @change=${(event:Event)=>{this.selected=(event.target as HTMLSelectElement).value;}}>
+          ${targets.map(room=>html`<option value=${room.id}>${room.name}</option>`)}</select>`:
+          targets.map(room=>html`<button aria-label=${room.name} title=${room.name} aria-pressed=${room.id === target?.id}
+            @click=${()=>{ this.selected = room.id; }}>${switcherStyle==="avatars"?room.name.trim().charAt(0).toLocaleUpperCase(hass.locale.language):room.name}</button>`)}
+      </nav>
       `:nothing}
       ${this.error ? html`<div class="error" role="alert">${this.error}</div>` : nothing}
       ${target ? html`${this.option("header.show",true)&&this.option("show_header",true)?html`<header class=${`room-header ${headerBackground}`} style=${headerStyle}>
@@ -426,7 +477,7 @@ export class RoomView extends LitElement {
           if(!scene) return nothing;
           const image=saved.uploads?.thumb??saved.custom?.uploads?.thumb;
           const background=image&&this.images[image]?`url(${JSON.stringify(this.images[image].url)}) center/cover`:sceneBackground(scene);
-          return html`<div class="scene-tile"><button class="scene" ?disabled=${this.readOnly} aria-label=${saved.name??sceneName(scene,hass.locale.language)}
+          return html`<div class="scene-tile"><button class="scene" data-scene-id=${saved.id} ?disabled=${this.readOnly} aria-label=${saved.name??sceneName(scene,hass.locale.language)}
             aria-pressed=${Object.values(this.snapshot?.runningState??{}).some(running=>(running.scene===scene.id||running.scene===saved.id)&&JSON.stringify(running.target)===JSON.stringify(target.target))}
             @pointerdown=${(event:PointerEvent)=>this.startGesture(`scene:${saved.id}`,event,()=>this.action({action:"scene-library",sl_action:this.option("scenes.hold_action","edit")},saved.id))}
             @pointermove=${(event:PointerEvent)=>this.moveGesture(event)}
@@ -442,7 +493,7 @@ export class RoomView extends LitElement {
               @click=${()=>this.action({action:"scene-library",sl_action:"play"},saved.id)}><ha-icon icon="mdi:play"></ha-icon></button>`:nothing}
             ${this.snapshot?.favourites.includes(scene.id)&&this.option("scenes.show_favourite_badge",true)?html`
               <span class="favourite-badge" role="img" aria-label=${label("favourites")}><ha-icon icon="mdi:heart"></ha-icon></span>`:nothing}
-            ${!this.readOnly&&source!=="recommended"?html`<button aria-label=${label("photo")} @click=${()=>void this.run(async()=>{await import("./create-view");this.editScene=saved.id;this.tab="create";})}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`:nothing}</div>`;
+            ${!this.readOnly&&source!=="recommended"?html`<button aria-label=${label("photo")} @click=${()=>void this.run(()=>this.openSceneEditor(saved.id))}><ha-icon icon="mdi:image-edit-outline"></ha-icon></button>`:nothing}</div>`;
         })}${showAddTile?html`<button class="scene" aria-label=${label("add")}
           @click=${()=>void this.run(()=>this.openGallery())}><span class="scene-picture" style="background:var(--sl-tile)"><ha-icon icon="mdi:plus"></ha-icon></span>${this.option("scenes.show_names",true)?html`<span>${label("add")}</span>`:nothing}</button>`:nothing}</div>`:nothing}
         ${view==="scene"&&this.catalog?.get(this.option("scene",""))?html`<button class="scene" ?disabled=${this.readOnly}
@@ -451,7 +502,9 @@ export class RoomView extends LitElement {
           ${sceneName(this.catalog.get(this.option("scene",""))!,hass.locale.language)}</button>`:nothing}
         ${this.tab==="gallery"?html`<scene-library-gallery .hass=${hass} .target=${target} .targets=${this.snapshot?.targets} .savedScenes=${this.snapshot?.savedScenes} .readOnly=${this.readOnly} .favourites=${this.snapshot?.favourites} .config=${this.config}></scene-library-gallery>`:nothing}
         ${this.tab==="daylight"?html`<scene-library-daylight-view .hass=${hass} .target=${target} .readOnly=${this.readOnly}></scene-library-daylight-view>`:nothing}
-        ${this.tab==="create"&&!this.readOnly?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene} @scene-saved=${()=>{this.tab="scenes";this.editScene="";}}></scene-library-create-view>`:nothing}
+        ${this.tab==="create"&&!this.readOnly&&(!this.editScene||(this.canEditScene(this.editScene)&&this.editingTarget===JSON.stringify(target.target)))?html`<scene-library-create-view .hass=${hass} .target=${target} .editScene=${this.editScene}
+          @scene-edit-cancelled=${()=>this.closeSceneEditor()}
+          @scene-saved=${()=>this.closeSceneEditor()}></scene-library-create-view>`:nothing}
         ${this.tab==="settings"&&!this.readOnly?html`<scene-library-settings-view .hass=${hass} .target=${target} .scenes=${this.snapshot?.savedScenes}></scene-library-settings-view>`:nothing}
         ${this.tab==="effects"?html`<div class="row">${this.effects.filter(effect=>!this.option("effects.items",[] as string[]).length||this.option("effects.items",[] as string[]).includes(effect.id)).map(effect=>html`<div><button ?disabled=${this.readOnly} @click=${()=>void this.control(()=>hass.callService("scene_library","effect",{
           target:target.target,effect:effect.id,base_colour:this.baseColour,speed:this.speed,brightness:this.brightness,

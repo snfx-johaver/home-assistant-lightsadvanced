@@ -28,6 +28,7 @@ export class CreateView extends LitElement {
   private cropped?:HTMLCanvasElement;
   private room="";
   protected updated(changed:Map<PropertyKey,unknown>) {
+    if(changed.has("editScene")&&this.editScene) this.renderRoot.querySelector<HTMLInputElement>('input[type="file"]')?.focus();
     if (this.target&&this.room!==this.target.id){this.room=this.target.id;this.lights=Object.fromEntries(this.target.lights.map(light=>[light,{colour:"#ffb880",brightness:70}]));}
     if (this.photo && (changed.has("photo")||changed.has("focusX")||changed.has("focusY"))) this.crop();
     if (this.hass) this.toggleAttribute("dark",this.hass.themes.darkMode);
@@ -72,6 +73,12 @@ export class CreateView extends LitElement {
   }
   private async save() {
     if (!this.editScene&&!this.name.trim()) throw new Error(t(this.hass!.locale.language,"name"));
+    const editingScene=this.editScene,editingTargetId=this.target?.id,editingTarget=JSON.stringify(this.target?.target);
+    const ensureEditContext=()=>{
+      if(editingScene&&(!this.isConnected||!editingTargetId||this.editScene!==editingScene
+        ||this.target?.id!==editingTargetId||JSON.stringify(this.target.target)!==editingTarget))
+        throw new Error(t(this.hass?.locale.language,"target_unavailable"));
+    };
     const uploads:Record<string,string>={};
     if (this.cropped) {
       for (const kind of ["card","thumb"]) {
@@ -82,6 +89,7 @@ export class CreateView extends LitElement {
         if(kind==="thumb") context.drawImage(this.cropped,90,0,300,300,0,0,256,256);
         else context.drawImage(this.cropped,0,0);
         const blob=await this.blob(canvas);
+        ensureEditContext();
         const response=await this.hass!.fetchWithAuth(`/api/scene_library/upload/${kind}`,{
           method:"POST",headers:{"Content-Type":"image/webp"},body:blob,
         });
@@ -89,9 +97,10 @@ export class CreateView extends LitElement {
         uploads[kind]=(await response.json()).id;
       }
     }
-    if(this.editScene){
+    if(editingScene){
       if(!uploads.thumb||!uploads.card)throw new Error(t(this.hass!.locale.language,"photo"));
-      await client(this.hass!).call("scene/image",{scene:this.editScene,uploads});
+      ensureEditContext();
+      await client(this.hass!).call("scene/image",{scene:editingScene,uploads});
     }else await client(this.hass!).call("scene/save",{target:this.target!.target,custom:{
       name:{en:this.name,nl:this.name},type:this.photo?"photo":"custom",lights:this.lights,uploads,
     }});
@@ -102,6 +111,7 @@ export class CreateView extends LitElement {
     const label=(key:Parameters<typeof t>[1])=>t(this.hass!.locale.language,key);
     return html`
       ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
+      ${this.editScene?html`<h3>${label("edit_scene_photo")}</h3>`:nothing}
       ${!this.editScene?html`<label>${label("name")}<input maxlength="80" .value=${this.name} @input=${(event:Event)=>{this.name=(event.target as HTMLInputElement).value;}}></label>`:nothing}
       <label>${label("photo")}<input type="file" accept="image/jpeg,image/png,image/webp" @change=${(event:Event)=>void this.run(()=>this.choose(event))}></label>
       ${this.photo?html`<canvas width="480" height="300"></canvas><div class="row">
@@ -117,7 +127,8 @@ export class CreateView extends LitElement {
         <select aria-label=${label("effects")} .value=${settings.effect??""} @change=${(event:Event)=>this.setLight(light,{effect:(event.target as HTMLSelectElement).value||undefined})}>
           <option value="">—</option>${effects.map(effect=>html`<option value=${effect}>${choiceName(this.hass!.locale.language,effect)}</option>`)}</select>
       </div>`)}</div>`:nothing}
-      <button aria-label=${label("save")} @click=${()=>void this.run(()=>this.save())}><ha-icon icon="mdi:content-save"></ha-icon></button>`;
+      <button aria-label=${label("save")} @click=${()=>void this.run(()=>this.save())}><ha-icon icon="mdi:content-save"></ha-icon></button>
+      ${this.editScene?html`<button @click=${()=>this.dispatchEvent(new CustomEvent("scene-edit-cancelled",{bubbles:true,composed:true}))}>${label("cancel")}</button>`:nothing}`;
   }
   private setLight(light:string,settings:Partial<LightSettings>) {
     this.lights={...this.lights,[light]:{...this.lights[light],...settings}};
