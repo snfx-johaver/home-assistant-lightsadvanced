@@ -1379,5 +1379,61 @@
   "forest-birch-woods": {
     "status": "blocked",
     "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+  },
+  "forest-morning-mist": {
+    "status": "done",
+    "score": -1.05,
+    "file": "File:Sunshine through fog.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sunshine through fog.jpg",
+        "score": -1.05
+      },
+      {
+        "file": "File:Forest sunrise.jpg",
+        "score": -10.41
+      },
+      {
+        "file": "File:Early Morning Mist (6555994).jpeg",
+        "score": -12.34
+      },
+      {
+        "file": "File:Island In The Mist (127594633).jpeg",
+        "score": -15.93
+      },
+      {
+        "file": "File:Hüttlingen Mettendorf (65441453).jpeg",
+        "score": -16.22
+      },
+      {
+        "file": "File:Mountains And Mist (118676755).jpeg",
+        "score": -18.01
+      }
+    ]
+  },
+  "mountains-fjord": {
+    "status": "done",
+    "score": -22.55,
+    "file": "File:Winter fjord and mountain pass landscape near Tromsøvik and Brosmetinden Kvaløya Tromsø by Alshemal Norway.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Winter fjord and mountain pass landscape near Tromsøvik and Brosmetinden Kvaløya Tromsø by Alshemal Norway.jpg",
+        "score": -22.55
+      }
+    ]
+  },
+  "mountains-sand-dunes": {
+    "status": "done",
+    "score": -0.9,
+    "file": "File:Sand dunes desert.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sand dunes desert.jpg",
+        "score": -0.9
+      }
+    ]
   }
 }

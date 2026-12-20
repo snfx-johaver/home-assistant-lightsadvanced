@@ -418,5 +418,26 @@
     "license": "CC BY-SA 4.0",
     "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
     "page": "https://commons.wikimedia.org/wiki/File%3ADuranta_erecta_in_Tropengew%C3%A4chsh%C3%A4user_des_Botanischen_Gartens.jpg"
+  },
+  "forest-morning-mist": {
+    "title": "File:Sunshine through fog.jpg",
+    "author": "Bernt Rostad",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0",
+    "page": "https://commons.wikimedia.org/wiki/File%3ASunshine_through_fog.jpg"
+  },
+  "mountains-fjord": {
+    "title": "File:Winter fjord and mountain pass landscape near Tromsøvik and Brosmetinden Kvaløya Tromsø by Alshemal Norway.jpg",
+    "author": "Alshemal Norway",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0",
+    "page": "https://commons.wikimedia.org/wiki/File%3AWinter_fjord_and_mountain_pass_landscape_near_Troms%C3%B8vik_and_Brosmetinden_Kval%C3%B8ya_Troms%C3%B8_by_Alshemal_Norway.jpg"
+  },
+  "mountains-sand-dunes": {
+    "title": "File:Sand dunes desert.jpg",
+    "author": "Jon Sullivan",
+    "license": "Public domain",
+    "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+    "page": "https://commons.wikimedia.org/wiki/File%3ASand_dunes_desert.jpg"
   }
 }
