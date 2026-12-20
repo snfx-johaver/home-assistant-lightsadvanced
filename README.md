@@ -13,13 +13,13 @@ certified. Do not remove an existing lighting controller based on this preview.
 
 1. In Home Assistant, open **HACS → three-dot menu → Custom repositories**.
 2. Add `https://github.com/snfx-johaver/home-assistant-lightsadvanced`, category **Integration**.
-3. Find **Scene Library**, download the `main` branch development preview, and restart Home Assistant.
+3. Find **Scene Library**, download the latest tagged development preview, and restart Home Assistant.
 4. Open **Settings → Devices & services → Add integration → Scene Library**.
 5. Open **Scenes** in the sidebar. Dashboard card resources load automatically.
 6. In a dashboard's visual editor, add any **Scene Library** card.
 
-There is no tagged release yet. To install without HACS, copy
-`custom_components/scene_library` from `main` into
+To install without HACS, copy
+`custom_components/scene_library` from the matching release tag into
 `/config/custom_components/scene_library`, restart Home Assistant, and continue
 from step 4. The integration code is [MIT-licensed](LICENSE); bundled photos
 have their own licences listed in [CREDITS.md](CREDITS.md).
