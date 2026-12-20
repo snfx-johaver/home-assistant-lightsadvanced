@@ -1,4 +1,4 @@
-import { i as j, t as D, l as K, a as N, c as $, e as k, h as E, m as G, A as n, j as b, o as C, b as i, p as I, q as L, w as U, x as _, y as O } from "./room-Bd5XBm7V.js";
+import { i as j, t as D, m as K, a as E, c as $, d as N, f as k, j as G, o as I, A as n, k as b, p as C, b as i, q as L, w as U, x as P, y as _, z as O } from "./room-RcmlAQrf.js";
 const S = class S extends j {
   constructor() {
     super(...arguments), this.favourites = [], this.scenes = [], this.recommended = [], this.query = "", this.category = "", this.error = "", this.readOnly = !1, this.config = {}, this.targets = [], this.savedScenes = {}, this.selected = /* @__PURE__ */ new Set(), this.selectedRooms = /* @__PURE__ */ new Set(), this.selecting = !1, this.roomSheet = !1, this.mood = "", this.styleFilter = "", this.favouritesOnly = !1, this.busy = !1, this.startRow = 0, this.visibleRows = 7, this.columns = 3, this.loaded = !1, this.recommendationTarget = "", this.previewActive = !1, this.tileRowHeight = 154;
@@ -35,10 +35,11 @@ const S = class S extends j {
     this.columns !== h && (this.columns = h), this.visibleRows !== c && (this.visibleRows = c), this.startRow !== o && (this.startRow = o);
   }
   async run(t) {
+    var e;
     try {
       await t(), this.error = "";
-    } catch (e) {
-      this.error = String(e);
+    } catch (r) {
+      this.error = N((e = this.hass) == null ? void 0 : e.locale.language, r);
     }
   }
   activate(t, e = !1) {
@@ -81,7 +82,7 @@ const S = class S extends j {
     }
   }
   option(t, e) {
-    return E(this.config, t) ?? e;
+    return G(this.config, t) ?? e;
   }
   async chooseRooms() {
     !this.target || this.readOnly || !this.option("gallery.allow_add", !0) || (this.selectedRooms = /* @__PURE__ */ new Set([this.target.id]), this.option("gallery.allow_multi_room_add", !0) ? this.roomSheet = !0 : await this.addSelected());
@@ -91,7 +92,7 @@ const S = class S extends j {
     return i`<div class=${e ? "horizontal" : r ? "virtual-grid" : "grid"}
       @keydown=${(a) => void this.tileKeys(a, e, r, c, h)}>${t.map((a, m) => {
       var x;
-      const p = G(a, f);
+      const p = I(a, f);
       return i`
       <div class=${this.selected.has(a.id) ? "selected" : ""} style="position:relative"><button class="tile" data-scene-index=${h + m}
         aria-label=${b(a, o)} aria-pressed=${this.selecting ? String(this.selected.has(a.id)) : n} @click=${(u) => {
@@ -106,9 +107,9 @@ const S = class S extends j {
         </span><span>${b(a, o)}</span>
       </button>${Object.values(this.savedScenes).some((u) => u.scene === a.id) ? i`<span class="added">✓ ${Object.values(this.savedScenes).filter((u) => u.scene === a.id).length}</span>` : n}
       ${a.palette && !this.readOnly ? i`<button class="play" aria-label=${`${k(o, "play")} ${b(a, o)}`} @click=${() => this.activate(a, !0)}><ha-icon icon="mdi:play"></ha-icon></button>` : n}
-      ${d && !this.readOnly && (((x = a.palette) == null ? void 0 : x.length) ?? 0) > 1 ? I(
+      ${d && !this.readOnly && (((x = a.palette) == null ? void 0 : x.length) ?? 0) > 1 ? L(
         JSON.stringify([d.target, a.id]),
-        L(
+        U(
           o,
           b(a, o),
           { speed: 3, brightness: a.brightness },
@@ -144,7 +145,7 @@ const S = class S extends j {
   render() {
     var M;
     if (!this.hass) return n;
-    const t = this.hass.locale.language, e = (s) => k(t, s), r = ["for_this_room", "in_season", "fan_favourites", "recipes", "moods", "occasions", "styles", "categories"], h = this.option("gallery.rows", r), c = Array.isArray(h) ? h.filter((s) => typeof s == "string") : r, o = this.option("gallery.categories", []), d = Array.isArray(o) ? o.filter((s) => typeof s == "string") : [], f = [...new Set(this.scenes.map((s) => s.category))].filter((s) => !d.length || d.includes(s)), a = this.scenes.filter((s) => (!this.category || s.category === this.category) && (!this.mood || s.moods.includes(this.mood)) && (!this.styleFilter || s.style === this.styleFilter) && (!this.favouritesOnly || this.favourites.includes(s.id)) && Object.values(s.name).some((l) => l.toLowerCase().includes(this.query.toLowerCase()))), m = Math.ceil(a.length / this.columns), p = Math.min(this.startRow, Math.max(0, m - 1)), x = Math.min(m, p + this.visibleRows), u = p * this.columns, g = a.slice(u, x * this.columns), R = m ? m * 140 + (m - 1) * 14 : 0, w = Math.ceil(g.length / this.columns), v = w ? w * 140 + (w - 1) * 14 : 0, q = p * this.tileRowHeight, T = Math.max(0, R - q - v), F = !this.query && !this.category && !this.mood && !this.styleFilter && !this.favouritesOnly, z = this.scenes.filter((s) => U(s)).slice(0, 12), H = F ? c.map((s) => {
+    const t = this.hass.locale.language, e = (s) => k(t, s), r = ["for_this_room", "in_season", "fan_favourites", "recipes", "moods", "occasions", "styles", "categories"], h = this.option("gallery.rows", r), c = Array.isArray(h) ? h.filter((s) => typeof s == "string") : r, o = this.option("gallery.categories", []), d = Array.isArray(o) ? o.filter((s) => typeof s == "string") : [], f = [...new Set(this.scenes.map((s) => s.category))].filter((s) => !d.length || d.includes(s)), a = this.scenes.filter((s) => (!this.category || s.category === this.category) && (!this.mood || s.moods.includes(this.mood)) && (!this.styleFilter || s.style === this.styleFilter) && (!this.favouritesOnly || this.favourites.includes(s.id)) && Object.values(s.name).some((l) => l.toLowerCase().includes(this.query.toLowerCase()))), m = Math.ceil(a.length / this.columns), p = Math.min(this.startRow, Math.max(0, m - 1)), x = Math.min(m, p + this.visibleRows), u = p * this.columns, g = a.slice(u, x * this.columns), R = m ? m * 140 + (m - 1) * 14 : 0, w = Math.ceil(g.length / this.columns), v = w ? w * 140 + (w - 1) * 14 : 0, q = p * this.tileRowHeight, T = Math.max(0, R - q - v), F = !this.query && !this.category && !this.mood && !this.styleFilter && !this.favouritesOnly, z = this.scenes.filter((s) => P(s)).slice(0, 12), H = F ? c.map((s) => {
       switch (s) {
         case "for_this_room":
           return i`<section class="gallery-row" data-gallery-row=${s}><h3>${e("recommended")}</h3>${this.tiles(this.recommended, !0)}</section>`;
@@ -268,7 +269,7 @@ S.properties = {
   startRow: { state: !0 },
   visibleRows: { state: !0 },
   columns: { state: !0 }
-}, S.styles = [D, K, N`
+}, S.styles = [D, K, E`
     .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:14px; padding:16px 0 }
     .tile { display:grid; gap:6px; justify-items:center; background:none; border:none; position:relative }
     .picture { width:80px; height:80px; border-radius:50%; display:grid; place-items:center; color:#17212b }

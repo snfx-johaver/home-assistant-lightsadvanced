@@ -1,5 +1,16 @@
 import {describe,expect,it} from "vitest";
-import {daylightName,daylightValue} from "./i18n";
+import {daylightName,daylightValue,requestError} from "./i18n";
+
+describe("Request errors",()=>{
+  it("shows structured Home Assistant messages and ordinary errors",()=>{
+    expect(requestError("en",{code:"unauthorized",message:"Administrator required"})).toBe("Administrator required");
+    expect(requestError("en",new Error("Disconnected"))).toBe("Disconnected");
+  });
+  it("uses a localized fallback when the rejection has no usable message",()=>{
+    expect(requestError("nl",{code:"unknown"})).toBe("Scene Library-verzoek mislukt");
+    expect(requestError("en",{message:" "})).toBe("Scene Library request failed");
+  });
+});
 
 describe("Daylight translations",()=>{
   it("translates option names and values without changing stored identifiers",()=>{

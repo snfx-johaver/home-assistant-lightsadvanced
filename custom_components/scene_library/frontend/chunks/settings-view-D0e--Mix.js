@@ -1,4 +1,4 @@
-import { i as m, t as b, a as $, b as n, e as o, c as h, A as l } from "./room-Bd5XBm7V.js";
+import { i as m, t as b, a as $, b as n, f as o, d as f, c as h, A as l } from "./room-RcmlAQrf.js";
 const c = class c extends m {
   constructor() {
     super(...arguments), this.lights = [], this.positions = {}, this.names = {}, this.language = "en", this.dragging = "";
@@ -54,10 +54,11 @@ const p = class p extends m {
     this.hass && this.toggleAttribute("dark", this.hass.themes.darkMode), this.target && this.room !== this.target.id && (this.room = this.target.id, this.positions = ((t = this.target.settings) == null ? void 0 : t.positions) ?? {}, this.spatial = ((e = this.target.settings) == null ? void 0 : e.spatial_spread) ?? !1);
   }
   async run(t) {
+    var e;
     try {
       await t(), this.error = "";
-    } catch (e) {
-      this.error = String(e);
+    } catch (a) {
+      this.error = f((e = this.hass) == null ? void 0 : e.locale.language, a);
     }
   }
   async exportPack() {
@@ -103,7 +104,7 @@ const p = class p extends m {
       </div>
       ${(a = this.hass.user) != null && a.is_admin ? n`
         <button aria-label="Adaptive Lighting" @click=${() => void this.run(async () => {
-      await import("./migration-view-CfzTJlj6.js"), this.migration = !this.migration;
+      await import("./migration-view-BrKOxqeO.js"), this.migration = !this.migration;
     })}><ha-icon icon="mdi:sun-compass"></ha-icon></button>
         ${this.migration ? n`<scene-library-migration-view .hass=${this.hass}></scene-library-migration-view>` : l}
         <label>${e ? "Pakket importeren" : "Import pack"}<input type="file" accept=".zip,application/zip" @change=${(i) => void this.run(() => this.importPack(i))}></label>

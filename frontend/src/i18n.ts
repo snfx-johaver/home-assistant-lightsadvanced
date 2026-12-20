@@ -1,4 +1,5 @@
 const en = {
+  request_failed:"Scene Library request failed",
   scenes:"Scenes", gallery:"Gallery", lights:"Lights", daylight:"Daylight", effects:"Effects",
   create:"Create", settings:"Settings", save:"Save", cancel:"Cancel", delete:"Delete", search:"Search",
   admin_settings_required:"These settings require a Home Assistant administrator.",
@@ -55,6 +56,7 @@ const en = {
   save_room_distribution:"Save room distribution",smart_shuffle_info:"Smart shuffle is always used for dynamic palette playback.",
 };
 const nl:Record<keyof typeof en,string> = {
+  request_failed:"Scene Library-verzoek mislukt",
   timer_custom_duration:"Aangepaste duur (min)",start_timer:"Timer starten",
   template_chip_loading:"Sjabloon wordt verwerkt...",
   template_chip_render:"Sjabloon verwerken",
@@ -162,6 +164,12 @@ const daylightValues:Record<string,[string,string]>={
   rgb_color:["RGB colour","RGB-kleur"],sleep:["Sleep","Slaap"],minimum:["Minimum","Minimum"],
   pause_all:["Pause all","Alles pauzeren"],pause_changed:["Pause changed","Wijzigingen pauzeren"],
 };
+export function requestError(language:string|undefined,error:unknown):string {
+  if(typeof error==="string"&&error.trim()) return error;
+  if(error&&typeof error==="object"&&"message" in error
+    &&typeof error.message==="string"&&error.message.trim()) return error.message;
+  return t(language,"request_failed");
+}
 export function daylightName(language:string,key:string) {
   return daylightNames[key]?.[language.startsWith("nl")?1:0]??key.replaceAll("_"," ");
 }

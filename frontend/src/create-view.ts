@@ -1,7 +1,7 @@
 import { LitElement, html, css, nothing } from "lit";
 import type { Hass } from "./types";
 import { client, type Target, type SavedScene } from "./ws-client";
-import { t } from "./i18n";
+import { t,requestError } from "./i18n";
 import { theme } from "./theme";
 import { choiceName } from "./editor-i18n";
 import { writeAction } from "./copy-action";
@@ -85,7 +85,7 @@ export class CreateView extends LitElement {
   }
   disconnectedCallback() { super.disconnectedCallback();this.photo?.close(); }
   private async run(work:()=>Promise<unknown>) {
-    try { await work();this.error=""; } catch(error) { this.error=String(error); }
+    try { await work();this.error=""; } catch(error) { this.error=requestError(this.hass?.locale.language,error); }
   }
   private async submit() {
     if(this.saving) return;
