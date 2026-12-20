@@ -206,6 +206,12 @@ File:Carved meadows in Midden-Drenthe.jpg — Fons Heijnsbroek
 
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [Commons](https://commons.wikimedia.org/wiki/File%3ACarved_meadows_in_Midden-Drenthe.jpg)
 
+## mountains-alpine-glow
+
+File:Calling It a Day (8511566048).jpg — USFWS Mountain-Prairie
+
+[Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3ACalling_It_a_Day_%288511566048%29.jpg)
+
 ## mountains-fjord
 
 File:Winter fjord and mountain pass landscape near Tromsøvik and Brosmetinden Kvaløya Tromsø by Alshemal Norway.jpg — Alshemal Norway

@@ -1435,5 +1435,41 @@
         "score": -0.9
       }
     ]
+  },
+  "mountains-alpine-glow": {
+    "status": "done",
+    "score": -1.59,
+    "file": "File:Calling It a Day (8511566048).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Calling It a Day (8511566048).jpg",
+        "score": -1.59
+      },
+      {
+        "file": "File:Hoher Goll in the Alpine Glow, by Carl Rottmann, 1846, oil on canvas - Germanisches Nationalmuseum - Nuremberg, Germany - DSC03504.jpg",
+        "score": -5.22
+      },
+      {
+        "file": "File:Peak Lights (181258489).jpeg",
+        "score": -5.81
+      },
+      {
+        "file": "File:Carl Rottmann - Hoher Göll im Alpenglühen.jpg",
+        "score": -6.46
+      },
+      {
+        "file": "File:Stella Lake Hoover Wilderness 20170914.jpg",
+        "score": -7.51
+      },
+      {
+        "file": "File:Gustavus Adolphus Behne - Alpine Glow - 1914.74.1 - Reading Public Museum.jpg",
+        "score": -7.66
+      }
+    ]
+  },
+  "mountains-canyon": {
+    "status": "blocked",
+    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
   }
 }

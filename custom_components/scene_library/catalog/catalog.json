@@ -3301,14 +3301,29 @@
     ],
     "image": {
       "query": "alpine glow mountain sunrise",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-alpine-glow.webp",
+        "card": "images/card/mountains-alpine-glow.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Calling It a Day (8511566048).jpg",
+        "author": "USFWS Mountain-Prairie",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACalling_It_a_Day_%288511566048%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#8396b0",
+      "#647b9d",
+      "#59677c",
+      "#c5c5c5",
+      "#444b55"
+    ],
     "palette": [
       "#f7bdaf",
       "#d98c98",
