@@ -3,9 +3,10 @@
 import logging
 
 _LOGGER = logging.getLogger(__name__)
+GROUP_MEMBER_TYPES = (list, tuple, set, frozenset)
 
 
-def resolve(target, states, entities, devices, areas, zones):
+def resolve(target, states, entities, devices, areas, zones, *, invalid_group=None):
     """Resolve selectors with union semantics, then apply order and exclusions."""
     selectors = {"area_id", "floor_id", "label_id", "zone_id", "entity_id", "device_id"}
     if not target or not selectors.intersection(target):
@@ -43,7 +44,8 @@ def resolve(target, states, entities, devices, areas, zones):
         zone_target = {key: value for key, value in zone.items() if key in selectors}
         if "zone_id" in zone_target:
             raise ValueError("Nested zones are not supported")
-        selected.extend(resolve(zone_target, states, entities, devices, areas, {}))
+        selected.extend(resolve(zone_target, states, entities, devices, areas, {},
+                                invalid_group=invalid_group))
     expanded = []
     seen = set()
 
@@ -56,8 +58,9 @@ def resolve(target, states, entities, devices, areas, zones):
         attributes = states[entity_id]
         if "entity_id" in attributes:
             members = attributes["entity_id"]
-            if not isinstance(members, (list, tuple)):
-                _LOGGER.warning("Cannot expand light group %s: invalid member list", entity_id)
+            if not isinstance(members, GROUP_MEMBER_TYPES):
+                if invalid_group is not None:
+                    invalid_group(entity_id)
                 return
             for member in members:
                 if isinstance(member, str) and member.startswith("light."):
@@ -75,6 +78,7 @@ class TargetResolver:
     def __init__(self, hass, store):
         self.hass = hass
         self.store = store
+        self._warned_groups = set()
 
     def snapshots(self):
         from homeassistant.helpers import area_registry, device_registry, entity_registry
@@ -100,31 +104,63 @@ class TargetResolver:
         return states, entities, devices, areas
 
     def resolve(self, target):
+        return self._resolve(target, self.snapshots())
+
+    def name(self, target):
+        if len(target) == 1:
+            selector, identifier = next(iter(target.items()))
+            if isinstance(identifier, str):
+                if selector == "zone_id":
+                    zone = self.store.data["targets"].get(identifier, {})
+                    return zone.get("name", identifier)
+                from homeassistant.helpers import area_registry, floor_registry, label_registry
+
+                if selector == "area_id":
+                    entry = area_registry.async_get(self.hass).async_get_area(identifier)
+                elif selector == "floor_id":
+                    entry = floor_registry.async_get(self.hass).async_get_floor(identifier)
+                elif selector == "label_id":
+                    entry = label_registry.async_get(self.hass).async_get_label(identifier)
+                else:
+                    entry = None
+                if entry is not None:
+                    return entry.name
+        fallback = target.get("area_id", target.get("zone_id"))
+        return fallback if isinstance(fallback, str) else "Lighting"
+
+    def _invalid_group(self, light):
+        if light not in self._warned_groups:
+            self._warned_groups.add(light)
+            _LOGGER.warning("Cannot expand light group %s: invalid member list", light)
+
+    def _resolve(self, target, snapshots):
         from .saved import target_key
         settings = self.store.data["targetSettings"].get(target_key(target),{})
-        return resolve(settings|target, *self.snapshots(), self.store.data["targets"])
+        return resolve(settings|target, *snapshots, self.store.data["targets"],
+                       invalid_group=self._invalid_group)
 
     def list(self):
         from homeassistant.helpers import floor_registry,label_registry
-        _, _, _, areas = self.snapshots()
+        snapshots = self.snapshots()
+        _, _, _, areas = snapshots
         result = [
             {"id": area_id, "name": area["name"], "target": {"area_id": area_id},
-             "lights": self.resolve({"area_id": area_id}), "picture": area["picture"]}
+             "lights": self._resolve({"area_id": area_id}, snapshots), "picture": area["picture"]}
             for area_id, area in areas.items()
         ]
         result += [
             {"id": zone_id, "name": zone.get("name", zone_id),
-             "target": {"zone_id": zone_id}, "lights": self.resolve({"zone_id": zone_id})}
+             "target": {"zone_id": zone_id}, "lights": self._resolve({"zone_id": zone_id}, snapshots)}
             for zone_id, zone in self.store.data["targets"].items()
         ]
         result += [
             {"id":f"floor:{floor.floor_id}","name":floor.name,"target":{"floor_id":floor.floor_id},
-             "lights":self.resolve({"floor_id":floor.floor_id})}
+             "lights":self._resolve({"floor_id":floor.floor_id}, snapshots)}
             for floor in floor_registry.async_get(self.hass).async_list_floors()
         ]
         result += [
             {"id":f"label:{label.label_id}","name":label.name,"target":{"label_id":label.label_id},
-             "lights":self.resolve({"label_id":label.label_id})}
+             "lights":self._resolve({"label_id":label.label_id}, snapshots)}
             for label in label_registry.async_get(self.hass).async_list_labels()
         ]
         from .saved import target_key

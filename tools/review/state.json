@@ -1379,5 +1379,97 @@
   "forest-birch-woods": {
     "status": "blocked",
     "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+  },
+  "forest-morning-mist": {
+    "status": "done",
+    "score": -1.05,
+    "file": "File:Sunshine through fog.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sunshine through fog.jpg",
+        "score": -1.05
+      },
+      {
+        "file": "File:Forest sunrise.jpg",
+        "score": -10.41
+      },
+      {
+        "file": "File:Early Morning Mist (6555994).jpeg",
+        "score": -12.34
+      },
+      {
+        "file": "File:Island In The Mist (127594633).jpeg",
+        "score": -15.93
+      },
+      {
+        "file": "File:Hüttlingen Mettendorf (65441453).jpeg",
+        "score": -16.22
+      },
+      {
+        "file": "File:Mountains And Mist (118676755).jpeg",
+        "score": -18.01
+      }
+    ]
+  },
+  "mountains-fjord": {
+    "status": "done",
+    "score": -22.55,
+    "file": "File:Winter fjord and mountain pass landscape near Tromsøvik and Brosmetinden Kvaløya Tromsø by Alshemal Norway.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Winter fjord and mountain pass landscape near Tromsøvik and Brosmetinden Kvaløya Tromsø by Alshemal Norway.jpg",
+        "score": -22.55
+      }
+    ]
+  },
+  "mountains-sand-dunes": {
+    "status": "done",
+    "score": -0.9,
+    "file": "File:Sand dunes desert.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Sand dunes desert.jpg",
+        "score": -0.9
+      }
+    ]
+  },
+  "mountains-alpine-glow": {
+    "status": "done",
+    "score": -1.59,
+    "file": "File:Calling It a Day (8511566048).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Calling It a Day (8511566048).jpg",
+        "score": -1.59
+      },
+      {
+        "file": "File:Hoher Goll in the Alpine Glow, by Carl Rottmann, 1846, oil on canvas - Germanisches Nationalmuseum - Nuremberg, Germany - DSC03504.jpg",
+        "score": -5.22
+      },
+      {
+        "file": "File:Peak Lights (181258489).jpeg",
+        "score": -5.81
+      },
+      {
+        "file": "File:Carl Rottmann - Hoher Göll im Alpenglühen.jpg",
+        "score": -6.46
+      },
+      {
+        "file": "File:Stella Lake Hoover Wilderness 20170914.jpg",
+        "score": -7.51
+      },
+      {
+        "file": "File:Gustavus Adolphus Behne - Alpine Glow - 1914.74.1 - Reading Public Museum.jpg",
+        "score": -7.66
+      }
+    ]
+  },
+  "mountains-canyon": {
+    "status": "blocked",
+    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
   }
 }

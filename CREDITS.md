@@ -182,6 +182,12 @@ File:Duranta erecta in Tropengewächshäuser des Botanischen Gartens.jpg — Krz
 
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0) · [Commons](https://commons.wikimedia.org/wiki/File%3ADuranta_erecta_in_Tropengew%C3%A4chsh%C3%A4user_des_Botanischen_Gartens.jpg)
 
+## forest-morning-mist
+
+File:Sunshine through fog.jpg — Bernt Rostad
+
+[CC BY 2.0](https://creativecommons.org/licenses/by/2.0) · [Commons](https://commons.wikimedia.org/wiki/File%3ASunshine_through_fog.jpg)
+
 ## forest-moss
 
 File:Bali 057 - Ubud - lone leaf.jpg — mckaysavage
@@ -199,6 +205,24 @@ File:Mountains And Mist (118676755).jpeg — Jb Lardizabal
 File:Carved meadows in Midden-Drenthe.jpg — Fons Heijnsbroek
 
 [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0) · [Commons](https://commons.wikimedia.org/wiki/File%3ACarved_meadows_in_Midden-Drenthe.jpg)
+
+## mountains-alpine-glow
+
+File:Calling It a Day (8511566048).jpg — USFWS Mountain-Prairie
+
+[Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3ACalling_It_a_Day_%288511566048%29.jpg)
+
+## mountains-fjord
+
+File:Winter fjord and mountain pass landscape near Tromsøvik and Brosmetinden Kvaløya Tromsø by Alshemal Norway.jpg — Alshemal Norway
+
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0) · [Commons](https://commons.wikimedia.org/wiki/File%3AWinter_fjord_and_mountain_pass_landscape_near_Troms%C3%B8vik_and_Brosmetinden_Kval%C3%B8ya_Troms%C3%B8_by_Alshemal_Norway.jpg)
+
+## mountains-sand-dunes
+
+File:Sand dunes desert.jpg — Jon Sullivan
+
+[Public domain](https://creativecommons.org/publicdomain/mark/1.0/) · [Commons](https://commons.wikimedia.org/wiki/File%3ASand_dunes_desert.jpg)
 
 ## ocean-arctic-sea
 

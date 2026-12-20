@@ -11,6 +11,7 @@ from .const import DOMAIN
 from .services import translated_error
 
 _LOGGER = logging.getLogger(__name__)
+SNAPSHOT_UPDATE_DELAY = 0.1
 
 
 def get_runtime(hass):
@@ -84,14 +85,33 @@ def register(hass):
     @websocket_api.async_response
     async def subscribe(hass, connection, msg):
         runtime = get_runtime(hass)
+        initial = runtime.snapshot()
+        pending = None
 
         @callback
         def update():
-            connection.send_event(msg["id"], get_runtime(hass).snapshot())
+            nonlocal pending
+            pending = None
+            if current := hass.data.get(DOMAIN, {}).get("runtime"):
+                connection.send_event(msg["id"], current.snapshot())
 
-        connection.subscriptions[msg["id"]] = runtime.store.subscribe(update)
+        @callback
+        def schedule():
+            nonlocal pending
+            if pending is None:
+                pending = hass.loop.call_later(SNAPSHOT_UPDATE_DELAY, update)
+
+        unsubscribe = runtime.store.subscribe(schedule)
+
+        @callback
+        def stop():
+            unsubscribe()
+            if pending is not None:
+                pending.cancel()
+
+        connection.subscriptions[msg["id"]] = stop
         connection.send_result(msg["id"])
-        update()
+        connection.send_event(msg["id"], initial)
 
     websocket_api.async_register_command(hass, subscribe)
 

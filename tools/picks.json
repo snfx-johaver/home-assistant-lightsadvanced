@@ -1,4 +1,12 @@
 {
+  "mountains-highlands": {
+    "file": "File:Scottish Highlands (235761703).jpeg",
+    "focus": [0.5, 0.5]
+  },
+  "mountains-sand-dunes": {
+    "file": "File:Sand dunes desert.jpg",
+    "focus": [0.5, 0.5]
+  },
   "sunsets-savanna-sunset": {
     "file": "File:Makalali Game Reserve (ZA), Sonnenuntergang -- 2024 -- 1713.jpg",
     "focus": [0.5, 0.5]

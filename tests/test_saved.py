@@ -164,7 +164,7 @@ def test_saved_entity_refreshes_edited_name_without_losing_default():
 
     saved={"id":"saved","scene":"one","target":{"area_id":"living"},"name":"Old"}
     runtime=SimpleNamespace(
-        targets=SimpleNamespace(list=lambda:[]),
+        targets=SimpleNamespace(name=lambda target:"Living"),
         activator=SimpleNamespace(scene=lambda identifier:{"name":{"en":"Default","nl":"Standaard"}}),
         hass=SimpleNamespace(config=SimpleNamespace(language="en")),
         store=SimpleNamespace(data={"savedScenes":{"saved":saved}}),
@@ -178,3 +178,32 @@ def test_saved_entity_refreshes_edited_name_without_losing_default():
     runtime.store.data["savedScenes"]["saved"].pop("name")
     entity._refresh_name()
     assert entity._attr_name == "Default"
+
+
+@pytest.mark.parametrize(("existing", "expected"), [
+    (["Existing", "Default"], ["Existing", "Default", "Standaard"]),
+    ({"Existing", "Default"}, {"Existing", "Default", "Standaard"}),
+])
+async def test_saved_scene_registers_aliases_in_both_core_formats(monkeypatch, existing, expected):
+    from custom_components.scene_library import scene
+
+    registry = SimpleNamespace(
+        async_get=Mock(return_value=SimpleNamespace(aliases=existing)),
+        async_update_entity=Mock(),
+    )
+    expose = Mock()
+    monkeypatch.setattr(scene.er, "async_get", lambda hass: registry)
+    monkeypatch.setattr(scene.exposed_entities, "async_expose_entity", expose)
+    runtime = SimpleNamespace(
+        targets=SimpleNamespace(name=lambda target: "Living"),
+        activator=SimpleNamespace(scene=lambda identifier: {"name": {"en": "Default", "nl": "Standaard"}}),
+        hass=SimpleNamespace(config=SimpleNamespace(language="en")),
+        store=SimpleNamespace(subscribe=Mock()),
+        options={"expose_to_assist": True},
+    )
+    entity = scene.SavedScene(runtime, {"id": "saved", "target": {"area_id": "living"}, "name": "Evening"})
+    entity.entity_id = "scene.evening"
+    entity.hass = runtime.hass
+    await entity.async_added_to_hass()
+    registry.async_update_entity.assert_called_once_with("scene.evening", aliases=expected)
+    expose.assert_called_once_with(runtime.hass, "conversation", "scene.evening", True)

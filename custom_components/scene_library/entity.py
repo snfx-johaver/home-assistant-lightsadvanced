@@ -22,8 +22,7 @@ class TargetEntity(Entity):
 
     def __init__(self, runtime, key, target, suffix):
         self.runtime, self.key, self.target, self.suffix = runtime,key,target,suffix
-        self.room = next((room["name"] for room in runtime.targets.list() if room["target"] == target),
-                         target.get("area_id",target.get("zone_id","Lighting")))
+        self.room = runtime.targets.name(target)
         self._attr_unique_id = f"{key}_{suffix}"
         self._attr_has_entity_name = True
         self._attr_translation_key = suffix
@@ -31,7 +30,7 @@ class TargetEntity(Entity):
             identifiers={(DOMAIN,key)}, translation_key="lighting",
             translation_placeholders={"room":self.room},
             manufacturer="Scene Library", model="Room lighting", sw_version=VERSION,
-            suggested_area=self.room if "area_id" in target else None,
+            suggested_area=self.room if isinstance(target.get("area_id"), str) else None,
         )
 
     async def async_added_to_hass(self):
@@ -52,26 +51,23 @@ async def setup_target_platform(hass, entry, async_add_entities, factory):
 
     @callback
     def update():
-        desired = {}
-        for key,target in used_targets(runtime).items():
-            for entity in factory(runtime,key,target):
-                desired[entity.unique_id] = entity
+        desired = used_targets(runtime)
         additions = []
-        for identifier,entity in desired.items():
-            if identifier not in current:
-                current[identifier] = entity
-                additions.append(entity)
+        for key,target in desired.items():
+            if key not in current:
+                entities = current[key] = factory(runtime,key,target)
+                additions.extend(entities)
         if additions:
             async_add_entities(additions)
-        for identifier in set(current)-desired.keys():
-            entity = current.pop(identifier)
-            if entity.hass:
-                async def remove(entity=entity):
-                    await entity.async_remove()
-                    registry = er.async_get(hass)
-                    if registry.async_get(entity.entity_id):
-                        registry.async_remove(entity.entity_id)
-                hass.async_create_task(remove())
+        for key in set(current)-desired.keys():
+            for entity in current.pop(key):
+                if entity.hass:
+                    async def remove(entity=entity):
+                        await entity.async_remove()
+                        registry = er.async_get(hass)
+                        if registry.async_get(entity.entity_id):
+                            registry.async_remove(entity.entity_id)
+                    hass.async_create_task(remove())
 
     update()
     entry.async_on_unload(runtime.store.subscribe(update))

@@ -1,3 +1,6 @@
+from types import SimpleNamespace
+from unittest.mock import Mock
+
 import pytest
 pytest.importorskip("fcntl")
 from homeassistant.setup import async_setup_component
@@ -6,6 +9,8 @@ from homeassistant.helpers import area_registry as ar,entity_registry as er
 from homeassistant.helpers.translation import async_get_translations
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from custom_components.scene_library.saved import target_key
+from custom_components.scene_library.entity import setup_target_platform
+from custom_components.scene_library.targets import TargetResolver
 
 
 class FixtureLight(LightEntity):
@@ -26,6 +31,60 @@ class FixtureLight(LightEntity):
     async def async_turn_off(self,**kwargs):
         self._attr_is_on=False
         self.async_write_ha_state()
+
+
+async def test_target_list_reuses_registry_snapshot_and_warns_once_per_invalid_group(
+    hass, caplog,
+):
+    area = ar.async_get(hass).async_create("Living")
+    registry = er.async_get(hass)
+    for light in ("group", "bad_group", "desk"):
+        entity = registry.async_get_or_create("light", "fixture", light, suggested_object_id=light)
+        registry.async_update_entity(entity.entity_id, area_id=area.id)
+    hass.states.async_set("light.desk", "on")
+    hass.states.async_set("light.group", "on", {"entity_id": None})
+    hass.states.async_set("light.bad_group", "on", {"entity_id": "light.desk"})
+    resolver = TargetResolver(hass, SimpleNamespace(data={
+        "targetSettings": {target_key({"area_id": area.id}): {"exclude": ["light.group"]}},
+        "targets": {"zone": {"entity_id": "light.group"}},
+    }))
+    resolver.snapshots = Mock(wraps=resolver.snapshots)
+    for _ in range(3):
+        assert [(target["id"], target["lights"]) for target in resolver.list()] == [
+            (area.id, ["light.desk"]),
+        ]
+    assert resolver.snapshots.call_count == 3
+    assert caplog.text.count("Cannot expand light group light.group: invalid member list") == 1
+    assert caplog.text.count("Cannot expand light group light.bad_group: invalid member list") == 1
+
+    hass.states.async_set("light.group", "on", {"entity_id": {"light.desk", "light.group"}})
+    assert resolver.resolve({"zone_id": "zone"}) == ["light.desk"]
+    hass.states.async_set("light.group", "on", {"entity_id": {"not": "a member list"}})
+    assert resolver.resolve({"zone_id": "zone"}) == []
+    assert caplog.text.count("Cannot expand light group light.group: invalid member list") == 1
+
+
+async def test_platform_only_constructs_entities_for_new_targets(hass):
+    profile = {"target": {"area_id": ["living", "kitchen"]}, "enabled": False}
+    store = SimpleNamespace(
+        data={"savedScenes": {}, "daylightProfiles": {"profile": profile}}, subscribe=Mock(),
+    )
+    hass.data["scene_library"] = {"runtime": SimpleNamespace(store=store)}
+    entity = SimpleNamespace(hass=None)
+    factory = Mock(return_value=[entity])
+    add = Mock()
+    await setup_target_platform(hass, Mock(), add, factory)
+    update = store.subscribe.call_args.args[0]
+    profile["enabled"] = True
+    update()
+    update()
+    factory.assert_called_once()
+    add.assert_called_once_with([entity])
+    store.data["daylightProfiles"].clear()
+    update()
+    store.data["daylightProfiles"]["profile"] = profile
+    update()
+    assert factory.call_count == add.call_count == 2
 
 
 async def test_websocket_admin_boundary(

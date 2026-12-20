@@ -3248,14 +3248,29 @@
     ],
     "image": {
       "query": "morning mist forest landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-morning-mist.webp",
+        "card": "images/card/forest-morning-mist.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunshine through fog.jpg",
+        "author": "Bernt Rostad",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunshine_through_fog.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#4d4f54",
+      "#68696d",
+      "#80868d",
+      "#aaadb1",
+      "#e2e1e0"
+    ],
     "palette": [
       "#dce5db",
       "#b4cdc7",
@@ -3286,14 +3301,29 @@
     ],
     "image": {
       "query": "alpine glow mountain sunrise",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-alpine-glow.webp",
+        "card": "images/card/mountains-alpine-glow.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Calling It a Day (8511566048).jpg",
+        "author": "USFWS Mountain-Prairie",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACalling_It_a_Day_%288511566048%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#8396b0",
+      "#647b9d",
+      "#59677c",
+      "#c5c5c5",
+      "#444b55"
+    ],
     "palette": [
       "#f7bdaf",
       "#d98c98",
@@ -3531,14 +3561,29 @@
     ],
     "image": {
       "query": "norway fjord mountain landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-fjord.webp",
+        "card": "images/card/mountains-fjord.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Winter fjord and mountain pass landscape near Tromsøvik and Brosmetinden Kvaløya Tromsø by Alshemal Norway.jpg",
+        "author": "Alshemal Norway",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AWinter_fjord_and_mountain_pass_landscape_near_Troms%C3%B8vik_and_Brosmetinden_Kval%C3%B8ya_Troms%C3%B8_by_Alshemal_Norway.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#99a8bf",
+      "#7fbaea",
+      "#3186d0",
+      "#becfdd",
+      "#2a2e37"
+    ],
     "palette": [
       "#abd7de",
       "#75aebf",
@@ -3566,14 +3611,29 @@
     ],
     "image": {
       "query": "sand dunes desert landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-sand-dunes.webp",
+        "card": "images/card/mountains-sand-dunes.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sand dunes desert.jpg",
+        "author": "Jon Sullivan",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASand_dunes_desert.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#daceab",
+      "#ada58f",
+      "#7c9bd7",
+      "#2e384a",
+      "#3d3623"
+    ],
     "palette": [
       "#f4d0a1",
       "#dfad78",

@@ -9,6 +9,8 @@ import logging
 
 from homeassistant.core import ServiceCall, callback
 
+from ..targets import GROUP_MEMBER_TYPES
+
 _LOGGER = logging.getLogger(__name__)
 BARE_FIELDS = {"entity_id","transition"}
 INDIRECT_TARGETS = {"area_id","device_id","floor_id","label_id"}
@@ -40,7 +42,7 @@ def correlation_lights(hass,lights):
         seen.add(light)
         state = hass.states.get(light)
         members = state.attributes.get("entity_id",[]) if state else []
-        if isinstance(members,(list,tuple)):
+        if isinstance(members,GROUP_MEMBER_TYPES):
             pending.extend(member for member in members if isinstance(member,str) and member.startswith("light."))
     return seen
 

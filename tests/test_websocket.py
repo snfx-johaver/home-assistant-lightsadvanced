@@ -122,6 +122,32 @@ async def test_runner_speed_updates_only_the_requested_target(commands):
     assert error["translation_domain"] == "scene_library"
 
 
+async def test_snapshot_notifications_coalesce_and_cancel_when_unsubscribed(commands):
+    hass, handlers = commands
+    hass.loop = Mock()
+    store = SimpleNamespace(subscribe=Mock())
+    snapshot = Mock(return_value={"count": 0})
+    hass.data["scene_library"] = {"runtime": SimpleNamespace(store=store, snapshot=snapshot)}
+    connection = SimpleNamespace(send_result=Mock(), send_event=Mock(), subscriptions={})
+    await handlers["scene_library/subscribe"](hass, connection, {"id": 1})
+    connection.send_event.assert_called_once_with(1, {"count": 0})
+
+    schedule = store.subscribe.call_args.args[0]
+    for _ in range(10):
+        schedule()
+    hass.loop.call_later.assert_called_once()
+    snapshot.assert_called_once()
+    snapshot.return_value = {"count": 10}
+    hass.loop.call_later.call_args.args[1]()
+    connection.send_event.assert_called_with(1, {"count": 10})
+
+    schedule()
+    assert hass.loop.call_later.call_count == 2
+    connection.subscriptions[1]()
+    hass.loop.call_later.return_value.cancel.assert_called_once()
+    store.subscribe.return_value.assert_called_once()
+
+
 async def test_migration_validation_translates_unknown_options_without_writing(commands):
     hass, handlers = commands
     entry = SimpleNamespace(
