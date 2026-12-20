@@ -1,4 +1,4 @@
-import { i as v, t as k, a as _, c as M, A as o, b as a, d as A, y as E, e as N } from "./room-Bd5XBm7V.js";
+import { i as v, t as k, a as _, d as M, c as A, A as o, b as a, e as E, z as N, f as R } from "./room-RcmlAQrf.js";
 function x(b, i) {
   const e = i, s = e * (1 - Math.abs(b / 60 % 2 - 1)), r = 1 - e, u = Math.floor(b / 60) % 6;
   return "#" + [[e, s, 0], [s, e, 0], [0, e, s], [0, s, e], [s, 0, e], [e, 0, s]][u].map((d) => Math.round((d + r) * 255).toString(16).padStart(2, "0")).join("");
@@ -15,14 +15,15 @@ const f = class f extends v {
     (e = (i = this.shadowRoot) == null ? void 0 : i.querySelector("button")) == null || e.focus();
   }
   async run(i) {
+    var e;
     try {
       await i(), this.error = "";
-    } catch (e) {
-      this.error = String(e);
+    } catch (s) {
+      this.error = M((e = this.hass) == null ? void 0 : e.locale.language, s);
     }
   }
   send(i) {
-    return M(this.hass).call("light/control", { target: { entity_id: [this.entity] }, ...i });
+    return A(this.hass).call("light/control", { target: { entity_id: [this.entity] }, ...i });
   }
   wheel(i) {
     const e = i.currentTarget.getBoundingClientRect(), s = (i.clientX - e.left) / e.width - 0.5, r = (i.clientY - e.top) / e.height - 0.5;
@@ -35,7 +36,7 @@ const f = class f extends v {
     var w;
     const i = (w = this.hass) == null ? void 0 : w.states[this.entity];
     if (!this.hass || !i) return o;
-    const e = (t) => N(this.hass.locale.language, t), s = i.attributes.supported_color_modes ?? [], r = s.some((t) => ["rgb", "rgbw", "rgbww", "hs", "xy"].includes(t)), u = s.includes("color_temp"), g = r || u || s.some((t) => ["white", "brightness"].includes(t)), d = this.hue * Math.PI / 180, m = this.saturation * 50;
+    const e = (t) => R(this.hass.locale.language, t), s = i.attributes.supported_color_modes ?? [], r = s.some((t) => ["rgb", "rgbw", "rgbww", "hs", "xy"].includes(t)), u = s.includes("color_temp"), g = r || u || s.some((t) => ["white", "brightness"].includes(t)), d = this.hue * Math.PI / 180, m = this.saturation * 50;
     return a`<section role="dialog" aria-modal="true" aria-label=${i.attributes.friendly_name ?? this.entity} @keydown=${(t) => {
       var h, c;
       if (t.key === "Escape" && this.close(), t.key === "Tab") {
@@ -81,10 +82,10 @@ const f = class f extends v {
       ${this.showEffects ? a`<div>${this.effects.map((t) => {
       const h = this.hass.locale.language, c = t.name[h.startsWith("nl") ? "nl" : "en"];
       return a`<details><summary>${c}</summary>${t.variants.map((n) => {
-        const l = A(h, n), y = `${e("copy_effect")}: ${c} - ${l}`, $ = { effect: t.id, variant: n };
+        const l = E(h, n), y = `${e("copy_effect")}: ${c} - ${l}`, $ = { effect: t.id, variant: n };
         return a`<button class="effect" @click=${() => void this.run(() => this.hass.callService("scene_library", "effect", { target: { entity_id: [this.entity] }, ...$ }))}>${l}</button>
             <button type="button" aria-label=${y} title=${y}
-              @click=${() => void this.run(() => E("scene_library.effect", { entity_id: [this.entity] }, $))}><ha-icon icon="mdi:content-copy"></ha-icon></button>`;
+              @click=${() => void this.run(() => N("scene_library.effect", { entity_id: [this.entity] }, $))}><ha-icon icon="mdi:content-copy"></ha-icon></button>`;
       })}</details>`;
     })}</div>` : o}
     </section>`;

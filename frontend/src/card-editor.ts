@@ -7,10 +7,10 @@ import { client } from "./ws-client";
 import { sceneName } from "./catalog-types";
 import { theme } from "./theme";
 import { choiceName,sectionName,actionFieldName } from "./editor-i18n";
-import { t } from "./i18n";
+import { t,requestError } from "./i18n";
 
 export class CardEditor extends LitElement {
-  static properties={hass:{attribute:false},config:{state:true},catalog:{state:true},query:{state:true}};
+  static properties={hass:{attribute:false},config:{state:true},catalog:{state:true},query:{state:true},catalogError:{state:true}};
   static styles=[theme,css`
     details{border:1px solid var(--sl-divider);border-radius:var(--sl-radius);margin:10px 0;padding:12px}
     summary{cursor:pointer;text-transform:capitalize}label{display:grid;gap:6px;margin:12px 0}
@@ -22,6 +22,7 @@ export class CardEditor extends LitElement {
   config:CardConfig={};
   catalog:CatalogScene[]=[];
   query="";
+  private catalogError="";
   private undo?:CardConfig;
   private debounce?:ReturnType<typeof setTimeout>;
   private loaded=false;
@@ -29,7 +30,8 @@ export class CardEditor extends LitElement {
   protected updated() {
     if(this.hass&&!this.loaded) {
       this.loaded=true;
-      void client(this.hass).call<CatalogScene[]>("catalog/search").then(catalog=>{this.catalog=catalog;});
+      void client(this.hass).call<CatalogScene[]>("catalog/search").then(catalog=>{this.catalog=catalog;})
+        .catch(error=>{this.catalogError=requestError(this.hass?.locale.language,error);});
     }
   }
   disconnectedCallback(){super.disconnectedCallback();clearTimeout(this.debounce);}
@@ -42,7 +44,8 @@ export class CardEditor extends LitElement {
   }
   render(){
     const language=this.hass?.locale.language??"en",nl=language.startsWith("nl");
-    return html`<div class="row">${Object.keys(PRESETS).map(name=>html`<button @click=${()=>{
+    return html`${this.catalogError?html`<p role="alert">${this.catalogError}</p>`:nothing}
+    <div class="row">${Object.keys(PRESETS).map(name=>html`<button @click=${()=>{
       this.undo=structuredClone(this.config);this.setConfig({type:this.config.type,...PRESETS[name]});this.change("view",this.config.view);
     }}>${choiceName(language,name)}</button>`)}<button aria-label=${t(language,"undo")} ?disabled=${!this.undo} @click=${()=>{if(this.undo){this.config=this.undo;this.undo=undefined;this.change("view",this.config.view);}}}><ha-icon icon="mdi:undo"></ha-icon></button></div>
     ${unknownKeys(this.config).map(key=>html`<span class="unused">${nl?"Ongebruikte sleutel":"Unused key"}: ${key}</span>`)}

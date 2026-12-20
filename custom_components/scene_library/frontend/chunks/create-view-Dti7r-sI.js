@@ -1,5 +1,5 @@
-import { i as B, t as N, a as P, e as c, y as L, c as S, A as d, b as r, d as O } from "./room-Bd5XBm7V.js";
-const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cosmos", "thunderstorm", "breathe", "party-pulse", "glisten", "enchant", "sunbeam", "colour-loop", "random"], y = class y extends B {
+import { i as B, t as N, a as P, d as L, f as c, z as M, c as $, A as d, b as r, e as O } from "./room-RcmlAQrf.js";
+const D = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cosmos", "thunderstorm", "breathe", "party-pulse", "glisten", "enchant", "sunbeam", "colour-loop", "random"], y = class y extends B {
   constructor() {
     super(...arguments), this.name = "", this.editScene = "", this.allowCustom = !0, this.allowPhoto = !0, this.allowEffectsPerLight = !0, this.sceneIds = [], this.dynamicSupported = !1, this.brightnessSupported = !0, this.brightnessModeSupported = !0, this.shuffleSupported = !1, this.spatialSupported = !1, this.spatial = !1, this.spatialDirty = !1, this.dynamic = !1, this.sceneBrightness = null, this.brightnessMode = "scene", this.sceneSpeed = 3, this.saving = !1, this.lights = {}, this.palette = [], this.focusX = 0.5, this.focusY = 0.5, this.error = "", this.room = "", this.initializedScene = "", this.lightsDirty = !1, this.removedLights = {}, this.spatialTarget = "", this.spatialBaseline = !1;
   }
@@ -20,10 +20,11 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
     super.disconnectedCallback(), (t = this.photo) == null || t.close();
   }
   async run(t) {
+    var s;
     try {
       await t(), this.error = "";
-    } catch (s) {
-      this.error = String(s);
+    } catch (i) {
+      this.error = L((s = this.hass) == null ? void 0 : s.locale.language, i);
     }
   }
   async submit() {
@@ -54,11 +55,11 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
   }
   async copySavedAction() {
     const { scene: t, target: s } = this.editContext();
-    await L("scene_library.activate", s, { scene: t });
+    await M("scene_library.activate", s, { scene: t });
   }
   async reorder(t) {
     const { scene: s, target: i } = this.editContext();
-    await S(this.hass).call("scene/reorder", { scene: s, target: i, direction: t });
+    await $(this.hass).call("scene/reorder", { scene: s, target: i, direction: t });
   }
   async deleteSaved() {
     var h, a, e;
@@ -67,14 +68,14 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
     const i = this.editContext();
     if (i.scene !== t || JSON.stringify(i.target) !== JSON.stringify(s))
       throw new Error(c((a = this.hass) == null ? void 0 : a.locale.language, "target_unavailable"));
-    await S(this.hass).call("scene/delete", { scene: t, target: s }), this.isConnected && this.editScene === t && JSON.stringify((e = this.target) == null ? void 0 : e.target) === JSON.stringify(s) && this.dispatchEvent(new CustomEvent("scene-deleted", { bubbles: !0, composed: !0 }));
+    await $(this.hass).call("scene/delete", { scene: t, target: s }), this.isConnected && this.editScene === t && JSON.stringify((e = this.target) == null ? void 0 : e.target) === JSON.stringify(s) && this.dispatchEvent(new CustomEvent("scene-deleted", { bubbles: !0, composed: !0 }));
   }
   async saveSpatial() {
     var h, a;
     const { scene: t, target: s } = this.editContext();
     if (!this.spatialSupported) throw new Error(c((h = this.hass) == null ? void 0 : h.locale.language, "scene_edit_unavailable"));
     const i = this.spatial;
-    await S(this.hass).call("target/save", { target: s, spatial_spread: i }), this.isConnected && this.editScene === t && JSON.stringify((a = this.target) == null ? void 0 : a.target) === JSON.stringify(s) && (this.spatialBaseline = i, this.spatialDirty = this.spatial !== i);
+    await $(this.hass).call("target/save", { target: s, spatial_spread: i }), this.isConnected && this.editScene === t && JSON.stringify((a = this.target) == null ? void 0 : a.target) === JSON.stringify(s) && (this.spatialBaseline = i, this.spatialDirty = this.spatial !== i);
   }
   crop() {
     var u;
@@ -138,10 +139,10 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
     if (this.editScene && this.lightsDirty && Object.values(this.lights).some((o) => !Number.isFinite(o.brightness) || o.brightness < 0 || o.brightness > 100 || o.kelvin !== void 0 && (!Number.isInteger(o.kelvin) || o.kelvin < 1e3 || o.kelvin > 1e4) || o.colour !== void 0 && !/^#[0-9a-f]{6}$/i.test(o.colour)))
       throw new Error(c(this.hass.locale.language, "invalid_light_settings"));
     const s = this.editScene, i = (b = this.target) == null ? void 0 : b.id, h = JSON.stringify((_ = this.target) == null ? void 0 : _.target), a = this.name.trim(), e = this.dynamic, n = Object.fromEntries(Object.entries(this.lights).map(([o, p]) => {
-      var v, $, f, C;
+      var v, S, f, C;
       return [
         o,
-        this.allowEffectsPerLight ? p : { ...p, effect: (C = (f = ($ = (v = this.savedScene) == null ? void 0 : v.custom) == null ? void 0 : $.lights) == null ? void 0 : f[o]) == null ? void 0 : C.effect }
+        this.allowEffectsPerLight ? p : { ...p, effect: (C = (f = (S = (v = this.savedScene) == null ? void 0 : v.custom) == null ? void 0 : S.lights) == null ? void 0 : f[o]) == null ? void 0 : C.effect }
       ];
     })), u = {
       ...this.brightnessSupported ? { brightness: this.sceneBrightness } : {},
@@ -159,17 +160,17 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
         const v = p.getContext("2d");
         if (!v) throw new Error(c((E = this.hass) == null ? void 0 : E.locale.language, "canvas_unavailable"));
         o === "thumb" ? v.drawImage(t, 90, 0, 300, 300, 0, 0, 256, 256) : v.drawImage(t, 0, 0);
-        const $ = await this.blob(p);
+        const S = await this.blob(p);
         g();
         const f = await this.hass.fetchWithAuth(`/api/scene_library/upload/${o}`, {
           method: "POST",
           headers: { "Content-Type": "image/webp" },
-          body: $
+          body: S
         });
         if (!f.ok) throw new Error(await f.text());
         m[o] = (await f.json()).id;
       }
-    s ? (g(), await S(this.hass).call("scene/update", {
+    s ? (g(), await $(this.hass).call("scene/update", {
       scene: s,
       target: this.target.target,
       name: a,
@@ -177,7 +178,7 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
       ...u,
       ...t ? { uploads: m } : {},
       ...l ? { lights: l } : {}
-    })) : await S(this.hass).call("scene/save", { target: this.target.target, custom: {
+    })) : await $(this.hass).call("scene/save", { target: this.target.target, custom: {
       name: { en: a, nl: a },
       type: t ? "photo" : "custom",
       lights: n,
@@ -244,7 +245,7 @@ const M = ["candle", "fireplace", "sparkle", "prism", "opal", "underwater", "cos
         <input type="range" aria-label=${t("brightness")} min="0" max="100" .value=${String(n.brightness)} @input=${(g) => this.setLight(e, { brightness: Number(g.target.value) })}>
         <ha-icon icon="mdi:thermometer"></ha-icon><input type="number" aria-label="Kelvin" min="1000" max="10000" .value=${String(n.kelvin ?? 3e3)} @change=${(g) => this.setLight(e, { kelvin: Number(g.target.value), colour: void 0 })}>
         ${this.allowEffectsPerLight ? r`<select aria-label=${t("effects")} .value=${n.effect ?? ""} @change=${(g) => this.setLight(e, { effect: g.target.value || void 0 })}>
-          <option value="">—</option>${M.map((g) => r`<option value=${g}>${O(this.hass.locale.language, g)}</option>`)}</select>` : d}
+          <option value="">—</option>${D.map((g) => r`<option value=${g}>${O(this.hass.locale.language, g)}</option>`)}</select>` : d}
         ${this.editScene ? r`<button data-remove-light=${e} ?disabled=${this.saving || Object.keys(this.lights).length <= 1}
           aria-label=${`${t("remove_light")} ${((l = this.hass.states[e]) == null ? void 0 : l.attributes.friendly_name) ?? e} (${e})`}
           @click=${() => void this.run(() => this.removeLight(e))}>${t("remove")}</button>` : d}

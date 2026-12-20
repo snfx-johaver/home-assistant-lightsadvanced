@@ -2,7 +2,7 @@ import {LitElement,html,css,nothing} from "lit";
 import type {Hass} from "./types";
 import {client} from "./ws-client";
 import {theme} from "./theme";
-import {t} from "./i18n";
+import {t,requestError} from "./i18n";
 import {choiceName} from "./editor-i18n";
 import {writeAction} from "./copy-action";
 
@@ -26,7 +26,7 @@ export class LightSheet extends LitElement{
   private dragging=false;
   protected updated(){if(this.hass)this.toggleAttribute("dark",this.hass.themes.darkMode);}
   protected firstUpdated(){this.shadowRoot?.querySelector<HTMLButtonElement>("button")?.focus();}
-  private async run(work:()=>Promise<unknown>){try{await work();this.error="";}catch(error){this.error=String(error);}}
+  private async run(work:()=>Promise<unknown>){try{await work();this.error="";}catch(error){this.error=requestError(this.hass?.locale.language,error);}}
   private send(data:Record<string,unknown>){return client(this.hass!).call("light/control",{target:{entity_id:[this.entity]},...data});}
   private wheel(event:PointerEvent){
     const bounds=(event.currentTarget as HTMLElement).getBoundingClientRect();

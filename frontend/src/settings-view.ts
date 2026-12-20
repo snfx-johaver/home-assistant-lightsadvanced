@@ -4,7 +4,7 @@ import { client,type Target,type SavedScene } from "./ws-client";
 import { theme } from "./theme";
 import "./spatial-plan";
 import type {Positions} from "./spatial-plan";
-import { t } from "./i18n";
+import { t,requestError } from "./i18n";
 
 export class SettingsView extends LitElement {
   static properties={hass:{attribute:false},target:{attribute:false},scenes:{attribute:false},showCreditsLink:{type:Boolean},hideAdminSettings:{attribute:false},error:{state:true},zoneName:{state:true},selectedLights:{state:true},migration:{state:true},positions:{state:true},spatial:{state:true}};
@@ -16,7 +16,7 @@ export class SettingsView extends LitElement {
   migration=false;
   positions:Positions={};spatial=false;private room="";
   protected updated(){if(this.hass)this.toggleAttribute("dark",this.hass.themes.darkMode);if(this.target&&this.room!==this.target.id){this.room=this.target.id;this.positions=this.target.settings?.positions??{};this.spatial=this.target.settings?.spatial_spread??false;}}
-  private async run(work:()=>Promise<unknown>){try{await work();this.error="";}catch(error){this.error=String(error);}}
+  private async run(work:()=>Promise<unknown>){try{await work();this.error="";}catch(error){this.error=requestError(this.hass?.locale.language,error);}}
   private async exportPack(){
     const scenes=Object.values(this.scenes).filter(scene=>JSON.stringify(scene.target)===JSON.stringify(this.target?.target)).map(scene=>scene.id);
     const result=await client(this.hass!).call<{pack:string}>("pack/export",{scenes});

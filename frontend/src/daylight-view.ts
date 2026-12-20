@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing } from "lit";
 import type { Hass } from "./types";
 import { client, type Target } from "./ws-client";
 import { theme } from "./theme";
-import { t,daylightName,daylightValue,type TranslationKey } from "./i18n";
+import { t,daylightName,daylightValue,requestError,type TranslationKey } from "./i18n";
 import { getPath, type CardConfig } from "./card-schema";
 import "./sun-dial";
 import type { CurveSample,DialHandle,SunDial } from "./sun-dial";
@@ -59,9 +59,8 @@ export class DaylightView extends LitElement {
     }
   }
   private async errorMessage(error:unknown) {
-    if(!error||typeof error!=="object") return String(error);
-    const fallback="message" in error&&typeof error.message==="string"?error.message:String(error);
-    const hass=this.hass;
+    const hass=this.hass,fallback=requestError(hass?.locale.language,error);
+    if(!error||typeof error!=="object") return fallback;
     if(!hass?.loadBackendTranslation||!("translation_domain" in error)||error.translation_domain!=="scene_library"
       ||!("translation_key" in error)||typeof error.translation_key!=="string"
       ||!error.translation_key.startsWith("daylight_profile_")) return fallback;

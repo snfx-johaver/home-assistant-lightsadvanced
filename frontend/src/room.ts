@@ -2,7 +2,7 @@ import { LitElement, html, css, nothing } from "lit";
 import { keyed } from "lit/directives/keyed.js";
 import type { Hass } from "./types";
 import { client, type Snapshot, type Target } from "./ws-client";
-import { t } from "./i18n";
+import { t,requestError } from "./i18n";
 import { theme } from "./theme";
 import { imageVariant,sceneName,sceneBackground,type CatalogScene,type ImageQuality } from "./catalog-types";
 import type { SavedScene } from "./ws-client";
@@ -195,7 +195,7 @@ export class RoomView extends LitElement {
         this.subscription = this.hass.connection;
         void client(this.hass).subscribe(state => { this.snapshot = state; }).then(unsubscribe => {
           if (this.isConnected) this.unsubscribe = unsubscribe; else unsubscribe();
-        }).catch(error => { this.error = String(error); this.subscription = undefined; });
+        }).catch(error => { this.error = requestError(this.hass?.locale.language,error); this.subscription = undefined; });
         void this.run(async()=>{
           const scenes=await client(this.hass!).call<CatalogScene[]>("catalog/search");
           this.catalog=new Map(scenes.map(scene=>[scene.id,scene]));this.requestUpdate();
@@ -228,7 +228,7 @@ export class RoomView extends LitElement {
     this.gestureClicks.clear(); this.recommendationTarget=""; this.recommendationVersion++;
   }
   async run(work:()=>Promise<unknown>) {
-    try { await work(); this.error = ""; } catch (error) { this.error = String(error); }
+    try { await work(); this.error = ""; } catch (error) { this.error = requestError(this.hass?.locale.language,error); }
   }
   private async control(work:()=>Promise<unknown>) { if(!this.readOnly) await this.run(work); }
   private copyButton(label:string,service:string,target:Target,data:()=>Record<string,unknown>) {

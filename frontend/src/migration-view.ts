@@ -2,7 +2,7 @@ import { LitElement,html,css,nothing } from "lit";
 import type { Hass } from "./types";
 import { client } from "./ws-client";
 import { theme } from "./theme";
-import {t,type TranslationKey} from "./i18n";
+import {t,requestError,type TranslationKey} from "./i18n";
 import "./sun-dial";
 import type { CurveSample } from "./sun-dial";
 
@@ -15,7 +15,7 @@ export class MigrationView extends LitElement {
   error="";acknowledged=false;disable=false;adopt=false;samples:CurveSample[]=[];
   private loaded=false;
   protected updated(){if(this.hass)this.toggleAttribute("dark",this.hass.themes.darkMode);if(this.hass&&!this.loaded){this.loaded=true;void this.run(()=>this.load());}}
-  private async run(work:()=>Promise<unknown>){try{await work();this.error="";}catch(error){this.error=String(error);}}
+  private async run(work:()=>Promise<unknown>){try{await work();this.error="";}catch(error){this.error=requestError(this.hass?.locale.language,error);}}
   private async load(){const state=await client(this.hass!).call<{entries:LegacyEntry[];journals:{id:string;status:string}[]}>("migration/preview");this.entries=state.entries;this.journals=state.journals;}
   render(){
     if(!this.hass?.user?.is_admin)return nothing;

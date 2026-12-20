@@ -9,6 +9,15 @@ import type {Hass} from "./types";
 afterEach(()=>document.body.replaceChildren());
 
 describe("card editor translations",()=>{
+  it("shows a catalogue request failure without disabling the editor",async()=>{
+    const editor=new CardEditor();
+    editor.hass={locale:{language:"nl"},callWS:vi.fn().mockRejectedValue({code:"unavailable"}),connection:{}} as unknown as Hass;
+    document.body.append(editor);
+    await vi.waitFor(()=>expect(editor.shadowRoot?.querySelector('[role="alert"]')?.textContent)
+      .toBe("Scene Library-verzoek mislukt"));
+    expect(editor.shadowRoot?.querySelector("details")).not.toBeNull();
+  });
+
   it("only exposes the localized template editor when the template chip is selected",async()=>{
     const editor=new CardEditor();
     editor.hass={locale:{language:"nl"},callWS:vi.fn().mockResolvedValue([]),connection:{}} as unknown as Hass;

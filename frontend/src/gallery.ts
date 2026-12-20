@@ -5,7 +5,7 @@ import type { Target,SavedScene } from "./ws-client";
 import { client } from "./ws-client";
 import { sceneName,sceneImageUrl,sceneBackground,inSeason,type CatalogScene,type ImageQuality } from "./catalog-types";
 import { theme } from "./theme";
-import { t,tagName } from "./i18n";
+import { t,tagName,requestError } from "./i18n";
 import { writeAction } from "./copy-action";
 import { getPath,type CardConfig } from "./card-schema";
 import { tilePlayback,tilePlaybackStyles } from "./tile-playback";
@@ -125,7 +125,7 @@ export class Gallery extends LitElement {
     if(this.startRow!==startRow)this.startRow=startRow;
   }
   private async run(work:()=>Promise<unknown>) {
-    try { await work(); this.error = ""; } catch (error) { this.error = String(error); }
+    try { await work(); this.error = ""; } catch (error) { this.error = requestError(this.hass?.locale.language,error); }
   }
   private activate(scene:CatalogScene, dynamic=false) {
     if (!this.hass || !this.target || this.readOnly) return;
