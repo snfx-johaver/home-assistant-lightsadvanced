@@ -463,7 +463,7 @@ async def test_sleep_reset_only_reclaims_manually_controlled_lights():
                              resume=AsyncMock())
     runtime=SimpleNamespace(daylight=daylight,owner=owner,
                             targets=SimpleNamespace(resolve=lambda _:["light.a","light.b","light.c"],
-                                                    list=lambda:[]),
+                                                    name=lambda _:"Room"),
                             manual=SimpleNamespace(paused={"light.b":{"color"},"light.c":{"brightness"}}),
                             store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},
                                                   async_save=AsyncMock()))
