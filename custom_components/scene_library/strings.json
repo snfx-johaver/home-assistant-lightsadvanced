@@ -28,6 +28,14 @@
     }
   },
   "exceptions": {
+    "invalid_request": {"message": "Scene Library could not complete the request"},
+    "upload_unsupported_type": {"message": "Choose a thumbnail or card WebP image"},
+    "upload_too_large": {"message": "The image exceeds 200 KiB"},
+    "enable_daylight_first": {"message": "Enable Daylight first"},
+    "invalid_daylight_routine_duration": {"message": "Routine duration must be between 1 and 240 minutes"},
+    "daylight_home_required": {"message": "Set your Home Assistant home location to use sun-based Daylight"},
+    "daylight_solar_order": {"message": "The Daylight sunrise and sunset times are out of order"},
+    "daylight_profile_unknown_field": {"message": "The Daylight profile includes an unknown setting"},
     "upload_webp_required": {"message": "Expected WebP under 200 KB"},
     "upload_invalid_webp": {"message": "Expected one complete, valid WebP image"},
     "upload_animated_webp": {"message": "Animated WebP is not allowed"},
@@ -52,6 +60,10 @@
     "preview_static_only": {"message": "Only static scenes support preview"},
     "scene_required": {"message": "Scene or custom scene is required"},
     "unknown_saved_scene": {"message": "Unknown saved scene"},
+    "catalog_edit_required": {"message": "Edit this scene in the catalogue"},
+    "catalog_scene_name_invalid": {"message": "Scene name must be between 1 and 80 characters"},
+    "catalog_slots_required": {"message": "A scene needs at least one light slot"},
+    "reserved_room": {"message": "This room name is reserved"},
     "unknown_upload": {"message": "Unknown upload"},
     "unknown_image": {"message": "Unknown image"},
     "target_required": {"message": "A target is required"},
@@ -120,6 +132,7 @@
     "invalid_scene_dynamic": {"message": "Dynamic must be a boolean"},
     "custom_scene_edit_required": {"message": "Only custom scenes support per-light editing"},
     "scene_photo_sizes_required": {"message": "Both photo sizes are required"},
+    "scene_artwork_locked": {"message": "This scene's artwork cannot be changed"},
     "scene_not_saved_in_target": {"message": "Scene is not saved in this target"},
     "invalid_scene_reorder_direction": {"message": "Invalid reorder direction"},
     "scene_reorder_limit": {"message": "Scene cannot be moved further"},
@@ -206,15 +219,7 @@
         },
         "scene": {
           "name": "Scene",
-          "description": "The catalogue or saved scene identifier."
-        },
-        "name": {
-          "name": "Name",
-          "description": "Name of the saved scene."
-        },
-        "dynamic": {
-          "name": "Dynamic",
-          "description": "Play the palette dynamically."
+          "description": "The catalogue scene identifier."
         }
       }
     },

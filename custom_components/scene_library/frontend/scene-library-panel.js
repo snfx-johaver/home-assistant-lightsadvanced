@@ -1,12 +1,12 @@
-import { i as e, t as i, b as r } from "./chunks/room-RcmlAQrf.js";
-const s = class s extends e {
+import { i as t, t as r, b as i, d as a } from "./chunks/room-BxH-OaQd.js";
+const s = class s extends t {
   render() {
-    return r`<scene-library-room-view .hass=${this.hass}></scene-library-room-view>`;
+    return i`<scene-library-room-view sidebar-panel .hass=${this.hass}></scene-library-room-view>`;
   }
 };
-s.properties = { hass: { attribute: !1 } }, s.styles = i;
-let t = s;
-customElements.define("scene-library-panel", t);
+s.properties = { hass: { attribute: !1 } }, s.styles = r;
+let e = s;
+a("scene-library-panel", e);
 export {
-  t as SceneLibraryPanel
+  e as SceneLibraryPanel
 };

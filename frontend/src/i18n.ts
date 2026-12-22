@@ -1,24 +1,40 @@
+import type { Hass } from "./types";
+
 const en = {
   request_failed:"Scene Library request failed",
   scenes:"Scenes", gallery:"Gallery", lights:"Lights", daylight:"Daylight", effects:"Effects",
-  create:"Create", settings:"Settings", save:"Save", cancel:"Cancel", delete:"Delete", search:"Search",
+  create:"Create", settings:"Settings", save:"Save", cancel:"Cancel", close:"Close", delete:"Delete", search:"Search",
   admin_settings_required:"These settings require a Home Assistant administrator.",
-  play:"Play", stop:"Stop", playing:"Playing", idle:"Idle", lights_on:"lights on", preview:"Preview", add:"Add", favourites:"Favourites", credits:"Credits",
+  play:"Play", stop:"Stop", playing:"Playing", idle:"Idle", lights_on:"lights on", preview:"Preview", add:"Add", favourites:"Favourites",
   brightness:"Brightness", speed:"Speed", target:"Room", resume:"Resume", sleep:"Sleep", variants:"Variants",
-  recipes:"Light recipes", recommended:"For this room", seasons:"In season", all:"All",
+  default_scenes:"Default scenes", recommended:"For this room", seasons:"In season", all:"All", all_scenes:"All scenes",
+  room_default_help:"Adds to rooms with starter scenes enabled. Unchecking keeps existing room copies.",
   only_on:"Already on", copy:"Copy action", photo:"Photo", name:"Name", colour:"Colour", owner:"Owner", temperature:"Colour temperature",
   copy_play:"Copy dynamic action", copy_effect:"Copy effect action", copy_timer:"Copy timer action",
   playback_settings:"Playback settings",
+  scene_options:"Scene options",activate_scene:"Activate scene",
+  daylight_active:"Daylight active",stop_daylight:"Stop Daylight",daylight_intensity:"Daylight intensity",
+  controls:"Controls", migration_notes:"Migration notes",
+  daylight_group_limits:"Brightness and colour limits", daylight_group_curves:"Daylight curves",
+  daylight_group_sun:"Sunrise and sunset", daylight_group_sleep:"Sleep settings",
+  daylight_group_timing:"Timing and transitions", daylight_group_manual:"Manual control",
+  daylight_group_commands:"Light commands", daylight_group_environment:"Lux, weather and schedule",
   template_chip_loading:"Rendering template...",
   template_chip_render:"Render template",
   template_chip_read_only:"Template unavailable in read-only mode",
   template_chip_admin:"Template requires a Home Assistant administrator",
   template_chip_error:"Home Assistant could not render the template",
-  fan_favourites:"Fan favourites",moods:"Moods",occasions:"Occasions",styles:"Styles",rooms:"Rooms",selected:"Selected",
+  filters:"Filters",categories:"Categories",moods:"Moods",occasions:"Occasions",styles:"Styles",rooms:"Rooms",selected:"Selected",
+  scene_navigation:"Scene Library navigation",toggle_navigation:"Toggle menu",other_targets:"Other targets",browse_scenes:"Browse scenes",
   undo:"Undo",up:"Up",down:"Down",power:"Power",
   timer:"Timer",minutes:"min",scene:"Scene",photo_required:"Choose a photo to create a scene",
   invalid_timer_colour:"Timer end colour must use #RRGGBB",
   timer_custom_duration:"Custom duration (min)",start_timer:"Start timer",
+  lights_off:"Lights off",lights_unavailable:"Lights unavailable",timer_active:"Running",
+  timer_presets:"Duration presets",timer_finishes:"Ends at",timer_not_running:"No timer running",
+  timer_end_label:"When it ends",timer_end_flash:"Flash lights that are on",timer_end_off:"Turn off lights",
+  timer_end_scene:"Activate scene",timer_end_colour:"Set light colour",replace_timer:"Replace timer",
+  timer_automation:"Automation",timer_copy_yaml:"Copy action YAML",timer_yaml_copied:"Action YAML copied",
   recent_home_scenes:"Recent scenes in this home",
   crop_horizontal:"Horizontal crop",crop_vertical:"Vertical crop",height:"Height",
   canvas_unavailable:"Image editing is unavailable",webp_unavailable:"WebP conversion is unavailable",
@@ -27,6 +43,10 @@ const en = {
   target_unavailable:"Selected room is unavailable",
   scene_edit_unavailable:"This scene is not saved in the selected room",
   edit_scene:"Edit scene", dynamic:"Dynamic", default_scene_name:"Leave blank to use the original scene name",
+  light_slot:"Light slot", add_light_slot:"Add slot", light_slots_hint:"Slots follow each room’s light order. Lights without a slot use the scene palette.",
+  custom_scenes:"Custom scenes", confirm_remove_room_scene:"Remove the link from this room? The scene will stay in the catalogue.",
+  all_lights_on_only:"Only lights already on", turn_off_room:"Turn off lights",
+  all_custom_action_unavailable:"Use a Scene Library action for the All room.",
   move_scene_up:"Move scene up",move_scene_down:"Move scene down",copy_saved_action:"Copy saved action",
   confirm_delete_scene:"Delete this saved scene? Unsaved changes will be lost.",
   dynamic_unavailable:"Dynamic playback requires a palette or effect",
@@ -58,21 +78,35 @@ const en = {
 const nl:Record<keyof typeof en,string> = {
   request_failed:"Scene Library-verzoek mislukt",
   timer_custom_duration:"Aangepaste duur (min)",start_timer:"Timer starten",
+  lights_off:"Lampen uit",lights_unavailable:"Lampen niet beschikbaar",timer_active:"Actief",
+  timer_presets:"Vaste tijdsduren",timer_finishes:"Eindigt om",timer_not_running:"Geen actieve timer",
+  timer_end_label:"Na afloop",timer_end_flash:"Lampen die aanstaan laten knipperen",timer_end_off:"Lampen uitschakelen",
+  timer_end_scene:"Scène activeren",timer_end_colour:"Lichtkleur instellen",replace_timer:"Timer vervangen",
+  timer_automation:"Automatisering",timer_copy_yaml:"Actie-YAML kopiëren",timer_yaml_copied:"Actie-YAML gekopieerd",
   template_chip_loading:"Sjabloon wordt verwerkt...",
   template_chip_render:"Sjabloon verwerken",
   template_chip_read_only:"Sjabloon niet beschikbaar in alleen-lezenmodus",
   template_chip_admin:"Sjabloon vereist een Home Assistant-beheerder",
   template_chip_error:"Home Assistant kon het sjabloon niet verwerken",
   scenes:"Scènes", gallery:"Galerij", lights:"Lampen", daylight:"Daglicht", effects:"Effecten",
-  create:"Maken", settings:"Instellingen", save:"Opslaan", cancel:"Annuleren", delete:"Verwijderen", search:"Zoeken",
+  create:"Maken", settings:"Instellingen", save:"Opslaan", cancel:"Annuleren", close:"Sluiten", delete:"Verwijderen", search:"Zoeken",
   admin_settings_required:"Voor deze instellingen is een Home Assistant-beheerder vereist.",
-  play:"Afspelen", stop:"Stoppen", playing:"Bezig", idle:"Inactief", lights_on:"lampen aan", preview:"Voorbeeld", add:"Toevoegen", favourites:"Favorieten", credits:"Bronnen",
+  play:"Afspelen", stop:"Stoppen", playing:"Bezig", idle:"Inactief", lights_on:"lampen aan", preview:"Voorbeeld", add:"Toevoegen", favourites:"Favorieten",
   brightness:"Helderheid", speed:"Snelheid", target:"Kamer", resume:"Hervatten", sleep:"Slapen", variants:"Varianten",
-  recipes:"Lichtrecepten", recommended:"Voor deze kamer", seasons:"In het seizoen", all:"Alles",
+  default_scenes:"Standaardscènes", recommended:"Voor deze kamer", seasons:"In het seizoen", all:"Alles", all_scenes:"Alle scènes",
+  room_default_help:"Voegt toe aan kamers als startscènes zijn ingeschakeld. Uitvinken behoudt bestaande kamerexemplaren.",
   only_on:"Al aan", copy:"Actie kopiëren", photo:"Foto", name:"Naam", colour:"Kleur", owner:"Eigenaar", temperature:"Kleurtemperatuur",
   copy_play:"Dynamische actie kopiëren", copy_effect:"Effectactie kopiëren", copy_timer:"Timeractie kopiëren",
   playback_settings:"Afspeelinstellingen",
-  fan_favourites:"Publieksfavorieten",moods:"Stemmingen",occasions:"Gelegenheden",styles:"Stijlen",rooms:"Kamers",selected:"Geselecteerd",
+  scene_options:"Scène-opties",activate_scene:"Scène activeren",
+  daylight_active:"Daglicht actief",stop_daylight:"Daglicht stoppen",daylight_intensity:"Daglichtintensiteit",
+  controls:"Bediening", migration_notes:"Migratienotities",
+  daylight_group_limits:"Helderheids- en kleurgrenzen", daylight_group_curves:"Daglichtcurves",
+  daylight_group_sun:"Zonsopkomst en zonsondergang", daylight_group_sleep:"Slaapinstellingen",
+  daylight_group_timing:"Timing en overgangen", daylight_group_manual:"Handmatige bediening",
+  daylight_group_commands:"Lichtcommando's", daylight_group_environment:"Lux, weer en planning",
+  filters:"Filters",categories:"Categorieën",moods:"Stemmingen",occasions:"Gelegenheden",styles:"Stijlen",rooms:"Kamers",selected:"Geselecteerd",
+  scene_navigation:"Scènebibliotheeknavigatie",toggle_navigation:"Menu wisselen",other_targets:"Andere doelen",browse_scenes:"Scènes zoeken",
   undo:"Ongedaan maken",up:"Omhoog",down:"Omlaag",power:"Aan/uit",
   timer:"Timer",minutes:"min",scene:"Scène",photo_required:"Kies een foto om een scène te maken",
   invalid_timer_colour:"Gebruik #RRGGBB voor de timereindkleur",
@@ -84,6 +118,10 @@ const nl:Record<keyof typeof en,string> = {
   target_unavailable:"Geselecteerde kamer is niet beschikbaar",
   scene_edit_unavailable:"Deze scène is niet opgeslagen in de geselecteerde kamer",
   edit_scene:"Scène bewerken", dynamic:"Dynamisch", default_scene_name:"Laat leeg om de oorspronkelijke scenenaam te gebruiken",
+  light_slot:"Lampslot", add_light_slot:"Slot toevoegen", light_slots_hint:"Slots volgen de lampvolgorde van elke kamer. Lampen zonder slot gebruiken het scènepalet.",
+  custom_scenes:"Eigen scènes", confirm_remove_room_scene:"Koppeling met deze kamer verwijderen? De scène blijft in de catalogus.",
+  all_lights_on_only:"Alleen lampen die al aanstaan", turn_off_room:"Lampen uitzetten",
+  all_custom_action_unavailable:"Gebruik een Scene Library-actie voor de kamer Alles.",
   move_scene_up:"Scène omhoog",move_scene_down:"Scène omlaag",copy_saved_action:"Opgeslagen actie kopiëren",
   confirm_delete_scene:"Deze opgeslagen scène verwijderen? Niet-opgeslagen wijzigingen gaan verloren.",
   dynamic_unavailable:"Dynamisch afspelen vereist een palet of effect",
@@ -124,6 +162,12 @@ const tagNames:Record<string,[string,string]>={
   cozy:["Cozy","Gezellig"],calm:["Calm","Rustig"],energize:["Energize","Energiek"],focus:["Focus","Focus"],romantic:["Romantic","Romantisch"],
   playful:["Playful","Speels"],dreamy:["Dreamy","Dromerig"],nature:["Nature","Natuur"],city:["City","Stad"],
   pastel:["Pastel","Pastel"],vivid:["Vivid","Levendig"],white:["White","Wit"],
+  natural:["Natural","Natuurlijk"],custom:["Custom","Aangepast"],
+  carnival:["Carnival","Carnaval"],christmas:["Christmas","Kerstmis"],diwali:["Diwali","Divali"],
+  easter:["Easter","Pasen"],"frosty-xmas":["Frosty Christmas","Winterkerst"],halloween:["Halloween","Halloween"],
+  hanukkah:["Hanukkah","Chanoeka"],holi:["Holi","Holi"],"king-s-day":["King's Day","Koningsdag"],
+  "lunar-new-year":["Lunar New Year","Lunair nieuwjaar"],"new-year-s-eve":["New Year's Eve","Oudejaarsavond"],
+  pride:["Pride","Pride"],sinterklaas:["Sinterklaas","Sinterklaas"],valentine:["Valentine's Day","Valentijnsdag"],
 };
 export function tagName(language:string,tag:string){return tagNames[tag]?.[language.startsWith("nl")?1:0]??tag;}
 
@@ -142,6 +186,7 @@ const daylightNames:Record<string,[string,string]>={
   sleep_brightness:["Sleep brightness","Slaaphelderheid"],sleep_rgb_or_color_temp:["Sleep colour type","Slaapkleurtype"],
   sleep_color_temp:["Sleep temperature","Slaapkleurtemperatuur"],sleep_transition:["Sleep transition","Slaapovergang"],
   transition_until_sleep:["Transition to sleep","Overgang naar slaap"],intensity_floor:["Intensity floor","Intensiteitsminimum"],
+  adapt_brightness:["Adapt brightness","Helderheid aanpassen"],adapt_color:["Adapt colour","Kleur aanpassen"],
   interval:["Interval","Interval"],transition:["Transition","Overgang"],initial_transition:["Initial transition","Eerste overgang"],
   adapt_delay:["Adapt delay","Aanpassingsvertraging"],only_once:["Only once","Eenmalig"],
   take_over_control:["Detect manual control","Handmatige bediening detecteren"],take_over_control_mode:["Manual control mode","Handmatige bedieningsmodus"],
@@ -169,6 +214,24 @@ export function requestError(language:string|undefined,error:unknown):string {
   if(error&&typeof error==="object"&&"message" in error
     &&typeof error.message==="string"&&error.message.trim()) return error.message;
   return t(language,"request_failed");
+}
+export async function localizedRequestError(hass:Hass|undefined,error:unknown):Promise<string> {
+  const fallback=requestError(hass?.locale.language,error);
+  if(!hass?.loadBackendTranslation||!error||typeof error!=="object"
+    ||!("translation_domain" in error)||error.translation_domain!=="scene_library"
+    ||!("translation_key" in error)||typeof error.translation_key!=="string"
+    ||!/^[a-z0-9_]+$/.test(error.translation_key)) return fallback;
+  const values="translation_placeholders" in error?error.translation_placeholders:undefined;
+  const placeholders=values&&typeof values==="object"
+    ?Object.fromEntries(Object.entries(values).filter(([,value])=>typeof value==="string")):undefined;
+  const key=`component.scene_library.exceptions.${error.translation_key}.message`;
+  try {
+    const localize=await hass.loadBackendTranslation("exceptions","scene_library");
+    const message=localize(key,placeholders);
+    return message&&message!==key?message:fallback;
+  } catch {
+    return fallback;
+  }
 }
 export function daylightName(language:string,key:string) {
   return daylightNames[key]?.[language.startsWith("nl")?1:0]??key.replaceAll("_"," ");

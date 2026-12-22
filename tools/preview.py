@@ -23,7 +23,7 @@ class Handler(BaseHTTPRequestHandler):
                      for name,hour in (("sunrise",6),("noon",12),("sunset",18),("midnight",0))}
                     for offset in (-1,0,1)]
             data={
-                "catalog":json.loads((ROOT/"custom_components/scene_library/catalog/catalog.json").read_text()),
+                "catalog":json.loads((ROOT/"custom_components/scene_library/catalog/catalog.json").read_text(encoding="utf-8")),
                 "defaults":defaults(),
                 "samples":[{"hour":index/4,**evaluate(day+timedelta(minutes=index*15),defaults(),events)} for index in range(96)],
             }

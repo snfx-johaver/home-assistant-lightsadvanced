@@ -85,6 +85,22 @@ async def test_queued_command_rechecks_ownership_and_service_errors_propagate():
     await limiter.close()
 
 
+async def test_queued_scene_command_is_dropped_when_light_leaves_its_area():
+    gate = asyncio.Event()
+    inside = {"light.a"}
+    send = AsyncMock()
+    owner = Ownership()
+    token = owner.claim(["light.a"], "scene", scope=inside.__contains__)
+    limiter = CommandLimiter(send, owner, sleep=lambda _: gate.wait())
+    task = asyncio.create_task(limiter.submit("light.a", token, "turn_on", {}))
+    await asyncio.sleep(0)
+    inside.clear()
+    gate.set()
+    assert not await task
+    send.assert_not_awaited()
+    await limiter.close()
+
+
 async def test_limiter_refuses_group_at_submission_and_if_membership_changes_while_queued():
     from types import SimpleNamespace
     from unittest.mock import AsyncMock
@@ -202,11 +218,79 @@ def test_custom_effect_runner_preserves_or_overrides_per_light_brightness():
     assert scene["lights"]["light.a"]["brightness"] == 17
 
 
-async def test_static_effect_activation_forwards_speed():
+async def test_ordered_slots_do_not_shift_past_filtered_or_unavailable_lights():
+    lights = ["light.off", "light.excluded", "light.unavailable", "light.late", "light.extra"]
+    def resolve(target):
+        return [light for light in lights if light not in target.get("exclude", [])]
+    states_data = {light:SimpleNamespace(state=state,attributes={"supported_color_modes":["rgb"]})
+                   for light,state in zip(lights, ("off","on","unavailable","on","on"))}
+    states = SimpleNamespace(get=states_data.get, is_state=lambda light,state:states_data[light].state==state)
+    submit = AsyncMock()
+    runtime = SimpleNamespace(
+        targets=SimpleNamespace(resolve=resolve), hass=SimpleNamespace(states=states),
+        runners=SimpleNamespace(stop=AsyncMock(), start_custom=Mock()), owner=Ownership(),
+        limiter=SimpleNamespace(submit=submit), options={"default_transition":0},
+        store=SimpleNamespace(data={"recentColours":[],"recentScenes":[]}, async_save=AsyncMock()),
+    )
+    target = {"area_id":"living","exclude":["light.excluded"]}
+    scene = {"id":"portable","type":"custom","brightness":70,"palette":["#123456"],
+             "lightSlots":[{"brightness":1},None,{"brightness":3},{"brightness":41,"effect":"candle"}]}
+    await Activator(runtime).activate(target, scene, brightness_mode="only_on")
+    assert [(call.args[0],call.args[3]["brightness_pct"]) for call in submit.await_args_list] == [
+        ("light.late",41),("light.extra",70),
+    ]
+    assert runtime.runners.start_custom.call_args.args[1]["lights"]["light.late"]["effect"] == "candle"
+
+
+async def test_all_scene_applies_same_slot_recipe_in_each_room(monkeypatch):
+    from custom_components.scene_library.targets import ALL_ROOMS
+
+    groups = [{"lights":["light.a","light.b"]},{"lights":["light.c","light.d"]},{"lights":["light.dark"]}]
+    on = {"light.a","light.b","light.d"}
+    submit = AsyncMock(return_value=True)
+    state = SimpleNamespace(state="on",attributes={"supported_color_modes":["rgb"]})
+    runtime = SimpleNamespace(
+        targets=SimpleNamespace(resolve=lambda _:sorted(on),room_groups=lambda _:groups),
+        hass=SimpleNamespace(states=SimpleNamespace(get=lambda _:state)),
+        runners=SimpleNamespace(stop=AsyncMock()), owner=Ownership(), limiter=SimpleNamespace(submit=submit),
+        options={"default_transition":0},
+        store=SimpleNamespace(data={"recentColours":[],"recentScenes":[]}, async_save=AsyncMock()),
+    )
+    monkeypatch.setattr("custom_components.scene_library.engine.activate.area_guard", lambda *_:on.__contains__)
+    scene = {"id":"portable","type":"custom","brightness":70,"palette":["#123456"],
+             "lightSlots":[{"brightness":25},{"brightness":80}]}
+    await Activator(runtime).activate({"zone_id":ALL_ROOMS},scene)
+    assert {call.args[0]:call.args[3]["brightness_pct"] for call in submit.await_args_list} == {
+        "light.a":25,"light.b":80,"light.d":80,
+    }
+
+
+async def test_legacy_effect_activation_forwards_speed():
     runtime=SimpleNamespace(runners=SimpleNamespace(stop=AsyncMock(),effect=AsyncMock()),
                             targets=SimpleNamespace(resolve=lambda target:["light.a"]))
     await Activator(runtime).activate({"area_id":"living"},{"type":"effect","effect":"candle"},speed=5)
     runtime.runners.effect.assert_awaited_once_with({"area_id":"living"},"candle",brightness=None,speed=5)
+
+
+async def test_static_cosmos_applies_one_frame_without_starting_an_effect():
+    submit = AsyncMock(return_value=True)
+    state = SimpleNamespace(state="on",attributes={"supported_color_modes":["rgb"]})
+    runtime = SimpleNamespace(
+        targets=SimpleNamespace(resolve=lambda _:["light.a"]), hass=SimpleNamespace(states=SimpleNamespace(get=lambda _:state)),
+        runners=SimpleNamespace(stop=AsyncMock(), effect=AsyncMock()), owner=Ownership(),
+        limiter=SimpleNamespace(submit=submit), options={"default_transition":0},
+        store=SimpleNamespace(data={"recentColours":[],"recentScenes":[]}, async_save=AsyncMock()),
+    )
+    scene = {"id":"effects-cosmos","type":"effect","effect":"cosmos","brightness":100}
+    result = await Activator(runtime).activate({"area_id":"living"}, scene, start_effects=False)
+    assert result["applied_lights"] == ["light.a"]
+    submit.assert_awaited_once()
+    light, _, service, data = submit.await_args.args
+    assert light == "light.a"
+    assert service == "turn_on"
+    assert 15 <= data["brightness_pct"] <= 30
+    assert data["rgb_color"][2] > data["rgb_color"][1]
+    runtime.runners.effect.assert_not_awaited()
 
 
 @pytest.mark.parametrize(("spatial","spread","neighbours"),[
@@ -220,7 +304,7 @@ async def test_dynamic_neighbours_require_spread_and_room_setting(monkeypatch,sp
     choose=Mock(return_value="#ff0000")
     monkeypatch.setattr(dynamic,"smart_next",choose)
     state=SimpleNamespace(state="on",attributes={"supported_color_modes":["rgb"]})
-    owner=SimpleNamespace(owns=Mock(side_effect=[True,False]),release=Mock())
+    owner=SimpleNamespace(permits=Mock(side_effect=[True,False]),release=Mock())
     limiter=SimpleNamespace(submit=AsyncMock())
     runtime=SimpleNamespace(owner=owner,limiter=limiter,hass=SimpleNamespace(
         states=SimpleNamespace(get=lambda light:state)))

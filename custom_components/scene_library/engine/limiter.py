@@ -24,7 +24,7 @@ class CommandLimiter:
     async def submit(self, light, token, service, data):
         if self.closed:
             raise RuntimeError("Command limiter is closed")
-        if not self.ownership.owns(light, token) or not self.can_send(light):
+        if not self.ownership.permits(light, token) or not self.can_send(light):
             return False
         future = asyncio.get_running_loop().create_future()
         old = self.pending.get(light)
@@ -40,7 +40,7 @@ class CommandLimiter:
             while self.pending:
                 await self.sleep(max(0, self.last_sent+self.interval-self.clock()))
                 light, (token, service, data, future) = self.pending.popitem(last=False)
-                if not self.ownership.owns(light, token) or not self.can_send(light):
+                if not self.ownership.permits(light, token) or not self.can_send(light):
                     if not future.done():
                         future.set_result(False)
                     continue

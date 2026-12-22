@@ -4,6 +4,8 @@ from homeassistant.components.switch import SwitchEntity
 from homeassistant.exceptions import ServiceValidationError
 from .const import DOMAIN
 from .entity import TargetEntity, setup_target_platform
+from .saved import scene_target
+from .services import translated_error
 
 
 class DynamicSwitch(TargetEntity,SwitchEntity):
@@ -22,13 +24,19 @@ class DynamicSwitch(TargetEntity,SwitchEntity):
                 translation_domain=DOMAIN,
                 translation_key="activate_palette_first",
             )
-        await self.runtime.runners.play(self.target,self.runtime.activator.scene(recent[0]))
+        try:
+            target = scene_target(self.runtime,recent[0],self.target)
+            await self.runtime.runners.play(target,self.runtime.activator.scene(recent[0]))
+        except ValueError as err:
+            translated_error(err)
 
     async def async_turn_off(self,**kwargs):
         await self.runtime.runners.stop(self.target)
 
 
 class DaylightSwitch(TargetEntity,SwitchEntity):
+    _attr_entity_registry_visible_default = False
+
     def __init__(self,runtime,key,target,control):
         super().__init__(runtime,key,target,"daylight" if control=="enabled" else control)
         self.control = control

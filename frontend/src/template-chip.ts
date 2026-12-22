@@ -1,10 +1,11 @@
-import { LitElement,css,html,nothing } from "lit";
+import { css,html,nothing } from "lit";
+import { defineSceneLibraryElement, SceneLibraryElement } from "./scene-library-element";
 import { t } from "./i18n";
 import type { Hass } from "./types";
 
 type Status="template_chip_loading"|"template_chip_admin"|"template_chip_error";
 
-class TemplateChip extends LitElement {
+class TemplateChip extends SceneLibraryElement {
   static properties={hass:{attribute:false},source:{attribute:false},readOnly:{attribute:false},result:{state:true}};
   static styles=css`
     span{min-inline-size:0;overflow-wrap:anywhere}
@@ -67,4 +68,4 @@ class TemplateChip extends LitElement {
       <span role="status">${result?("text" in result?result.text:t(language,result.status)):nothing}</span>`;
   }
 }
-customElements.define("scene-library-template-chip",TemplateChip);
+defineSceneLibraryElement("scene-library-template-chip",TemplateChip);

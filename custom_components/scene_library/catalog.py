@@ -3,6 +3,7 @@
 import json
 from datetime import date
 from pathlib import Path
+from .const import DAYLIGHT_SCENE
 
 ROOM_WORDS = {
     "bedroom": ("bedroom", "slaapkamer", "bed"),
@@ -45,22 +46,43 @@ def recommend(scenes, *, name="", icon="", colour_lights=0, hour=12, favourites=
 
 
 class Catalog:
-    def __init__(self):
-        self.scenes = []
-        self.by_id = {}
+    def __init__(self, store=None):
+        self.store = store
+        self.bundled = {}
+        self.bundled_default_ids = ()
+
+    @property
+    def default_scene_ids(self):
+        return (*self.bundled_default_ids, *(scene["id"] for scene in self.scenes
+                if scene.get("roomDefault") is True and scene["id"] not in self.bundled_default_ids))
+
+    @property
+    def by_id(self):
+        return self.bundled | (self.store.data["catalogScenes"] if self.store else {})
+
+    @property
+    def scenes(self):
+        return list(self.by_id.values())
 
     def load(self):
         path = Path(__file__).parent / "catalog" / "catalog.json"
-        self.scenes = json.loads(path.read_text(encoding="utf-8"))
-        self.by_id = {scene["id"]: scene for scene in self.scenes}
+        self.bundled_default_ids = tuple(json.loads(path.with_name("default_scenes.json").read_text(encoding="utf-8")))
+        self.bundled = {scene["id"]: scene for scene in json.loads(path.read_text(encoding="utf-8"))}
+        self.bundled[DAYLIGHT_SCENE] = {
+            "id": DAYLIGHT_SCENE, "name": {"en": "Daylight", "nl": "Daglicht"},
+            "type": "daylight", "category": "daylight", "preset": "profile",
+            "brightness": 100, "style": "natural", "moods": [], "occasions": [],
+            "roomFit": [], "fanFavourite": False,
+            "image": {"query": "sun daylight icon", "files": {}},
+        }
 
     def search(self, query="", category=None, mood=None, style=None, occasion=None):
         query = query.casefold().strip()
         return [
             scene for scene in self.scenes
             if (not query or query in " ".join(scene["name"].values()).casefold())
-            and (not category or scene["category"] == category)
+            and (not category or scene["category"] == category or category in scene.get("categories", ()))
             and (not mood or mood in scene["moods"])
-            and (not style or style == scene["style"])
+            and (not style or style == scene["style"] or style in scene.get("styles", ()))
             and (not occasion or occasion in scene["occasions"])
         ]

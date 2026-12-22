@@ -1,6 +1,9 @@
 """Select among scenes explicitly saved to one target."""
 
 from homeassistant.components.select import SelectEntity
+from homeassistant.exceptions import ServiceValidationError
+
+from .const import DOMAIN
 from .entity import TargetEntity, setup_target_platform
 
 
@@ -19,7 +22,9 @@ class SceneSelect(TargetEntity,SelectEntity):
 
     async def async_select_option(self,option):
         if option not in self.options:
-            raise ValueError("Unknown saved scene")
+            raise ServiceValidationError(
+                "Unknown saved scene", translation_domain=DOMAIN, translation_key="unknown_saved_scene",
+            )
         await self.hass.services.async_call("scene_library","activate",{
             "target":self.target,"scene":option,
         },blocking=True)

@@ -1,11 +1,14 @@
 from datetime import datetime,timedelta,timezone
+from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
 import pytest
 import voluptuous as vol
 from custom_components.scene_library.daylight.curves import defaults,evaluate,ramp,timeslot,sun_events,sun_position
 from custom_components.scene_library.daylight.lux import LuxCap
+from custom_components.scene_library.daylight.manager import DaylightManager
 from custom_components.scene_library.daylight.schema import validate_profile
+from custom_components.scene_library.saved import target_key
 
 
 def events():
@@ -15,6 +18,38 @@ def events():
          for name,hour in (("sunrise",6),("noon",12),("sunset",18),("midnight",0))}
         for offset in (-1,0,1)
     ]
+
+
+def test_saved_sunset_clock_time_survives_restart_without_changing_solar_position(monkeypatch):
+    zone = ZoneInfo("Europe/Amsterdam")
+    winter = datetime(2026,12,21,18,tzinfo=zone)
+    summer = datetime(2027,6,21,18,tzinfo=zone)
+    target = {"area_id":"living"}
+    key = target_key(target)
+    profile = defaults()|{"target":target,"anchors_confirmed":True,"curve_source":"timeslots",
+                          "auto_adjust_sunset":False,"return_after_scene":"never"}
+    config = SimpleNamespace(time_zone=zone.key,latitude=52.37,longitude=4.90)
+    store = SimpleNamespace(data={"daylightProfiles":{}})
+    runtime = SimpleNamespace(hass=SimpleNamespace(config=config),store=store)
+    manager = DaylightManager(runtime)
+    sample = manager.samples
+    monkeypatch.setattr(manager,"samples",lambda value:sample(value,day=winter))
+    manager.change(key,profile,persist=True)
+
+    restarted = DaylightManager(runtime)
+    exposed = restarted.profiles()[key]
+    assert exposed == profile
+    _,frozen = restarted.samples(exposed,day=summer)
+    _,following = restarted.samples(exposed|{"auto_adjust_sunset":True},day=summer)
+    assert evaluate(summer,exposed,frozen)["color_temp_kelvin"] == 2400
+    assert evaluate(summer,exposed,following)["color_temp_kelvin"] == 4300
+    assert sun_position(summer,frozen) == sun_position(summer,following)
+
+    config.latitude = None
+    _,no_location = restarted.samples(exposed,day=summer)
+    assert evaluate(summer,exposed,no_location)["color_temp_kelvin"] == 4300
+    restarted.change(key,exposed|{"auto_adjust_sunset":True},persist=True)
+    assert store.data["daylightProfiles"][key] == exposed|{"auto_adjust_sunset":True}
 
 
 @pytest.mark.parametrize(("hour","position","brightness","kelvin"),[
@@ -178,6 +213,189 @@ def test_timeslot_sunset_anchor_and_fade_then_hold():
     assert result == {"kelvin":3600,"brightness":90}
     profile.update(sleep=True,intensity=0)
     assert evaluate(now,profile,events())["brightness_pct"] == 1
+
+
+async def test_start_restores_only_on_daylight_and_manual_owners():
+    from unittest.mock import AsyncMock
+
+    from custom_components.scene_library.daylight.manual import ManualDetector
+    from custom_components.scene_library.engine.owner import Ownership
+
+    profile=defaults()|{"enabled":True,"only_once":True,
+                        "target":{"entity_id":["light.daylight","light.manual","light.off"]}}
+    states={
+        "light.daylight":SimpleNamespace(state="on"),
+        "light.manual":SimpleNamespace(state="on"),
+        "light.off":SimpleNamespace(state="off"),
+    }
+    store=SimpleNamespace(data={
+        "daylightProfiles":{"room":profile},
+        "daylightSceneHolds":{},
+        "daylightManual":{
+            "light.daylight":{"flags":["brightness"],"paused":["brightness"]},
+            "light.manual":{"flags":["color"],"paused":[]},
+        },
+        "lightOwner":{
+            "light.daylight":{"kind":"daylight","token":"old-daylight"},
+            "light.manual":{"kind":"manual","token":"old-manual"},
+            "light.off":{"kind":"daylight","token":"old-daylight"},
+        },
+    },notify=lambda:None)
+    runtime=SimpleNamespace(
+        store=store,
+        targets=SimpleNamespace(resolve=lambda _:profile["target"]["entity_id"]),
+        hass=SimpleNamespace(states=SimpleNamespace(get=states.get)),
+        limiter=SimpleNamespace(submit=AsyncMock()),
+    )
+    runtime.owner=Ownership()
+    runtime.manual=ManualDetector(runtime)
+    manager=DaylightManager(runtime)
+    runtime.daylight=manager
+    manager.managed_elsewhere=lambda _:False
+
+    await manager.start()
+    assert runtime.owner.owners["light.daylight"].kind=="daylight"
+    assert runtime.owner.owners["light.manual"].kind=="manual"
+    assert "light.off" not in runtime.owner.owners
+    assert manager.tokens["room"]==runtime.owner.owners["light.daylight"].token
+    assert runtime.manual.flags=={
+        "light.daylight":{"brightness"},"light.manual":{"color"},
+    }
+    assert runtime.manual.paused=={"light.daylight":{"brightness"}}
+    runtime.limiter.submit.assert_not_awaited()
+    await manager.close()
+
+
+async def test_external_turn_on_persists_daylight_ownership():
+    from unittest.mock import AsyncMock
+
+    from custom_components.scene_library.daylight.manual import ManualDetector
+    from custom_components.scene_library.engine.owner import Ownership
+    from custom_components.scene_library.runtime import Runtime
+
+    profile=defaults()|{"enabled":True,"target":{"entity_id":["light.on"]}}
+    store=SimpleNamespace(
+        data={"daylightProfiles":{"room":profile},"daylightManual":{}},
+        async_save=AsyncMock(),notify=lambda:None,
+    )
+    runtime=SimpleNamespace(
+        store=store,
+        targets=SimpleNamespace(resolve=lambda _:["light.on"]),
+        hass=SimpleNamespace(),
+    )
+    runtime.owner=Ownership(lambda:Runtime._owners_changed(runtime))
+    runtime.manual=ManualDetector(runtime)
+    manager=DaylightManager(runtime)
+    runtime.daylight=manager
+    manager.managed_elsewhere=lambda _:False
+    manager.apply=AsyncMock()
+
+    await manager.turned_on("light.on",service_call=True)
+
+    assert runtime.owner.owners["light.on"].kind=="daylight"
+    assert store.data["lightOwner"]["light.on"]["kind"]=="daylight"
+    store.async_save.assert_awaited_once()
+    await runtime.manual.close()
+
+
+async def test_startup_adaptation_does_not_turn_on_off_light():
+    import asyncio
+    from unittest.mock import AsyncMock
+
+    from custom_components.scene_library.daylight.manual import ManualDetector
+    from custom_components.scene_library.engine.owner import Ownership
+
+    profile=defaults()|{"enabled":True,"target":{"entity_id":["light.off"]}}
+    runtime=SimpleNamespace(
+        store=SimpleNamespace(data={
+            "daylightProfiles":{"room":profile},"daylightSceneHolds":{},
+            "daylightManual":{},"lightOwner":{},
+        },notify=lambda:None),
+        targets=SimpleNamespace(resolve=lambda _:["light.off"]),
+        hass=SimpleNamespace(
+            states=SimpleNamespace(get=lambda _:SimpleNamespace(state="off")),
+            config=SimpleNamespace(time_zone="UTC",latitude=0,longitude=0),
+        ),
+        limiter=SimpleNamespace(submit=AsyncMock()),
+    )
+    runtime.owner=Ownership()
+    runtime.manual=ManualDetector(runtime)
+    manager=DaylightManager(runtime)
+    runtime.daylight=manager
+    manager.managed_elsewhere=lambda _:False
+
+    await manager.start()
+    await asyncio.sleep(0)
+
+    runtime.limiter.submit.assert_not_awaited()
+    await manager.close()
+
+
+async def test_manual_rechecks_run_for_detect_non_ha_profiles_even_when_only_once(monkeypatch):
+    import asyncio
+    from unittest.mock import AsyncMock
+    import custom_components.scene_library.daylight.manager as manager_module
+
+    profile=defaults()|{"enabled":True,"only_once":True,"detect_non_ha_changes":True,
+                        "target":{"entity_id":["light.on"]}}
+    manual=SimpleNamespace(recheck=AsyncMock())
+    runtime=SimpleNamespace(
+        store=SimpleNamespace(data={"daylightProfiles":{"room":profile}},notify=lambda:None),
+        targets=SimpleNamespace(resolve=lambda _:["light.on"]),
+        manual=manual,
+        hass=SimpleNamespace(bus=SimpleNamespace(async_fire=lambda *_:None)),
+    )
+    manager=DaylightManager(runtime)
+    async def stop(_):
+        raise asyncio.CancelledError
+    monkeypatch.setattr(manager_module.asyncio,"sleep",stop)
+
+    with pytest.raises(asyncio.CancelledError):
+        await manager._loop()
+
+    manual.recheck.assert_awaited_once_with("light.on")
+
+
+async def test_resume_does_not_send_turn_on_to_off_lights():
+    from unittest.mock import AsyncMock
+
+    from custom_components.scene_library.daylight.manual import ManualDetector
+    from custom_components.scene_library.engine.owner import Ownership
+
+    profile=defaults()|{"enabled":True,"only_once":True,
+                        "target":{"entity_id":["light.on","light.off"]}}
+    states={
+        "light.on":SimpleNamespace(state="on",attributes={
+            "supported_color_modes":["color_temp"],"color_mode":"color_temp",
+            "brightness":90,"color_temp_kelvin":2500,
+        }),
+        "light.off":SimpleNamespace(state="off",attributes={
+            "supported_color_modes":["color_temp"],"color_mode":"color_temp",
+            "brightness":90,"color_temp_kelvin":2500,
+        }),
+    }
+    store=SimpleNamespace(
+        data={"daylightProfiles":{"room":profile},"daylightSceneHolds":{}},
+        async_save=AsyncMock(),notify=lambda:None,
+    )
+    runtime=SimpleNamespace(
+        store=store,
+        targets=SimpleNamespace(resolve=lambda _:profile["target"]["entity_id"]),
+        hass=SimpleNamespace(states=SimpleNamespace(get=states.get)),
+        limiter=SimpleNamespace(submit=AsyncMock(return_value=True)),
+    )
+    runtime.owner=Ownership()
+    runtime.manual=ManualDetector(runtime)
+    manager=DaylightManager(runtime)
+    runtime.daylight=manager
+    manager.managed_elsewhere=lambda _:False
+    manager.attributes=lambda _:{"brightness_pct":70,"color_temp_kelvin":4000}
+
+    await manager.resume(profile["target"])
+
+    assert runtime.limiter.submit.await_count==1
+    assert runtime.limiter.submit.await_args.args[0]=="light.on"
+    assert runtime.limiter.submit.await_args.args[2]=="turn_on"
 
 
 def test_missing_home_location_disables_anchors_even_if_confirmed():

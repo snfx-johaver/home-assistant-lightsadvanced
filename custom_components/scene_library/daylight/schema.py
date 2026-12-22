@@ -50,10 +50,11 @@ def validate_profile(profile, *, localize=False):
         validated = profile_schema()(profile)
     except vol.MultipleInvalid as err:
         path = err.path
-        if localize and len(path) == 1 and isinstance(path[0], str) and (
-            path[0] in factory or path[0] in ("target", "anchors_confirmed")
-        ):
-            raise invalid(str(err), "field", field=path[0]) from err
+        if localize and len(path) == 1 and isinstance(path[0], str):
+            field = path[0]
+            if field in factory or field in ("target", "anchors_confirmed"):
+                raise invalid(str(err), "field", field=field) from err
+            raise invalid("Unknown Daylight setting", "unknown_field") from err
         raise
     merged = factory|validated
     merged["wake_up"] = factory["wake_up"]|merged["wake_up"]

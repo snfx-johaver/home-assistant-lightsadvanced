@@ -6,9 +6,11 @@ STORAGE_VERSION = 1
 EMPTY = {
     "targets": {},
     "savedScenes": {},
+    "catalogScenes": {},
     "favourites": [],
     "daylightProfiles": {},
     "daylightSceneHolds": {},
+    "daylightManual": {},
     "lightOwner": {},
     "positions": {},
     "recentColours": [],
@@ -16,6 +18,8 @@ EMPTY = {
     "uploads": {},
     "runningState": {},
     "usedTargets": [],
+    "defaultSceneRooms": [],
+    "pendingRoomDefaults": [],
     "targetSettings": {},
 }
 
@@ -35,12 +39,16 @@ class SceneStore:
     def __init__(self, hass):
         from homeassistant.helpers.storage import Store
 
-        self.storage = Store(hass, STORAGE_VERSION, "scene_library")
+        self.storage = Store(hass, STORAGE_VERSION, "scene_library.catalogue")
+        self.legacy_storage = Store(hass, STORAGE_VERSION, "scene_library")
+        self.needs_initial_save = False
         self.data = migrate(None)
         self.listeners = set()
 
     async def async_load(self):
-        self.data = migrate(await self.storage.async_load())
+        data = await self.storage.async_load()
+        self.needs_initial_save = data is None
+        self.data = migrate(await self.legacy_storage.async_load() if data is None else data)
 
     async def async_save(self):
         await self.storage.async_save(self.data)

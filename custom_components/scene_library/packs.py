@@ -10,8 +10,13 @@ import stat
 from uuid import uuid4
 from zipfile import ZipFile, ZIP_DEFLATED, BadZipFile
 
-from .saved import target_key, validate_custom, validate_playback_options
+from .const import FIXED_ARTWORK_SCENES
+from .saved import (
+    PLAYBACK_KEYS, custom_definition, portable_definition, set_scene_categories, set_scene_tags, target_key, validate_custom,
+    validate_playback_options, validate_slots,
+)
 from .upload import validate_image,write_upload
+from .targets import is_all_rooms
 
 MAX_PACK = 20 * 1024 * 1024
 
@@ -36,7 +41,7 @@ def decode_pack(data):
             if member.filename!="pack.json" and member.file_size>200*1024:
                 raise ValueError("Oversized pack image")
         manifest = json.loads(archive.read("pack.json"))
-        if not isinstance(manifest,dict) or manifest.get("version")!=1:
+        if not isinstance(manifest,dict) or manifest.get("version") not in (1, 2):
             raise ValueError("Unsupported pack version")
         scenes = manifest.get("scenes")
         images = manifest.get("images",{})
@@ -65,13 +70,23 @@ async def export_pack(runtime,identifiers):
     scenes = [deepcopy(runtime.store.data["savedScenes"][identifier]) for identifier in identifiers]
     images = {}
     for saved in scenes:
-        references = [*saved.get("custom",{}).get("uploads",{}).values(),*saved.get("uploads",{}).values()]
+        definition = runtime.store.data.get("catalogScenes", {}).get(saved["scene"])
+        if definition:
+            base = definition.get("base_id", saved["scene"])
+            saved["definition"] = {
+                key: deepcopy(definition[key]) for key in ("name", "lightSlots", "uploads", "playback", "categories", "moods", "occasions", "styles")
+                if key in definition
+            }
+            if base in runtime.catalog.bundled:
+                saved["definition"]["base_id"] = base
+        references = [*saved.get("custom",{}).get("uploads",{}).values(),*saved.get("uploads",{}).values(),
+                      *saved.get("definition",{}).get("uploads",{}).values()]
         for identifier in references:
             images[identifier] = runtime.store.data["uploads"][identifier]
     def build():
         buffer = BytesIO()
         with ZipFile(buffer,"w",compression=ZIP_DEFLATED) as archive:
-            archive.writestr("pack.json",json.dumps({"version":1,"scenes":scenes,"images":images}))
+            archive.writestr("pack.json",json.dumps({"version":2,"scenes":scenes,"images":images}))
             for identifier in images:
                 archive.write(runtime.hass.config.path("scene_library","uploads",f"{identifier}.webp"),f"images/{identifier}.webp")
         data = buffer.getvalue()
@@ -89,13 +104,13 @@ async def import_pack(runtime,encoded,target):
     except ValueError as err:
         raise ValueError("Invalid base64 pack") from err
     scenes,images = await runtime.hass.async_add_executor_job(decode_pack,raw)
-    allowed = runtime.targets.resolve(target)
-    if not allowed:
+    if not is_all_rooms(target) and not runtime.targets.resolve(target):
         raise ValueError("Target has no lights")
     namespace = f"pack-{uuid4().hex[:12]}"
     remap = {identifier:uuid4().hex for identifier in images}
     uploads = {remap[identifier]:{"kind":kind,"bytes":len(data)} for identifier,(kind,data) in images.items()}
     prepared = {}
+    definitions = {}
     def remap_uploads(references):
         if not isinstance(references,dict) or set(references)-{"card","thumb"}:
             raise ValueError("Invalid image references")
@@ -107,16 +122,60 @@ async def import_pack(runtime,encoded,target):
             raise ValueError("Invalid scene")
         scene = saved.get("scene")
         custom = saved.get("custom")
-        if custom:
+        definition = saved.get("definition")
+        if not isinstance(scene, str):
+            raise ValueError("Invalid scene")
+        if definition is not None:
+            if not isinstance(definition, dict):
+                raise ValueError("Invalid catalogue definition")
+            name = definition.get("name")
+            if not isinstance(name,dict) or set(name)!={"en","nl"} or any(
+                not isinstance(text,str) or not text.strip() or len(text)>80 for text in name.values()
+            ):
+                raise ValueError("Invalid scene name")
+            images_for_scene = remap_uploads(definition.get("uploads", {}))
+            base_id = definition.get("base_id")
+            if base_id is not None:
+                if not isinstance(base_id, str) or base_id not in runtime.catalog.bundled:
+                    raise ValueError("Unknown catalogue scene")
+                if images_for_scene and base_id in FIXED_ARTWORK_SCENES:
+                    raise ValueError("This scene's artwork cannot be changed")
+                entry = {**runtime.catalog.bundled[base_id], "id":f"{namespace}-{scene}", "base_id":base_id}
+            else:
+                entry = custom_definition(name["en"], validate_slots(definition.get("lightSlots")),
+                                          identifier=f"{namespace}-{scene}", uploads=images_for_scene)
+            playback = definition.get("playback", {})
+            if not isinstance(playback,dict) or playback.keys()-set(PLAYBACK_KEYS) or (
+                "dynamic" in playback and not isinstance(playback["dynamic"],bool)
+            ):
+                raise ValueError("Invalid scene playback settings")
+            validated = validate_playback_options(playback)
+            if playback.get("dynamic"):
+                if entry["type"]!="effect" and not entry.get("palette"):
+                    raise ValueError("Dynamic playback requires a palette")
+                validated["dynamic"] = True
+            entry["playback"] = validated
+            entry["name"] = name
+            if "categories" in definition:
+                set_scene_categories(runtime.catalog, entry, definition["categories"])
+            for field in ("moods", "occasions", "styles"):
+                if field in definition:
+                    set_scene_tags(runtime.catalog, entry, field, definition[field])
+            if images_for_scene:
+                entry["uploads"] = images_for_scene
+            scene = entry["id"]
+            if scene in definitions and definitions[scene]!=entry:
+                raise ValueError("Conflicting catalogue definitions in pack")
+            definitions[scene] = entry
+        elif custom:
             if not isinstance(custom,dict):
                 raise ValueError("Invalid custom scene")
             user_custom = {key:custom[key] for key in ("name","type","lights","uploads") if key in custom}
             user_custom["uploads"] = remap_uploads(custom.get("uploads",{}))
             original_lights = user_custom.get("lights")
-            if isinstance(original_lights,dict) and original_lights and set(original_lights)-set(allowed):
-                settings = list(original_lights.values())
-                user_custom["lights"] = {light:deepcopy(settings[index%len(settings)]) for index,light in enumerate(allowed)}
-            custom = validate_custom(user_custom,allowed,uploads)
+            if not isinstance(original_lights,dict):
+                raise ValueError("Invalid custom scene")
+            custom = validate_custom(user_custom,original_lights,uploads)
             scene = custom["id"]
         elif scene not in runtime.catalog.by_id:
             raise ValueError("Unknown catalogue scene")
@@ -125,7 +184,7 @@ async def import_pack(runtime,encoded,target):
         value.update({key:value for key,value in validate_playback_options({
             key:saved[key] for key in ("brightness","brightness_mode","speed") if key in saved
         }).items() if value is not None})
-        if custom:
+        if custom and definition is None:
             value["custom"] = custom
         if "uploads" in saved:
             value["uploads"] = remap_uploads(saved["uploads"])
@@ -133,10 +192,20 @@ async def import_pack(runtime,encoded,target):
             if not isinstance(saved["name"],str) or len(saved["name"])>80:
                 raise ValueError("Invalid scene name")
             value["name"] = saved["name"]
+        if definition is None:
+            source_target = saved.get("target")
+            entry = portable_definition(runtime, {**value, "target":source_target if isinstance(source_target,dict) else target},
+                                        runtime.catalog.by_id.get(scene))
+            if entry["id"] != scene or custom:
+                definitions[entry["id"]] = entry
+                value["scene"] = entry["id"]
+        for key in (*PLAYBACK_KEYS, "name", "uploads", "custom"):
+            value.pop(key, None)
         prepared[identifier] = value
     for identifier,(_,data) in images.items():
         await runtime.hass.async_add_executor_job(write_upload,runtime.hass.config.path("scene_library","uploads"),remap[identifier],data)
     runtime.store.data["uploads"].update(uploads)
+    runtime.store.data.setdefault("catalogScenes", {}).update(definitions)
     runtime.store.data["savedScenes"].update(prepared)
     await runtime.store.async_save()
     return {"imported":list(prepared)}

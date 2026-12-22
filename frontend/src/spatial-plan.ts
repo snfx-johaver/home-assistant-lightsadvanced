@@ -1,9 +1,10 @@
-import {LitElement,html,css} from "lit";
+import {html,css} from "lit";
+import {defineSceneLibraryElement,SceneLibraryElement} from "./scene-library-element";
 import {theme} from "./theme";
 import {t} from "./i18n";
 
 export type Positions=Record<string,{x:number;y:number;h:number}>;
-export class SpatialPlan extends LitElement{
+export class SpatialPlan extends SceneLibraryElement{
   static properties={lights:{attribute:false},positions:{attribute:false},names:{attribute:false},language:{type:String}};
   static styles=[theme,css`
     .plan{height:240px;position:relative;touch-action:none;border:1px solid var(--sl-divider);border-radius:16px;background:repeating-linear-gradient(90deg,transparent 0 24%,var(--sl-divider) 25% 25.3%,transparent 26% 50%)}
@@ -31,4 +32,4 @@ export class SpatialPlan extends LitElement{
       <button class="height" aria-label=${`${this.names[light]??light}: ${t(this.language,"height")}`} @click=${()=>this.emit({...this.positions,[light]:{...position,h:position.h>=1?0:position.h+.5}})}>
         ${this.names[light]??light} ↕ ${position.h}</button>`;})}</div>`;}
 }
-customElements.define("scene-library-spatial-plan",SpatialPlan);
+defineSceneLibraryElement("scene-library-spatial-plan",SpatialPlan);

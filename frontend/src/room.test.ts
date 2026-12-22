@@ -4,6 +4,9 @@ import {RoomView} from "./room";
 import type {Hass} from "./types";
 import type {Snapshot} from "./ws-client";
 import type {CatalogScene} from "./catalog-types";
+import {resolveConfig} from "./card-schema";
+
+Object.defineProperty(HTMLDialogElement.prototype,"showModal",{configurable:true,value:function(){this.open=true;}});
 
 const target={id:"living",name:"Living",target:{area_id:"living"},lights:["light.a","light.b","light.c"]};
 const snapshot:Snapshot={
@@ -15,8 +18,9 @@ const snapshot:Snapshot={
 };
 
 async function room(config:Record<string,unknown>,state:Snapshot=snapshot,catalog:CatalogScene[] = [],
-  recommend:(targetId:string)=>Promise<CatalogScene[]>=async()=>[]) {
+  recommend:(targetId:string)=>Promise<CatalogScene[]>=async()=>[],sidebar=false) {
   const element=new RoomView();
+  if(sidebar) element.setAttribute("sidebar-panel","");
   element.config=config;
   element.snapshot=state;
   element.effects=[
@@ -42,6 +46,174 @@ afterEach(()=>{
 });
 
 describe("room card options",()=>{
+  it("opens the first enabled section and hides disabled shortcuts",async()=>{
+    const element=await room({sections:{scenes:false,daylight:false,effects:false,gallery:false,create:false,settings:false}});
+    await element.updateComplete;
+    expect(element.tab).toBe("lights");
+    const root=element.shadowRoot!;
+    expect([...root.querySelectorAll(".tabs button")].map(button=>button.getAttribute("aria-label"))).toEqual(["Lights"]);
+    expect(root.querySelector("scene-library-gallery")).toBeNull();
+    expect(root.querySelector(".light-control")).not.toBeNull();
+  });
+
+  it("shows capability-aware inline sliders and sends changes to the chosen light only",async()=>{
+    const element=await room({view:"lights"});
+    element.hass={...element.hass!,states:{
+      "light.a":{state:"on",attributes:{friendly_name:"Accent",brightness:127,supported_color_modes:["color_temp","rgb"]}},
+      "light.b":{state:"off",attributes:{friendly_name:"Switch",supported_color_modes:["onoff"]}},
+      "light.c":{state:"unavailable",attributes:{friendly_name:"Missing",supported_color_modes:["brightness"]}},
+    }};
+    await element.updateComplete;
+    const [accent,power,missing]=element.shadowRoot!.querySelectorAll(".light-control");
+    const slider=accent.querySelector("input")!;
+    const callWS=vi.mocked(element.hass.callWS);
+    expect(slider.value).toBe("50");
+    expect(power.querySelector("input")).toBeNull();
+    expect(missing.querySelector("input")?.disabled).toBe(true);
+    callWS.mockClear();
+    slider.value="65";
+    slider.dispatchEvent(new Event("input"));
+    expect(callWS).not.toHaveBeenCalled();
+    slider.dispatchEvent(new Event("change"));
+    expect(callWS).toHaveBeenLastCalledWith({
+      type:"scene_library/light/control",target:{entity_id:["light.a"]},brightness:65,
+    });
+    accent.querySelector<HTMLButtonElement>('[aria-label="Colour temperature"]')!.click();
+    await element.updateComplete;
+    slider.value="3600";
+    slider.dispatchEvent(new Event("change"));
+    expect(callWS).toHaveBeenLastCalledWith({
+      type:"scene_library/light/control",target:{entity_id:["light.a"]},kelvin:3600,
+    });
+  });
+
+  it("opens the shared Gallery without using a room and lets the sidebar switch to and browse a room",async()=>{
+    const all={id:"all",name:"All",target:{zone_id:"__scene_library_all__"},lights:target.lights};
+    const zone={id:"zone",name:"Downstairs",target:{zone_id:"zone"},lights:target.lights};
+    const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"everyday",type:"white",
+      brightness:80,moods:[],occasions:[],style:"white",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
+    const element=await room({}, {...snapshot,targets:[all,target,zone],
+      savedScenes:{saved:{id:"saved",scene:"one",target:target.target}}}, [scene], undefined, true);
+    const root=element.shadowRoot!;
+    const gallery=()=>root.querySelector("scene-library-gallery");
+    const menuButton=(name:string)=>root.querySelector<HTMLButtonElement>(`.panel-menu button[aria-label="${name}"]`)!;
+    expect([...root.querySelectorAll(".panel-menu section button")].map(button=>button.getAttribute("aria-label")))
+      .toEqual(["Gallery","All","Living","Downstairs"]);
+    expect(menuButton("Gallery").getAttribute("aria-current")).toBe("page");
+    expect(element.target).toBeUndefined();
+    expect(root.querySelector(".room-header,.target-switcher")).toBeNull();
+    expect(element.hass!.callWS).not.toHaveBeenCalledWith({type:"scene_library/target/use",target:target.target});
+    expect(gallery()).toHaveProperty("sharedGallery",true);
+    menuButton("Toggle menu").click();
+    await element.updateComplete;
+    expect(menuButton("Toggle menu").getAttribute("aria-expanded")).toBe("false");
+    expect(root.querySelector(".panel-menu.collapsed")).not.toBeNull();
+
+    menuButton("Living").click();
+    await element.updateComplete;
+    expect(menuButton("Living").getAttribute("aria-current")).toBe("page");
+    expect(gallery()).toBeNull();
+    expect(root.querySelector(".room-header h2")?.textContent).toBe("Living");
+    expect(root.querySelector(".lights .light")).not.toBeNull();
+    expect(root.querySelector('button[aria-label="Create"]')).toBeNull();
+    root.querySelector<HTMLButtonElement>('button[aria-label="Add"]')!.click();
+    await vi.waitFor(()=>expect(gallery()).toHaveProperty("roomBrowser",true));
+    expect(gallery()).toHaveProperty("target",target);
+
+    element.dispatchEvent(new CustomEvent("scene-library-sheet",{detail:{sheet:"scene",scene:"saved"}}));
+    await vi.waitFor(()=>expect(gallery()?.shadowRoot?.querySelector('button[aria-label="Edit scene"]')).toBeTruthy());
+    expect(menuButton("Gallery").getAttribute("aria-current")).toBe("page");
+    expect(gallery()).toHaveProperty("sharedGallery",true);
+    expect(gallery()).toHaveProperty("target",undefined);
+  });
+  it("lists All first, keeps the normal default, and uses scoped group controls",async()=>{
+    const allTarget={zone_id:"__scene_library_all__"};
+    const bedroom={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:["light.bedroom"]};
+    const all={id:allTarget.zone_id,name:"All",target:allTarget,
+      lights:[...target.lights,...bedroom.lights],groups:[target,bedroom]};
+    const state:Snapshot={...snapshot,targets:[all,target,bedroom]};
+    const element=await room({view:"room"},state);
+    const hass=element.hass!;
+    element.hass={...hass,states:{...hass.states,
+      "light.a":{...hass.states["light.a"],attributes:{brightness:128}},
+      "light.bedroom":{...hass.states["light.a"],state:"off"}}};
+    const root=element.shadowRoot!;
+    const switcher=root.querySelectorAll<HTMLButtonElement>(".target-switcher button");
+    expect(switcher[0].textContent).toContain("All");
+    expect(element.target?.id).toBe("living");
+    switcher[0].click();
+    await element.updateComplete;
+    expect(hass.callWS).not.toHaveBeenCalledWith({type:"scene_library/target/use",target:allTarget});
+    expect(root.querySelectorAll(".light-group")).toHaveLength(2);
+    expect(root.querySelector(".lights .light")).toBeNull();
+    expect(root.querySelector<HTMLButtonElement>('button[aria-label="Turn off lights: Bedroom"]')!.disabled).toBe(true);
+    const brightness=root.querySelector<HTMLInputElement>('input[aria-label="Brightness: Living"]')!;
+    brightness.value="50";
+    brightness.dispatchEvent(new Event("change"));
+    await vi.waitFor(()=>expect(hass.callWS).toHaveBeenCalledWith({
+      type:"scene_library/light/control",target:{...allTarget,area_id:"living"},brightness:50,
+    }));
+  });
+  it("shows actual power without scene playback and offers one Create entry",async()=>{
+    const element=await room({view:"full"},{...snapshot,runningState:{}});
+    const root=element.shadowRoot!;
+    const states=Object.fromEntries(target.lights.map((id,index)=>[id,{
+      state:index===0?"on":"off",attributes:{brightness:128},
+    }]));
+    element.hass={...element.hass!,states};
+    await element.updateComplete;
+    expect(root.querySelector(".header-secondary")?.textContent).toBe("1/3 lights on");
+    expect(root.querySelector('[aria-label="Power"]')?.getAttribute("aria-pressed")).toBe("true");
+    expect(root.querySelector<HTMLInputElement>("header input")?.value).toBe("50");
+    expect(root.querySelectorAll('button[aria-label="Create"]')).toHaveLength(1);
+    expect(root.querySelector(".scenes")?.closest("details")?.open).toBe(true);
+
+    element.hass={...element.hass!,states:Object.fromEntries(Object.entries(states)
+      .map(([id,state])=>[id,{...state,state:"off"}]))};
+    element.config={view:"full",tabs:{show:false}};
+    await element.updateComplete;
+    expect(root.querySelector(".header-secondary")?.textContent).toBe("Lights off");
+    expect(root.querySelector('[aria-label="Power"]')?.getAttribute("aria-pressed")).toBe("false");
+    expect(root.querySelectorAll('button[aria-label="Create"]')).toHaveLength(1);
+  });
+
+  it("uses the Mushroom scene grid on dashboards without restyling the unconfigured sidebar",async()=>{
+    const sidebar=await room({});
+    const dashboard=await room({});
+    dashboard.setAttribute("dashboard-card","");
+    dashboard.config=resolveConfig({target:{area_id:"living"}});
+    await dashboard.updateComplete;
+    expect(dashboard.shadowRoot?.querySelector(".room-header.none")).not.toBeNull();
+    expect(dashboard.shadowRoot?.querySelector(".scenes.mushroom")?.getAttribute("style")).toContain("--sl-scene-column:");
+    expect(dashboard.shadowRoot?.querySelector(".controls-mushroom")).not.toBeNull();
+    expect(sidebar.shadowRoot?.querySelector(".room-header.gradient")).not.toBeNull();
+    expect(sidebar.shadowRoot?.querySelector(".scenes.round")).not.toBeNull();
+  });
+
+  it("uses the explicitly chosen HA area and never falls back for an unmatched target",async()=>{
+    const bedroom={...target,id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"}};
+    const element=await room({view:"room",target:{area_id:["bedroom"],entity_id:[]}},
+      {...snapshot,targets:[target,bedroom]});
+    expect(element.target).toEqual(bedroom);
+    element.config={view:"room",target:{area_id:["living","bedroom"]}};
+    await element.updateComplete;
+    expect(element.target).toBeUndefined();
+    expect(element.hass?.callService).not.toHaveBeenCalled();
+  });
+
+  it("ignores late snapshots from a replaced Home Assistant connection",async()=>{
+    const element=await room({view:"room"});
+    const old=vi.mocked(element.hass!.connection.subscribeMessage).mock.calls[0][0] as (snapshot:Snapshot)=>void;
+    const subscribeMessage=vi.fn().mockResolvedValue(()=>{});
+    element.hass={...element.hass!,connection:{subscribeMessage}} as unknown as Hass;
+    await element.updateComplete;
+    const next=subscribeMessage.mock.calls[0][0] as (snapshot:Snapshot)=>void;
+    next({...snapshot,targets:[]});
+    old(snapshot);
+    await element.updateComplete;
+    expect(element.target).toBeUndefined();
+  });
+
   it("only exposes an administrator notice when requested, not restricted room settings",async()=>{
     const element=await room({view:"room"});
     element.hass={...element.hass!,user:{is_admin:false},locale:{language:"nl"},
@@ -167,6 +339,33 @@ describe("room card options",()=>{
     expect(element.hass!.callService).toHaveBeenCalledTimes(1);
   });
 
+  it("only picks random scenes from the chosen source and never uses a saved scene from another room",async()=>{
+    const ocean:CatalogScene={
+      id:"ocean",name:{en:"Ocean",nl:"Oceaan"},category:"water",type:"palette",palette:["#0000ff"],
+      brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}},
+    };
+    const baseConfig={view:"chips",target:target.target};
+    const config=(from?:string,category?:string)=>({...baseConfig,chips:{items:["action"],action:{
+      label:"Random",tap_action:{action:"scene-library",sl_action:"random-scene",from,category},
+    }}});
+    const element=await room(config(),{...snapshot,favourites:["remote","ocean"],savedScenes:{
+      remote:{id:"remote",scene:"ocean",target:{area_id:"bedroom"}},
+      local:{id:"local",scene:"land",target:target.target},
+    }},[ocean,{...ocean,id:"land",category:"land"}]);
+    const calls=vi.mocked(element.hass!.callService);
+    for(const [from,category,id] of [[undefined,undefined,"local"],["favourites",undefined,"ocean"],["category","water","ocean"]]){
+      element.config=config(from,category);
+      await element.updateComplete;
+      element.shadowRoot!.querySelector<HTMLButtonElement>(".chips button.chip")!.click();
+      expect(calls).toHaveBeenLastCalledWith("scene_library","activate",{target:target.target,scene:id});
+    }
+    element.config=config("category","unknown");
+    await element.updateComplete;
+    element.shadowRoot!.querySelector<HTMLButtonElement>(".chips button.chip")!.click();
+    await vi.waitFor(()=>expect(element.shadowRoot?.querySelector(".error")?.textContent).toContain("No scenes available"));
+    expect(calls).toHaveBeenCalledTimes(3);
+  });
+
   it("only bypasses Mushroom tokens in HA mode and preserves an explicit corner radius",async()=>{
     const element=await room({view:"room"});
     expect(element.hasAttribute("ha-theme-tokens")).toBe(false);
@@ -191,9 +390,8 @@ describe("room card options",()=>{
     const element=await room({view:"scenes"},snapshot,[scene]);
     const callWS=vi.mocked(element.hass!.callWS);
     callWS.mockResolvedValueOnce({url:"/signed/saved-thumb"}).mockResolvedValueOnce({url:"/signed/saved-card"});
-    element.snapshot={...snapshot,savedScenes:{saved:{
-      id:"saved",scene:"ocean",target:target.target,uploads:{thumb:"saved-thumb",card:"saved-card"},
-    }}};
+    element.snapshot={...snapshot,catalogScenes:{ocean:{...scene,uploads:{thumb:"saved-thumb",card:"saved-card"}}},
+      savedScenes:{saved:{id:"saved",scene:"ocean",target:target.target}}};
     const style=()=>element.shadowRoot!.querySelector('[data-scene-id="saved"] .scene-picture')?.getAttribute("style");
     await vi.waitFor(()=>expect(style()).toContain("/signed/saved-thumb"));
     expect(callWS).not.toHaveBeenCalledWith({type:"scene_library/upload/sign",image:"saved-card"});
@@ -203,7 +401,7 @@ describe("room card options",()=>{
     expect(element.hasAttribute("no-motion")).toBe(true);
     element.config={view:"scene",scene:"ocean",appearance:{image_quality:"card"}};
     await element.updateComplete;
-    expect(element.shadowRoot!.querySelector(".standalone-scene .scene-picture")?.getAttribute("style")).toContain("ocean-card.webp");
+    expect(element.shadowRoot!.querySelector(".standalone-scene .scene-picture")?.getAttribute("style")).toContain("/signed/saved-card");
     expect(element.hasAttribute("no-motion")).toBe(false);
   });
 
@@ -230,6 +428,8 @@ describe("room card options",()=>{
     await element.updateComplete;
     expect(root.querySelector('.timer input[name="colour"]')).toBeNull();
     root.querySelector<HTMLButtonElement>('.timer button[value="5"]:not([name])')!.click();
+    expect(element.hass!.callService).toHaveBeenCalledTimes(1);
+    root.querySelector<HTMLButtonElement>('.timer button[name="start-custom"]')!.click();
     expect(element.hass!.callService).toHaveBeenNthCalledWith(2,"scene_library","light_timer",{
       target:target.target,minutes:5,end_action:"off",
     });
@@ -257,14 +457,23 @@ describe("room card options",()=>{
     tile().click();
     play()?.click();
     const data={scene:"ocean",target:target.target,speed:4,brightness:60,brightness_mode:"only_on"};
-    expect(element.hass!.callService).toHaveBeenNthCalledWith(1,"scene_library","activate",data);
+    expect(element.hass!.callService).toHaveBeenNthCalledWith(1,"scene_library","activate",{...data,dynamic:false});
     expect(element.hass!.callService).toHaveBeenNthCalledWith(2,"scene_library","play",data);
-    const copy=()=>root.querySelector<HTMLButtonElement>('[aria-label="Copy dynamic action: Ocean"]');
+    const options=()=>root.querySelector<HTMLButtonElement>('[aria-label="Scene options: Ocean"]')!;
+    options().click();
+    const dialog=await vi.waitFor(()=>{
+      const dialog=root.querySelector("scene-library-gallery")?.shadowRoot?.querySelector("dialog");
+      expect(dialog?.open).toBe(true);
+      return dialog!;
+    });
+    const copy=()=>dialog.querySelector<HTMLButtonElement>('.playback-form button[type="button"]');
     copy()!.click();
     expect(writeText).toHaveBeenCalledExactlyOnceWith(
       'action: scene_library.play\ntarget: {"area_id":"living"}\ndata:\n  "scene": "ocean"\n  "speed": 4\n  "brightness": 60\n  "brightness_mode": "only_on"\n',
     );
     expect(element.hass!.callService).toHaveBeenCalledTimes(2);
+    dialog.querySelector<HTMLButtonElement>('[aria-label="Close"]')!.click();
+    await vi.waitFor(()=>expect(root.querySelector("scene-library-gallery")).toBeNull());
     element.config={...config,tile_style:"mushroom",show_play:false,dynamic:true};
     await element.updateComplete;
     expect(root.querySelector(".standalone-scene.mushroom")).not.toBeNull();
@@ -276,9 +485,22 @@ describe("room card options",()=>{
     expect(root.querySelector(".standalone-scene.round")).not.toBeNull();
     expect(play()).toBeNull();
     expect(tile().disabled).toBe(true);
-    expect(copy()).toBeNull();
+    expect(options()).not.toBeNull();
     tile().click();
     expect(element.hass!.callService).toHaveBeenCalledTimes(3);
+  });
+
+  it("features an existing room scene without duplicating its tile or dropping its settings",async()=>{
+    const saved={id:"saved-ocean",scene:"ocean",target:target.target,name:"Soft waves",brightness:24};
+    const element=await room({scene:"ocean"}, {...snapshot,savedScenes:{[saved.id]:saved}}, [historyCatalog]);
+    const root=element.shadowRoot!;
+    const tiles=[...root.querySelectorAll<HTMLButtonElement>(".scene")].filter(tile=>tile.textContent?.includes("Soft waves"));
+    expect(tiles).toHaveLength(1);
+    expect(tiles[0].closest(".standalone-scene")).not.toBeNull();
+    tiles[0].click();
+    expect(element.hass!.callService).toHaveBeenLastCalledWith("scene_library","activate",expect.objectContaining({
+      scene:saved.id,target:target.target,brightness:24,
+    }));
   });
 
   it("shows home-wide catalogue history and only saved scenes safe to use on the current target",async()=>{
@@ -291,7 +513,7 @@ describe("room card options",()=>{
     const config={view:"room",lights:{tap_action:"light-sheet"}};
     const element=await room(config,state,[historyCatalog]);
     const root=element.shadowRoot!;
-    const row=()=>root.querySelector<HTMLElement>('main > [aria-label="Recent scenes in this home"]')!;
+    const row=()=>root.querySelector<HTMLElement>('.room-section [aria-label="Recent scenes in this home"]')!;
     const names=()=>[...row().querySelectorAll("li")].map(item=>item.textContent?.trim());
     await vi.waitFor(()=>expect(names()).toEqual(["Ocean","My Living Scene"]));
     row().querySelectorAll("button")[1].click();
@@ -305,12 +527,6 @@ describe("room card options",()=>{
       expect(sheet.querySelector(".recent-scenes button")).toBeNull();
     });
     root.querySelector("scene-library-light-sheet")!.dispatchEvent(new Event("sheet-close"));
-    root.querySelector<HTMLButtonElement>('nav.tabs button[aria-label="Create"]')!.click();
-    await vi.waitFor(()=>{
-      const editor=root.querySelector("scene-library-create-view")!;
-      expect(editor.shadowRoot!.querySelector<HTMLSlotElement>('slot[name="recent-scenes"]')!.assignedElements()[0].textContent).toContain("My Living Scene");
-      expect(editor.querySelector(".recent-scenes button")).toBeNull();
-    });
     element.config={...config,target:bedroom.target,access:{read_only:true}};
     await vi.waitFor(()=>expect(names()).toEqual(["Ocean","My Bedroom Scene"]));
     expect(row().querySelector("button")).toBeNull();
@@ -326,13 +542,15 @@ describe("room card options",()=>{
     const element=await room(config,state);
     const root=element.shadowRoot!;
     const buttons=[...root.querySelectorAll<HTMLButtonElement>(".timer button:not([name])")];
-    const copy=root.querySelector<HTMLButtonElement>('.timer button[name="copy"][value="2.5"]')!;
     const input=root.querySelector<HTMLInputElement>('.timer input[name="duration"]')!;
     const startCustom=root.querySelector<HTMLButtonElement>('.timer button[name="start-custom"]')!;
     const copyCustom=root.querySelector<HTMLButtonElement>('.timer button[name="copy-custom"]')!;
     expect(buttons.map(button=>button.value)).toEqual(["2.5","15"]);
+    expect(root.querySelector(".timer summary")?.textContent).toContain("Running");
+    expect(root.querySelector(".timer time")?.getAttribute("datetime")).toBe(state.timers.living.ends_at);
     buttons[0].click();
-    copy.click();
+    expect(input.value).toBe("2.5");
+    copyCustom.click();
     input.value="7.125";
     startCustom.click();
     copyCustom.click();
@@ -346,12 +564,13 @@ describe("room card options",()=>{
     }
     expect(element.hass!.callService).not.toHaveBeenCalled();
     expect(writeText).not.toHaveBeenCalled();
-    copy.click();
+    buttons[0].click();
+    copyCustom.click();
     expect(writeText).toHaveBeenCalledExactlyOnceWith(
       'action: scene_library.light_timer\ntarget: {"area_id":"living"}\ndata:\n  "minutes": 2.5\n  "end_action": "scene"\n  "scene": "saved"\n',
     );
     expect(element.hass!.callService).not.toHaveBeenCalled();
-    buttons[0].click();
+    startCustom.click();
     await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledExactlyOnceWith(
       "scene_library","light_timer",{target:target.target,minutes:2.5,end_action:"scene",scene:"saved"},
     ));
@@ -382,18 +601,23 @@ describe("room card options",()=>{
   });
 
   it("applies target switcher visibility and styles without changing fixed targets",async()=>{
-    const bedroom={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
+    const bedroom={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[],icon:"mdi:bed"};
     const element=await room({view:"room",target_switcher_style:"dropdown"},{...snapshot,targets:[target,bedroom]});
     const root=element.shadowRoot!;
-    const dropdown=root.querySelector<HTMLSelectElement>(".target-switcher select")!;
-    expect(dropdown).not.toBeNull();
-    dropdown.value="bedroom";
-    dropdown.dispatchEvent(new Event("change",{bubbles:true}));
+    const dropdown=root.querySelector<HTMLDetailsElement>(".target-dropdown")!;
+    dropdown.open=true;
+    const option=dropdown.querySelector<HTMLButtonElement>('button[title="Bedroom"]')!;
+    expect(option.textContent?.trim()).toBe("Bedroom");
+    expect(option.querySelector("ha-icon")?.getAttribute("icon")).toBe("mdi:bed");
+    option.click();
     await element.updateComplete;
     expect(element.target?.id).toBe("bedroom");
+    expect(dropdown.open).toBe(false);
+    expect(dropdown.querySelector("summary ha-icon")?.getAttribute("icon")).toBe("mdi:bed");
     element.config={view:"room",target_switcher_style:"avatars"};
     await element.updateComplete;
-    expect(root.querySelector<HTMLButtonElement>('.target-avatars button[aria-label="Bedroom"]')?.textContent).toBe("B");
+    expect(root.querySelector(".target-avatars button.area-button[title='Bedroom']")?.textContent?.trim()).toBe("Bedroom");
+    expect(root.querySelector(".header-shape ha-icon")?.getAttribute("icon")).toBe("mdi:bed");
     element.config={view:"room",show_target_switcher:"never"};
     await element.updateComplete;
     expect(root.querySelector(".target-switcher")).toBeNull();
@@ -408,6 +632,31 @@ describe("room card options",()=>{
     element.config={view:"room",show_target_switcher:"auto"};
     await element.updateComplete;
     expect(root.querySelector(".target-switcher")).toBeNull();
+  });
+
+  it("can use a configured room as the dropdown default without changing other cards",async()=>{
+    const office={...target,id:"office",name:"Study",target:{area_id:"office"}};
+    const state={...snapshot,targets:[target,office]};
+    const config={view:"room",target:office.target,allow_target_switching:true,target_switcher_style:"dropdown"};
+    const element=await room(config,state);
+    const sibling=await room({...config,allow_target_switching:false},state);
+    const picker=element.shadowRoot!.querySelector(".target-dropdown")!;
+    expect(picker.querySelector("summary")?.textContent?.trim()).toBe("Study");
+    picker.querySelector<HTMLButtonElement>('button[title="Living"]')!.click();
+    await element.updateComplete;
+    expect(element.target?.id).toBe("living");
+    expect(sibling.target?.id).toBe("office");
+    expect(sibling.shadowRoot!.querySelector(".target-dropdown")).toBeNull();
+    expect(element.config.target).toEqual(office.target);
+
+    element.config={...config,show_target_switcher:"never"};
+    await element.updateComplete;
+    expect(element.target?.id).toBe("office");
+    expect(element.shadowRoot!.querySelector(".target-dropdown")).toBeNull();
+
+    element.snapshot={...state,targets:[target]};
+    await element.updateComplete;
+    expect(element.target).toBeUndefined();
   });
 
   it("uses configured tabs and playback scope",async()=>{
@@ -443,7 +692,7 @@ describe("room card options",()=>{
     const element=await room({view:"room",header:{secondary_info:"scene_state"}});
     element.hass={...element.hass!,locale:{language:"nl"}};
     await element.updateComplete;
-    expect(element.shadowRoot!.querySelector(".header-secondary")?.textContent).toBe("Bezig");
+    expect(element.shadowRoot!.querySelector(".header-secondary")?.textContent).toBe("3/3 lampen aan · Bezig");
     element.config={view:"room",header:{secondary_info:"lights_on"}};
     await element.updateComplete;
     expect(element.shadowRoot!.querySelector(".header-secondary")?.textContent).toBe("3/3 lampen aan");
@@ -509,7 +758,7 @@ describe("room card options",()=>{
     expect(element.shadowRoot!.querySelector('[aria-label="Photo"]')).toBeNull();
     element.shadowRoot!.querySelector<HTMLButtonElement>('.scene[aria-label="bed"]')!.click();
     await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledWith(
-      "scene_library","activate",{target:bedroom.target,scene:"bed"},
+      "scene_library","activate",{target:bedroom.target,scene:"bed",dynamic:false},
     ));
   });
 
@@ -517,14 +766,18 @@ describe("room card options",()=>{
     const element=await room({view:"room",lights:{include:["light.a","light.b"],exclude:["light.b"]}});
     expect([...element.shadowRoot!.querySelectorAll(".light")].map(button=>button.textContent))
       .toEqual([expect.stringContaining("light.a")]);
-    element.config={view:"effects",effects:{items:["prism"],show_base_colour:false,show_speed:false,show_brightness:true},controls:{show:false}};
+    element.config={view:"effects",layout:"grid",effects:{items:["prism"],show_base_colour:false,show_speed:false,show_brightness:true},controls:{show:false}};
     await element.updateComplete;
     await element.updateComplete;
-    expect(element.shadowRoot!.textContent).toContain("Prism");
-    expect(element.shadowRoot!.textContent).not.toContain("Candle");
+    const grid=element.shadowRoot!.querySelector(".effects-grid")!;
+    expect(grid.textContent).toContain("Prism");
+    expect(grid.textContent).not.toContain("Candle");
     expect(element.shadowRoot!.querySelector('input[type="color"]')).toBeNull();
     expect(element.shadowRoot!.querySelector('input[max="5"]')).toBeNull();
     expect(element.shadowRoot!.querySelector('input[max="100"]')).not.toBeNull();
+    element.config={...element.config,layout:"strip"};
+    await element.updateComplete;
+    expect(element.shadowRoot!.querySelector(".effects-strip")?.textContent).toContain("Prism");
   });
 
   it("applies light style and badge visibility and hides recent colours in the light sheet",async()=>{
@@ -540,10 +793,14 @@ describe("room card options",()=>{
     element.lightSheet="light.a";
     await element.updateComplete;
     expect((root.querySelector("scene-library-light-sheet") as HTMLElement & {recent:string[]}).recent).toEqual([]);
-    element.config={view:"room",lights:{style:"mushroom",show_owner_badge:false,show_capability_badge:false,show_recent_colours:true}};
+    element.config={view:"room",lights:{style:"avatars",show_owner_badge:false,show_capability_badge:false}};
+    await element.updateComplete;
+    expect(root.querySelector(".light-badge")).toBeNull();
+    element.config={view:"room",lights:{style:"mushroom",show_owner_badge:true,show_capability_badge:true,show_recent_colours:true}};
     await element.updateComplete;
     expect(root.querySelector(".lights")?.classList.contains("mushroom")).toBe(true);
     expect(root.querySelector(".light-badge")).toBeNull();
+    expect(root.querySelector(".light-control input[type=range]")).not.toBeNull();
     expect((root.querySelector("scene-library-light-sheet") as HTMLElement & {recent:string[]}).recent).toEqual(["#123456"]);
   });
 
@@ -570,7 +827,7 @@ describe("room card options",()=>{
       c:{id:"other",scene:"one",target:{area_id:"bedroom"}},
     }};
     const element=await room({view:"room",scenes:{source:"favourites"}},state,[makeScene("one"),makeScene("two")]);
-    const names=()=>[...element.shadowRoot!.querySelectorAll(".scene-tile > .scene")].map(button=>button.getAttribute("aria-label"));
+    const names=()=>[...element.shadowRoot!.querySelectorAll(".scene-tile > .scene[data-scene-id]")].map(button=>button.getAttribute("aria-label"));
     await vi.waitFor(()=>expect(names()).toEqual(["one"]));
     element.config={view:"room",scenes:{source:"my_scenes"}};
     await element.updateComplete;
@@ -593,19 +850,32 @@ describe("room card options",()=>{
       {id:String(number),scene:"one",name:`Scene ${number}`,target:target.target}]))};
     const element=await room({view:"room",scenes:{columns:2,rows:1,show_add_tile:false}},state,[scene]);
     const root=element.shadowRoot!;
-    await vi.waitFor(()=>expect(root.querySelectorAll(".scene-tile")).toHaveLength(1));
+    await vi.waitFor(()=>expect(root.querySelectorAll(".scene-tile")).toHaveLength(2));
     expect(root.querySelector('.scenes button[aria-label="Add"]')).toBeNull();
     element.config={view:"room",scenes:{columns:2,rows:1}};
     await element.updateComplete;
-    expect(root.querySelectorAll(".scene-tile")).toHaveLength(0);
+    expect(root.querySelectorAll(".scene-tile")).toHaveLength(1);
     expect(root.querySelector('.scenes button[aria-label="Add"]')).not.toBeNull();
     element.config={view:"room",scenes:{columns:2,rows:0}};
     await element.updateComplete;
-    expect(root.querySelectorAll(".scene-tile")).toHaveLength(4);
+    expect(root.querySelectorAll(".scene-tile")).toHaveLength(5);
     expect(root.querySelector('.scenes button[aria-label="Add"]')).not.toBeNull();
     element.config={view:"room",scenes:{columns:0,rows:0}};
     await element.updateComplete;
-    expect(root.querySelector(".scenes")?.getAttribute("style")).toContain("auto-fit");
+    expect(root.querySelector<HTMLElement>(".scenes")?.style.getPropertyValue("--sl-scene-column")).toBe("0px");
+  });
+
+  it("shows all saved sidebar scenes, including ones past the first two rows",async()=>{
+    const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
+      palette:["#ff0000","#445566"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
+    const state:Snapshot={...snapshot,savedScenes:Object.fromEntries(Array.from({length:9},(_,index)=>
+      [String(index),{id:String(index),scene:"one",name:`Saved ${index}`,target:target.target}]))};
+    const element=await room({},state,[scene]);
+    const root=element.shadowRoot!;
+    await vi.waitFor(()=>expect(root.querySelectorAll(".scene-tile")).toHaveLength(10));
+    const tile=root.querySelector('[data-scene-id="8"]')!.closest(".scene-tile")!;
+    expect(tile.querySelector(":scope > .play-overlay")).not.toBeNull();
+    expect(tile.querySelector(".tile-playback")).not.toBeNull();
   });
 
   it("applies room header icon, colour, layout and scene tile styles",async()=>{
@@ -683,7 +953,6 @@ describe("room card options",()=>{
       await vi.advanceTimersByTimeAsync(300);
       expect(sheet).toHaveBeenCalledTimes(1);
       expect((sheet.mock.calls[0][0] as CustomEvent).detail).toMatchObject({sheet:"scene",scene:"saved"});
-      expect(element.editScene).toBe("saved");
       expect(element.hass!.callService).not.toHaveBeenCalled();
       tile.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:1}));
       tile.dispatchEvent(new MouseEvent("click",{bubbles:true,detail:2}));
@@ -694,7 +963,7 @@ describe("room card options",()=>{
     } finally { vi.useRealTimers(); }
   });
 
-  it("uses a saved scene's dynamic setting when activating from a card",async()=>{
+  it("applies a still look on tap even if the saved scene has dynamic enabled",async()=>{
     const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
       palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
     const state:Snapshot={...snapshot,savedScenes:{one:{id:"saved",scene:"one",target:target.target,dynamic:true}}};
@@ -702,11 +971,37 @@ describe("room card options",()=>{
     await vi.waitFor(()=>expect(element.shadowRoot!.querySelector('.scene[aria-label="One"]')).not.toBeNull());
     element.shadowRoot!.querySelector<HTMLButtonElement>('.scene[aria-label="One"]')!.click();
     await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledWith(
-      "scene_library","activate",{target:target.target,scene:"saved",dynamic:true},
+      "scene_library","activate",{target:target.target,scene:"saved",dynamic:false},
     ));
   });
 
-  it("opens the saved scene photo editor, restores focus on cancel, and closes it on target change",async()=>{
+  it("keeps a built-in scene's icon and permits editing its name but not its photo",async()=>{
+    const scene:CatalogScene={id:"daylight-natural-light",name:{en:"Natural Light",nl:"Natuurlijk licht"},
+      category:"daylight",type:"daylight",brightness:100,moods:[],occasions:[],style:"natural",
+      fanFavourite:false,roomFit:[],image:{query:"",files:{thumb:"natural.webp"}}};
+    const state:Snapshot={...snapshot,savedScenes:{saved:{id:"saved",scene:scene.id,target:target.target,
+      uploads:{thumb:"old-picture",card:"old-card"}}}};
+    const element=await room({view:"room"},state,[scene]);
+    const root=element.shadowRoot!;
+    await vi.waitFor(()=>expect(root.querySelector('[data-scene-id="saved"] .scene-artwork-icon')
+      ?.getAttribute("icon")).toBe("mdi:white-balance-sunny"));
+    expect(root.querySelector('[data-scene-id="saved"]')?.closest(".scene-tile")
+      ?.querySelector('ha-icon[icon="mdi:image-edit-outline"]')).toBeNull();
+    element.dispatchEvent(new CustomEvent("scene-library-sheet",{
+      detail:{sheet:"scene",scene:"saved"},bubbles:true,composed:true,
+    }));
+    const gallery=await vi.waitFor(()=> {
+      const found=root.querySelector("scene-library-gallery");
+      expect(found?.shadowRoot?.querySelector('button[aria-label="Edit scene"]')).toBeTruthy();
+      return found!;
+    });
+    gallery.shadowRoot!.querySelector<HTMLButtonElement>('button[aria-label="Edit scene"]')!.click();
+    await vi.waitFor(()=>expect(gallery.shadowRoot!.querySelector("scene-library-create-view")?.shadowRoot
+      ?.querySelector('[name="scene-name"]')).toBeTruthy());
+    expect(gallery.shadowRoot!.querySelector("scene-library-create-view")!.shadowRoot!.querySelector('input[type="file"]')).toBeNull();
+  });
+
+  it("opens the shared gallery definition from a room link and keeps editing when rooms change",async()=>{
     const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
       palette:["#ff0000"],spread:{mode:"height"},brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
     const bedroom={id:"bedroom",name:"Bedroom",target:{area_id:"bedroom"},lights:[]};
@@ -717,24 +1012,22 @@ describe("room card options",()=>{
       detail:{sheet:"scene",scene:"saved"},bubbles:true,composed:true,
     }));
     open();
-    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector("scene-library-create-view")).not.toBeNull());
-    const editor=element.shadowRoot!.querySelector("scene-library-create-view")!;
-    await (editor as HTMLElement & {updateComplete:Promise<unknown>}).updateComplete;
-    expect(editor.shadowRoot?.textContent).toContain("Edit scene");
-    expect(editor.shadowRoot?.textContent).toContain("Smart shuffle is always used");
-    expect(editor.shadowRoot?.textContent).toContain("Save room distribution");
-    expect(editor.shadowRoot?.activeElement?.getAttribute("name")).toBe("scene-name");
-    editor.dispatchEvent(new CustomEvent("scene-edit-cancelled",{bubbles:true,composed:true}));
-    await element.updateComplete;
-    await Promise.resolve();
-    expect(element.shadowRoot!.activeElement?.getAttribute("data-scene-id")).toBe("saved");
-    open();
-    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector("scene-library-create-view")).not.toBeNull());
+    const gallery=await vi.waitFor(()=>{
+      const found=element.shadowRoot!.querySelector("scene-library-gallery");
+      expect(found?.shadowRoot?.querySelector('button[aria-label="Edit scene"]')).toBeTruthy();
+      return found!;
+    });
+    gallery.shadowRoot!.querySelector<HTMLButtonElement>('button[aria-label="Edit scene"]')!.click();
+    const editor=await vi.waitFor(()=>{
+      const found=gallery.shadowRoot!.querySelector("scene-library-create-view");
+      expect(found?.shadowRoot?.querySelector('input[type="file"]')).toBeTruthy();
+      return found!;
+    });
+    expect(editor.shadowRoot?.querySelector('input[type="file"]')).not.toBeNull();
     element.selected="bedroom";
+    element.snapshot={...state,savedScenes:{}};
     await element.updateComplete;
-    await element.updateComplete;
-    expect(element.shadowRoot!.querySelector("scene-library-create-view")).toBeNull();
-    expect(element.editScene).toBe("");
+    expect(gallery.shadowRoot!.querySelector("scene-library-create-view")).toBe(editor);
   });
 
   it("refuses to edit an unsaved or different-room scene",async()=>{
@@ -744,20 +1037,6 @@ describe("room card options",()=>{
     await vi.waitFor(()=>expect(element.shadowRoot!.querySelector(".error")?.textContent)
       .toContain("not saved in the selected room"));
     expect(element.shadowRoot!.querySelector("scene-library-create-view")).toBeNull();
-  });
-
-  it("closes the editor and restores focus when its saved scene disappears",async()=>{
-    const scene:CatalogScene={id:"one",name:{en:"One",nl:"Een"},category:"ocean",type:"palette",
-      palette:["#ff0000"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}};
-    const state:Snapshot={...snapshot,savedScenes:{one:{id:"saved",scene:"one",target:target.target}}};
-    const element=await room({view:"room"},state,[scene]);
-    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector('.scene[aria-label="One"]')).not.toBeNull());
-    element.dispatchEvent(new CustomEvent("scene-library-sheet",{detail:{sheet:"scene",scene:"saved"},bubbles:true,composed:true}));
-    await vi.waitFor(()=>expect(element.shadowRoot!.querySelector("scene-library-create-view")).not.toBeNull());
-    element.snapshot={...state,savedScenes:{}};
-    await vi.waitFor(()=>expect(element.editScene).toBe(""));
-    await element.updateComplete;
-    await vi.waitFor(()=>expect(element.shadowRoot!.activeElement?.classList.contains("header-identity")).toBe(true));
   });
 
   it("keeps taps on different scenes independent and cancels holds on scroll",async()=>{
@@ -778,8 +1057,8 @@ describe("room card options",()=>{
       a.click(); b.click();
       await vi.advanceTimersByTimeAsync(300);
       expect(element.hass!.callService).toHaveBeenCalledTimes(2);
-      expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","activate",{target:target.target,scene:"a"});
-      expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","activate",{target:target.target,scene:"b"});
+      expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","activate",{target:target.target,scene:"a",dynamic:false});
+      expect(element.hass!.callService).toHaveBeenCalledWith("scene_library","activate",{target:target.target,scene:"b",dynamic:false});
       a.dispatchEvent(new MouseEvent("pointerdown",{button:0,clientX:0,clientY:0,bubbles:true}));
       a.dispatchEvent(new MouseEvent("pointermove",{clientX:30,clientY:0,bubbles:true}));
       await vi.advanceTimersByTimeAsync(600);
@@ -798,10 +1077,11 @@ describe("room card options",()=>{
     };
     const element=await room({view:"room",header:{
       primary_info:"scene",secondary_info:"scene_state",background:"gradient",show_play:true,
-    }},state);
+    }},state,[{id:"local",name:{en:"local",nl:"local"},category:"ocean",type:"palette",
+      palette:["#ff0000","#445566"],brightness:100,moods:[],occasions:[],style:"vivid",fanFavourite:false,roomFit:[],image:{query:"",files:{}}}]);
     const root=element.shadowRoot!;
     expect(root.querySelector("header h2")?.textContent).toBe("local");
-    expect(root.querySelector(".header-secondary")?.textContent).toBe("Playing");
+    expect(root.querySelector(".header-secondary")?.textContent).toBe("3/3 lights on · Playing");
     const play=root.querySelector<HTMLButtonElement>('header button[aria-label="Play local"]')!;
     expect(play).not.toBeNull();
     play.click();
@@ -834,6 +1114,9 @@ describe("room card options",()=>{
     element.hass!.states["light.b"].attributes.color_temp_kelvin=4000;
     await element.updateComplete;
     expect(root.querySelector(".header-secondary")?.textContent).toBe("3500 K");
+    expect(root.querySelector<HTMLElement>("header")?.style.background).toBe("");
+    expect(root.querySelector<HTMLElement>("header")?.style.getPropertyValue("--sl-brightness-paint")).toContain("linear-gradient");
+    expect(root.querySelector(".header-brightness")).not.toBeNull();
 
     element.config={view:"room",header:{primary_info:"name",secondary_info:"lights_on"}};
     await element.updateComplete;
@@ -858,16 +1141,18 @@ describe("room card options",()=>{
     const root=element.shadowRoot!;
     await vi.waitFor(()=>expect(root.querySelector('.scenes [aria-label="My scene"]')).not.toBeNull());
     const tiles=()=>["Daylight","My scene","Add"].map(name=>root.querySelector<HTMLButtonElement>(`.scenes button[aria-label="${name}"]`)!);
-    expect(tiles().map(button=>button.textContent?.trim())).toEqual(["Daylight","My scene","Add"]);
+    const names=()=>tiles().map(button=>button.querySelector(":scope > span:not(.scene-picture)")?.textContent??"");
+    expect(names()).toEqual(["Daylight","My scene","Add"]);
 
     element.config={view:"scenes",scenes:{show_names:false}};
     await element.updateComplete;
-    expect(tiles().map(button=>button.textContent?.trim())).toEqual(["","",""]);
+    expect(names()).toEqual(["","",""]);
+    expect(tiles()[0].querySelector(".daylight-auto-badge")?.textContent).toBe("24h auto");
     expect(tiles().every(Boolean)).toBe(true);
 
     element.config={view:"scenes",scenes:{show_names:true}};
     await element.updateComplete;
-    expect(tiles().map(button=>button.textContent?.trim())).toEqual(["Daylight","My scene","Add"]);
+    expect(names()).toEqual(["Daylight","My scene","Add"]);
   });
 
   it("independently controls the daylight and add tiles and retains their actions",async()=>{
@@ -877,9 +1162,9 @@ describe("room card options",()=>{
     expect(tile("Daylight")).not.toBeNull();
     expect(tile("Add")).not.toBeNull();
     tile("Daylight")!.click();
-    await vi.waitFor(()=>expect(element.hass!.callWS).toHaveBeenCalledWith({
-      type:"scene_library/daylight/toggle",target:target.target,control:"enabled",
-    }));
+    await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledWith(
+      "scene_library","activate",{target:target.target,scene:"daylight-follow"},
+    ));
 
     element.config={view:"scenes",scenes:{show_daylight_tile:false}};
     await element.updateComplete;
@@ -899,6 +1184,40 @@ describe("room card options",()=>{
     await element.updateComplete;
     expect(tile("Daylight")).toBeNull();
     expect(tile("Add")).toBeNull();
+  });
+
+  it("deduplicates a saved Daylight scene and glows only for the room's Daylight owner",async()=>{
+    const scene:CatalogScene={id:"daylight-follow",name:{en:"Daylight",nl:"Daglicht"},category:"daylight",
+      type:"daylight",brightness:100,moods:[],occasions:[],style:"white",fanFavourite:false,
+      roomFit:[],image:{query:"",files:{}}};
+    const state:Snapshot={...snapshot,savedScenes:{saved:{id:"saved",scene:scene.id,target:target.target}},
+      daylightProfiles:{profile:{target:target.target,enabled:true}},daylightTokens:{profile:"ours"},
+      lightOwner:{"light.a":{kind:"daylight",token:"other"}}};
+    const element=await room({view:"scenes"},state,[scene]);
+    const root=element.shadowRoot!;
+    expect(root.querySelectorAll('.scenes button[aria-label="Daylight"]')).toHaveLength(1);
+    expect(root.querySelector(".daylight-artwork")?.hasAttribute("data-active")).toBe(false);
+    expect(root.querySelector(".daylight-artwork .daylight-auto-badge")?.textContent).toBe("24h auto");
+    element.snapshot={...state,lightOwner:{"light.a":{kind:"daylight",token:"ours"}}};
+    await element.updateComplete;
+    expect(root.querySelector(".daylight-artwork")?.hasAttribute("data-active")).toBe(true);
+
+    root.querySelector<HTMLButtonElement>('[aria-label="Scene options: Daylight"]')!.click();
+    const dialog=await vi.waitFor(()=>{
+      const dialog=root.querySelector("scene-library-gallery")?.shadowRoot?.querySelector("dialog");
+      expect(dialog?.open).toBe(true);
+      return dialog!;
+    });
+    expect(dialog.querySelector(".playback-form")).toBeNull();
+    const stop=await vi.waitFor(()=>{
+      const stop=dialog.querySelector("scene-library-daylight-view")?.shadowRoot
+        ?.querySelector<HTMLButtonElement>('[aria-label="Stop Daylight"]');
+      expect(stop?.disabled).toBe(false);
+      return stop!;
+    });
+    stop.click();
+    expect(element.hass!.callWS).toHaveBeenCalledWith(
+      {type:"scene_library/daylight/toggle",target:target.target,control:"enabled",value:false});
   });
 
   it("honours scene play-overlay and favourite-badge options",async()=>{
@@ -922,9 +1241,13 @@ describe("room card options",()=>{
     await vi.waitFor(()=>expect(element.hass!.callService).toHaveBeenCalledWith(
       "scene_library","play",{target:target.target,scene:"saved"},
     ));
-    expect(root.querySelectorAll(".tile-playback")).toHaveLength(1);
-    const dialog=root.querySelector<HTMLDialogElement>(".tile-playback-dialog")!;
-    dialog.close=vi.fn();
+    expect(root.querySelectorAll(".tile-playback")).toHaveLength(3);
+    root.querySelector<HTMLButtonElement>('[aria-label="Scene options: Colourful"]')!.click();
+    const dialog=await vi.waitFor(()=>{
+      const dialog=root.querySelector("scene-library-gallery")?.shadowRoot?.querySelector("dialog");
+      expect(dialog?.open).toBe(true);
+      return dialog!;
+    });
     const speed=dialog.querySelector<HTMLInputElement>('[name="speed"]')!;
     const brightness=dialog.querySelector<HTMLInputElement>('[name="brightness"]')!;
     expect([speed.value,brightness.value]).toEqual(["4","75"]);
@@ -937,7 +1260,7 @@ describe("room card options",()=>{
     element.config={view:"scenes",scenes:{show_play_overlay:false,show_favourite_badge:false}};
     await element.updateComplete;
     expect(root.querySelector(".play-overlay")).toBeNull();
-    expect(root.querySelector(".tile-playback")).toBeNull();
+    expect(root.querySelector('[aria-label="Scene options: White"]')).not.toBeNull();
     expect(root.querySelector(".favourite-badge")).toBeNull();
   });
 
@@ -969,7 +1292,7 @@ describe("room card options",()=>{
     element.effects=[{id:"candle",name:{en:"Candle",nl:"Kaars"},variants:["classic","rose"]}];
     await element.updateComplete;
     const root=element.shadowRoot!;
-    expect(root.querySelector("summary")?.textContent).toBe("Varianten");
+    expect(root.querySelector(".effects-strip details > summary")?.textContent).toBe("Varianten");
     const variant=[...root.querySelectorAll<HTMLButtonElement>("details button")].find(button=>button.textContent==="Klassiek");
     expect(variant).toBeDefined();
     variant!.click();
@@ -987,7 +1310,7 @@ describe("room card options",()=>{
     expect(element.hass!.callService).toHaveBeenCalledTimes(1);
     element.config={view:"effects",effects:{show_variants:false},controls:{show:false}};
     await element.updateComplete;
-    expect(root.querySelector("details")).toBeNull();
+    expect(root.querySelector(".effects-strip details")).toBeNull();
     element.config={view:"effects",access:{read_only:true}};
     await element.updateComplete;
     expect(root.querySelector('[aria-label^="Effectactie kopiëren"]')).toBeNull();

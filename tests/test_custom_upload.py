@@ -58,7 +58,31 @@ async def test_upload_returns_translated_plain_text_bad_request(monkeypatch):
         await upload.UploadView().post(request, "card")
     assert error.value.text == translated
     assert error.value.content_type == "text/plain"
+    assert error.value.headers["X-Scene-Library-Error"] == "upload_webp_required"
     lookup.assert_awaited_once_with(hass, "nl", "exceptions", {"scene_library"})
+
+
+@pytest.mark.parametrize(("media_type", "content_length", "key", "status"), [
+    ("image/jpeg", 10, "upload_unsupported_type", 415),
+    ("image/webp", upload.LIMIT + 1, "upload_too_large", 413),
+    ("image/webp", None, "upload_too_large", 413),
+])
+async def test_upload_rejections_use_localizable_errors(monkeypatch, media_type, content_length, key, status):
+    async def oversized_body(_):
+        yield bytes(upload.LIMIT + 1)
+
+    lookup = AsyncMock(return_value={f"component.scene_library.exceptions.{key}.message": "Geweigerd"})
+    monkeypatch.setattr(upload, "async_get_translations", lookup)
+    hass = SimpleNamespace(config=SimpleNamespace(language="nl"))
+    request = SimpleNamespace(
+        app={"hass": hass}, content_type=media_type, content_length=content_length,
+        content=SimpleNamespace(iter_chunked=oversized_body),
+    )
+    with pytest.raises(web.HTTPException) as error:
+        await upload.UploadView().post(request, "card")
+    assert error.value.status == status
+    assert error.value.text == "Geweigerd"
+    assert error.value.headers["X-Scene-Library-Error"] == key
 
 
 def test_custom_scene_rejects_outside_lights_colours_and_unknown_uploads():

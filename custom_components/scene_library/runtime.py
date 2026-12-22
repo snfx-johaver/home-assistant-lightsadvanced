@@ -1,8 +1,10 @@
 """Config-entry scoped runtime and shared subscription snapshot."""
 
 from .store import SceneStore
+from .saved import migrate_room_scenes, scene_target
 from .targets import TargetResolver
 from .catalog import Catalog
+from .defaults import seed_rooms
 from .engine.owner import Ownership
 from .engine.limiter import CommandLimiter
 from .engine.activate import Activator
@@ -24,7 +26,7 @@ class Runtime:
         self.store = SceneStore(hass)
         self.store.listeners = hass.data.setdefault("scene_library",{}).setdefault("listeners",set())
         self.targets = TargetResolver(hass, self.store)
-        self.catalog = Catalog()
+        self.catalog = Catalog(self.store)
         self.unsubscribers = []
         self.owner = Ownership(self._owners_changed)
         self.limiter = CommandLimiter(self._send, self.owner, options["max_commands_per_second"],
@@ -42,6 +44,7 @@ class Runtime:
     def _owners_changed(self):
         self.manual.prune_daylight_commands()
         self.store.data["lightOwner"] = self.owner.snapshot()
+        self.store.data["daylightManual"] = self.manual.snapshot()
         self.store.notify()
 
     def _individual_light(self, light):
@@ -75,14 +78,17 @@ class Runtime:
 
     async def async_load(self):
         await self.store.async_load()
+        await self.hass.async_add_executor_job(self.catalog.load)
+        if migrate_room_scenes(self) or self.store.needs_initial_save:
+            await self.store.async_save()
         self.resume_state = dict(self.store.data["runningState"])
         self.store.data["runningState"] = {}
-        await self.hass.async_add_executor_job(self.catalog.load)
         self.unsubscribers.append(self.hass.bus.async_listen("state_changed",self.manual.changed))
         self.unsubscribers.append(self.hass.bus.async_listen("call_service",self.intercept.service_called))
 
     async def async_resume(self, event=None):
         self.intercept.install()
+        await seed_rooms(self)
         await self.daylight.start()
         self.store.notify()
         if not self.options["resume_after_restart"]:
@@ -91,8 +97,12 @@ class Runtime:
             try:
                 target = dict(saved["target"])
                 lights = self.targets.resolve(target)
-                target["exclude"] = [light for light in lights if not self.hass.states.is_state(light,"on")]
+                target["exclude"] = [*target.get("exclude",[]),
+                                     *(light for light in lights
+                                       if not self.hass.states.is_state(light,"on")
+                                       or (owner:=self.owner.owners.get(light)) and owner.kind=="manual")]
                 if saved["mode"] == "dynamic":
+                    target = scene_target(self,saved["scene"],target)
                     await self.runners.play(target,self.activator.scene(saved["scene"]),
                                             speed=saved["speed"],brightness=saved["brightness"],
                                             brightness_mode="only_on")
@@ -106,9 +116,9 @@ class Runtime:
 
     def snapshot(self):
         public = {key:value for key,value in self.store.data.items()
-                  if key not in {"migrationBackups","daylightSceneHolds"}}
+                  if key not in {"migrationBackups","daylightSceneHolds","defaultSceneRooms","pendingRoomDefaults"}}
         return public | {"targets": self.targets.list(), "timers": self.timers.snapshot(),
-                         "daylightProfiles":self.daylight.profiles()}
+                         "daylightProfiles":self.daylight.profiles(),"daylightTokens":dict(self.daylight.tokens)}
 
     async def async_close(self):
         for unsubscribe in self.unsubscribers:

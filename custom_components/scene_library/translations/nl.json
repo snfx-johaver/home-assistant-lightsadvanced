@@ -28,6 +28,14 @@
     }
   },
   "exceptions": {
+    "invalid_request": {"message": "Scene Library kon het verzoek niet voltooien"},
+    "upload_unsupported_type": {"message": "Kies een WebP-afbeelding voor een miniatuur of kaart"},
+    "upload_too_large": {"message": "De afbeelding is groter dan 200 KiB"},
+    "enable_daylight_first": {"message": "Schakel eerst Daglicht in"},
+    "invalid_daylight_routine_duration": {"message": "De routine moet tussen 1 en 240 minuten duren"},
+    "daylight_home_required": {"message": "Stel de thuislocatie van Home Assistant in om Daglicht op de zon af te stemmen"},
+    "daylight_solar_order": {"message": "De tijden voor zonsopkomst en zonsondergang staan niet in de juiste volgorde"},
+    "daylight_profile_unknown_field": {"message": "Het daglichtprofiel bevat een onbekende instelling"},
     "upload_webp_required": {"message": "Een WebP-afbeelding van minder dan 200 KB is vereist"},
     "upload_invalid_webp": {"message": "Eén volledige, geldige WebP-afbeelding is vereist"},
     "upload_animated_webp": {"message": "Geanimeerde WebP-afbeeldingen zijn niet toegestaan"},
@@ -52,6 +60,10 @@
     "preview_static_only": {"message": "Alleen statische scènes kunnen worden voorvertoond"},
     "scene_required": {"message": "Een scène of aangepaste scène is vereist"},
     "unknown_saved_scene": {"message": "Onbekende opgeslagen scène"},
+    "catalog_edit_required": {"message": "Bewerk deze scène in de catalogus"},
+    "catalog_scene_name_invalid": {"message": "Een scènenaam moet 1 tot 80 tekens bevatten"},
+    "catalog_slots_required": {"message": "Een scène heeft minimaal één lampslot nodig"},
+    "reserved_room": {"message": "Deze kamernaam is gereserveerd"},
     "unknown_upload": {"message": "Onbekende upload"},
     "unknown_image": {"message": "Onbekende afbeelding"},
     "target_required": {"message": "Een doel is vereist"},
@@ -120,6 +132,7 @@
     "invalid_scene_dynamic": {"message": "Dynamisch moet waar of onwaar zijn"},
     "custom_scene_edit_required": {"message": "Alleen bij aangepaste scènes kun je lampen afzonderlijk bewerken"},
     "scene_photo_sizes_required": {"message": "Beide fotoformaten zijn vereist"},
+    "scene_artwork_locked": {"message": "De afbeelding van deze scène kan niet worden gewijzigd"},
     "scene_not_saved_in_target": {"message": "De scène is niet opgeslagen voor dit doel"},
     "invalid_scene_reorder_direction": {"message": "Ongeldige richting voor het verplaatsen van de scène"},
     "scene_reorder_limit": {"message": "De scène kan niet verder worden verplaatst"},
@@ -206,15 +219,7 @@
         },
         "scene": {
           "name": "Scène",
-          "description": "De identificatie van de catalogus- of opgeslagen scène."
-        },
-        "name": {
-          "name": "Naam",
-          "description": "Naam van de opgeslagen scène."
-        },
-        "dynamic": {
-          "name": "Dynamisch",
-          "description": "Speel het kleurenpalet dynamisch af."
+          "description": "De identificatie van de catalogusscène."
         }
       }
     },

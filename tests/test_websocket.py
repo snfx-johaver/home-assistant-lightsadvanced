@@ -11,7 +11,9 @@ from homeassistant.components.websocket_api.messages import error_message
 from homeassistant.exceptions import HomeAssistantError
 
 from custom_components.scene_library import websocket
+from custom_components.scene_library.catalog import Catalog
 from custom_components.scene_library.daylight.migrate import MigrationManager
+from custom_components.scene_library.store import migrate
 
 
 def test_translation_keys_match_source_and_websocket_errors_are_localized():
@@ -69,9 +71,7 @@ def commands(monkeypatch):
         ("catalog/recommend", {"target_id": "missing"}, "unknown_target", "Unknown target"),
         ("favourite/toggle", {"scene": "missing"}, "unknown_scene", "Unknown scene"),
         ("scene/preview", {"scene": "dynamic", "target": {}}, "preview_static_only", "Only static scenes support preview"),
-        ("scene/save", {"target": {}}, "scene_required", "Scene or custom scene is required"),
-        ("scene/image", {"scene": "missing", "uploads": {"thumb": "missing", "card": "missing"}}, "unknown_saved_scene", "Unknown saved scene"),
-        ("scene/image", {"scene": "saved", "uploads": {"thumb": "missing", "card": "missing"}}, "unknown_upload", "Unknown upload"),
+        ("scene/image", {"scene": "saved", "uploads": {"thumb": "missing", "card": "missing"}}, "catalog_edit_required", "Edit this scene in the catalogue"),
         ("upload/sign", {"image": "missing"}, "unknown_image", "Unknown image"),
         ("daylight/profiles", {"action": "save"}, "target_required", "A target is required"),
     ],
@@ -187,7 +187,8 @@ async def test_migration_validation_translates_unknown_options_without_writing(c
          "daylight_profile_timeslot_range", "Invalid timeslot range", None),
         ("profiles", {"sleep_brightness": 101}, "daylight_profile_brightness",
          "Invalid sleep_brightness", {"field": "sleep_brightness"}),
-        ("profiles", {"not_a_profile_field": True}, None, None, None),
+        ("profiles", {"not_a_profile_field": True}, "daylight_profile_unknown_field",
+         "Unknown Daylight setting", None),
     ],
 )
 async def test_profile_websocket_translates_only_expected_validation(
@@ -211,20 +212,16 @@ async def test_profile_websocket_translates_only_expected_validation(
     assert error["code"] == "invalid_request"
     if message:
         assert error["message"] == message
-    if key:
-        assert error["translation_domain"] == "scene_library"
-        assert error["translation_key"] == key
-        assert error.get("translation_placeholders") == placeholders
-    else:
-        assert "not_a_profile_field" in error["message"]
-        assert "translation_key" not in error
+    assert error["translation_domain"] == "scene_library"
+    assert error["translation_key"] == key
+    assert error.get("translation_placeholders") == placeholders
     connection.send_result.assert_not_called()
     change.assert_not_called()
     samples.assert_not_called()
     store.async_save.assert_not_awaited()
 
 
-async def test_scene_update_validates_target_and_preserves_saved_data(commands):
+async def test_legacy_room_update_refuses_to_edit_catalogue_definition(commands):
     hass, handlers = commands
     original={"id":"saved","scene":"one","target":{"area_id":"living"},
               "custom":{"lights":{},"palette":["#123456"]},"uploads":{"thumb":"old","card":"old"}}
@@ -233,25 +230,19 @@ async def test_scene_update_validates_target_and_preserves_saved_data(commands):
         activator=SimpleNamespace(scene=lambda identifier:{"palette":["#123456"]}))}
     connection=SimpleNamespace(send_result=Mock(),send_error=Mock())
     handler=handlers["scene_library/scene/update"]
-    await handler(hass,connection,{"id":1,"scene":"saved","target":{"area_id":"other"},"name":"New","dynamic":True})
+    await handler(hass,connection,{"id":1,"scene":"saved","target":{"area_id":"living"},"name":"New","dynamic":True})
     connection.send_error.assert_called_once_with(
-        1, "invalid_request", "Saved scene belongs to a different target",
-        translation_domain="scene_library", translation_key="saved_scene_target_mismatch",
+        1, "invalid_request", "Edit this scene in the catalogue",
+        translation_domain="scene_library", translation_key="catalog_edit_required",
         translation_placeholders=None,
     )
     assert store.data["savedScenes"]["saved"] == original
-    await handler(hass,connection,{"id":2,"scene":"saved","target":{"area_id":"living"},"name":"New","dynamic":True})
-    assert store.data["savedScenes"]["saved"] == original | {"name":"New","dynamic":True}
-    connection.send_result.assert_called_once_with(2,store.data["savedScenes"]["saved"])
+    store.async_save.assert_not_awaited()
 
 
 @pytest.mark.parametrize(
     ("name", "extra", "key", "message"),
     [
-        ("update", {"brightness": 101}, "invalid_scene_brightness",
-         "Brightness must be between 0 and 100"),
-        ("update", {"uploads": {"thumb": "photo"}}, "scene_photo_sizes_required",
-         "Both photo sizes are required"),
         ("reorder", {"direction": "up"}, "scene_reorder_limit", "Scene cannot be moved further"),
     ],
 )
@@ -272,6 +263,51 @@ async def test_saved_scene_validation_sends_translatable_error(commands, name, e
     )
     connection.send_result.assert_not_called()
     store.async_save.assert_not_awaited()
+
+
+@pytest.mark.parametrize("identifier", ["everyday-energize", "variant-energize"])
+async def test_fixed_scene_rejects_replacing_its_artwork(commands, identifier):
+    hass, handlers = commands
+    target = {"area_id": "living"}
+    saved = {"id": "saved", "scene": "everyday-energize", "target": target}
+    uploads = {"thumb": "photo-thumb", "card": "photo-card"}
+    store = SimpleNamespace(data={
+        "savedScenes": {"saved": saved},
+        "uploads": {identifier: {"kind": kind} for kind, identifier in uploads.items()},
+    }, async_save=AsyncMock())
+    scene = {"id":identifier,"base_id":"everyday-energize","name":{"en":"Energize","nl":"Energize"}}
+    hass.data["scene_library"] = {"runtime": SimpleNamespace(store=store,catalog=SimpleNamespace(by_id={identifier:scene}))}
+    connection = SimpleNamespace(send_result=Mock(), send_error=Mock())
+    await handlers["scene_library/catalog/save"](
+        hass, connection, {"id": 1, "scene": identifier, "uploads": uploads, "name":"Energize"},
+    )
+    connection.send_error.assert_called_once_with(
+        1, "invalid_request", "This scene's artwork cannot be changed",
+        translation_domain="scene_library", translation_key="scene_artwork_locked",
+        translation_placeholders=None,
+    )
+    assert "uploads" not in store.data["savedScenes"]["saved"]
+    store.async_save.assert_not_awaited()
+
+
+async def test_catalog_save_accepts_and_persists_gallery_classifications(commands):
+    hass, handlers = commands
+    store = SimpleNamespace(data=migrate(None), async_save=AsyncMock())
+    catalog = Catalog(store)
+    catalog.load()
+    hass.data["scene_library"] = {"runtime": SimpleNamespace(
+        store=store, catalog=catalog, options={"starter_set":False},
+    )}
+    connection = SimpleNamespace(send_result=Mock(), send_error=Mock())
+    payload = {"moods":["calm","cozy"], "occasions":["christmas"], "styles":["nature","pastel"], "roomDefault":True}
+    handler = handlers["scene_library/catalog/save"]
+    msg = handler.command_schema({"type":"scene_library/catalog/save", "name":"New scene",
+                                  "slots":[{"brightness":40}], **payload})
+    await handler(hass, connection, {"id":1, **msg})
+    connection.send_error.assert_not_called()
+    _, saved = connection.send_result.call_args.args
+    assert {key:saved[key] for key in payload} == payload
+    assert catalog.by_id[saved["id"]] == saved
 
 
 async def test_scene_reorder_and_delete_enforce_target(commands):
@@ -315,7 +351,7 @@ def test_runner_speed_rejects_out_of_range_values(commands, speed):
         })
 
 
-async def test_storage_and_downstream_errors_preserve_wire_contract(monkeypatch):
+async def test_storage_and_downstream_errors_preserve_wire_contract(monkeypatch, caplog):
     handlers = []
     monkeypatch.setattr(websocket.websocket_api, "websocket_command", lambda schema: lambda func: func)
     monkeypatch.setattr(websocket.websocket_api, "async_response", lambda func: func)
@@ -352,8 +388,12 @@ async def test_storage_and_downstream_errors_preserve_wire_contract(monkeypatch)
     assert error["code"] == "invalid_request"
     assert error == {
         "code": "invalid_request",
-        "message": "Invalid scene cache entry",
+        "message": "Scene Library could not complete the request",
+        "translation_domain": "scene_library",
+        "translation_key": "invalid_request",
+        "translation_placeholders": None,
     }
+    assert "Invalid scene cache entry" in caplog.text
 
     handler.side_effect = vol.Invalid("Invalid scene")
     await handlers[0](hass, connection, {"id": 4})
@@ -361,7 +401,10 @@ async def test_storage_and_downstream_errors_preserve_wire_contract(monkeypatch)
     error = error_message(*call.args, **call.kwargs)["error"]
     assert error == {
         "code": "invalid_request",
-        "message": "Invalid scene",
+        "message": "Scene Library could not complete the request",
+        "translation_domain": "scene_library",
+        "translation_key": "invalid_request",
+        "translation_placeholders": None,
     }
 
     handler.side_effect = None

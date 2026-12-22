@@ -115,7 +115,8 @@ def sun_events(day, latitude, longitude, zone, profile):
 
 
 def sun_position(now, events):
-    ordered = sorted((value.timestamp(),name) for daily in events for name,value in daily.items())
+    ordered = sorted((value.timestamp(),name) for daily in events for name,value in daily.items()
+                     if name!="slot_sunset")
     timestamps = [item[0] for item in ordered]
     index = bisect_right(timestamps,now.timestamp())
     if index==0 or index==len(ordered):
@@ -150,7 +151,8 @@ def timeslot(now, slots, events, transition_min=30, anchors=True):
             if slot.get("anchor")=="sunset":
                 if not anchors or sunset is None:
                     continue
-                instant = datetime.fromtimestamp(sunset.timestamp()+slot.get("offset",0),now.tzinfo)
+                anchor = daily.get("slot_sunset",sunset)
+                instant = datetime.fromtimestamp(anchor.timestamp()+slot.get("offset",0),now.tzinfo)
             else:
                 instant = datetime.combine(day,time.fromisoformat(slot["time"]),tzinfo=now.tzinfo)
             points.append((instant.timestamp(),slot))

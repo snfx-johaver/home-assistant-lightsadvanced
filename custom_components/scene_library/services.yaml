@@ -5,7 +5,9 @@ activate:
   fields:
     target:
       selector:
-        object:
+        target:
+          entity:
+            domain: light
     scene:
       required: true
       selector:
@@ -45,7 +47,9 @@ play:
         text:
     target:
       selector:
-        object:
+        target:
+          entity:
+            domain: light
     speed:
       selector:
         number:
@@ -68,23 +72,21 @@ stop:
   fields:
     target:
       selector:
-        object:
+        target:
+          entity:
+            domain: [light, scene]
 save_scene:
   fields:
     target:
       required: true
       selector:
-        object:
+        target:
+          entity:
+            domain: light
     scene:
       required: true
       selector:
         text:
-    name:
-      selector:
-        text:
-    dynamic:
-      selector:
-        boolean:
 delete_scene:
   fields:
     scene:
@@ -98,7 +100,9 @@ effect:
   fields:
     target:
       selector:
-        object:
+        target:
+          entity:
+            domain: light
     effect:
       required: true
       selector:
@@ -128,7 +132,9 @@ light_timer:
   fields:
     target:
       selector:
-        object:
+        target:
+          entity:
+            domain: light
     minutes:
       required: true
       selector:
@@ -150,7 +156,9 @@ daylight_apply:
   fields:
     target:
       selector:
-        object:
+        target:
+          entity:
+            domain: light
     entity_id:
       selector:
         entity:
@@ -183,7 +191,9 @@ set_manual_control:
   fields:
     target:
       selector:
-        object:
+        target:
+          entity:
+            domain: light
     entity_id:
       selector:
         entity:
@@ -202,7 +212,9 @@ daylight_change_settings:
   fields:
     target:
       selector:
-        object:
+        target:
+          entity:
+            domain: light
     entity_id:
       selector:
         entity:
@@ -222,7 +234,9 @@ daylight_routine:
     target:
       required: true
       selector:
-        object:
+        target:
+          entity:
+            domain: light
     routine:
       required: true
       selector:
@@ -239,7 +253,9 @@ import_pack:
     target:
       required: true
       selector:
-        object:
+        target:
+          entity:
+            domain: light
     pack:
       required: true
       selector:

@@ -1,4 +1,5 @@
-import { LitElement, html, svg, css, nothing } from "lit";
+import { html, svg, css, nothing } from "lit";
+import { defineSceneLibraryElement, SceneLibraryElement } from "./scene-library-element";
 import { theme } from "./theme";
 
 export interface CurveSample { hour:number; brightness_pct:number; color_temp_kelvin:number; rgb_color:number[] }
@@ -6,7 +7,7 @@ export interface DialHandle {index:number;hour:number;label:string;slot:object}
 interface DialDrag {handle:DialHandle;pointerId:number;x:number;y:number;angle:number;moved:boolean;minute?:number}
 const DAY_MINUTES=24*60;
 const clockTime=(minute:number)=>`${String(Math.floor(minute/60)).padStart(2,"0")}:${String(minute%60).padStart(2,"0")}`;
-export class SunDial extends LitElement {
+export class SunDial extends SceneLibraryElement {
   static properties = { samples:{attribute:false},hour:{type:Number},handles:{attribute:false},
     selectedHandle:{attribute:false},editing:{type:Boolean},drag:{state:true} };
   static styles = [theme,css`
@@ -110,4 +111,4 @@ export class SunDial extends LitElement {
     })}${this.drag?.minute===undefined?nothing:html`<span class="drag-time" aria-hidden="true">${clockTime(this.drag.minute)}</span>`}</div>`;
   }
 }
-customElements.define("scene-library-sun-dial",SunDial);
+defineSceneLibraryElement("scene-library-sun-dial",SunDial);

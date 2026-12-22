@@ -6,6 +6,10 @@ on:
         description: Comma-separated scene IDs (empty means all)
         type: string
         default: ""
+      limit:
+        description: Maximum number of incomplete scenes to attempt
+        type: number
+        default: 40
       refresh:
         description: Refresh finished scenes
         type: boolean
@@ -17,6 +21,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+concurrency: fetch-scene-images
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -28,32 +33,42 @@ jobs:
       - run: pip install -r tools/requirements.txt pytest
       - run: PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest tools
       - name: Fetch scaled renditions
+        id: fetch
+        continue-on-error: true
         env:
           ONLY: ${{ inputs.only }}
+          LIMIT: ${{ inputs.limit }}
           REFRESH: ${{ inputs.refresh }}
           ALLOW_SA: ${{ inputs.allow_sa }}
         shell: bash
         run: |
-          args=(--contact snfx-johaver@users.noreply.github.com)
+          args=(--contact snfx-johaver@users.noreply.github.com --limit "$LIMIT")
           if [[ -n "$ONLY" ]]; then args+=(--only "$ONLY"); fi
           if [[ "$REFRESH" == true ]]; then args+=(--refresh); fi
           if [[ "$ALLOW_SA" == true ]]; then args+=(--allow-sa); fi
-          python tools/scene_images.py "${args[@]}"
-          python tools/image_guard.py
+          python tools/fetch_thumbnails.py "${args[@]}"
+      - run: python tools/image_guard.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: scene-image-review
-          path: tools/review
+          path: |
+            tools/review
+            custom_components/scene_library/catalog/images
+            ATTRIBUTION.md
       - uses: peter-evans/create-pull-request@v7
         with:
           branch: scene-images
           title: Update licensed scene thumbnails
           commit-message: Update licensed scene thumbnails
-          body: Review the contact sheet artifact and image credits before merging.
+          body: Review the contact sheet artifact and image attribution before merging.
           add-paths: |
             custom_components/scene_library/catalog/**
-            CREDITS.md
+            ATTRIBUTION.md
+            tools/.thumb_cache/manifest.json
             tools/picks.json
             tools/tags.json
             tools/review/state.json
+      - name: Report partial fetch
+        if: steps.fetch.outcome == 'failure'
+        run: echo "::warning::The fetch reported errors. Any valid completed pairs were retained for review; see the fetch log."

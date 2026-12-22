@@ -1,14 +1,618 @@
 {
+  "effects-candle": {
+    "file": "File:Candle flame - Macro photography.jpg"
+  },
+  "effects-fireplace": {
+    "file": "File:Fireplace with Peat.JPG",
+    "focus": [0.72, 0.5]
+  },
+  "effects-thunderstorm": {
+    "file": "File:Thunderstorm over Corfu - Lightning Strikes.jpg"
+  },
+  "effects-sunbeam": {
+    "file": "File:Sunbeam!.jpg"
+  },
+  "effects-breathe": {
+    "file": "File:Delphinapterus leucas Magic ring.JPG"
+  },
+  "everyday-cooking": {
+    "file": "File:Cooking on a gas stove.jpg"
+  },
+  "daylight-wake-up": {
+    "file": "File:Sunrise over Admiralty Island (6997150301).jpg"
+  },
+  "daylight-sleep": {
+    "file": "File:Moon over Adams Glacier.JPG"
+  },
+  "mountains-tundra": {
+    "file": "File:1002 Area- Tundra looking south toward Brooks Range - DPLA - dee0325986d1746a3ac976a0b770ea26.jpg"
+  },
+  "cities-copenhagen": {
+    "file": "File:20200327 KBH Nyhavn 3 50A3944 (49720348422).jpg"
+  },
+  "space-deep-space": {
+    "file": "File:An excerpt of the Hubble Deep Field (STScI-gallery-1427a-2000x960).jpg"
+  },
+  "holidays-king-s-day": {
+    "file": "File:2 orange tulips.jpg"
+  },
+  "holidays-valentine": {
+    "file": "File:Pink Rose (72103).jpg"
+  },
+  "flowers-rose-garden": {
+    "file": "File:At Flower Festival Commemorative Park (5771449329).jpg"
+  },
+  "flowers-lotus": {
+    "file": "File:250712 Mizunomori Water Botanical Garden Kusatsu Shiga pref Japan12s3.jpg"
+  },
+  "relax-zen-garden": {
+    "file": "File:Bloedel Reserve 14.jpg"
+  },
+  "relax-rain-window": {
+    "file": "File:Devons Road DLR station MMB 02.jpg"
+  },
+  "party-disco": {
+    "file": "File:2025-09-14 Parkhotel 09.jpg"
+  },
+  "party-rainbow": {
+    "file": "File:The households in the midst of green paddy field embraced by beautiful rainbow.JPG"
+  },
+  "party-pool-party": {
+    "file": "File:2000 - Casa Osterc.jpg"
+  },
+  "art-bauhaus": {
+    "file": "File:Faculty of the Built Environment in the University of Malta Msida campus.jpg"
+  },
+  "art-art-deco": {
+    "file": "File:1255 Phillips Square (434524903).jpg"
+  },
+  "art-stained-glass": {
+    "file": "File:Wenling catholic church stained glass 1.jpg"
+  },
+  "food-cocktail-bar": {
+    "file": "File:3 Freunde Cocktail 2.JPG"
+  },
+  "food-berry-smoothie": {
+    "file": "File:Acai Smoothie Bowls (Unsplash).jpg"
+  },
+  "food-wine-cellar": {
+    "file": "File:Copped Hall wine cellar, Epping, Essex, England 02.jpg"
+  },
+  "travel-havana": {
+    "file": "File:2020-12-30 Cienfuegos 61.jpg"
+  },
+  "travel-kyoto-temple": {
+    "file": "File:Kyoto, temple interior with shrine.jpg"
+  },
+  "travel-bali": {
+    "file": "File:Badung-Regency Bali Indonesia Acoustic-Scaregrow-in-a-paddy-01.jpg"
+  },
+  "kids-space-adventure": {
+    "file": "File:519248main pia13459-43 full.jpg"
+  },
+  "mountains-lavender-hills": {
+    "category": "Category:Lavender fields in Valensole"
+  },
+  "flowers-hydrangea": {
+    "category": "Category:Hydrangea macrophylla"
+  },
+  "seasons-winter-frost": {
+    "category": "Category:Frost on trees"
+  },
+  "seasons-harvest": {
+    "category": "Category:Wheat fields"
+  },
+  "seasons-frozen-lake": {
+    "category": "Category:Frozen lakes"
+  },
+  "seasons-first-snow": {
+    "file": "File:Cold Storm (93746517).jpeg"
+  },
+  "holidays-christmas": {
+    "category": "Category:Christmas trees"
+  },
+  "holidays-halloween": {
+    "category": "Category:Pumpkins"
+  },
+  "holidays-new-year-s-eve": {
+    "file": "File:- FIREWORKS - panoramio.jpg",
+    "focus": [
+      0.5,
+      0
+    ]
+  },
+  "food-espresso": {
+    "category": "Category:Espresso"
+  },
+  "food-macarons": {
+    "category": "Category:Macarons"
+  },
+  "cities-san-francisco": {
+    "category": "Category:Golden Gate Bridge at sunset"
+  },
+  "space-galaxy": {
+    "file": "File:M101 hires STScI-PRC2006-10a.jpg"
+  },
+  "space-saturn": {
+    "file": "File:Saturn during Equinox.jpg"
+  },
+  "mountains-canyon": {
+    "file": "File:Grand Canyon National Park, North Rim, Vishnu Temple 0268 - Flickr - Grand Canyon NPS.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
   "mountains-highlands": {
     "file": "File:Scottish Highlands (235761703).jpeg",
-    "focus": [0.5, 0.5]
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "mountains-glacier": {
+    "file": "File:Bear Glacier, Kenai Fjords National Park (6808652535).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
   },
   "mountains-sand-dunes": {
     "file": "File:Sand dunes desert.jpg",
-    "focus": [0.5, 0.5]
+    "focus": [
+      0.5,
+      0.5
+    ]
   },
   "sunsets-savanna-sunset": {
     "file": "File:Makalali Game Reserve (ZA), Sonnenuntergang -- 2024 -- 1713.jpg",
-    "focus": [0.5, 0.5]
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "everyday-bright": {
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "everyday-morning-coffee": {
+    "file": "File:02025 0005 Sweet amuse-bouche.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "everyday-rest": {
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "mountains-misty-peaks": {
+    "file": "File:Pradidali - Dolomites, Italy - 2025.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "mountains-red-rocks": {
+    "file": "File:Sky of Lavender (Explore August 2020) - Flickr - @Yancy.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "relax-soft-pastel": {
+    "file": "File:Rocky ride. - Flickr - simon berger.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "relax-meditation": {
+    "file": "File:Sunshine through fog.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "relax-calm-lake": {
+    "file": "File:160000-FS-Tahoe-MR-001 (32665645761).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "kids-dragon": {
+    "file": "File:Etna Volcano Paroxysmal Eruption July 30 2011 - Creative Commons by gnuckx - panoramio (9).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "kids-dinosaur": {
+    "file": "File:Little Applegate River (50983689681).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "kids-under-the-sea": {
+    "file": "File:Chromis reef fish and staghorn coral underwater scenic.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "kids-superhero": {
+    "file": "File:Fiery sunset in Santiago 2 (6821830834).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "kids-bedtime-stars": {
+    "file": "File:Lynx Project At Yukon Flats National Wildlife Refuge (47518662121).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "cities-las-vegas": {
+    "file": "File:05 Strip 4.jpg"
+  },
+  "flowers-lavender": {
+    "file": "File:DSC05621 - Lavandin (38797971360).jpg"
+  },
+  "travel-taj-mahal": {
+    "file": "File:Taj Mahal (Edited).jpeg"
+  },
+  "travel-marrakech": {
+    "file": "File:Cours principale.jpg"
+  },
+  "travel-iceland": {
+    "file": "File:00 1292 Goðafoss, Island.jpg"
+  },
+  "kids-candy-land": {
+    "file": "File:Assorted candies (26151653369).jpg"
+  },
+  "relax-tea-ceremony": {
+    "file": "File:Quiet Nourishment (61036644).jpeg"
+  },
+  "travel-santorini": {
+    "file": "File:Dômes bleus à Oia.jpg"
+  },
+  "space-milky-way": {
+    "file": "File:ESO - Milky Way.jpg"
+  },
+  "cities-london-fog": {
+    "file": "File:Above the Fog in London - panoramio.jpg"
+  },
+  "food-chocolate": {
+    "file": "File:Chocolate.jpg"
+  },
+  "food-tea-time": {
+    "file": "File:-2019-09-13 Tea cup, Wedgwood ΄Mariposa΄ (C2103), Susie Cooper (1).JPG"
+  },
+  "food-ice-cream": {
+    "file": "File:Delicate pink ice cream cones topped with golden embellishments on a white table in a sunny outdoor setting.jpg"
+  },
+  "cities-neon-seoul": {
+    "file": "File:1 ansan mountain night 2018.jpg"
+  },
+  "flowers-poppy-field": {
+    "file": "File:Poppies and cornflowers (27096571193).jpg"
+  },
+  "cities-hong-kong-harbour": {
+    "file": "File:Hong Kong Night Skyline.jpg"
+  },
+  "food-watermelon": {
+    "file": "File:03189jfWatermelons pizza barbecuefvf 03.jpg"
+  },
+  "holidays-sinterklaas": {
+    "file": "File:Pepernoten001.jpg"
+  },
+  "food-citrus": {
+    "file": "File:Citrus fruits.jpg"
+  },
+  "kids-pixel-quest": {
+    "file": "File:Bi Bismuth 20140412184340.jpg"
+  },
+  "party-game-night": {
+    "file": "File:BattleRoyalsDiceLoadout.jpg"
+  },
+  "holidays-easter": {
+    "file": "File:2014-03-10 12-26-14 jonquille.jpg"
+  },
+  "art-impressionist": {
+    "file": "File:Amgueddfa Cymru - Lilïau Dŵr - Waterlilies - 2648.jpeg"
+  },
+  "everyday-energize": {
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "everyday-concentrate": {
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "everyday-read": {
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "space-starfield": {
+    "file": "File:ESO - Milky Way.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "space-northern-lights-purple": {
+    "file": "File:Lynx Project At Yukon Flats National Wildlife Refuge (47518662121).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "space-nebula": {
+    "file": "File:519248main pia13459-43 full.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "holidays-frosty-xmas": {
+    "file": "File:Tree Ice Sculpture (2) (15856128928).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "party-club": {
+    "file": "File:2025-09-14 Parkhotel 09.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "party-lounge": {
+    "file": "File:3 Freunde Cocktail 2.JPG",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "party-tropical-party": {
+    "file": "File:Acai Smoothie Bowls (Unsplash).jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "kids-synthwave": {
+    "file": "File:Colorado Morning Afterglow (Explored May 2022) - Flickr - G. Lamar.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "kids-cyberpunk": {
+    "file": "File:Hong Kong Night Skyline.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "kids-fairy-tale": {
+    "file": "File:Sunshine through fog.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "kids-mermaid": {
+    "file": "File:Chromis reef fish and staghorn coral underwater scenic.jpg",
+    "focus": [
+      0.5,
+      0.5
+    ]
+  },
+  "space-comet": {
+    "file": "File:ESO-Comet Hale-Bopp-Phot-07a-01-hires.jpg"
+  },
+  "party-glow-party": {
+    "file": "File:LightPaintingExample.jpg"
+  },
+  "space-lunar": {
+    "file": "File:Gibbous Moon Highlighting the Tycho and Copernicus Craters.jpg"
+  },
+  "relax-sauna": {
+    "file": "File:NaturTherme Templin Sauna 07.jpg"
+  },
+  "cities-dubai-dusk": {
+    "file": "File:Dubai Marina Skyline.jpg"
+  },
+  "cities-rome-golden": {
+    "file": "File:Bridge Vittorio Emanuele II at sunset.jpg"
+  },
+  "travel-istanbul": {
+    "file": "File:Historical peninsula and modern skyline of Istanbul.jpg"
+  },
+  "travel-lapland": {
+    "file": "File:Gentle but wide green aurora display over Levi, Kittilä, Lapland, Finland, 2023 September - 2.jpg"
+  },
+  "holidays-hanukkah": {
+    "file": "File:Hanukkah חג חנוכה.jpg"
+  },
+  "flowers-dahlia": {
+    "file": "File:Close up of a Dahlia x cultorum Thorsrud & Reisaeter.jpg"
+  },
+  "travel-tuscany": {
+    "file": "File:Val D Orcia Sunrise (151505625).jpeg"
+  },
+  "holidays-diwali": {
+    "file": "File:Diyas Diwali Decor India.jpg"
+  },
+  "seasons-autumn-gold": {
+    "file": "File:Vermont 2016 Foliage (29529310564).jpg"
+  },
+  "flowers-sunflower": {
+    "file": "File:SunflowerSunset2.jpg"
+  },
+  "travel-sahara": {
+    "file": "File:Sahara desert.jpg"
+  },
+  "seasons-cherry-spring": {
+    "file": "File:Yoshino Sakura Tidal Basin DC.jpg"
+  },
+  "cities-venice": {
+    "file": "File:View of the Grand Canal from Rialto to Ca'Foscari.jpg"
+  },
+  "travel-mexico": {
+    "file": "File:Centro Histórico, Guanajuato (33195994825).jpg"
+  },
+  "flowers-cactus-bloom": {
+    "file": "File:Echinopsis bruchii (3496926845).jpg"
+  },
+  "cities-amsterdam-canals": {
+    "file": "File:Brouwersgracht Apr 2 2011 2.jpg"
+  },
+  "space-eclipse": {
+    "file": "File:2017 Total Solar Eclipse (NHQ201708210100).jpg"
+  },
+  "art-golden-age": {
+    "file": "File:The Windmill at Wijk bij Duurstede 1670 Ruisdael.jpg"
+  },
+  "seasons-indian-summer": {
+    "file": "File:Mount Norwottuck in Autumn.jpg"
+  },
+  "art-delft-blue": {
+    "file": "File:Two Flower Vases, early 18th century, Delft, Netherlands, tin-glazed earthenware - Art Institute of Chicago - DSC09988.JPG"
+  },
+  "seasons-midsummer": {
+    "file": "File:Shangarh Meadows, HP, India.jpg"
+  },
+  "seasons-summer-haze": {
+    "file": "File:Mist Covering a Meadow under Forest Encroachment.jpg"
+  },
+  "forest-birch-woods": {
+    "file": "File:Birch forest.jpg"
+  },
+  "forest-rainforest": {
+    "file": "File:Aerial view of the Amazon Rainforest.jpg"
+  },
+  "seasons-april-showers": {
+    "file": "File:Devons Road DLR station MMB 02.jpg"
+  },
+  "art-neon-art": {
+    "file": "File:Light painting screw.jpg"
+  },
+  "art-pop-art": {
+    "file": "File:\"Afterglow\" by Ray L. Burggraf, 2005.jpg"
+  },
+  "seasons-autumn-rain": {
+    "file": "File:God is kissing after storm through rain.jpg"
+  },
+  "flowers-orchid": {
+    "file": "File:Falenopsis Flower.jpg"
+  },
+  "relax-himalayan-salt": {
+    "file": "File:15-08-09 193839 M=C Salz.jpg"
+  },
+  "relax-hot-springs": {
+    "file": "File:00 652 Hot spring in Yellowstone National Park.jpg"
+  },
+  "kids-unicorn": {
+    "file": "File:Supernumerary-rainbows-jb.jpg"
+  },
+  "food-spice-market": {
+    "file": "File:Spice Market, Marakech (2242330035).jpg"
+  },
+  "space-mars": {
+    "file": "File:Marsrover Perseverance Navcam Sol 1110 (53655610985).jpg"
+  },
+  "art-ink-wash": {
+    "file": "File:Sesson Shūkei 雪村周継, Gibbons in a Landscape, 1570.jpg"
+  },
+  "everyday-dimmed": {
+    "file": "File:CandlesInBuddhistTemple.JPG"
+  },
+  "holidays-pride": {
+    "file": "File:Rainbow over Bristol.jpg"
+  },
+  "party-karaoke": {
+    "file": "File:Bokeh1 DSC 0959.jpg"
+  },
+  "seasons-spring-morning": {
+    "file": "File:Lemon Orchard in the Galilee by David Shankbone.jpg"
+  },
+  "cities-rio-nights": {
+    "file": "File:Tempestade no Rio de Janeiro visto do Pão de Açúcar.jpg"
+  },
+  "relax-yoga-morning": {
+    "file": "File:Sunrise on a beach.jpg"
+  },
+  "flowers-magnolia": {
+    "file": "File:Saucer magnolia at the Brooklyn Botanic Garden (81274s).jpg"
+  },
+  "cities-paris-evening": {
+    "file": "File:Paris at dusk (22452676125).jpg"
+  },
+  "art-watercolour": {
+    "file": "File:Abstract watercolor painting on paper 'Abstract Landscape', gouache no. 6.135', 1996 - by Dutch artist Fons Heijnsbroek - free download colorful art image in high resolution.png"
+  },
+  "party-festival": {
+    "file": "File:Laser show.jpg"
+  },
+  "holidays-holi": {
+    "file": "File:Holi colors.jpg"
+  },
+  "cities-manhattan-night": {
+    "file": "File:Manhattan at night north of Rockefeller Center panorama (11248p).jpg"
+  },
+  "art-graffiti": {
+    "file": "File:Abstract graffiti in Catanzaro 04.JPG"
+  },
+  "relax-moonlit-bath": {
+    "file": "File:Moon over lake.jpg"
+  },
+  "relax-spa": {
+    "file": "File:Stacked stones on beach.jpg"
+  },
+  "party-fiesta": {
+    "file": "File:Inniswood - Tagetes erecta 1.jpg"
+  },
+  "holidays-lunar-new-year": {
+    "file": "File:Chinese lanterns in Bandar Seri Begawan, Brunei (DSCF2077).jpg"
+  },
+  "holidays-carnival": {
+    "file": "File:Confetti (42959081992).jpg"
+  },
+  "flowers-wildflowers": {
+    "file": "File:Poppies and cornflowers (27096571193).jpg"
+  },
+  "party-birthday": {
+    "file": "File:Colorful balloons 07.JPG"
+  },
+  "food-mojito": {
+    "file": "File:Mojito (7374051598).jpg"
+  },
+  "kids-arcade": {
+    "file": "File:Bokeh1 DSC 0959.jpg"
+  },
+  "art-mosaic": {
+    "file": "File:Mosaic tile floor of the Milwaukee Public Library - flower.jpg"
   }
 }

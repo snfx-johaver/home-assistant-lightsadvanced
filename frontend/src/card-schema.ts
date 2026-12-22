@@ -1,5 +1,5 @@
 /** Single source for configuration defaults, controls, migration and documentation. */
-export type Control = "toggle"|"text"|"textarea"|"number"|"select"|"target"|"list"|"action"|"scene"|"colour";
+export type Control = "toggle"|"text"|"textarea"|"number"|"select"|"target"|"list"|"action"|"scene"|"colour"|"entity"|"icon"|"theme-colour";
 export const TIMER_END_ACTIONS=["flash","off","scene","colour"];
 export const DEFAULT_TIMER_COLOUR="#ffaa66";
 export function isHexColour(value:unknown):value is string {
@@ -20,22 +20,33 @@ const toggle=(path:string,value:boolean,en:string,nl:string)=>field(path,value,"
 const list=(path:string,value:unknown[],en:string,nl:string,options?:string[])=>field(path,value,"list",en,nl,options);
 const text=(path:string,en:string,nl:string,value="")=>field(path,value,"text",en,nl);
 const tabs=["scenes","daylight","effects","gallery","create","lights"];
+export const CARD_SECTIONS=["scenes","daylight","effects","gallery","create","lights","settings"] as const;
+export type CardSection=typeof CARD_SECTIONS[number];
+export function sectionEnabled(config:CardConfig,section:string) {
+  return getPath(config,`sections.${section}`)!==false;
+}
+for(const [key,en,nl] of [
+  ["scenes","Room scenes","Kamerscènes"],["daylight","Daylight","Daglicht"],["effects","Effects","Effecten"],
+  ["gallery","Gallery","Galerij"],["create","Scene creator","Scènemaker"],["lights","Individual lights","Afzonderlijke lampen"],
+  ["settings","Room settings","Kamerinstellingen"],
+]) toggle(`sections.${key}`,true,en,nl);
 
 field("target",{},"target","Target","Doel");
+toggle("allow_target_switching",false,"Allow switching from the default room","Wisselen vanaf de standaardkamer toestaan");
 select("show_target_switcher","auto",["auto","always","never"],"Target switcher","Kamerkeuze");
 select("target_switcher_style","pills",["pills","dropdown","avatars"],"Switcher style","Keuzestijl");
 select("view","full",["full","room","scenes","daylight","effects","gallery","lights","chips","scene"],"View","Weergave");
-select("layout","default",["default","horizontal","vertical"],"Layout","Indeling");
+select("layout","default",["default","horizontal","vertical","strip","grid"],"Layout","Indeling");
 toggle("fill_container",false,"Fill container","Container vullen");
 select("density","comfortable",["compact","comfortable","spacious"],"Density","Dichtheid");
 toggle("side_by_side",false,"Side by side","Naast elkaar");
 toggle("header.show",true,"Show header","Kop tonen");
-text("header.name","Name","Naam");text("header.icon","Icon","Pictogram");
-select("header.icon_type","photo",["photo","icon","none"],"Icon type","Pictogramtype");
-text("header.icon_color","Icon colour","Pictogramkleur","auto");
+text("header.name","Name","Naam");field("header.icon","","icon","Icon","Pictogram");
+select("header.icon_type","icon",["photo","icon","none"],"Icon type","Pictogramtype");
+field("header.icon_color","auto","theme-colour","Icon colour","Pictogramkleur");
 select("header.primary_info","name",["name","scene","none"],"Primary information","Hoofdinformatie");
 select("header.secondary_info","scene_state",["scene_state","owner","brightness","kelvin","lights_on","none"],"Secondary information","Extra informatie");
-select("header.background","gradient",["gradient","tint","photo","none"],"Background","Achtergrond");
+select("header.background","none",["gradient","tint","photo","none"],"Background","Achtergrond");
 for(const [key,en,nl] of [
   ["show_power","Power","Aan/uit"],["show_play","Play","Afspelen"],
   ["show_daylight_button","Daylight","Daglicht"],["show_brightness","Brightness","Helderheid"],
@@ -48,7 +59,7 @@ select("chips.alignment","start",["start","center","end","justify"],"Alignment",
 list("chips.items",["mode","now_playing"],"Chips","Chips",["mode","now_playing","manual","sleep","timer","lux","scene","daylight","effect","target","action","template"]);
 const whenActionChip={path:"chips.items",includes:"action"};
 field("chips.action.label","","text","Action chip label","Label actiechip",undefined,undefined,undefined,whenActionChip);
-field("chips.action.icon","","text","Action chip icon","Pictogram actiechip",undefined,undefined,undefined,whenActionChip);
+field("chips.action.icon","","icon","Action chip icon","Pictogram actiechip",undefined,undefined,undefined,whenActionChip);
 field("chips.action.tap_action",{action:"none"},"action","Action chip tap action","Tikactie actiechip",undefined,undefined,undefined,whenActionChip);
 field("chips.template.content","","textarea","Template chip (admin only, on demand)","Sjabloonchip (alleen beheerders, op aanvraag)",undefined,undefined,undefined,{path:"chips.items",includes:"template"});
 toggle("tabs.show",true,"Show tabs","Tabbladen tonen");
@@ -63,8 +74,8 @@ for(const [key,en,nl] of [
   ["show_add_tile","Add tile","Toevoegtegel"],["show_names","Names","Namen"],
   ["show_play_overlay","Play overlay","Afspeelknop"],["show_favourite_badge","Favourite badge","Favorietenbadge"],
 ]) toggle(`scenes.${key}`,true,en,nl);
-select("scenes.tile_style","round",["round","square","mushroom"],"Tile style","Tegelstijl");
-select("scenes.tile_size","medium",["small","medium","large"],"Tile size","Tegelgrootte");
+select("scenes.tile_style","mushroom",["round","square","mushroom"],"Tile style","Tegelstijl");
+select("scenes.tile_size","small",["small","medium","large"],"Tile size","Tegelgrootte");
 field("scenes.columns",4,"number","Columns (0 = auto)","Kolommen (0 = automatisch)",undefined,0,8);
 field("scenes.rows",2,"number","Rows (0 = auto)","Rijen (0 = automatisch)",undefined,0,6);
 select("scenes.tap_action","activate",["activate","play","edit","none"],"Tap action","Tikactie");
@@ -82,7 +93,13 @@ for(const [key,en,nl] of [
   ["show_variants","Variants","Varianten"],["show_base_colour","Base colour","Basiskleur"],
   ["show_speed","Speed","Snelheid"],["show_brightness","Brightness","Helderheid"],
 ]) toggle(`effects.${key}`,true,en,nl);
-list("gallery.rows",["for_this_room","in_season","fan_favourites","recipes","moods","occasions","styles","categories"],"Gallery rows","Galerijrijen",["for_this_room","in_season","fan_favourites","recipes","moods","occasions","styles","categories"]);
+const GALLERY_ROWS=["for_this_room","in_season","favourites","moods","occasions","styles","categories"];
+list("gallery.rows",GALLERY_ROWS,"Gallery rows","Galerijrijen",GALLERY_ROWS);
+export function galleryRows(value:unknown):string[] {
+  if(!Array.isArray(value)) return GALLERY_ROWS;
+  return [...new Set(value.filter((row):row is string=>typeof row==="string"&&row!=="recipes")
+    .map(row=>row==="fan_favourites"?"favourites":row))];
+}
 list("gallery.categories",[],"Categories (empty = all)","Categorieën (leeg = alle)");
 for(const [key,en,nl] of [
   ["show_search","Search","Zoeken"],["allow_add","Add scenes","Scènes toevoegen"],
@@ -93,8 +110,14 @@ for(const [key,en,nl] of [
   ["allow_effects_per_light","Per-light effects","Effecten per lamp"],
 ]) toggle(`create.${key}`,true,en,nl);
 toggle("lights.show",true,"Show lights","Lampen tonen");
-select("lights.style","cards",["cards","avatars","mushroom"],"Light style","Lampstijl");
-list("lights.include",[],"Include lights","Lampen opnemen");list("lights.exclude",[],"Exclude lights","Lampen uitsluiten");
+select("lights.style","mushroom",["cards","avatars","mushroom"],"Light style","Lampstijl");
+field("lights.include",[],"entity","Include only these lights","Alleen deze lampen opnemen");
+field("lights.exclude",[],"entity","Exclude lights","Lampen uitsluiten");
+toggle("lights.use_light_color",true,"Use the light's colour","Lampkleur gebruiken");
+toggle("lights.show_brightness",true,"Show brightness control","Helderheid tonen");
+toggle("lights.show_temperature",true,"Show colour temperature control","Kleurtemperatuur tonen");
+toggle("lights.show_colour",true,"Show colour control","Kleurbediening tonen");
+toggle("lights.collapsible_controls",false,"Collapse individual light controls","Lampbediening inklappen");
 for(const [key,en,nl] of [
   ["show_owner_badge","Owner badge","Eigenaarsbadge"],["show_capability_badge","Capability badge","Mogelijkhedenbadge"],
   ["show_recent_colours","Recent colours","Recente kleuren"],
@@ -104,7 +127,7 @@ select("lights.hold_action","light-sheet",["toggle","light-sheet","none"],"Light
 toggle("controls.show",true,"Show controls","Bediening tonen");
 toggle("controls.collapsible_controls",true,"Collapsible controls","Inklapbare bediening");
 list("controls.items",["brightness","color_temp","color","speed"],"Controls","Bediening",["brightness","color_temp","color","speed"]);
-select("controls.slider_style","pill",["pill","mushroom","hue"],"Slider style","Schuifregelaarstijl");
+select("controls.slider_style","mushroom",["pill","mushroom","hue"],"Slider style","Schuifregelaarstijl");
 select("now_playing.scope","target",["target","home"],"Playback scope","Afspeelbereik");
 toggle("now_playing.show_stop",true,"Stop button","Stopknop");
 toggle("timer.show_button",true,"Timer button","Timerknop");
@@ -117,21 +140,28 @@ text("appearance.corner_radius","Corner radius","Hoekstraal","theme");
 select("appearance.shape","circle",["circle","rounded_square"],"Shape","Vorm");
 toggle("appearance.animate",true,"Animation","Animatie");
 select("appearance.image_quality","thumb",["thumb","card"],"Image quality","Beeldkwaliteit");
-toggle("appearance.show_credits_link",true,"Credits link","Bronvermelding");
 toggle("access.hide_admin_settings_for_non_admins",true,"Hide admin settings","Beheerinstellingen verbergen");
 toggle("access.read_only",false,"Read only","Alleen lezen");
-field("scene","","scene","Scene","Scene");
+field("scene","","scene","Featured scene","Uitgelichte scène");
 toggle("show_play",true,"Play button","Afspeelknop");
 toggle("dynamic",false,"Dynamic","Dynamisch");
 field("speed",3,"number","Speed","Snelheid",undefined,1,5);
 field("brightness",100,"number","Brightness","Helderheid",undefined,0,100);
 select("brightness_mode","scene",["scene","keep","only_on"],"Brightness mode","Helderheidsmodus");
-select("tile_style","round",["round","mushroom","picture"],"Scene tile","Scenetegel");
+select("tile_style","mushroom",["round","mushroom","picture"],"Scene tile","Scenetegel");
 toggle("show_header",true,"Show header","Kop tonen");
 toggle("show_lights",true,"Show lights","Lampen tonen");
 
 export const CARD_SCHEMA:readonly Field[]=fields;
 export type CardConfig=Record<string,unknown>;
+export const CARD_VIEWS={room:"room",scene:"scene",daylight:"daylight",effect:"effects",chips:"chips",gallery:"gallery"} as const;
+function cardView(config:CardConfig) {
+  if(typeof config.view==="string") return config.view;
+  for(const [suffix,view] of Object.entries(CARD_VIEWS)) {
+    if(config.type===`custom:scene-library-${suffix}-card`) return view;
+  }
+  return "full";
+}
 export const PRESETS:Record<string,CardConfig>={
   full:{view:"full"},room:{view:"room"},scenes:{view:"scenes",header:{show:false}},
   daylight:{view:"daylight"},chips:{view:"chips",header:{show:false}},
@@ -165,6 +195,13 @@ export function setPath(config:CardConfig,path:string,value:unknown) {
 export function migrateConfig(input:CardConfig):CardConfig {
   let config=structuredClone(input);
   if(Array.isArray(config.tabs)) config.tabs={items:config.tabs};
+  if(config.show_header===false&&getPath(config,"header.show")===undefined)config=setPath(config,"header.show",false);
+  if(config.show_lights===false||getPath(config,"lights.show")===false) {
+    if(getPath(config,"sections.lights")===undefined)config=setPath(config,"sections.lights",false);
+    if(config.lights&&typeof config.lights==="object"&&!Array.isArray(config.lights))delete (config.lights as CardConfig).show;
+  }
+  delete config.show_header;
+  delete config.show_lights;
   if(config.columns!==undefined) { config=setPath(config,"scenes.columns",config.columns);delete config.columns; }
   if(config.show_now_playing!==undefined) {
     const chips=getPath(config,"chips.items");
@@ -174,21 +211,27 @@ export function migrateConfig(input:CardConfig):CardConfig {
   }
   if(getPath(config,"scenes.columns")==="auto") config=setPath(config,"scenes.columns",0);
   if(getPath(config,"scenes.rows")==="auto") config=setPath(config,"scenes.rows",0);
+  const rows=getPath(config,"gallery.rows");
+  if(Array.isArray(rows)&&(rows.includes("fan_favourites")||rows.includes("recipes")))
+    config=setPath(config,"gallery.rows",galleryRows(rows));
   config.config_version=2;
   return config;
 }
 export function resolveConfig(input:CardConfig):CardConfig {
   let config=migrateConfig(input);
-  for(const field of CARD_SCHEMA) if(getPath(config,field.path)===undefined) config=setPath(config,field.path,structuredClone(field.default));
+  const view=cardView(config);
+  for(const field of CARD_SCHEMA) if(getPath(config,field.path)===undefined)
+    config=setPath(config,field.path,field.path==="view"?view:structuredClone(field.default));
   return config;
 }
 export function nonDefaults(input:CardConfig):CardConfig {
   const config=migrateConfig(input);
+  const defaultView=cardView({type:config.type});
   function prune(object:CardConfig,prefix=""):CardConfig {
     const result:CardConfig={};
     for(const [key,value] of Object.entries(object)) {
       const path=prefix?`${prefix}.${key}`:key,field=CARD_SCHEMA.find(field=>field.path===path);
-      if(field && JSON.stringify(value)===JSON.stringify(field.default)) continue;
+      if(field && JSON.stringify(value)===JSON.stringify(path==="view"?defaultView:field.default)) continue;
       if(!field&&value&&typeof value==="object"&&!Array.isArray(value)) {
         const nested=prune(value as CardConfig,path);if(Object.keys(nested).length) result[key]=nested;
       } else result[key]=value;

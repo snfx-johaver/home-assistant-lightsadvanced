@@ -1,17 +1,20 @@
-import { LitElement, html, css, nothing } from "lit";
+import { html, css, nothing } from "lit";
+import { defineSceneLibraryElement, SceneLibraryElement } from "./scene-library-element";
 import type { Hass } from "./types";
 import { client, type Target } from "./ws-client";
-import { theme } from "./theme";
-import { t,daylightName,daylightValue,requestError,type TranslationKey } from "./i18n";
+import { rangeFill, theme, updateRangeFill } from "./theme";
+import { t,daylightName,daylightValue,localizedRequestError,type TranslationKey } from "./i18n";
 import { getPath, type CardConfig } from "./card-schema";
+import { choiceName } from "./editor-i18n";
+import { DAYLIGHT_SCENE } from "./catalog-types";
 import "./sun-dial";
 import type { CurveSample,DialHandle,SunDial } from "./sun-dial";
 
 type TimeSlot = {kelvin:number;brightness:number} & ({time:string}|{anchor:"sunset";offset?:number});
 const timing = (slot:TimeSlot) => "anchor" in slot ? `sunset:${slot.offset??0}` : slot.time;
 
-export class DaylightView extends LitElement {
-  static properties = { hass:{attribute:false},target:{attribute:false},config:{attribute:false},profile:{state:true},samples:{state:true},error:{state:true},readOnly:{type:Boolean},slotDraft:{state:true},slotError:{state:true} };
+export class DaylightView extends SceneLibraryElement {
+  static properties = { hass:{attribute:false},target:{attribute:false},config:{attribute:false},profile:{state:true},samples:{state:true},error:{state:true},readOnly:{type:Boolean},sceneControls:{type:Boolean},liveProfile:{attribute:false},slotDraft:{state:true},slotError:{state:true} };
   static styles = [theme,css`
     label { display:grid; gap:6px; margin:12px 0 } .options { display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px }
     summary { cursor:pointer; padding:16px } details { border:1px solid var(--sl-divider);border-radius:var(--sl-radius);margin:12px 0;padding:0 12px }
@@ -28,6 +31,8 @@ export class DaylightView extends LitElement {
   samples:CurveSample[] = [];
   error = "";
   readOnly=false;
+  sceneControls=false;
+  liveProfile?:{enabled?:boolean;sleep?:boolean};
   private room="";
   private loadedTarget?:Target;
   private slotDraft?:{index:number;sunset:boolean;dial?:boolean};
@@ -54,22 +59,9 @@ export class DaylightView extends LitElement {
       await work();
       if(run===this.latestRun) this.error="";
     } catch(error) {
-      const message=await this.errorMessage(error);
+      const message=await localizedRequestError(this.hass,error);
       if(run===this.latestRun) this.error=message;
     }
-  }
-  private async errorMessage(error:unknown) {
-    const hass=this.hass,fallback=requestError(hass?.locale.language,error);
-    if(!error||typeof error!=="object") return fallback;
-    if(!hass?.loadBackendTranslation||!("translation_domain" in error)||error.translation_domain!=="scene_library"
-      ||!("translation_key" in error)||typeof error.translation_key!=="string"
-      ||!error.translation_key.startsWith("daylight_profile_")) return fallback;
-    const values="translation_placeholders" in error?error.translation_placeholders:undefined;
-    const placeholders=values&&typeof values==="object"
-      ?Object.fromEntries(Object.entries(values).filter(([,value])=>typeof value==="string")):undefined;
-    const key=`component.scene_library.exceptions.${error.translation_key}.message`;
-    return hass.loadBackendTranslation("exceptions","scene_library")
-      .then(localize=>localize(key,placeholders)||fallback,()=>fallback);
   }
   private async load() {
     const target=this.target!;
@@ -210,16 +202,16 @@ export class DaylightView extends LitElement {
     const latitude=this.hass.config?.latitude,longitude=this.hass.config?.longitude;
     const locationAvailable=typeof latitude==="number"&&Number.isFinite(latitude)&&Math.abs(latitude)<=90
       &&typeof longitude==="number"&&Number.isFinite(longitude)&&Math.abs(longitude)<=180;
-    const groups:Record<string,string[]> = {
-      "mdi:thermometer":["min_brightness","max_brightness","min_color_temp","max_color_temp","prefer_rgb_color","use_xy_for_color_temp"],
-      "mdi:chart-bell-curve":["brightness_mode","brightness_mode_time_dark","brightness_mode_time_light","color_temp_mode","color_temp_mode_time_dark","color_temp_mode_time_light","curve_source","auto_adjust_sunset"],
-      "mdi:weather-sunset":["sunrise_time","min_sunrise_time","max_sunrise_time","sunrise_offset","sunset_time","min_sunset_time","max_sunset_time","sunset_offset"],
-      "mdi:weather-night":["sleep_brightness","sleep_rgb_or_color_temp","sleep_color_temp","sleep_transition","transition_until_sleep","intensity_floor"],
-      "mdi:clock":["interval","transition","initial_transition","adapt_delay","only_once"],
-      "mdi:hand-back-right":["take_over_control","take_over_control_mode","detect_non_ha_changes","detect_color_mode_changes","autoreset_control_seconds","adapt_only_on_bare_turn_on","manual_control_on_external_turn_on","reset_manual_control_on_sleep_mode_change"],
-      "mdi:tune":["intercept","multi_light_intercept","separate_turn_on_commands","send_split_delay","skip_redundant_commands","include_config_in_attributes","expand_light_groups"],
-      "mdi:brightness-auto":["lux_sensor","low_lux","high_lux","daylight_max_brightness","weather_entity","cloudy_boost","brightness_offset","kelvin_offset","schedule_entity","turn_off_at_minimum"],
-    };
+    const groups = [
+      ["mdi:thermometer","daylight_group_limits",["min_brightness","max_brightness","min_color_temp","max_color_temp","prefer_rgb_color","use_xy_for_color_temp"]],
+      ["mdi:chart-bell-curve","daylight_group_curves",["brightness_mode","brightness_mode_time_dark","brightness_mode_time_light","color_temp_mode","color_temp_mode_time_dark","color_temp_mode_time_light","curve_source","auto_adjust_sunset"]],
+      ["mdi:weather-sunset","daylight_group_sun",["sunrise_time","min_sunrise_time","max_sunrise_time","sunrise_offset","sunset_time","min_sunset_time","max_sunset_time","sunset_offset"]],
+      ["mdi:weather-night","daylight_group_sleep",["sleep_brightness","sleep_rgb_or_color_temp","sleep_color_temp","sleep_transition","transition_until_sleep","intensity_floor"]],
+      ["mdi:clock","daylight_group_timing",["interval","transition","initial_transition","adapt_delay","only_once"]],
+      ["mdi:hand-back-right","daylight_group_manual",["take_over_control","take_over_control_mode","detect_non_ha_changes","detect_color_mode_changes","autoreset_control_seconds","adapt_only_on_bare_turn_on","manual_control_on_external_turn_on","reset_manual_control_on_sleep_mode_change"]],
+      ["mdi:tune","daylight_group_commands",["adapt_brightness","adapt_color","intercept","multi_light_intercept","separate_turn_on_commands","send_split_delay","skip_redundant_commands","include_config_in_attributes","expand_light_groups"]],
+      ["mdi:brightness-auto","daylight_group_environment",["lux_sensor","low_lux","high_lux","daylight_max_brightness","weather_entity","cloudy_boost","brightness_offset","kelvin_offset","schedule_entity","turn_off_at_minimum"]],
+    ] satisfies [string,Parameters<typeof label>[0],string[]][];
     const size=getPath(this.config,"daylight.dial_size");
     const dialEditable=this.canEditSettings&&this.profile.curve_source==="timeslots";
     const handles:DialHandle[]=dialEditable?this.slots.flatMap((slot,index)=>{
@@ -245,18 +237,23 @@ export class DaylightView extends LitElement {
             <p>${latitude}, ${longitude}</p>
             <button @click=${()=>this.change("anchors_confirmed",true)}>${label("confirm_location")}</button>
           </div>`:nothing}
-      ${!this.readOnly?html`<div class="row"><button aria-label=${label("daylight")} @click=${()=>this.control(()=>this.hass!.callService("scene_library","activate",{target:this.target!.target,scene:"daylight-natural-light"}))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>
-      ${this.show("sleep")?html`<button aria-label=${label("sleep")} @click=${()=>this.control(()=>this.hass!.callService("scene_library","activate",{target:this.target!.target,scene:"daylight-sleep"}))}><ha-icon icon="mdi:weather-night"></ha-icon></button>`:nothing}
-      ${this.show("resume")?html`<button aria-label=${label("resume")} @click=${()=>this.control(()=>client(this.hass!).call("daylight/resume",{target:this.target!.target}))}><ha-icon icon="mdi:hand-back-right-off"></ha-icon></button>`:nothing}
+      ${!this.readOnly?html`<div class="row">${!this.sceneControls?html`<button aria-label=${label("daylight")} @click=${()=>this.control(()=>this.hass!.callService("scene_library","activate",{target:this.target!.target,scene:DAYLIGHT_SCENE}))}><ha-icon icon="mdi:white-balance-sunny"></ha-icon></button>`:nothing}
+      ${this.show("sleep")?html`<button aria-label=${label("sleep")} aria-pressed=${Boolean(this.liveProfile?.sleep??this.profile.sleep)}
+        @click=${()=>this.control(()=>client(this.hass!).call("daylight/toggle",{target:this.target!.target,control:"sleep"}))}><ha-icon icon="mdi:weather-night"></ha-icon></button>`:nothing}
+      ${this.show("resume")?html`<button aria-label=${label("resume")} @click=${()=>this.control(()=>this.sceneControls
+        ?this.hass!.callService("scene_library","activate",{target:this.target!.target,scene:DAYLIGHT_SCENE})
+        :client(this.hass!).call("daylight/resume",{target:this.target!.target}))}><ha-icon icon="mdi:hand-back-right-off"></ha-icon></button>`:nothing}
+      ${this.sceneControls?html`<button aria-label=${label("stop_daylight")} ?disabled=${!(this.liveProfile?.enabled??this.profile.enabled)}
+        @click=${()=>this.control(()=>client(this.hass!).call("daylight/toggle",{target:this.target!.target,control:"enabled",value:false}))}><ha-icon icon="mdi:stop"></ha-icon></button>`:nothing}
       ${this.show("routines")?["wake_up","wind_down"].map(routine=>html`<button aria-label=${daylightName(this.hass!.locale.language,routine)} @click=${()=>this.control(()=>client(this.hass!).call("daylight/routine",{target:this.target!.target,routine}))}><ha-icon icon=${routine==="wake_up"?"mdi:weather-sunset-up":"mdi:weather-sunset-down"}></ha-icon></button>`):nothing}</div>`:nothing}
       ${this.canEditSettings?html`
-        ${this.show("intensity")?html`<label>${label("brightness")}<input type="range" min="0" max="100" .value=${String(this.profile.intensity??100)}
+        ${this.show("intensity")?html`<label>${label(this.sceneControls?"daylight_intensity":"brightness")}<input type="range" min="0" max="100" .value=${String(this.profile.intensity??100)} style=${rangeFill(Number(this.profile.intensity??100),0,100)} @input=${updateRangeFill}
           @change=${(event:Event)=>this.change("intensity",Number((event.target as HTMLInputElement).value))}></label>`:nothing}
-        ${Object.entries(groups).map(([icon,keys])=>html`<details><summary><ha-icon icon=${icon}></ha-icon>
+        ${groups.map(([icon,name,keys])=>html`<details><summary aria-label=${label(name)}><ha-icon icon=${icon}></ha-icon>
           ${keys.includes("curve_source")&&this.profile.curve_source==="timeslots"?label("time_slots"):nothing}</summary><div class="options">
           ${keys.map(key=>key==="curve_source"&&!this.show("curve_source")?nothing:this.field(key))}
         </div>${keys.includes("curve_source")&&this.profile.curve_source==="timeslots"?this.slotEditor(label):nothing}</details>`)}
-        <button aria-label=${label("save")} ?disabled=${!!this.slotDraft} @click=${()=>{if(this.canEditSettings&&!this.slotDraft) this.control(()=>client(this.hass!).call("daylight/profiles",{action:"save",target:this.target!.target,profile:this.profile}));}}><ha-icon icon="mdi:content-save"></ha-icon></button>
+        <button aria-label=${label("save")} ?disabled=${!!this.slotDraft} @click=${()=>{if(this.canEditSettings&&!this.slotDraft) this.control(()=>client(this.hass!).call("daylight/profiles",{action:"save",target:this.target!.target,profile:this.profile,...(this.sceneControls?{preserve_state:true}:{})}));}}><ha-icon icon="mdi:content-save"></ha-icon></button>
       `:this.settingsAvailable&&this.hass.user?.is_admin===false
         &&getPath(this.config,"access.hide_admin_settings_for_non_admins")===false
         ?html`<p role="status">${label("admin_settings_required")}</p>`:nothing}`;
@@ -270,6 +267,20 @@ export class DaylightView extends LitElement {
     };
     const language=this.hass?.locale.language??"en";
     const name=daylightName(language,key);
+    if(["lux_sensor","weather_entity","schedule_entity"].includes(key)){
+      const entities=Object.entries(this.hass?.states??{}).filter(([id,state])=>key==="weather_entity"?id.startsWith("weather."):
+        key==="lux_sensor"?id.startsWith("sensor.")&&(state.attributes.device_class==="illuminance"||
+          /^(lx|lux)$/i.test(String(state.attributes.unit_of_measurement??""))):
+          /^(schedule|binary_sensor|input_boolean|switch)\./.test(id)||
+            /^(sensor|template)\./.test(id)&&["on","off"].includes(state.state));
+      const options=entities.map(([id,state])=>({id,name:state.attributes.friendly_name??id}))
+        .sort((a,b)=>a.name.localeCompare(b.name,language)||a.id.localeCompare(b.id));
+      if(typeof value==="string"&&value&&!options.some(option=>option.id===value))options.push({id:value,name:value});
+      return html`<label>${name}<select name=${key} @change=${(event:Event)=>this.change(key,(event.target as HTMLSelectElement).value||null)}>
+        <option value="" .selected=${!value}>${choiceName(language,"none")}</option>
+        ${options.map(option=>html`<option value=${option.id} .selected=${option.id===value} title=${option.id}>${option.name}</option>`)}
+      </select></label>`;
+    }
     return html`<label>${name}${key==="curve_source"?html`<select @change=${(event:Event)=>this.change(key,(event.target as HTMLSelectElement).value)}>
       ${enums[key].map(option=>html`<option value=${option} .selected=${String(value)===option}>${daylightValue(language,option)}</option>`)}</select>`:
       enums[key]?html`<select .value=${String(value)} @change=${(event:Event)=>this.change(key,(event.target as HTMLSelectElement).value)}>
@@ -280,4 +291,4 @@ export class DaylightView extends LitElement {
       </label>`;
   }
 }
-customElements.define("scene-library-daylight-view",DaylightView);
+defineSceneLibraryElement("scene-library-daylight-view",DaylightView);

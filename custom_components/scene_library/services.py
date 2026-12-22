@@ -39,6 +39,11 @@ def translated_error(error, *, only_if_known=False):
         "Unknown Daylight switch": ("unknown_daylight_switch", None),
         "Unknown Daylight profile": ("unknown_daylight_profile", None),
         "Invalid routine": ("invalid_daylight_routine", None),
+        "Invalid routine duration": ("invalid_daylight_routine_duration", None),
+        "Home location is required for sun-based daylight curves": ("daylight_home_required", None),
+        "Sunset must precede the next sunrise": ("daylight_solar_order", None),
+        "Sunrise must precede the next sunset": ("daylight_solar_order", None),
+        "Solar events overlap or are out of order": ("daylight_solar_order", None),
         "Dynamic playback requires a palette": ("dynamic_palette_required", None),
         "No runner is active in this room": ("no_active_runner", None),
         "Unknown effect": ("unknown_effect", None),
@@ -65,9 +70,13 @@ def translated_error(error, *, only_if_known=False):
         "Speed must be an integer between 1 and 5": ("invalid_scene_speed", None),
         "Saved scene belongs to a different target": ("saved_scene_target_mismatch", None),
         "Scene name must be at most 80 characters": ("scene_name_too_long", None),
+        "Scene name must be between 1 and 80 characters": ("catalog_scene_name_invalid", None),
+        "A scene needs at least one light slot": ("catalog_slots_required", None),
+        "This room name is reserved": ("reserved_room", None),
         "Dynamic must be a boolean": ("invalid_scene_dynamic", None),
         "Only custom scenes support per-light editing": ("custom_scene_edit_required", None),
         "Both photo sizes are required": ("scene_photo_sizes_required", None),
+        "This scene's artwork cannot be changed": ("scene_artwork_locked", None),
         "Scene is not saved in this target": ("scene_not_saved_in_target", None),
         "Invalid reorder direction": ("invalid_scene_reorder_direction", None),
         "Scene cannot be moved further": ("scene_reorder_limit", None),
@@ -88,6 +97,9 @@ def translated_error(error, *, only_if_known=False):
         recognized = True
     elif message.startswith("Unknown zone: "):
         key = "unknown_target"
+        recognized = True
+    elif message.startswith("Unsupported wake-up source: "):
+        key = "daylight_profile_wake_up_source"
         recognized = True
     if only_if_known and not recognized:
         return
@@ -137,8 +149,8 @@ ACTIVATE_SCHEMA = target_schema({
 
 
 def register(hass):
-    def apply_saved_options(runtime, identifier, data):
-        saved = runtime.store.data.get("savedScenes", {}).get(identifier, {})
+    def apply_saved_options(runtime, identifier, scene, data):
+        saved = scene.get("playback", {}) | runtime.store.data.get("savedScenes", {}).get(identifier, {})
         data.setdefault("dynamic",saved.get("dynamic",False))
         data.setdefault("speed",saved.get("speed",3))
         data.setdefault("brightness_mode",saved.get("brightness_mode","scene"))
@@ -147,19 +159,24 @@ def register(hass):
 
     async def activate(call):
         from .websocket import get_runtime
+        from .saved import scene_target
 
         runtime = get_runtime(hass)
         data = dict(call.data)
         try:
             identifier = data.pop("scene")
+            static = data.get("dynamic") is False
+            data["target"] = scene_target(runtime,identifier,data["target"])
             scene = runtime.activator.scene(identifier)
-            apply_saved_options(runtime,identifier,data)
+            apply_saved_options(runtime,identifier,scene,data)
             dynamic = data.pop("dynamic",False)
             speed = data.pop("speed",3)
             if dynamic:
                 return await runtime.runners.play(scene=scene,speed=speed,**data)
             if scene["type"] == "effect":
                 data["speed"] = speed
+            if static:
+                data["start_effects"] = False
             return await runtime.activator.activate(scene=scene,**data)
         except (ValueError, vol.Invalid) as err:
             translated_error(err)
@@ -185,18 +202,19 @@ def register(hass):
 
     hass.services.async_register(DOMAIN,"save_scene",save,schema=vol.Schema({
         vol.Required("target"):TARGET,vol.Required("scene"):str,
-        vol.Optional("name"):vol.All(str,vol.Length(min=1,max=80)),vol.Optional("dynamic"):bool,
     }),supports_response=SupportsResponse.OPTIONAL)
     hass.services.async_register(DOMAIN,"delete_scene",delete,schema=vol.Schema({vol.Required("scene"):str}))
 
     async def play(call):
         from .websocket import get_runtime
+        from .saved import scene_target
         runtime = get_runtime(hass)
         data = dict(call.data)
         try:
             identifier = data.pop("scene")
+            data["target"] = scene_target(runtime,identifier,data["target"])
             scene = runtime.activator.scene(identifier)
-            apply_saved_options(runtime,identifier,data)
+            apply_saved_options(runtime,identifier,scene,data)
             data.pop("dynamic",None)
             return await runtime.runners.play(scene=scene,**data)
         except (ValueError, vol.Invalid) as err:
@@ -325,7 +343,7 @@ def register(hass):
             resolved_target = target or current["target"]
             base = defaults() if mode=="factory" else runtime.daylight.configuration.get(key,defaults()) if mode=="configuration" else current or defaults()
             try:
-                profiles[key] = validate_profile(base|data|{"target":resolved_target})
+                profiles[key] = validate_profile(base|data|{"target":resolved_target}, localize=True)
             except (ValueError, vol.Invalid) as err:
                 translated_error(err)
         for key,profile in profiles.items():

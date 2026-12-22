@@ -20,14 +20,29 @@
     ],
     "image": {
       "query": "warm sunlight quiet interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/everyday-energize.webp",
+        "card": "images/card/everyday-energize.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "author": "Dale Cruse - 10M views from San Francisco, CA, USA",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunlit_Chamber_with_Antique_Charm_in_Sintra_%2854924590605%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#734f3e",
+      "#5b1415",
+      "#bc8551",
+      "#d23045",
+      "#b8b6b3"
+    ],
     "kelvin": 6500
   },
   {
@@ -51,14 +66,29 @@
     ],
     "image": {
       "query": "warm sunlight quiet interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/everyday-concentrate.webp",
+        "card": "images/card/everyday-concentrate.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "author": "Dale Cruse - 10M views from San Francisco, CA, USA",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunlit_Chamber_with_Antique_Charm_in_Sintra_%2854924590605%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#734f3e",
+      "#5b1415",
+      "#bc8551",
+      "#d23045",
+      "#b8b6b3"
+    ],
     "kelvin": 4300
   },
   {
@@ -81,14 +111,29 @@
     ],
     "image": {
       "query": "warm sunlight quiet interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/everyday-read.webp",
+        "card": "images/card/everyday-read.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "author": "Dale Cruse - 10M views from San Francisco, CA, USA",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunlit_Chamber_with_Antique_Charm_in_Sintra_%2854924590605%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#734f3e",
+      "#5b1415",
+      "#bc8551",
+      "#d23045",
+      "#b8b6b3"
+    ],
     "kelvin": 2900
   },
   {
@@ -156,14 +201,29 @@
     ],
     "image": {
       "query": "warm sunlight quiet interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/everyday-dimmed.webp",
+        "card": "images/card/everyday-dimmed.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:CandlesInBuddhistTemple.JPG",
+        "author": "No machine-readable author provided. No-w-ay assumed (based on copyright claims).",
+        "license": "CC BY-SA 2.5",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACandlesInBuddhistTemple.JPG"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#68372e",
+      "#ed6173",
+      "#efa6af",
+      "#5a4c45",
+      "#887c80"
+    ],
     "kelvin": 2200
   },
   {
@@ -187,14 +247,29 @@
     ],
     "image": {
       "query": "warm sunlight quiet interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/everyday-bright.webp",
+        "card": "images/card/everyday-bright.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+        "author": "Dale Cruse - 10M views from San Francisco, CA, USA",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunlit_Chamber_with_Antique_Charm_in_Sintra_%2854924590605%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#734f3e",
+      "#5b1415",
+      "#bc8551",
+      "#d23045",
+      "#b8b6b3"
+    ],
     "kelvin": 4000
   },
   {
@@ -217,15 +292,55 @@
     ],
     "image": {
       "query": "warm sunlight quiet interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/everyday-rest.webp",
+        "card": "images/card/everyday-rest.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Over The Hills And Far Away (229284627).jpeg",
+        "author": "Fabrizio Lunardi",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AOver_The_Hills_And_Far_Away_%28229284627%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#42371f",
+      "#a1787d",
+      "#e8ad94",
+      "#322a1f",
+      "#15180d"
+    ],
     "kelvin": 2200
+  },
+  {
+    "id": "everyday-nightlight",
+    "name": {
+      "en": "Nightlight",
+      "nl": "Nachtlicht"
+    },
+    "category": "everyday",
+    "type": "white",
+    "brightness": 1,
+    "kelvin": 1700,
+    "moods": [
+      "dreamy"
+    ],
+    "occasions": [],
+    "style": "white",
+    "fanFavourite": false,
+    "roomFit": [
+      "bedroom",
+      "kids"
+    ],
+    "image": {
+      "query": "purple crescent moon icon",
+      "files": {}
+    }
   },
   {
     "id": "everyday-morning-coffee",
@@ -247,14 +362,29 @@
     ],
     "image": {
       "query": "warm sunlight quiet interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/everyday-morning-coffee.webp",
+        "card": "images/card/everyday-morning-coffee.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:02025 0005 Sweet amuse-bouche.jpg",
+        "author": "Marsilar",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A02025_0005_Sweet_amuse-bouche.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#ba8d40",
+      "#a48e60",
+      "#736245",
+      "#221f1a",
+      "#52656e"
+    ],
     "kelvin": 3000
   },
   {
@@ -287,19 +417,19 @@
         0.5
       ],
       "credit": {
-        "title": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
-        "author": "Dale Cruse - 10M views from San Francisco, CA, USA",
-        "license": "CC BY 4.0",
-        "license_url": "https://creativecommons.org/licenses/by/4.0",
-        "page": "https://commons.wikimedia.org/wiki/File%3ASunlit_Chamber_with_Antique_Charm_in_Sintra_%2854924590605%29.jpg"
+        "title": "File:Cooking on a gas stove.jpg",
+        "author": "Vsatinet",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACooking_on_a_gas_stove.jpg"
       }
     },
     "imagePalette": [
-      "#734f3e",
-      "#5b1415",
-      "#bc8551",
-      "#d23045",
-      "#b8b6b3"
+      "#612e2b",
+      "#1c0d16",
+      "#49484b",
+      "#837e81",
+      "#d6d7d6"
     ],
     "kelvin": 4000
   },
@@ -423,19 +553,19 @@
         0.5
       ],
       "credit": {
-        "title": "File:Over The Hills And Far Away (229284627).jpeg",
-        "author": "Fabrizio Lunardi",
-        "license": "CC0",
-        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-        "page": "https://commons.wikimedia.org/wiki/File%3AOver_The_Hills_And_Far_Away_%28229284627%29.jpeg"
+        "title": "File:Moon over Adams Glacier.JPG",
+        "author": "AdorableFluttershy",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AMoon_over_Adams_Glacier.JPG"
       }
     },
     "imagePalette": [
-      "#42371f",
-      "#a1787d",
-      "#e8ad94",
-      "#322a1f",
-      "#15180d"
+      "#0f1f5d",
+      "#272b55",
+      "#3a3b5c",
+      "#22223a",
+      "#0a090e"
     ],
     "preset": "sleep"
   },
@@ -607,19 +737,19 @@
         0.5
       ],
       "credit": {
-        "title": "File:Over The Hills And Far Away (229284627).jpeg",
-        "author": "Fabrizio Lunardi",
-        "license": "CC0",
-        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
-        "page": "https://commons.wikimedia.org/wiki/File%3AOver_The_Hills_And_Far_Away_%28229284627%29.jpeg"
+        "title": "File:Sunrise over Admiralty Island (6997150301).jpg",
+        "author": "Joseph from Cabin On The Road, USA",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunrise_over_Admiralty_Island_%286997150301%29.jpg"
       }
     },
     "imagePalette": [
-      "#42371f",
-      "#a1787d",
-      "#e8ad94",
-      "#322a1f",
-      "#15180d"
+      "#98b9de",
+      "#767f93",
+      "#2c3953",
+      "#c4c3c6",
+      "#222528"
     ],
     "routine": "wake_up"
   },
@@ -698,19 +828,19 @@
         0.5
       ],
       "credit": {
-        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-        "author": "Theo Crazzolara",
-        "license": "CC BY 2.0",
-        "license_url": "https://creativecommons.org/licenses/by/2.0",
-        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+        "title": "File:Candle flame - Macro photography.jpg",
+        "author": "Maximilian Schönherr",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACandle_flame_-_Macro_photography.jpg"
       }
     },
     "imagePalette": [
-      "#173424",
-      "#6e843c",
-      "#3e5b33",
-      "#a5b324",
-      "#6d81dc"
+      "#eda133",
+      "#b26412",
+      "#6c3709",
+      "#381705",
+      "#ffdf63"
     ],
     "effect": "candle"
   },
@@ -739,23 +869,22 @@
         "card": "images/card/effects-fireplace.webp"
       },
       "focus": [
-        0.5,
+        0.72,
         0.5
       ],
       "credit": {
-        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-        "author": "Theo Crazzolara",
-        "license": "CC BY 2.0",
-        "license_url": "https://creativecommons.org/licenses/by/2.0",
-        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+        "title": "File:Fireplace with Peat.JPG",
+        "author": "my friend, Y. Kohno",
+        "license": "CC BY-SA 3.0",
+        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3AFireplace_with_Peat.JPG"
       }
     },
     "imagePalette": [
-      "#173424",
-      "#6e843c",
-      "#3e5b33",
-      "#a5b324",
-      "#6d81dc"
+      "#39221b",
+      "#733f25",
+      "#1c1613",
+      "#3c4539"
     ],
     "effect": "fireplace"
   },
@@ -1013,19 +1142,19 @@
         0.5
       ],
       "credit": {
-        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-        "author": "Theo Crazzolara",
+        "title": "File:Thunderstorm over Corfu - Lightning Strikes.jpg",
+        "author": "Simon Q",
         "license": "CC BY 2.0",
         "license_url": "https://creativecommons.org/licenses/by/2.0",
-        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+        "page": "https://commons.wikimedia.org/wiki/File%3AThunderstorm_over_Corfu_-_Lightning_Strikes.jpg"
       }
     },
     "imagePalette": [
-      "#173424",
-      "#6e843c",
-      "#3e5b33",
-      "#a5b324",
-      "#6d81dc"
+      "#7e7477",
+      "#4c494d",
+      "#292729",
+      "#95888a",
+      "#696064"
     ],
     "effect": "thunderstorm"
   },
@@ -1058,19 +1187,19 @@
         0.5
       ],
       "credit": {
-        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-        "author": "Theo Crazzolara",
-        "license": "CC BY 2.0",
-        "license_url": "https://creativecommons.org/licenses/by/2.0",
-        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+        "title": "File:Delphinapterus leucas Magic ring.JPG",
+        "author": "SR EXR",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ADelphinapterus_leucas_Magic_ring.JPG"
       }
     },
     "imagePalette": [
-      "#173424",
-      "#6e843c",
-      "#3e5b33",
-      "#a5b324",
-      "#6d81dc"
+      "#015fb2",
+      "#014687",
+      "#01195c",
+      "#0a6a6d",
+      "#a8e3e2"
     ],
     "effect": "breathe"
   },
@@ -1238,19 +1367,19 @@
         0.5
       ],
       "credit": {
-        "title": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-        "author": "Theo Crazzolara",
-        "license": "CC BY 2.0",
-        "license_url": "https://creativecommons.org/licenses/by/2.0",
-        "page": "https://commons.wikimedia.org/wiki/File%3ACrocus_in_the_morning_-_Flickr_-_Theo_Crazzolara.jpg"
+        "title": "File:Sunbeam!.jpg",
+        "author": "AntSter98",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunbeam%21.jpg"
       }
     },
     "imagePalette": [
-      "#173424",
-      "#6e843c",
-      "#3e5b33",
-      "#a5b324",
-      "#6d81dc"
+      "#867f81",
+      "#978f91",
+      "#786f78",
+      "#a8a1a3",
+      "#8ea39f"
     ],
     "effect": "sunbeam"
   },
@@ -2801,14 +2930,29 @@
     ],
     "image": {
       "query": "rainforest canopy green landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-rainforest.webp",
+        "card": "images/card/forest-rainforest.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Aerial view of the Amazon Rainforest.jpg",
+        "author": "lubasi",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAerial_view_of_the_Amazon_Rainforest.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#4a7265",
+      "#23412e",
+      "#8cbfcd",
+      "#689496",
+      "#3e633b"
+    ],
     "palette": [
       "#91ce71",
       "#3ca46c",
@@ -3210,14 +3354,29 @@
     ],
     "image": {
       "query": "birch woods autumn landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/forest-birch-woods.webp",
+        "card": "images/card/forest-birch-woods.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Birch forest.jpg",
+        "author": "U.S. Fish and Wildlife Service",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABirch_forest.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#0d3d7d",
+      "#115e93",
+      "#182525",
+      "#263734",
+      "#090c0e"
+    ],
     "palette": [
       "#e2d7a7",
       "#b9c58f",
@@ -3351,14 +3510,29 @@
     ],
     "image": {
       "query": "scotland highlands mountain landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-highlands.webp",
+        "card": "images/card/mountains-highlands.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Scottish Highlands (235761703).jpeg",
+        "author": "Jamie Hikes",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AScottish_Highlands_%28235761703%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#2a2c12",
+      "#e4e5e6",
+      "#c8c9cc",
+      "#141406",
+      "#777e85"
+    ],
     "palette": [
       "#a4b686",
       "#758b74",
@@ -3386,14 +3560,29 @@
     ],
     "image": {
       "query": "canyon sandstone landscape sunset",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-canyon.webp",
+        "card": "images/card/mountains-canyon.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Grand Canyon National Park, North Rim, Vishnu Temple 0268 - Flickr - Grand Canyon NPS.jpg",
+        "author": "Grand Canyon National Park",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3AGrand_Canyon_National_Park%2C_North_Rim%2C_Vishnu_Temple_0268_-_Flickr_-_Grand_Canyon_NPS.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#728faf",
+      "#37445b",
+      "#a38b79",
+      "#292828",
+      "#dce9f2"
+    ],
     "palette": [
       "#efbc87",
       "#d78759",
@@ -3421,14 +3610,29 @@
     ],
     "image": {
       "query": "glacier ice mountain landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-glacier.webp",
+        "card": "images/card/mountains-glacier.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Bear Glacier, Kenai Fjords National Park (6808652535).jpg",
+        "author": "National Park Service, Alaska Region",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABear_Glacier%2C_Kenai_Fjords_National_Park_%286808652535%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#263952",
+      "#4b6580",
+      "#7692b5",
+      "#abc8e4",
+      "#eaf5fb"
+    ],
     "palette": [
       "#dbf1f5",
       "#a4d8e6",
@@ -3456,14 +3660,29 @@
     ],
     "image": {
       "query": "lavender hills purple landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-lavender-hills.webp",
+        "card": "images/card/mountains-lavender-hills.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Avant l'orage, plateau de Valensole.jpg",
+        "author": "Denis Champollion",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAvant_l%27orage%2C_plateau_de_Valensole.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#776b26",
+      "#5e571b",
+      "#433d13",
+      "#b09b55",
+      "#52524e"
+    ],
     "palette": [
       "#d8bbec",
       "#ae8fce",
@@ -3491,14 +3710,29 @@
     ],
     "image": {
       "query": "volcano lava landscape night",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-volcano.webp",
+        "card": "images/card/mountains-volcano.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Etna Volcano Paroxysmal Eruption July 30 2011 - Creative Commons by gnuckx - panoramio (9).jpg",
+        "author": "gnuckx",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AEtna_Volcano_Paroxysmal_Eruption_July_30_2011_-_Creative_Commons_by_gnuckx_-_panoramio_%289%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#3f0f0b",
+      "#e24108",
+      "#881a0a",
+      "#fcb808",
+      "#100809"
+    ],
     "palette": [
       "#ffae41",
       "#f36a2f",
@@ -3526,14 +3760,29 @@
     ],
     "image": {
       "query": "dolomites mountain sunset landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-dolomites.webp",
+        "card": "images/card/mountains-dolomites.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Pradidali - Dolomites, Italy - 2025.jpg",
+        "author": "Dmitry Djouce",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3APradidali_-_Dolomites%2C_Italy_-_2025.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#a5c6de",
+      "#536580",
+      "#4d494f",
+      "#aeb8c5",
+      "#363135"
+    ],
     "palette": [
       "#f1c8b1",
       "#d4a296",
@@ -3661,14 +3910,29 @@
     ],
     "image": {
       "query": "tundra mountain landscape autumn",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-tundra.webp",
+        "card": "images/card/mountains-tundra.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:1002 Area- Tundra looking south toward Brooks Range - DPLA - dee0325986d1746a3ac976a0b770ea26.jpg",
+        "author": "Department of the Interior. U.S. Fish and Wildlife Service. National Conservation Training Center. 10/1997-8888",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3A1002_Area-_Tundra_looking_south_toward_Brooks_Range_-_DPLA_-_dee0325986d1746a3ac976a0b770ea26.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#654734",
+      "#9b674e",
+      "#c18469",
+      "#506278",
+      "#eaeeee"
+    ],
     "palette": [
       "#bfc29c",
       "#98a58a",
@@ -3696,14 +3960,29 @@
     ],
     "image": {
       "query": "misty peaks mountain landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-misty-peaks.webp",
+        "card": "images/card/mountains-misty-peaks.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Pradidali - Dolomites, Italy - 2025.jpg",
+        "author": "Dmitry Djouce",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3APradidali_-_Dolomites%2C_Italy_-_2025.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#a5c6de",
+      "#536580",
+      "#4d494f",
+      "#aeb8c5",
+      "#363135"
+    ],
     "palette": [
       "#d3d5df",
       "#a6b3cd",
@@ -3731,14 +4010,29 @@
     ],
     "image": {
       "query": "red rocks desert landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/mountains-red-rocks.webp",
+        "card": "images/card/mountains-red-rocks.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sky of Lavender (Explore August 2020) - Flickr - @Yancy.jpg",
+        "author": "@Yancy",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASky_of_Lavender_%28Explore_August_2020%29_-_Flickr_-_%40Yancy.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#56476f",
+      "#b9603d",
+      "#332e54",
+      "#85402a",
+      "#948ea5"
+    ],
     "palette": [
       "#f1a66e",
       "#db7853",
@@ -3815,14 +4109,29 @@
     ],
     "image": {
       "query": "amsterdam canal night reflections",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-amsterdam-canals.webp",
+        "card": "images/card/cities-amsterdam-canals.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Brouwersgracht Apr 2 2011 2.jpg",
+        "author": "Jvhertum",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABrouwersgracht_Apr_2_2011_2.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#f9fafc",
+      "#6d6a62",
+      "#8a8988",
+      "#4b4942",
+      "#20211f"
+    ],
     "palette": [
       "#edb66c",
       "#c68363",
@@ -3850,14 +4159,29 @@
     ],
     "image": {
       "query": "seoul skyline night lights",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-neon-seoul.webp",
+        "card": "images/card/cities-neon-seoul.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:1 ansan mountain night 2018.jpg",
+        "author": "Chensiyuan",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A1_ansan_mountain_night_2018.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#394463",
+      "#80785d",
+      "#131311",
+      "#4f525d",
+      "#2e3137"
+    ],
     "palette": [
       "#ff6ba8",
       "#b74ed0",
@@ -3885,14 +4209,29 @@
     ],
     "image": {
       "query": "paris skyline evening river",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-paris-evening.webp",
+        "card": "images/card/cities-paris-evening.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Paris at dusk (22452676125).jpg",
+        "author": "Jorge Láscar from Melbourne, Australia",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AParis_at_dusk_%2822452676125%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#3a72d3",
+      "#5a432d",
+      "#b18539",
+      "#78b2fa",
+      "#272224"
+    ],
     "palette": [
       "#f5d399",
       "#dca96f",
@@ -3920,14 +4259,29 @@
     ],
     "image": {
       "query": "manhattan skyline night panorama",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-manhattan-night.webp",
+        "card": "images/card/cities-manhattan-night.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Manhattan at night north of Rockefeller Center panorama (11248p).jpg",
+        "author": "Rhododendrites",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AManhattan_at_night_north_of_Rockefeller_Center_panorama_%2811248p%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#5b4834",
+      "#7b664a",
+      "#a18352",
+      "#b2a28c",
+      "#473f3a"
+    ],
     "palette": [
       "#edc37f",
       "#c88c73",
@@ -3955,14 +4309,29 @@
     ],
     "image": {
       "query": "london skyline fog river",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-london-fog.webp",
+        "card": "images/card/cities-london-fog.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Above the Fog in London - panoramio.jpg",
+        "author": "Steve Sea",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAbove_the_Fog_in_London_-_panoramio.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#381e0a",
+      "#0e1b37",
+      "#5c350f",
+      "#865111",
+      "#ad6509"
+    ],
     "palette": [
       "#c4c6cc",
       "#a2acba",
@@ -3990,14 +4359,29 @@
     ],
     "image": {
       "query": "hong kong harbour night",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-hong-kong-harbour.webp",
+        "card": "images/card/cities-hong-kong-harbour.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Hong Kong Night Skyline.jpg",
+        "author": "Base64, retouched by CarolSpears",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AHong_Kong_Night_Skyline.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#94754e",
+      "#6a6978",
+      "#8d8b8d",
+      "#49423d",
+      "#6d6659"
+    ],
     "palette": [
       "#ef74a9",
       "#b36bb6",
@@ -4025,14 +4409,29 @@
     ],
     "image": {
       "query": "rome skyline golden sunset",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-rome-golden.webp",
+        "card": "images/card/cities-rome-golden.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Bridge Vittorio Emanuele II at sunset.jpg",
+        "author": "Livioandronico2013",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABridge_Vittorio_Emanuele_II_at_sunset.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#81390f",
+      "#bc691d",
+      "#4c210f",
+      "#e3c173",
+      "#9ca5ac"
+    ],
     "palette": [
       "#f5d299",
       "#dfac6c",
@@ -4060,14 +4459,29 @@
     ],
     "image": {
       "query": "las vegas skyline night",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-las-vegas.webp",
+        "card": "images/card/cities-las-vegas.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:05 Strip 4.jpg",
+        "author": "ThePlaz (formerly known as Michael180)",
+        "license": "CC BY-SA 2.5",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+        "page": "https://commons.wikimedia.org/wiki/File%3A05_Strip_4.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#3b537d",
+      "#59a4e3",
+      "#74c0f4",
+      "#476ca4",
+      "#233353"
+    ],
     "palette": [
       "#fc6f9b",
       "#e64db7",
@@ -4095,14 +4509,29 @@
     ],
     "image": {
       "query": "copenhagen harbour colourful buildings",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-copenhagen.webp",
+        "card": "images/card/cities-copenhagen.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:20200327 KBH Nyhavn 3 50A3944 (49720348422).jpg",
+        "author": "News Oresund",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A20200327_KBH_Nyhavn_3_50A3944_%2849720348422%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#926053",
+      "#d3dbe4",
+      "#716964",
+      "#978e87",
+      "#4a4542"
+    ],
     "palette": [
       "#eab99e",
       "#d08f85",
@@ -4130,14 +4559,29 @@
     ],
     "image": {
       "query": "venice canal sunset panorama",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-venice.webp",
+        "card": "images/card/cities-venice.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:View of the Grand Canal from Rialto to Ca'Foscari.jpg",
+        "author": "Didier Descouens",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AView_of_the_Grand_Canal_from_Rialto_to_Ca%27Foscari.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#926456",
+      "#d6dbda",
+      "#756b63",
+      "#99a3a4",
+      "#b2a291"
+    ],
     "palette": [
       "#f5c99c",
       "#e1a485",
@@ -4165,14 +4609,29 @@
     ],
     "image": {
       "query": "dubai skyline dusk landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-dubai-dusk.webp",
+        "card": "images/card/cities-dubai-dusk.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Dubai Marina Skyline.jpg",
+        "author": "Norlando Pobre",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ADubai_Marina_Skyline.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#3f7693",
+      "#4c5c70",
+      "#1d324b",
+      "#dfc7b0",
+      "#d8dbdb"
+    ],
     "palette": [
       "#ecb2a1",
       "#ce91b5",
@@ -4200,14 +4659,29 @@
     ],
     "image": {
       "query": "san francisco bridge sunset",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-san-francisco.webp",
+        "card": "images/card/cities-san-francisco.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:A Golden Gate Sunset (113605771).jpeg",
+        "author": "Brian Kay",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AA_Golden_Gate_Sunset_%28113605771%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#c3632c",
+      "#944928",
+      "#e9842a",
+      "#4d2013",
+      "#efb53d"
+    ],
     "palette": [
       "#e9b18b",
       "#d68171",
@@ -4235,14 +4709,29 @@
     ],
     "image": {
       "query": "rio skyline night panorama",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/cities-rio-nights.webp",
+        "card": "images/card/cities-rio-nights.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Tempestade no Rio de Janeiro visto do Pão de Açúcar.jpg",
+        "author": "Rodrigosilvestri",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ATempestade_no_Rio_de_Janeiro_visto_do_P%C3%A3o_de_A%C3%A7%C3%BAcar.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#755f36",
+      "#262825",
+      "#101211",
+      "#3e362c",
+      "#4f443e"
+    ],
     "palette": [
       "#e9c477",
       "#96ba83",
@@ -4323,14 +4812,29 @@
     ],
     "image": {
       "query": "nebula deep space astronomy",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-nebula.webp",
+        "card": "images/card/space-nebula.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:519248main pia13459-43 full.jpg",
+        "author": "NASA/JPL-Caltech/UCLA",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3A519248main_pia13459-43_full.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#1d3e25",
+      "#10182f",
+      "#306834",
+      "#858440",
+      "#121d1c"
+    ],
     "palette": [
       "#e48ac4",
       "#ac59ba",
@@ -4361,14 +4865,28 @@
     ],
     "image": {
       "query": "milky way night landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-milky-way.webp",
+        "card": "images/card/space-milky-way.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:ESO - Milky Way.jpg",
+        "author": "ESO/S. Brunier",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AESO_-_Milky_Way.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#080808",
+      "#111011",
+      "#1f1d1f",
+      "#2f2d31"
+    ],
     "palette": [
       "#d4b8db",
       "#9d91c9",
@@ -4399,14 +4917,29 @@
     ],
     "image": {
       "query": "moon lunar surface landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-lunar.webp",
+        "card": "images/card/space-lunar.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Gibbous Moon Highlighting the Tycho and Copernicus Craters.jpg",
+        "author": "Msadler13",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AGibbous_Moon_Highlighting_the_Tycho_and_Copernicus_Craters.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#5c5c5c",
+      "#131313",
+      "#4c4c4c",
+      "#707070",
+      "#3a3a3a"
+    ],
     "palette": [
       "#d9e3f2",
       "#b8c8e0",
@@ -4437,14 +4970,29 @@
     ],
     "image": {
       "query": "spiral galaxy space astronomy",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-galaxy.webp",
+        "card": "images/card/space-galaxy.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:M101 hires STScI-PRC2006-10a.jpg",
+        "author": "Credit:\nImage: European Space Agency & NASA\nAcknowledgements:\nProject Investigators for the original Hubble data: K.D. Kuntz (GSFC), F. Bresolin (University of Hawaii), J. Trauger (JPL), J. Mould (NOAO), and Y.-H. Chu (University of Illinois, Urbana)\nImage processing: Davide De Martin (ESA/Hubble)\nCFHT image: Canada-France-Hawaii Telescope/J.-C. Cuillandre/Coelum\n\nNOAO image: George Jacoby, Bruce Bohannan, Mark Hanna/NOAO/AURA/NSF",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AM101_hires_STScI-PRC2006-10a.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#141214",
+      "#2a2729",
+      "#464347",
+      "#656368",
+      "#928a89"
+    ],
     "palette": [
       "#f2b1d4",
       "#b67ac9",
@@ -4475,14 +5023,29 @@
     ],
     "image": {
       "query": "purple aurora borealis landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-northern-lights-purple.webp",
+        "card": "images/card/space-northern-lights-purple.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Lynx Project At Yukon Flats National Wildlife Refuge (47518662121).jpg",
+        "author": "USFWSAlaska",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ALynx_Project_At_Yukon_Flats_National_Wildlife_Refuge_%2847518662121%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#2b2439",
+      "#1c1223",
+      "#2d1a2f",
+      "#372c38",
+      "#100c16"
+    ],
     "palette": [
       "#d396ee",
       "#ab68d2",
@@ -4513,14 +5076,28 @@
     ],
     "image": {
       "query": "starfield night sky astronomy",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-starfield.webp",
+        "card": "images/card/space-starfield.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:ESO - Milky Way.jpg",
+        "author": "ESO/S. Brunier",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AESO_-_Milky_Way.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#080808",
+      "#111011",
+      "#1f1d1f",
+      "#2f2d31"
+    ],
     "palette": [
       "#b4c6ee",
       "#889bd7",
@@ -4551,14 +5128,29 @@
     ],
     "image": {
       "query": "mars surface planet landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-mars.webp",
+        "card": "images/card/space-mars.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Marsrover Perseverance Navcam Sol 1110 (53655610985).jpg",
+        "author": "semeion.photo",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3AMarsrover_Perseverance_Navcam_Sol_1110_%2853655610985%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#9f8e7b",
+      "#583d27",
+      "#8e6c51",
+      "#78563b",
+      "#b7aea1"
+    ],
     "palette": [
       "#f3b07b",
       "#dd895c",
@@ -4589,14 +5181,29 @@
     ],
     "image": {
       "query": "solar eclipse sky corona",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-eclipse.webp",
+        "card": "images/card/space-eclipse.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:2017 Total Solar Eclipse (NHQ201708210100).jpg",
+        "author": "Aubrey Gemignani",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A2017_Total_Solar_Eclipse_%28NHQ201708210100%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#0f1014",
+      "#232224",
+      "#434241",
+      "#706e6c",
+      "#e6e6e5"
+    ],
     "palette": [
       "#e7bb8a",
       "#a8849b",
@@ -4627,14 +5234,26 @@
     ],
     "image": {
       "query": "comet night sky astronomy",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-comet.webp",
+        "card": "images/card/space-comet.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:ESO-Comet Hale-Bopp-Phot-07a-01-hires.jpg",
+        "author": "ESO",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AESO-Comet_Hale-Bopp-Phot-07a-01-hires.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#070c0b",
+      "#252516"
+    ],
     "palette": [
       "#bfe6e9",
       "#88c1db",
@@ -4665,14 +5284,29 @@
     ],
     "image": {
       "query": "saturn planet rings astronomy",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-saturn.webp",
+        "card": "images/card/space-saturn.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Saturn during Equinox.jpg",
+        "author": "NASA / JPL / Space Science Institute",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASaturn_during_Equinox.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#ad9c74",
+      "#857e67",
+      "#d3b579",
+      "#000000",
+      "#625d4e"
+    ],
     "palette": [
       "#ead6b0",
       "#ceb58f",
@@ -4703,14 +5337,27 @@
     ],
     "image": {
       "query": "deep space galaxy astronomy",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/space-deep-space.webp",
+        "card": "images/card/space-deep-space.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:An excerpt of the Hubble Deep Field (STScI-gallery-1427a-2000x960).jpg",
+        "author": "NASA, ESA, H. Teplitz and M. Rafelski (IPAC/Caltech), A. Koekemoer (STScI), R. Windhorst (Arizona State University), and Z. Levay (STScI)",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAn_excerpt_of_the_Hubble_Deep_Field_%28STScI-gallery-1427a-2000x960%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#0f0f0c",
+      "#252623",
+      "#555654"
+    ],
     "palette": [
       "#7152a1",
       "#4d3e84",
@@ -4741,14 +5388,29 @@
     ],
     "image": {
       "query": "autumn gold forest leaves",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-autumn-gold.webp",
+        "card": "images/card/seasons-autumn-gold.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Vermont 2016 Foliage (29529310564).jpg",
+        "author": "Richard Ricciardi",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AVermont_2016_Foliage_%2829529310564%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#3e3621",
+      "#8e5f2b",
+      "#94b2d7",
+      "#60769c",
+      "#d8d6d2"
+    ],
     "palette": [
       "#f4cc63",
       "#e6a246",
@@ -4777,14 +5439,29 @@
     ],
     "image": {
       "query": "winter frost tree landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-winter-frost.webp",
+        "card": "images/card/seasons-winter-frost.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Frosty Country (4287385330).jpg",
+        "author": "Dawn Seay",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AFrosty_Country_%284287385330%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#afc0d3",
+      "#a0abb7",
+      "#c0c7d1",
+      "#8893a1",
+      "#6c7887"
+    ],
     "palette": [
       "#e3f0f3",
       "#bcdce9",
@@ -4813,14 +5490,29 @@
     ],
     "image": {
       "query": "cherry blossom spring landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-cherry-spring.webp",
+        "card": "images/card/seasons-cherry-spring.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Yoshino Sakura Tidal Basin DC.jpg",
+        "author": "Uberlemur at the English Wikipedia",
+        "license": "CC BY-SA 3.0",
+        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3AYoshino_Sakura_Tidal_Basin_DC.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#ccd4ee",
+      "#817958",
+      "#9a9796",
+      "#b1b2bb",
+      "#1e1b1c"
+    ],
     "palette": [
       "#ffe1e7",
       "#f5b6ce",
@@ -4849,14 +5541,29 @@
     ],
     "image": {
       "query": "summer haze meadow landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-summer-haze.webp",
+        "card": "images/card/seasons-summer-haze.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Mist Covering a Meadow under Forest Encroachment.jpg",
+        "author": "Wing-Chi Poon",
+        "license": "CC BY-SA 2.5",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+        "page": "https://commons.wikimedia.org/wiki/File%3AMist_Covering_a_Meadow_under_Forest_Encroachment.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#555a20",
+      "#202613",
+      "#42462a",
+      "#ebeaee",
+      "#b9b9b6"
+    ],
     "palette": [
       "#f4dca8",
       "#ebc38c",
@@ -4885,14 +5592,29 @@
     ],
     "image": {
       "query": "harvest wheat field landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-harvest.webp",
+        "card": "images/card/seasons-harvest.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:-i---i- (35624797376).jpg",
+        "author": "Thomas Woodtli from Zürich, Switzerland",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A-i---i-_%2835624797376%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#4e3b1d",
+      "#947046",
+      "#acbbd0",
+      "#f8e6c8",
+      "#dbdee0"
+    ],
     "palette": [
       "#f1ce7b",
       "#dba34f",
@@ -4921,14 +5643,29 @@
     ],
     "image": {
       "query": "first snow forest landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-first-snow.webp",
+        "card": "images/card/seasons-first-snow.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Cold Storm (93746517).jpeg",
+        "author": "Vad 7",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACold_Storm_%2893746517%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#3a6086",
+      "#567ea6",
+      "#224264",
+      "#0f2440",
+      "#83a6c9"
+    ],
     "palette": [
       "#e8eaf2",
       "#c9d4e6",
@@ -4957,14 +5694,29 @@
     ],
     "image": {
       "query": "april rain spring landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-april-showers.webp",
+        "card": "images/card/seasons-april-showers.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Devons Road DLR station MMB 02.jpg",
+        "author": "mattbuck (category)",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ADevons_Road_DLR_station_MMB_02.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#7684a4",
+      "#696358",
+      "#424a50",
+      "#847e70",
+      "#afb3bb"
+    ],
     "palette": [
       "#c6d9df",
       "#9bbeb8",
@@ -4993,14 +5745,29 @@
     ],
     "image": {
       "query": "indian summer autumn landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-indian-summer.webp",
+        "card": "images/card/seasons-indian-summer.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Mount Norwottuck in Autumn.jpg",
+        "author": "Andy Anderson",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AMount_Norwottuck_in_Autumn.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#505021",
+      "#24301e",
+      "#8f6b2c",
+      "#fefefe",
+      "#acc3cf"
+    ],
     "palette": [
       "#efbd78",
       "#dc9355",
@@ -5029,14 +5796,29 @@
     ],
     "image": {
       "query": "midsummer meadow evening landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-midsummer.webp",
+        "card": "images/card/seasons-midsummer.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Shangarh Meadows, HP, India.jpg",
+        "author": "Travelling Slacker",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AShangarh_Meadows%2C_HP%2C_India.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#427a97",
+      "#91a85b",
+      "#a0be47",
+      "#29402c",
+      "#42635f"
+    ],
     "palette": [
       "#f3dfaa",
       "#d5d798",
@@ -5065,14 +5847,29 @@
     ],
     "image": {
       "query": "frozen lake winter landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-frozen-lake.webp",
+        "card": "images/card/seasons-frozen-lake.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Ariane Chan 2017 (Unsplash).jpg",
+        "author": "Ariane Chan arianechan0918",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAriane_Chan_2017_%28Unsplash%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#6e85a4",
+      "#506580",
+      "#e1e3e4",
+      "#9a9eab",
+      "#bcbec6"
+    ],
     "palette": [
       "#d9ecf0",
       "#a8d1e0",
@@ -5101,14 +5898,29 @@
     ],
     "image": {
       "query": "spring morning orchard landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-spring-morning.webp",
+        "card": "images/card/seasons-spring-morning.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Lemon Orchard in the Galilee by David Shankbone.jpg",
+        "author": "David Shankbone",
+        "license": "CC BY-SA 3.0",
+        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ALemon_Orchard_in_the_Galilee_by_David_Shankbone.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#576328",
+      "#72a9d5",
+      "#a7966d",
+      "#a3b5c5",
+      "#cdd6db"
+    ],
     "palette": [
       "#e1edaf",
       "#bbd895",
@@ -5137,14 +5949,29 @@
     ],
     "image": {
       "query": "autumn rain forest landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/seasons-autumn-rain.webp",
+        "card": "images/card/seasons-autumn-rain.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:God is kissing after storm through rain.jpg",
+        "author": "Mathanprasath K",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AGod_is_kissing_after_storm_through_rain.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#090a09",
+      "#262829",
+      "#b2b2b7",
+      "#7f8185",
+      "#4e5053"
+    ],
     "palette": [
       "#caa77c",
       "#ab866b",
@@ -5177,14 +6004,29 @@
     ],
     "image": {
       "query": "christmas tree lights bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-christmas.webp",
+        "card": "images/card/holidays-christmas.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Tree Ice Sculpture (2) (15856128928).jpg",
+        "author": "Isles Yacht Club",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ATree_Ice_Sculpture_%282%29_%2815856128928%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#ebd7bc",
+      "#4b2317",
+      "#5a4b40",
+      "#302a1e",
+      "#968a83"
+    ],
     "palette": [
       "#e9584b",
       "#b93c44",
@@ -5217,14 +6059,29 @@
     ],
     "image": {
       "query": "winter frost christmas lights",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-frosty-xmas.webp",
+        "card": "images/card/holidays-frosty-xmas.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Tree Ice Sculpture (2) (15856128928).jpg",
+        "author": "Isles Yacht Club",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ATree_Ice_Sculpture_%282%29_%2815856128928%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#ebd7bc",
+      "#4b2317",
+      "#5a4b40",
+      "#302a1e",
+      "#968a83"
+    ],
     "palette": [
       "#d9edf5",
       "#a8d9eb",
@@ -5257,14 +6114,29 @@
     ],
     "image": {
       "query": "halloween pumpkin still life",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-halloween.webp",
+        "card": "images/card/holidays-halloween.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:06.17 總統視導「行政院農委會高雄區農改場澎湖分場」 (48078148842).jpg",
+        "author": "總統府",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A06.17_%E7%B8%BD%E7%B5%B1%E8%A6%96%E5%B0%8E%E3%80%8C%E8%A1%8C%E6%94%BF%E9%99%A2%E8%BE%B2%E5%A7%94%E6%9C%83%E9%AB%98%E9%9B%84%E5%8D%80%E8%BE%B2%E6%94%B9%E5%A0%B4%E6%BE%8E%E6%B9%96%E5%88%86%E5%A0%B4%E3%80%8D_%2848078148842%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#aa4c18",
+      "#c47310",
+      "#483724",
+      "#75280b",
+      "#b0b0b4"
+    ],
     "palette": [
       "#ff9a32",
       "#e66526",
@@ -5297,14 +6169,29 @@
     ],
     "image": {
       "query": "orange tulips flower field",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-king-s-day.webp",
+        "card": "images/card/holidays-king-s-day.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:2 orange tulips.jpg",
+        "author": "matthew mclalin",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A2_orange_tulips.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#6fab74",
+      "#e73a24",
+      "#295536",
+      "#a28577",
+      "#f4bc45"
+    ],
     "palette": [
       "#ffb14d",
       "#f38b24",
@@ -5337,14 +6224,28 @@
     ],
     "image": {
       "query": "diwali lamps still life",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-diwali.webp",
+        "card": "images/card/holidays-diwali.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Diyas Diwali Decor India.jpg",
+        "author": "humdingor",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ADiyas_Diwali_Decor_India.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#31170a",
+      "#fad37b",
+      "#6b361a",
+      "#060402"
+    ],
     "palette": [
       "#ffd165",
       "#ff993e",
@@ -5376,14 +6277,28 @@
     ],
     "image": {
       "query": "red lanterns night lights",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-lunar-new-year.webp",
+        "card": "images/card/holidays-lunar-new-year.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Chinese lanterns in Bandar Seri Begawan, Brunei (DSCF2077).jpg",
+        "author": "Yu Chu Chin",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AChinese_lanterns_in_Bandar_Seri_Begawan%2C_Brunei_%28DSCF2077%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#a8977a",
+      "#97815f",
+      "#810e08",
+      "#98612e"
+    ],
     "palette": [
       "#f3c45d",
       "#e89737",
@@ -5415,14 +6330,29 @@
     ],
     "image": {
       "query": "pink roses flower bouquet",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-valentine.webp",
+        "card": "images/card/holidays-valentine.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Pink Rose (72103).jpg",
+        "author": "DRCDivyRakshit",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3APink_Rose_%2872103%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#c7066b",
+      "#8d1446",
+      "#7d9062",
+      "#5c6755",
+      "#42423a"
+    ],
     "palette": [
       "#ffd3df",
       "#f59ab9",
@@ -5455,14 +6385,29 @@
     ],
     "image": {
       "query": "fireworks night sky colourful",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-new-year-s-eve.webp",
+        "card": "images/card/holidays-new-year-s-eve.webp"
+      },
       "focus": [
         0.5,
-        0.5
+        0
       ],
-      "credit": null
+      "credit": {
+        "title": "File:- FIREWORKS - panoramio.jpg",
+        "author": "NJCHCI",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A-_FIREWORKS_-_panoramio.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#350807",
+      "#530a06",
+      "#925b55",
+      "#953013",
+      "#d29d5f"
+    ],
     "palette": [
       "#f1cd74",
       "#dd92c6",
@@ -5495,14 +6440,29 @@
     ],
     "image": {
       "query": "spring daffodils flower garden",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-easter.webp",
+        "card": "images/card/holidays-easter.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:2014-03-10 12-26-14 jonquille.jpg",
+        "author": "Thomas Bresson",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A2014-03-10_12-26-14_jonquille.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#485d19",
+      "#273c0b",
+      "#7b8638",
+      "#101e04",
+      "#cfcb99"
+    ],
     "palette": [
       "#f5df9e",
       "#c9dfa6",
@@ -5534,14 +6494,29 @@
     ],
     "image": {
       "query": "colourful confetti still life",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-carnival.webp",
+        "card": "images/card/holidays-carnival.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Confetti (42959081992).jpg",
+        "author": "nathanmac87",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AConfetti_%2842959081992%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#7092c8",
+      "#92add6",
+      "#26262c",
+      "#454443",
+      "#e2deca"
+    ],
     "palette": [
       "#ffcc58",
       "#ee6a98",
@@ -5573,14 +6548,28 @@
     ],
     "image": {
       "query": "blue candles still life",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-hanukkah.webp",
+        "card": "images/card/holidays-hanukkah.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Hanukkah חג חנוכה.jpg",
+        "author": "YB13D",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AHanukkah_%D7%97%D7%92_%D7%97%D7%A0%D7%95%D7%9B%D7%94.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#745137",
+      "#050505",
+      "#3b2c29",
+      "#758085"
+    ],
     "palette": [
       "#e2e8ef",
       "#a6c9e6",
@@ -5612,14 +6601,29 @@
     ],
     "image": {
       "query": "red gold still life",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-sinterklaas.webp",
+        "card": "images/card/holidays-sinterklaas.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Pepernoten001.jpg",
+        "author": "M.Minderhoud",
+        "license": "CC BY-SA 3.0",
+        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3APepernoten001.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#dda44d",
+      "#b6671e",
+      "#ad7a35",
+      "#7b461f",
+      "#c9c6c7"
+    ],
     "palette": [
       "#ecbc63",
       "#d9594e",
@@ -5652,14 +6656,29 @@
     ],
     "image": {
       "query": "rainbow coloured light reflection",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-pride.webp",
+        "card": "images/card/holidays-pride.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Rainbow over Bristol.jpg",
+        "author": "Klafubra",
+        "license": "CC BY-SA 3.0",
+        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ARainbow_over_Bristol.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#63748a",
+      "#6b4a23",
+      "#b28e53",
+      "#7b8899",
+      "#787674"
+    ],
     "palette": [
       "#ef5a5a",
       "#f4c756",
@@ -5693,14 +6712,29 @@
     ],
     "image": {
       "query": "colourful pigment powder bowls",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/holidays-holi.webp",
+        "card": "images/card/holidays-holi.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Holi colors.jpg",
+        "author": "Prakash78",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AHoli_colors.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#f2dc07",
+      "#37606f",
+      "#5a2c28",
+      "#e06e12",
+      "#c066ad"
+    ],
     "palette": [
       "#f997c2",
       "#efbf4f",
@@ -5729,14 +6763,29 @@
     ],
     "image": {
       "query": "tulip fields spring landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-tulip-fields.webp",
+        "card": "images/card/flowers-tulip-fields.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:مالک دشت لاله ها، حسین آباد کالپوش، سمنان I'm commander in plain Tulips, Semnan - panoramio.jpg",
+        "author": "Mahdi Kalhor",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A%D9%85%D8%A7%D9%84%DA%A9_%D8%AF%D8%B4%D8%AA_%D9%84%D8%A7%D9%84%D9%87_%D9%87%D8%A7%D8%8C_%D8%AD%D8%B3%DB%8C%D9%86_%D8%A2%D8%A8%D8%A7%D8%AF_%DA%A9%D8%A7%D9%84%D9%BE%D9%88%D8%B4%D8%8C_%D8%B3%D9%85%D9%86%D8%A7%D9%86_I%27m_commander_in_plain_Tulips%2C_Semnan_-_panoramio.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#6f852d",
+      "#3e512a",
+      "#617fc5",
+      "#bbc9e2",
+      "#a18b53"
+    ],
     "palette": [
       "#f7a4bd",
       "#e15b81",
@@ -5764,14 +6813,29 @@
     ],
     "image": {
       "query": "lavender field summer landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-lavender.webp",
+        "card": "images/card/flowers-lavender.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:DSC05621 - Lavandin (38797971360).jpg",
+        "author": "Heribert Bechen, 5 million visits - many thanks!",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ADSC05621_-_Lavandin_%2838797971360%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#5e92cb",
+      "#9bbddb",
+      "#cabca3",
+      "#2f3c24",
+      "#676778"
+    ],
     "palette": [
       "#ddc5f0",
       "#b393d5",
@@ -5799,14 +6863,29 @@
     ],
     "image": {
       "query": "sunflower field yellow landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-sunflower.webp",
+        "card": "images/card/flowers-sunflower.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:SunflowerSunset2.jpg",
+        "author": "shirleybolling2005",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunflowerSunset2.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#453f1a",
+      "#8c5f16",
+      "#7994b3",
+      "#1f1f16",
+      "#b0bdc9"
+    ],
     "palette": [
       "#ffe07b",
       "#f3bd43",
@@ -5834,14 +6913,29 @@
     ],
     "image": {
       "query": "purple orchid flower macro",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-orchid.webp",
+        "card": "images/card/flowers-orchid.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Falenopsis Flower.jpg",
+        "author": "Margoz",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AFalenopsis_Flower.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#ed4fbb",
+      "#e73999",
+      "#b13b60",
+      "#0a0a0a",
+      "#433039"
+    ],
     "palette": [
       "#f1cbec",
       "#d795d5",
@@ -5869,14 +6963,29 @@
     ],
     "image": {
       "query": "rose garden pink flowers",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-rose-garden.webp",
+        "card": "images/card/flowers-rose-garden.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:At Flower Festival Commemorative Park (5771449329).jpg",
+        "author": "T.Kiya from Japan",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAt_Flower_Festival_Commemorative_Park_%285771449329%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#35521a",
+      "#6e7158",
+      "#4c2833",
+      "#a0386e",
+      "#141b0d"
+    ],
     "palette": [
       "#f5b5c7",
       "#de7d9c",
@@ -5904,14 +7013,29 @@
     ],
     "image": {
       "query": "hydrangea blue pink flowers",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-hydrangea.webp",
+        "card": "images/card/flowers-hydrangea.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:(Natural) Hydrangea macrophylla, Iwafune, Isumi, Chiba, Japan 3.jpg",
+        "author": "belvedere04",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A%28Natural%29_Hydrangea_macrophylla%2C_Iwafune%2C_Isumi%2C_Chiba%2C_Japan_3.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#334d1d",
+      "#4e7128",
+      "#202a16",
+      "#637549",
+      "#d3d5d9"
+    ],
     "palette": [
       "#c9c9ee",
       "#a4b0dc",
@@ -5939,14 +7063,29 @@
     ],
     "image": {
       "query": "poppy field red landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-poppy-field.webp",
+        "card": "images/card/flowers-poppy-field.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Poppies and cornflowers (27096571193).jpg",
+        "author": "Susanne Nilsson",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3APoppies_and_cornflowers_%2827096571193%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#639cce",
+      "#9fc0d8",
+      "#686327",
+      "#955637",
+      "#c14b34"
+    ],
     "palette": [
       "#ff9b71",
       "#ec6550",
@@ -5974,14 +7113,29 @@
     ],
     "image": {
       "query": "lotus flower pond landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-lotus.webp",
+        "card": "images/card/flowers-lotus.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:250712 Mizunomori Water Botanical Garden Kusatsu Shiga pref Japan12s3.jpg",
+        "author": "663highland",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A250712_Mizunomori_Water_Botanical_Garden_Kusatsu_Shiga_pref_Japan12s3.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#1b4e19",
+      "#194325",
+      "#32670f",
+      "#b77192",
+      "#0c1105"
+    ],
     "palette": [
       "#f8d4e3",
       "#e8abc6",
@@ -6009,14 +7163,29 @@
     ],
     "image": {
       "query": "wildflowers meadow summer landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-wildflowers.webp",
+        "card": "images/card/flowers-wildflowers.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Poppies and cornflowers (27096571193).jpg",
+        "author": "Susanne Nilsson",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3APoppies_and_cornflowers_%2827096571193%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#639cce",
+      "#9fc0d8",
+      "#686327",
+      "#955637",
+      "#c14b34"
+    ],
     "palette": [
       "#f3c67d",
       "#e5a3c0",
@@ -6044,14 +7213,29 @@
     ],
     "image": {
       "query": "magnolia pink blossom tree",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-magnolia.webp",
+        "card": "images/card/flowers-magnolia.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Saucer magnolia at the Brooklyn Botanic Garden (81274s).jpg",
+        "author": "Rhododendrites",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASaucer_magnolia_at_the_Brooklyn_Botanic_Garden_%2881274s%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#6783be",
+      "#8c8ba5",
+      "#5f5e74",
+      "#48362b",
+      "#816e67"
+    ],
     "palette": [
       "#f5e1e9",
       "#e7bfd6",
@@ -6079,14 +7263,29 @@
     ],
     "image": {
       "query": "dahlia flower macro orange",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-dahlia.webp",
+        "card": "images/card/flowers-dahlia.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Close up of a Dahlia x cultorum Thorsrud & Reisaeter.jpg",
+        "author": "OliveiraTP",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AClose_up_of_a_Dahlia_x_cultorum_Thorsrud_%26_Reisaeter.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#54261f",
+      "#c23140",
+      "#d48b96",
+      "#796230",
+      "#1c1a14"
+    ],
     "palette": [
       "#f7b78a",
       "#e88980",
@@ -6114,14 +7313,29 @@
     ],
     "image": {
       "query": "cactus pink flower macro",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/flowers-cactus-bloom.webp",
+        "card": "images/card/flowers-cactus-bloom.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Echinopsis bruchii (3496926845).jpg",
+        "author": "Leonora Enking from West Sussex, England",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AEchinopsis_bruchii_%283496926845%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#747a62",
+      "#da4020",
+      "#b57940",
+      "#db7123",
+      "#b2a79b"
+    ],
     "palette": [
       "#efbad5",
       "#de82b8",
@@ -6150,14 +7364,29 @@
     ],
     "image": {
       "query": "spa stones water still",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-spa.webp",
+        "card": "images/card/relax-spa.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Stacked stones on beach.jpg",
+        "author": "DeFacto",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AStacked_stones_on_beach.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#d7dfe7",
+      "#7c6d69",
+      "#aa9d9a",
+      "#524541",
+      "#231c19"
+    ],
     "palette": [
       "#c7e4dc",
       "#9ac6c1",
@@ -6186,14 +7415,29 @@
     ],
     "image": {
       "query": "zen garden rocks landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-zen-garden.webp",
+        "card": "images/card/relax-zen-garden.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Bloedel Reserve 14.jpg",
+        "author": "Joe Mabel",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABloedel_Reserve_14.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#454c35",
+      "#476a34",
+      "#31322a",
+      "#adaec3",
+      "#131412"
+    ],
     "palette": [
       "#e0d3b1",
       "#bcc49d",
@@ -6222,14 +7466,29 @@
     ],
     "image": {
       "query": "calm lake dawn landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-meditation.webp",
+        "card": "images/card/relax-meditation.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunshine through fog.jpg",
+        "author": "Bernt Rostad",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunshine_through_fog.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#4d4f54",
+      "#68696d",
+      "#80868d",
+      "#aaadb1",
+      "#e2e1e0"
+    ],
     "palette": [
       "#d6b5d8",
       "#b39bc9",
@@ -6258,14 +7517,29 @@
     ],
     "image": {
       "query": "pastel clouds soft sky",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-soft-pastel.webp",
+        "card": "images/card/relax-soft-pastel.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Rocky ride. - Flickr - simon berger.jpg",
+        "author": "simon from Austria",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3ARocky_ride._-_Flickr_-_simon_berger.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#ccac97",
+      "#4475a3",
+      "#121a23",
+      "#888fa3",
+      "#cdcec6"
+    ],
     "palette": [
       "#f6d5df",
       "#e1c7ea",
@@ -6294,14 +7568,29 @@
     ],
     "image": {
       "query": "hot springs steam landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-hot-springs.webp",
+        "card": "images/card/relax-hot-springs.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:00 652 Hot spring in Yellowstone National Park.jpg",
+        "author": "W. Bulach",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A00_652_Hot_spring_in_Yellowstone_National_Park.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#917962",
+      "#6084ab",
+      "#3871b9",
+      "#7c7d7f",
+      "#b0b0b5"
+    ],
     "palette": [
       "#c2e0d5",
       "#8dc3bc",
@@ -6330,14 +7619,29 @@
     ],
     "image": {
       "query": "wood sauna warm interior",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-sauna.webp",
+        "card": "images/card/relax-sauna.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:NaturTherme Templin Sauna 07.jpg",
+        "author": "Olaf Tausch",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ANaturTherme_Templin_Sauna_07.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#5f371e",
+      "#895d34",
+      "#d6ba8c",
+      "#938e98",
+      "#3a302f"
+    ],
     "palette": [
       "#ebc597",
       "#d6a16e",
@@ -6366,14 +7670,29 @@
     ],
     "image": {
       "query": "calm lake morning reflections",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-calm-lake.webp",
+        "card": "images/card/relax-calm-lake.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:160000-FS-Tahoe-MR-001 (32665645761).jpg",
+        "author": "Pacific Southwest Region 5",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3A160000-FS-Tahoe-MR-001_%2832665645761%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#7e5550",
+      "#dd9ea9",
+      "#faaea1",
+      "#b48db2",
+      "#d5816b"
+    ],
     "palette": [
       "#d3e4e6",
       "#a5ccd4",
@@ -6402,14 +7721,29 @@
     ],
     "image": {
       "query": "morning sunrise quiet beach",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-yoga-morning.webp",
+        "card": "images/card/relax-yoga-morning.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunrise on a beach.jpg",
+        "author": ".Ant.Army.2011.",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunrise_on_a_beach.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#6e7fa3",
+      "#d6a585",
+      "#9497a3",
+      "#604f4a",
+      "#b3a59c"
+    ],
     "palette": [
       "#f4d7b6",
       "#dac8b4",
@@ -6438,14 +7772,29 @@
     ],
     "image": {
       "query": "tea ceramic cup still",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-tea-ceremony.webp",
+        "card": "images/card/relax-tea-ceremony.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Quiet Nourishment (61036644).jpeg",
+        "author": "Eric Traub",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AQuiet_Nourishment_%2861036644%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#776842",
+      "#501611",
+      "#923f2a",
+      "#c1af5e",
+      "#1b1116"
+    ],
     "palette": [
       "#dfcba7",
       "#c5b68f",
@@ -6474,14 +7823,29 @@
     ],
     "image": {
       "query": "rain window water droplets",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-rain-window.webp",
+        "card": "images/card/relax-rain-window.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Devons Road DLR station MMB 02.jpg",
+        "author": "mattbuck (category)",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ADevons_Road_DLR_station_MMB_02.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#7684a4",
+      "#696358",
+      "#424a50",
+      "#847e70",
+      "#afb3bb"
+    ],
     "palette": [
       "#c0cddd",
       "#9cadc5",
@@ -6510,14 +7874,29 @@
     ],
     "image": {
       "query": "himalayan salt lamp glow",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-himalayan-salt.webp",
+        "card": "images/card/relax-himalayan-salt.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:15-08-09 193839 M=C Salz.jpg",
+        "author": "Kameraprojekt Graz 2015",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A15-08-09_193839_M%3DC_Salz.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#e68952",
+      "#d07141",
+      "#deb9ab",
+      "#eba07b",
+      "#efebec"
+    ],
     "palette": [
       "#ffd4ae",
       "#f2b08b",
@@ -6547,14 +7926,29 @@
     ],
     "image": {
       "query": "moonlight lake night reflection",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/relax-moonlit-bath.webp",
+        "card": "images/card/relax-moonlit-bath.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Moon over lake.jpg",
+        "author": "Motego",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AMoon_over_lake.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#668ccd",
+      "#99a9d9",
+      "#02114d",
+      "#0a2d6d",
+      "#010206"
+    ],
     "palette": [
       "#ccc5e4",
       "#a7a6ce",
@@ -6584,14 +7978,29 @@
     ],
     "image": {
       "query": "disco ball colourful lights",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-disco.webp",
+        "card": "images/card/party-disco.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:2025-09-14 Parkhotel 09.jpg",
+        "author": "Derbrauni",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A2025-09-14_Parkhotel_09.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#282864",
+      "#4842a9",
+      "#272a45",
+      "#aa7bd7",
+      "#5d87cd"
+    ],
     "palette": [
       "#f461bc",
       "#c15cdb",
@@ -6621,14 +8030,29 @@
     ],
     "image": {
       "query": "colourful light beams night",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-festival.webp",
+        "card": "images/card/party-festival.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Laser show.jpg",
+        "author": "Adbh266",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ALaser_show.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#2b3748",
+      "#539b8a",
+      "#11171b",
+      "#233636",
+      "#4a6770"
+    ],
     "palette": [
       "#ffb55b",
       "#f272a9",
@@ -6658,14 +8082,29 @@
     ],
     "image": {
       "query": "tropical colourful fruit still",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-tropical-party.webp",
+        "card": "images/card/party-tropical-party.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Acai Smoothie Bowls (Unsplash).jpg",
+        "author": "Brenda Godinez cravethebenefits",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAcai_Smoothie_Bowls_%28Unsplash%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#5d3a34",
+      "#c8392b",
+      "#f6dc5f",
+      "#d79766",
+      "#f7f7f6"
+    ],
     "palette": [
       "#ffb974",
       "#f889ac",
@@ -6695,14 +8134,29 @@
     ],
     "image": {
       "query": "rainbow colourful sky landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-rainbow.webp",
+        "card": "images/card/party-rainbow.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:The households in the midst of green paddy field embraced by beautiful rainbow.JPG",
+        "author": "Tshering Penjor",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AThe_households_in_the_midst_of_green_paddy_field_embraced_by_beautiful_rainbow.JPG"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#6b9720",
+      "#44651c",
+      "#8f7e4c",
+      "#67676a",
+      "#b7b0bd"
+    ],
     "palette": [
       "#f96868",
       "#f1c75d",
@@ -6733,14 +8187,29 @@
     ],
     "image": {
       "query": "colourful bokeh light background",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-karaoke.webp",
+        "card": "images/card/party-karaoke.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Bokeh1 DSC 0959.jpg",
+        "author": "Ranjithsiji",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABokeh1_DSC_0959.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#634bd8",
+      "#ac997f",
+      "#3cc980",
+      "#f34f36",
+      "#0f0710"
+    ],
     "palette": [
       "#f97fbf",
       "#c564d3",
@@ -6770,14 +8239,29 @@
     ],
     "image": {
       "query": "swimming pool blue water",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-pool-party.webp",
+        "card": "images/card/party-pool-party.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:2000 - Casa Osterc.jpg",
+        "author": "IanGroMar",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A2000_-_Casa_Osterc.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#4981b8",
+      "#5b6939",
+      "#5ca391",
+      "#b8b8b0",
+      "#5d7175"
+    ],
     "palette": [
       "#8de6da",
       "#49c5db",
@@ -6807,14 +8291,29 @@
     ],
     "image": {
       "query": "purple blue light beams",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-club.webp",
+        "card": "images/card/party-club.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:2025-09-14 Parkhotel 09.jpg",
+        "author": "Derbrauni",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A2025-09-14_Parkhotel_09.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#282864",
+      "#4842a9",
+      "#272a45",
+      "#aa7bd7",
+      "#5d87cd"
+    ],
     "palette": [
       "#e75ed1",
       "#b549cb",
@@ -6844,14 +8343,29 @@
     ],
     "image": {
       "query": "colourful balloons still life",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-birthday.webp",
+        "card": "images/card/party-birthday.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Colorful balloons 07.JPG",
+        "author": "Ibrahim Husain Meraj",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AColorful_balloons_07.JPG"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#2875b3",
+      "#9981e3",
+      "#a14141",
+      "#ede747",
+      "#d2d5d5"
+    ],
     "palette": [
       "#facf77",
       "#f49dbd",
@@ -6881,14 +8395,29 @@
     ],
     "image": {
       "query": "mexican colourful flowers still",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-fiesta.webp",
+        "card": "images/card/party-fiesta.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Inniswood - Tagetes erecta 1.jpg",
+        "author": "Sixflashphoto",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AInniswood_-_Tagetes_erecta_1.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#3f432c",
+      "#d5ab24",
+      "#a37d1d",
+      "#615419",
+      "#191616"
+    ],
     "palette": [
       "#f9ba4e",
       "#f47b52",
@@ -6918,14 +8447,28 @@
     ],
     "image": {
       "query": "fluorescent colourful light trails",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-glow-party.webp",
+        "card": "images/card/party-glow-party.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:LightPaintingExample.jpg",
+        "author": "MacIomhair",
+        "license": "CC BY 2.5",
+        "license_url": "https://creativecommons.org/licenses/by/2.5",
+        "page": "https://commons.wikimedia.org/wiki/File%3ALightPaintingExample.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#441816",
+      "#754b2b",
+      "#99334a",
+      "#020101"
+    ],
     "palette": [
       "#bce775",
       "#5bd4b2",
@@ -6955,14 +8498,29 @@
     ],
     "image": {
       "query": "colourful dice still life",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-game-night.webp",
+        "card": "images/card/party-game-night.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:BattleRoyalsDiceLoadout.jpg",
+        "author": "TheChaosEngineer",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABattleRoyalsDiceLoadout.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#65513f",
+      "#62aab6",
+      "#5c76c1",
+      "#84f0f5",
+      "#7d7165"
+    ],
     "palette": [
       "#f8c56d",
       "#d88bbd",
@@ -6992,14 +8550,29 @@
     ],
     "image": {
       "query": "warm lounge interior lights",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/party-lounge.webp",
+        "card": "images/card/party-lounge.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:3 Freunde Cocktail 2.JPG",
+        "author": "Cocktailmarler",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A3_Freunde_Cocktail_2.JPG"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#462b17",
+      "#97774a",
+      "#7e4226",
+      "#edce9e",
+      "#ba6031"
+    ],
     "palette": [
       "#d9b786",
       "#c79484",
@@ -7027,14 +8600,29 @@
     ],
     "image": {
       "query": "colourful abstract paint texture",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-pop-art.webp",
+        "card": "images/card/art-pop-art.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:\"Afterglow\" by Ray L. Burggraf, 2005.jpg",
+        "author": "Ray Burggraf",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A%22Afterglow%22_by_Ray_L._Burggraf%2C_2005.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#b7a132",
+      "#d15549",
+      "#9be343",
+      "#82f3a5",
+      "#c1b3ba"
+    ],
     "palette": [
       "#f5d354",
       "#ef719d",
@@ -7062,14 +8650,29 @@
     ],
     "image": {
       "query": "geometric colourful architecture facade",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-bauhaus.webp",
+        "card": "images/card/art-bauhaus.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Faculty of the Built Environment in the University of Malta Msida campus.jpg",
+        "author": "DannyRogers800",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AFaculty_of_the_Built_Environment_in_the_University_of_Malta_Msida_campus.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#9c8772",
+      "#53a9fb",
+      "#425471",
+      "#747c40",
+      "#423333"
+    ],
     "palette": [
       "#edbf55",
       "#d76553",
@@ -7097,14 +8700,29 @@
     ],
     "image": {
       "query": "water lily pond reflection",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-impressionist.webp",
+        "card": "images/card/art-impressionist.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Amgueddfa Cymru - Lilïau Dŵr - Waterlilies - 2648.jpeg",
+        "author": "Claude Monet",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAmgueddfa_Cymru_-_Lil%C3%AFau_D%C5%B5r_-_Waterlilies_-_2648.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#7086a2",
+      "#6e808c",
+      "#6b8486",
+      "#677573",
+      "#859da5"
+    ],
     "palette": [
       "#e6c79c",
       "#c6b8c5",
@@ -7132,14 +8750,29 @@
     ],
     "image": {
       "query": "art deco building detail",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-art-deco.webp",
+        "card": "images/card/art-art-deco.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:1255 Phillips Square (434524903).jpg",
+        "author": "Sandra Cohen-Rose and   Colin Rose from Montreal, Canada",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A1255_Phillips_Square_%28434524903%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#5e4b2b",
+      "#8d6e2a",
+      "#c7a636",
+      "#a89c7c",
+      "#2f2718"
+    ],
     "palette": [
       "#e3c88a",
       "#b7b99b",
@@ -7167,14 +8800,28 @@
     ],
     "image": {
       "query": "stained glass coloured light",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-stained-glass.webp",
+        "card": "images/card/art-stained-glass.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Wenling catholic church stained glass 1.jpg",
+        "author": "Liekkikoira",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AWenling_catholic_church_stained_glass_1.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#39322e",
+      "#1a1414",
+      "#50595f",
+      "#b6b9b3"
+    ],
     "palette": [
       "#e897ae",
       "#b583d1",
@@ -7203,14 +8850,29 @@
     ],
     "image": {
       "query": "watercolour pastel paper texture",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-watercolour.webp",
+        "card": "images/card/art-watercolour.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Abstract watercolor painting on paper 'Abstract Landscape', gouache no. 6.135', 1996 - by Dutch artist Fons Heijnsbroek - free download colorful art image in high resolution.png",
+        "author": "Fons Heijnsbroek",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAbstract_watercolor_painting_on_paper_%27Abstract_Landscape%27%2C_gouache_no._6.135%27%2C_1996_-_by_Dutch_artist_Fons_Heijnsbroek_-_free_download_colorful_art_image_in_high_resolution.png"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#296a93",
+      "#693d38",
+      "#a2311f",
+      "#b65f4e",
+      "#fbf9f2"
+    ],
     "palette": [
       "#efc9d9",
       "#dac4e8",
@@ -7238,14 +8900,29 @@
     ],
     "image": {
       "query": "neon abstract light trails",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-neon-art.webp",
+        "card": "images/card/art-neon-art.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Light painting screw.jpg",
+        "author": "Karsten Loewenstein (talk · contribs)",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ALight_painting_screw.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#130e2d",
+      "#80446e",
+      "#4e3d26",
+      "#c74654",
+      "#ecc4c3"
+    ],
     "palette": [
       "#f871b3",
       "#cb62d3",
@@ -7273,14 +8950,29 @@
     ],
     "image": {
       "query": "colourful mosaic tile detail",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-mosaic.webp",
+        "card": "images/card/art-mosaic.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Mosaic tile floor of the Milwaukee Public Library - flower.jpg",
+        "author": "Flickr user beigephotos",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AMosaic_tile_floor_of_the_Milwaukee_Public_Library_-_flower.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#bbbf9f",
+      "#b68ca2",
+      "#a2667a",
+      "#638ad4",
+      "#7497b0"
+    ],
     "palette": [
       "#dca887",
       "#c8859b",
@@ -7308,14 +9000,29 @@
     ],
     "image": {
       "query": "abstract colourful wall texture",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-graffiti.webp",
+        "card": "images/card/art-graffiti.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Abstract graffiti in Catanzaro 04.JPG",
+        "author": "Nicholas Gemini",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAbstract_graffiti_in_Catanzaro_04.JPG"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#2b3143",
+      "#545d83",
+      "#807a97",
+      "#7289a9",
+      "#dcf7fc"
+    ],
     "palette": [
       "#f5a25c",
       "#ed719e",
@@ -7343,14 +9050,29 @@
     ],
     "image": {
       "query": "ink water abstract texture",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-ink-wash.webp",
+        "card": "images/card/art-ink-wash.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sesson Shūkei 雪村周継, Gibbons in a Landscape, 1570.jpg",
+        "author": "The Metropolitan Museum of Art",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASesson_Sh%C5%ABkei_%E9%9B%AA%E6%9D%91%E5%91%A8%E7%B6%99%2C_Gibbons_in_a_Landscape%2C_1570.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#b1946c",
+      "#99805f",
+      "#7c6b54",
+      "#060404",
+      "#505854"
+    ],
     "palette": [
       "#d7dce2",
       "#b0bdca",
@@ -7378,14 +9100,29 @@
     ],
     "image": {
       "query": "delft blue ceramic detail",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-delft-blue.webp",
+        "card": "images/card/art-delft-blue.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Two Flower Vases, early 18th century, Delft, Netherlands, tin-glazed earthenware - Art Institute of Chicago - DSC09988.JPG",
+        "author": "Daderot",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3ATwo_Flower_Vases%2C_early_18th_century%2C_Delft%2C_Netherlands%2C_tin-glazed_earthenware_-_Art_Institute_of_Chicago_-_DSC09988.JPG"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#cab6a1",
+      "#e6d2bc",
+      "#944b44",
+      "#9d9385",
+      "#69645d"
+    ],
     "palette": [
       "#e1eaf2",
       "#b6d1e7",
@@ -7413,14 +9150,29 @@
     ],
     "image": {
       "query": "golden landscape dutch sunset",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/art-golden-age.webp",
+        "card": "images/card/art-golden-age.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:The Windmill at Wijk bij Duurstede 1670 Ruisdael.jpg",
+        "author": "Jacob van Ruisdael",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3AThe_Windmill_at_Wijk_bij_Duurstede_1670_Ruisdael.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#57565a",
+      "#737379",
+      "#90949b",
+      "#31261b",
+      "#4b4237"
+    ],
     "palette": [
       "#ebcf8b",
       "#d1ab62",
@@ -7448,14 +9200,29 @@
     ],
     "image": {
       "query": "colourful cocktail glasses still",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-cocktail-bar.webp",
+        "card": "images/card/food-cocktail-bar.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:3 Freunde Cocktail 2.JPG",
+        "author": "Cocktailmarler",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A3_Freunde_Cocktail_2.JPG"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#462b17",
+      "#97774a",
+      "#7e4226",
+      "#edce9e",
+      "#ba6031"
+    ],
     "palette": [
       "#edb96e",
       "#e4869d",
@@ -7483,14 +9250,29 @@
     ],
     "image": {
       "query": "berry smoothie fruit still",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-berry-smoothie.webp",
+        "card": "images/card/food-berry-smoothie.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Acai Smoothie Bowls (Unsplash).jpg",
+        "author": "Brenda Godinez cravethebenefits",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAcai_Smoothie_Bowls_%28Unsplash%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#5d3a34",
+      "#c8392b",
+      "#f6dc5f",
+      "#d79766",
+      "#f7f7f6"
+    ],
     "palette": [
       "#efadc8",
       "#d97faa",
@@ -7518,14 +9300,29 @@
     ],
     "image": {
       "query": "espresso coffee cup still",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-espresso.webp",
+        "card": "images/card/food-espresso.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:02025 0005 Sweet amuse-bouche.jpg",
+        "author": "Marsilar",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A02025_0005_Sweet_amuse-bouche.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#ba8d40",
+      "#a48e60",
+      "#736245",
+      "#221f1a",
+      "#52656e"
+    ],
     "palette": [
       "#dbbc94",
       "#bc946c",
@@ -7553,14 +9350,29 @@
     ],
     "image": {
       "query": "citrus fruit orange lemon",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-citrus.webp",
+        "card": "images/card/food-citrus.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Citrus fruits.jpg",
+        "author": "Scott Bauer, USDA",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACitrus_fruits.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#e3d069",
+      "#df8b21",
+      "#975424",
+      "#f6bd33",
+      "#987e48"
+    ],
     "palette": [
       "#f9d76c",
       "#efbb4e",
@@ -7588,14 +9400,29 @@
     ],
     "image": {
       "query": "wine cellar bottles still",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-wine-cellar.webp",
+        "card": "images/card/food-wine-cellar.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Copped Hall wine cellar, Epping, Essex, England 02.jpg",
+        "author": "Acabashi",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACopped_Hall_wine_cellar%2C_Epping%2C_Essex%2C_England_02.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#4e3513",
+      "#785726",
+      "#a07d43",
+      "#32200b",
+      "#c6a976"
+    ],
     "palette": [
       "#d9a090",
       "#b67585",
@@ -7623,14 +9450,29 @@
     ],
     "image": {
       "query": "pastel macarons still life",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-macarons.webp",
+        "card": "images/card/food-macarons.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:120329-A-ON889-050 (6896018536).jpg",
+        "author": "U.S. Army Corps of Engineers Norfolk District from United States",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3A120329-A-ON889-050_%286896018536%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#e0d659",
+      "#f1847b",
+      "#8277a0",
+      "#792e14",
+      "#ca9e51"
+    ],
     "palette": [
       "#f2c4d6",
       "#e5d19c",
@@ -7658,14 +9500,29 @@
     ],
     "image": {
       "query": "tea cup leaves still",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-tea-time.webp",
+        "card": "images/card/food-tea-time.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:-2019-09-13 Tea cup, Wedgwood ΄Mariposa΄ (C2103), Susie Cooper (1).JPG",
+        "author": "Kolforn (Kolforn)\nI'd appreciate if you could mail me (Kolforn@gmail.com) if you want to use this picture out of the Wikimedia project scope.\n\n\n\n This file is licensed under the Creative Commons Attribution-Share Alike 4.0 International license.\nYou are free:\nto share – to copy, distribute and transmit the work\nto remix – to adapt the work\nUnder the following conditions:\nattribution – You must give appropriate credit, provide a link to the license, and indicate if changes were made. You may do so in any reasonable manner, but not in any way that suggests the licensor endorses you or your use.\nshare alike – If you remix, transform, or build upon the material, you must distribute your contributions under the same or compatible license as the original.https://creativecommons.org/licenses/by-sa/4.0CC BY-SA 4.0 Creative Commons Attribution-Share Alike 4.0 truetrue",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A-2019-09-13_Tea_cup%2C_Wedgwood_%CE%84Mariposa%CE%84_%28C2103%29%2C_Susie_Cooper_%281%29.JPG"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#77522e",
+      "#836e60",
+      "#adadb1",
+      "#a1978f",
+      "#d1cabb"
+    ],
     "palette": [
       "#e9d0a6",
       "#cfba8a",
@@ -7693,14 +9550,29 @@
     ],
     "image": {
       "query": "watermelon fruit still life",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-watermelon.webp",
+        "card": "images/card/food-watermelon.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:03189jfWatermelons pizza barbecuefvf 03.jpg",
+        "author": "Judgefloro",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3A03189jfWatermelons_pizza_barbecuefvf_03.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#b8a792",
+      "#cc5b3d",
+      "#d0482a",
+      "#beaa5f",
+      "#bd7a56"
+    ],
     "palette": [
       "#f7a29d",
       "#ed7e88",
@@ -7728,14 +9600,29 @@
     ],
     "image": {
       "query": "chocolate cocoa still life",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-chocolate.webp",
+        "card": "images/card/food-chocolate.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Chocolate.jpg",
+        "author": "André Karwath aka Aka",
+        "license": "CC BY-SA 2.5",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.5",
+        "page": "https://commons.wikimedia.org/wiki/File%3AChocolate.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#784730",
+      "#43241b",
+      "#c5b086",
+      "#f6edc5",
+      "#e6e7e9"
+    ],
     "palette": [
       "#e4c49e",
       "#c7a178",
@@ -7763,14 +9650,29 @@
     ],
     "image": {
       "query": "mojito lime mint still",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-mojito.webp",
+        "card": "images/card/food-mojito.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Mojito (7374051598).jpg",
+        "author": "Andrés Nieto Porras from Palma de Mallorca, España",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AMojito_%287374051598%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#ee880a",
+      "#a54502",
+      "#638e30",
+      "#fbb859",
+      "#5c3c28"
+    ],
     "palette": [
       "#e4eeb9",
       "#b9d88a",
@@ -7798,14 +9700,29 @@
     ],
     "image": {
       "query": "spice market bowls colourful",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-spice-market.webp",
+        "card": "images/card/food-spice-market.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Spice Market, Marakech (2242330035).jpg",
+        "author": "Michael Day",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASpice_Market%2C_Marakech_%282242330035%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#b34720",
+      "#ae8b55",
+      "#d19b17",
+      "#7b6859",
+      "#afa09e"
+    ],
     "palette": [
       "#ebc06e",
       "#d99b4d",
@@ -7833,14 +9750,29 @@
     ],
     "image": {
       "query": "pastel ice cream still",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/food-ice-cream.webp",
+        "card": "images/card/food-ice-cream.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Delicate pink ice cream cones topped with golden embellishments on a white table in a sunny outdoor setting.jpg",
+        "author": "Shixart1985",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ADelicate_pink_ice_cream_cones_topped_with_golden_embellishments_on_a_white_table_in_a_sunny_outdoor_setting.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#b0b7d7",
+      "#8c97bb",
+      "#928170",
+      "#814f55",
+      "#cbcbe0"
+    ],
     "palette": [
       "#f6d7b2",
       "#efbacc",
@@ -7868,14 +9800,29 @@
     ],
     "image": {
       "query": "marrakech architecture courtyard garden",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-marrakech.webp",
+        "card": "images/card/travel-marrakech.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Cours principale.jpg",
+        "author": "Aggour80",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACours_principale.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#445f4e",
+      "#726565",
+      "#3d3f3f",
+      "#a59e9b",
+      "#677885"
+    ],
     "palette": [
       "#e7ae78",
       "#ce805a",
@@ -7903,14 +9850,29 @@
     ],
     "image": {
       "query": "santorini blue dome landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-santorini.webp",
+        "card": "images/card/travel-santorini.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Dômes bleus à Oia.jpg",
+        "author": "Anthony Baratier",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AD%C3%B4mes_bleus_%C3%A0_Oia.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#093060",
+      "#48566c",
+      "#6d97b9",
+      "#0344ac",
+      "#d8dbd8"
+    ],
     "palette": [
       "#e7eaf1",
       "#b5d8ea",
@@ -7938,14 +9900,29 @@
     ],
     "image": {
       "query": "havana colourful buildings street",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-havana.webp",
+        "card": "images/card/travel-havana.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:2020-12-30 Cienfuegos 61.jpg",
+        "author": "Burkhard Mücke",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A2020-12-30_Cienfuegos_61.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#7b9cad",
+      "#50748f",
+      "#bad3df",
+      "#454c50",
+      "#181d24"
+    ],
     "palette": [
       "#edc199",
       "#e3a4b0",
@@ -7973,14 +9950,29 @@
     ],
     "image": {
       "query": "kyoto temple autumn garden",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-kyoto-temple.webp",
+        "card": "images/card/travel-kyoto-temple.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Kyoto, temple interior with shrine.jpg",
+        "author": "Marie-Sophie Mejan",
+        "license": "CC BY 4.0",
+        "license_url": "https://creativecommons.org/licenses/by/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AKyoto%2C_temple_interior_with_shrine.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#200508",
+      "#451b16",
+      "#732e1f",
+      "#945e44",
+      "#bb412b"
+    ],
     "palette": [
       "#e4bd8e",
       "#cc8d71",
@@ -8008,14 +10000,29 @@
     ],
     "image": {
       "query": "bali rice terrace landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-bali.webp",
+        "card": "images/card/travel-bali.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Badung-Regency Bali Indonesia Acoustic-Scaregrow-in-a-paddy-01.jpg",
+        "author": "CEphoto, Uwe Aranas",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABadung-Regency_Bali_Indonesia_Acoustic-Scaregrow-in-a-paddy-01.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#b4b456",
+      "#92953e",
+      "#686e31",
+      "#aeac81",
+      "#454937"
+    ],
     "palette": [
       "#b7d99d",
       "#7fbd93",
@@ -8043,14 +10050,29 @@
     ],
     "image": {
       "query": "iceland mountain waterfall landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-iceland.webp",
+        "card": "images/card/travel-iceland.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:00 1292 Goðafoss, Island.jpg",
+        "author": "W. Bulach",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3A00_1292_Go%C3%B0afoss%2C_Island.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#687e85",
+      "#8ea1ab",
+      "#c0dde2",
+      "#48585e",
+      "#2f2f27"
+    ],
     "palette": [
       "#badbd5",
       "#87b6bd",
@@ -8078,14 +10100,29 @@
     ],
     "image": {
       "query": "taj mahal sunrise reflection",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-taj-mahal.webp",
+        "card": "images/card/travel-taj-mahal.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Taj Mahal (Edited).jpeg",
+        "author": "Yann; edited by Jim Carter",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ATaj_Mahal_%28Edited%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#7d9cc1",
+      "#5e6b35",
+      "#b6c0c7",
+      "#9f9887",
+      "#6a6659"
+    ],
     "palette": [
       "#f0d9c9",
       "#d4bfd3",
@@ -8113,14 +10150,29 @@
     ],
     "image": {
       "query": "istanbul skyline sunset bosphorus",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-istanbul.webp",
+        "card": "images/card/travel-istanbul.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Historical peninsula and modern skyline of Istanbul.jpg",
+        "author": "Hunanuk",
+        "license": "CC0",
+        "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+        "page": "https://commons.wikimedia.org/wiki/File%3AHistorical_peninsula_and_modern_skyline_of_Istanbul.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#ccb29d",
+      "#4f3e1e",
+      "#9a7c57",
+      "#4b5058",
+      "#191a15"
+    ],
     "palette": [
       "#e5b28a",
       "#c8877e",
@@ -8148,14 +10200,29 @@
     ],
     "image": {
       "query": "tuscany rolling hills landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-tuscany.webp",
+        "card": "images/card/travel-tuscany.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Val D Orcia Sunrise (151505625).jpeg",
+        "author": "Giuseppe Paris",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AVal_D_Orcia_Sunrise_%28151505625%29.jpeg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#d2c89a",
+      "#5a5b39",
+      "#9d976c",
+      "#7f8731",
+      "#2b2d18"
+    ],
     "palette": [
       "#e9ca8a",
       "#c8b178",
@@ -8183,14 +10250,29 @@
     ],
     "image": {
       "query": "mexico colourful architecture landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-mexico.webp",
+        "card": "images/card/travel-mexico.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Centro Histórico, Guanajuato (33195994825).jpg",
+        "author": "Comisión Mexicana de Filmaciones from México D. F., México",
+        "license": "CC BY-SA 2.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ACentro_Hist%C3%B3rico%2C_Guanajuato_%2833195994825%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#47331d",
+      "#824f22",
+      "#bc9856",
+      "#0e0b07",
+      "#747c70"
+    ],
     "palette": [
       "#f0b575",
       "#e18a88",
@@ -8218,14 +10300,29 @@
     ],
     "image": {
       "query": "sahara sand dunes sunset",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-sahara.webp",
+        "card": "images/card/travel-sahara.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sahara desert.jpg",
+        "author": "fr:Utilisateur:Jgremillot",
+        "license": "CC BY-SA 3.0",
+        "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASahara_desert.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#786b58",
+      "#9eaac0",
+      "#8d806e",
+      "#c6ccda",
+      "#5e5242"
+    ],
     "palette": [
       "#f5ce92",
       "#e1a665",
@@ -8253,14 +10350,29 @@
     ],
     "image": {
       "query": "lapland winter snow landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/travel-lapland.webp",
+        "card": "images/card/travel-lapland.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Gentle but wide green aurora display over Levi, Kittilä, Lapland, Finland, 2023 September - 2.jpg",
+        "author": "Ximonic (Simo Räsänen)",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AGentle_but_wide_green_aurora_display_over_Levi%2C_Kittil%C3%A4%2C_Lapland%2C_Finland%2C_2023_September_-_2.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#1c695a",
+      "#1a9173",
+      "#1b4c52",
+      "#5acc9f",
+      "#142e1b"
+    ],
     "palette": [
       "#d3e6ee",
       "#aac8e3",
@@ -8288,14 +10400,29 @@
     ],
     "image": {
       "query": "pastel rainbow clouds sky",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-unicorn.webp",
+        "card": "images/card/kids-unicorn.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Supernumerary-rainbows-jb.jpg",
+        "author": "Johannes Bahrdt",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASupernumerary-rainbows-jb.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#0b5c91",
+      "#877199",
+      "#0587c6",
+      "#5e4b5d",
+      "#e99365"
+    ],
     "palette": [
       "#f9c5e1",
       "#e5b4ed",
@@ -8323,14 +10450,29 @@
     ],
     "image": {
       "query": "colourful candy still life",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-candy-land.webp",
+        "card": "images/card/kids-candy-land.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Assorted candies (26151653369).jpg",
+        "author": "NIAID",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AAssorted_candies_%2826151653369%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#b6373d",
+      "#4a2d28",
+      "#bc7777",
+      "#fbfbfa",
+      "#ded2cc"
+    ],
     "palette": [
       "#fac19f",
       "#f69ec4",
@@ -8358,14 +10500,29 @@
     ],
     "image": {
       "query": "purple sunset mountain landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-synthwave.webp",
+        "card": "images/card/kids-synthwave.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Colorado Morning Afterglow (Explored May 2022) - Flickr - G. Lamar.jpg",
+        "author": "G. Lamar",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AColorado_Morning_Afterglow_%28Explored_May_2022%29_-_Flickr_-_G._Lamar.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#9b788c",
+      "#bc8372",
+      "#604a6f",
+      "#543835",
+      "#0b0d0c"
+    ],
     "palette": [
       "#fa78b5",
       "#ce5bcb",
@@ -8393,14 +10550,29 @@
     ],
     "image": {
       "query": "neon city night skyline",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-cyberpunk.webp",
+        "card": "images/card/kids-cyberpunk.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Hong Kong Night Skyline.jpg",
+        "author": "Base64, retouched by CarolSpears",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AHong_Kong_Night_Skyline.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#94754e",
+      "#6a6978",
+      "#8d8b8d",
+      "#49423d",
+      "#6d6659"
+    ],
     "palette": [
       "#f566b1",
       "#b844ce",
@@ -8428,14 +10600,29 @@
     ],
     "image": {
       "query": "colourful arcade lights bokeh",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-arcade.webp",
+        "card": "images/card/kids-arcade.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Bokeh1 DSC 0959.jpg",
+        "author": "Ranjithsiji",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABokeh1_DSC_0959.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#634bd8",
+      "#ac997f",
+      "#3cc980",
+      "#f34f36",
+      "#0f0710"
+    ],
     "palette": [
       "#ee7caf",
       "#b47bd4",
@@ -8463,14 +10650,29 @@
     ],
     "image": {
       "query": "underwater coral blue ocean",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-under-the-sea.webp",
+        "card": "images/card/kids-under-the-sea.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Chromis reef fish and staghorn coral underwater scenic.jpg",
+        "author": "Amanda Meyer, U.S. Fish and Wildlife Service",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3AChromis_reef_fish_and_staghorn_coral_underwater_scenic.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#0b83a5",
+      "#93a982",
+      "#6a7555",
+      "#669d9c",
+      "#c6cfbc"
+    ],
     "palette": [
       "#92dfd5",
       "#4bc1c9",
@@ -8498,14 +10700,29 @@
     ],
     "image": {
       "query": "prehistoric fern forest landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-dinosaur.webp",
+        "card": "images/card/kids-dinosaur.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Little Applegate River (50983689681).jpg",
+        "author": "BLM Oregon & Washington",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ALittle_Applegate_River_%2850983689681%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#6e5a49",
+      "#4f4825",
+      "#8b862a",
+      "#2e281d",
+      "#536169"
+    ],
     "palette": [
       "#c9df8b",
       "#8cc36b",
@@ -8533,14 +10750,29 @@
     ],
     "image": {
       "query": "misty forest pastel sunrise",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-fairy-tale.webp",
+        "card": "images/card/kids-fairy-tale.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Sunshine through fog.jpg",
+        "author": "Bernt Rostad",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ASunshine_through_fog.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#4d4f54",
+      "#68696d",
+      "#80868d",
+      "#aaadb1",
+      "#e2e1e0"
+    ],
     "palette": [
       "#f4c8dd",
       "#d1acdf",
@@ -8568,14 +10800,29 @@
     ],
     "image": {
       "query": "colourful nebula space astronomy",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-space-adventure.webp",
+        "card": "images/card/kids-space-adventure.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:519248main pia13459-43 full.jpg",
+        "author": "NASA/JPL-Caltech/UCLA",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3A519248main_pia13459-43_full.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#1d3e25",
+      "#10182f",
+      "#306834",
+      "#858440",
+      "#121d1c"
+    ],
     "palette": [
       "#c59de9",
       "#9768c9",
@@ -8603,14 +10850,29 @@
     ],
     "image": {
       "query": "volcano red lava landscape",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-dragon.webp",
+        "card": "images/card/kids-dragon.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Etna Volcano Paroxysmal Eruption July 30 2011 - Creative Commons by gnuckx - panoramio (9).jpg",
+        "author": "gnuckx",
+        "license": "CC BY 3.0",
+        "license_url": "https://creativecommons.org/licenses/by/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AEtna_Volcano_Paroxysmal_Eruption_July_30_2011_-_Creative_Commons_by_gnuckx_-_panoramio_%289%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#3f0f0b",
+      "#e24108",
+      "#881a0a",
+      "#fcb808",
+      "#100809"
+    ],
     "palette": [
       "#ffb653",
       "#ed7c42",
@@ -8638,14 +10900,29 @@
     ],
     "image": {
       "query": "turquoise ocean underwater light",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-mermaid.webp",
+        "card": "images/card/kids-mermaid.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Chromis reef fish and staghorn coral underwater scenic.jpg",
+        "author": "Amanda Meyer, U.S. Fish and Wildlife Service",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3AChromis_reef_fish_and_staghorn_coral_underwater_scenic.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#0b83a5",
+      "#93a982",
+      "#6a7555",
+      "#669d9c",
+      "#c6cfbc"
+    ],
     "palette": [
       "#a5e5dd",
       "#6ac8ce",
@@ -8673,14 +10950,29 @@
     ],
     "image": {
       "query": "colourful crystal mineral macro",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-pixel-quest.webp",
+        "card": "images/card/kids-pixel-quest.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Bi Bismuth 20140412184340.jpg",
+        "author": "Nevit Dilmen (talk)",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3ABi_Bismuth_20140412184340.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#775a3a",
+      "#ae682a",
+      "#b7ab7f",
+      "#c7a345",
+      "#2e342e"
+    ],
     "palette": [
       "#e9cb77",
       "#a3ca89",
@@ -8708,14 +11000,29 @@
     ],
     "image": {
       "query": "stars quiet night sky",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-bedtime-stars.webp",
+        "card": "images/card/kids-bedtime-stars.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Lynx Project At Yukon Flats National Wildlife Refuge (47518662121).jpg",
+        "author": "USFWSAlaska",
+        "license": "Public domain",
+        "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "page": "https://commons.wikimedia.org/wiki/File%3ALynx_Project_At_Yukon_Flats_National_Wildlife_Refuge_%2847518662121%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#2b2439",
+      "#1c1223",
+      "#2d1a2f",
+      "#372c38",
+      "#100c16"
+    ],
     "palette": [
       "#d4b8df",
       "#b092ca",
@@ -8743,14 +11050,29 @@
     ],
     "image": {
       "query": "sunrise dramatic clouds sky",
-      "files": {},
+      "files": {
+        "thumb": "images/thumb/kids-superhero.webp",
+        "card": "images/card/kids-superhero.webp"
+      },
       "focus": [
         0.5,
         0.5
       ],
-      "credit": null
+      "credit": {
+        "title": "File:Fiery sunset in Santiago 2 (6821830834).jpg",
+        "author": "McKay Savage from London, UK",
+        "license": "CC BY 2.0",
+        "license_url": "https://creativecommons.org/licenses/by/2.0",
+        "page": "https://commons.wikimedia.org/wiki/File%3AFiery_sunset_in_Santiago_2_%286821830834%29.jpg"
+      }
     },
-    "imagePalette": [],
+    "imagePalette": [
+      "#643c3c",
+      "#a1503a",
+      "#80453c",
+      "#bf5c36",
+      "#dd6d30"
+    ],
     "palette": [
       "#f5cc60",
       "#e97268",

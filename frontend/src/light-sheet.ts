@@ -1,8 +1,9 @@
-import {LitElement,html,css,nothing} from "lit";
+import {html,css,nothing} from "lit";
+import {defineSceneLibraryElement,SceneLibraryElement} from "./scene-library-element";
 import type {Hass} from "./types";
 import {client} from "./ws-client";
-import {theme} from "./theme";
-import {t,requestError} from "./i18n";
+import {rangeFill,theme,updateRangeFill} from "./theme";
+import {t,localizedRequestError} from "./i18n";
 import {choiceName} from "./editor-i18n";
 import {writeAction} from "./copy-action";
 
@@ -13,7 +14,7 @@ function wheelHex(hue:number,saturation:number){
   return "#"+channels.map(value=>Math.round((value+m)*255).toString(16).padStart(2,"0")).join("");
 }
 interface Effect {id:string;name:{en:string;nl:string};variants:string[]}
-export class LightSheet extends LitElement{
+export class LightSheet extends SceneLibraryElement{
   static properties={hass:{attribute:false},entity:{type:String},recent:{attribute:false},hue:{state:true},saturation:{state:true},effects:{state:true},showEffects:{state:true},error:{state:true}};
   static styles=[theme,css`
     section{position:fixed;inset:auto 0 0;max-height:85dvh;overflow:auto;z-index:30;background:var(--sl-surface);padding:24px;border-radius:24px 24px 0 0;box-shadow:0 0 0 100vmax var(--sl-scrim)}
@@ -26,7 +27,7 @@ export class LightSheet extends LitElement{
   private dragging=false;
   protected updated(){if(this.hass)this.toggleAttribute("dark",this.hass.themes.darkMode);}
   protected firstUpdated(){this.shadowRoot?.querySelector<HTMLButtonElement>("button")?.focus();}
-  private async run(work:()=>Promise<unknown>){try{await work();this.error="";}catch(error){this.error=requestError(this.hass?.locale.language,error);}}
+  private async run(work:()=>Promise<unknown>){try{await work();this.error="";}catch(error){this.error=await localizedRequestError(this.hass,error);}}
   private send(data:Record<string,unknown>){return client(this.hass!).call("light/control",{target:{entity_id:[this.entity]},...data});}
   private wheel(event:PointerEvent){
     const bounds=(event.currentTarget as HTMLElement).getBoundingClientRect();
@@ -40,6 +41,9 @@ export class LightSheet extends LitElement{
     const modes=state.attributes.supported_color_modes??[];
     const colour=modes.some(mode=>["rgb","rgbw","rgbww","hs","xy"].includes(mode));
     const white=modes.includes("color_temp"),dimmable=colour||white||modes.some(mode=>["white","brightness"].includes(mode));
+    const brightness=Math.round((state.attributes.brightness??255)/255*100);
+    const minKelvin=Number(state.attributes.min_color_temp_kelvin??2000),maxKelvin=Number(state.attributes.max_color_temp_kelvin??6500);
+    const kelvin=Number(state.attributes.color_temp_kelvin??3000);
     const angle=this.hue*Math.PI/180,radius=this.saturation*50;
     return html`<section role="dialog" aria-modal="true" aria-label=${state.attributes.friendly_name??this.entity} @keydown=${(event:KeyboardEvent)=>{
       if(event.key==="Escape")this.close();
@@ -50,7 +54,7 @@ export class LightSheet extends LitElement{
       <h2>${state.attributes.friendly_name??this.entity}</h2>
       ${this.error?html`<div class="error" role="alert">${this.error}</div>`:nothing}
       <button aria-label=${label("power")} @click=${()=>void this.run(()=>this.send({action:"toggle"}))}><ha-icon icon="mdi:power"></ha-icon></button>
-      ${dimmable?html`<input type="range" min="0" max="100" aria-label=${label("brightness")} .value=${String(Math.round((state.attributes.brightness??255)/255*100))}
+      ${dimmable?html`<input type="range" min="0" max="100" aria-label=${label("brightness")} .value=${String(brightness)} style=${rangeFill(brightness,0,100)} @input=${updateRangeFill}
         @change=${(event:Event)=>void this.run(()=>this.send({brightness:Number((event.target as HTMLInputElement).value)}))}>`:nothing}
       ${colour?html`<div class="wheel" role="slider" tabindex="0" aria-label=${label("colour")} aria-valuemin="0" aria-valuemax="359" aria-valuenow=${Math.round(this.hue)}
         @pointerdown=${(event:PointerEvent)=>{this.dragging=true;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);this.wheel(event);}}
@@ -61,8 +65,8 @@ export class LightSheet extends LitElement{
           this.saturation=Math.max(0,Math.min(1,this.saturation+(event.key==="ArrowUp"?.05:event.key==="ArrowDown"?-.05:0)));void this.run(()=>this.send({colour:wheelHex(this.hue,this.saturation)}));}}>
         <span class="marker" style=${`left:${50+Math.sin(angle)*radius}%;top:${50-Math.cos(angle)*radius}%`}></span></div>
         <div class="row"><button aria-label=${label("effects")} @click=${()=>void this.run(async()=>{if(!this.effects.length){const response=await fetch("/scene_library/catalog/effects.json");if(!response.ok)throw new Error(`HTTP ${response.status}`);this.effects=await response.json();}this.showEffects=!this.showEffects;})}><ha-icon icon="mdi:creation"></ha-icon></button></div>`:nothing}
-      ${white?html`<input type="range" aria-label="Kelvin" min=${Number(state.attributes.min_color_temp_kelvin??2000)} max=${Number(state.attributes.max_color_temp_kelvin??6500)}
-        .value=${String(state.attributes.color_temp_kelvin??3000)} @change=${(event:Event)=>void this.run(()=>this.send({kelvin:Number((event.target as HTMLInputElement).value)}))}>`:nothing}
+      ${white?html`<input type="range" aria-label="Kelvin" min=${minKelvin} max=${maxKelvin}
+        .value=${String(kelvin)} style=${rangeFill(kelvin,minKelvin,maxKelvin)} @input=${updateRangeFill} @change=${(event:Event)=>void this.run(()=>this.send({kelvin:Number((event.target as HTMLInputElement).value)}))}>`:nothing}
       <div class="row recent">${this.recent.map(colour=>html`<button style=${`background:${colour}`} aria-label=${colour} @click=${()=>void this.run(()=>this.send({colour}))}></button>`)}</div>
       <slot name="recent-scenes"></slot>
       ${this.showEffects?html`<div>${this.effects.map(effect=>{
@@ -79,4 +83,4 @@ export class LightSheet extends LitElement{
     </section>`;
   }
 }
-customElements.define("scene-library-light-sheet",LightSheet);
+defineSceneLibraryElement("scene-library-light-sheet",LightSheet);

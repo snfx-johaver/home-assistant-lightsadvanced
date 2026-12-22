@@ -76,35 +76,62 @@
     ]
   },
   "everyday-energize": {
-    "status": "missing"
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "reusedFrom": "everyday-relax"
   },
   "everyday-concentrate": {
-    "status": "missing"
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "reusedFrom": "everyday-relax"
   },
   "everyday-read": {
-    "status": "missing"
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "reusedFrom": "everyday-relax"
   },
   "everyday-dimmed": {
-    "status": "missing"
+    "status": "done",
+    "score": 3.7,
+    "file": "File:CandlesInBuddhistTemple.JPG",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:CandlesInBuddhistTemple.JPG",
+        "score": 3.7
+      }
+    ]
   },
   "everyday-bright": {
-    "status": "missing"
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
+    "reusedFrom": "everyday-relax"
   },
   "everyday-rest": {
-    "status": "missing"
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Over The Hills And Far Away (229284627).jpeg",
+    "reusedFrom": "daylight-wind-down"
   },
   "everyday-morning-coffee": {
-    "status": "missing"
+    "status": "done",
+    "review": "accepted",
+    "file": "File:02025 0005 Sweet amuse-bouche.jpg",
+    "reusedFrom": "food-espresso"
   },
   "everyday-cooking": {
     "status": "done",
-    "score": 4.43,
-    "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
-    "review": "pending",
+    "score": 3.75,
+    "file": "File:Cooking on a gas stove.jpg",
+    "review": "accepted",
     "alternatives": [
       {
-        "file": "File:Sunlit Chamber with Antique Charm in Sintra (54924590605).jpg",
-        "score": 4.43
+        "file": "File:Cooking on a gas stove.jpg",
+        "score": 3.75
       }
     ]
   },
@@ -146,17 +173,13 @@
   },
   "daylight-sleep": {
     "status": "done",
-    "score": 1.97,
-    "file": "File:Over The Hills And Far Away (229284627).jpeg",
-    "review": "pending",
+    "score": 2.1,
+    "file": "File:Moon over Adams Glacier.JPG",
+    "review": "accepted",
     "alternatives": [
       {
-        "file": "File:Over The Hills And Far Away (229284627).jpeg",
-        "score": 1.97
-      },
-      {
-        "file": "File:Light And Shadow (236203817).jpeg",
-        "score": 1.7
+        "file": "File:Moon over Adams Glacier.JPG",
+        "score": 2.1
       }
     ]
   },
@@ -210,17 +233,13 @@
   },
   "daylight-wake-up": {
     "status": "done",
-    "score": 1.97,
-    "file": "File:Over The Hills And Far Away (229284627).jpeg",
-    "review": "pending",
+    "score": 2.35,
+    "file": "File:Sunrise over Admiralty Island (6997150301).jpg",
+    "review": "accepted",
     "alternatives": [
       {
-        "file": "File:Over The Hills And Far Away (229284627).jpeg",
-        "score": 1.97
-      },
-      {
-        "file": "File:Light And Shadow (236203817).jpeg",
-        "score": 1.7
+        "file": "File:Sunrise over Admiralty Island (6997150301).jpg",
+        "score": 2.35
       }
     ]
   },
@@ -242,33 +261,25 @@
   },
   "effects-candle": {
     "status": "done",
-    "score": 5.93,
-    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-    "review": "pending",
+    "score": 5.62,
+    "file": "File:Candle flame - Macro photography.jpg",
+    "review": "accepted",
     "alternatives": [
       {
-        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-        "score": 5.93
-      },
-      {
-        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
-        "score": 3.18
+        "file": "File:Candle flame - Macro photography.jpg",
+        "score": 5.62
       }
     ]
   },
   "effects-fireplace": {
     "status": "done",
-    "score": 5.93,
-    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-    "review": "pending",
+    "score": 2.91,
+    "file": "File:Fireplace with Peat.JPG",
+    "review": "accepted",
     "alternatives": [
       {
-        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-        "score": 5.93
-      },
-      {
-        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
-        "score": 3.18
+        "file": "File:Fireplace with Peat.JPG",
+        "score": 2.91
       }
     ]
   },
@@ -354,33 +365,25 @@
   },
   "effects-thunderstorm": {
     "status": "done",
-    "score": 5.93,
-    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-    "review": "pending",
+    "score": 1.16,
+    "file": "File:Thunderstorm over Corfu - Lightning Strikes.jpg",
+    "review": "accepted",
     "alternatives": [
       {
-        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-        "score": 5.93
-      },
-      {
-        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
-        "score": 3.18
+        "file": "File:Thunderstorm over Corfu - Lightning Strikes.jpg",
+        "score": 1.16
       }
     ]
   },
   "effects-breathe": {
     "status": "done",
-    "score": 5.93,
-    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-    "review": "pending",
+    "score": 7.36,
+    "file": "File:Delphinapterus leucas Magic ring.JPG",
+    "review": "accepted",
     "alternatives": [
       {
-        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-        "score": 5.93
-      },
-      {
-        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
-        "score": 3.18
+        "file": "File:Delphinapterus leucas Magic ring.JPG",
+        "score": 7.36
       }
     ]
   },
@@ -434,17 +437,13 @@
   },
   "effects-sunbeam": {
     "status": "done",
-    "score": 5.93,
-    "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-    "review": "pending",
+    "score": 0.71,
+    "file": "File:Sunbeam!.jpg",
+    "review": "accepted",
     "alternatives": [
       {
-        "file": "File:Crocus in the morning - Flickr - Theo Crazzolara.jpg",
-        "score": 5.93
-      },
-      {
-        "file": "File:Cherry blossom in the spring rain - Flickr - Theo Crazzolara.jpg",
-        "score": 3.18
+        "file": "File:Sunbeam!.jpg",
+        "score": 0.71
       }
     ]
   },
@@ -1193,8 +1192,16 @@
     ]
   },
   "forest-rainforest": {
-    "status": "error",
-    "reason": "No candidate met image budgets: File:Muir Woods, Early Light, Walking Among the Quiet Giants - Flickr - dalecruse.jpg: Image cannot meet 20480-byte budget at quality 60"
+    "status": "done",
+    "score": -1.13,
+    "file": "File:Aerial view of the Amazon Rainforest.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Aerial view of the Amazon Rainforest.jpg",
+        "score": -1.13
+      }
+    ]
   },
   "forest-moss": {
     "status": "done",
@@ -1377,8 +1384,16 @@
     ]
   },
   "forest-birch-woods": {
-    "status": "blocked",
-    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+    "status": "done",
+    "score": -2.14,
+    "file": "File:Birch forest.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Birch forest.jpg",
+        "score": -2.14
+      }
+    ]
   },
   "forest-morning-mist": {
     "status": "done",
@@ -1469,7 +1484,2380 @@
     ]
   },
   "mountains-canyon": {
-    "status": "blocked",
-    "reason": "Commons retry budget exhausted: commons.wikimedia.org"
+    "status": "done",
+    "score": -1.56,
+    "file": "File:Grand Canyon National Park, North Rim, Vishnu Temple 0268 - Flickr - Grand Canyon NPS.jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Grand Canyon National Park, North Rim, Vishnu Temple 0268 - Flickr - Grand Canyon NPS.jpg",
+        "score": -1.56
+      }
+    ]
+  },
+  "mountains-highlands": {
+    "status": "done",
+    "score": -3.35,
+    "file": "File:Scottish Highlands (235761703).jpeg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Scottish Highlands (235761703).jpeg",
+        "score": -3.35
+      }
+    ]
+  },
+  "mountains-glacier": {
+    "status": "done",
+    "score": 1.2,
+    "file": "File:Bear Glacier, Kenai Fjords National Park (6808652535).jpg",
+    "review": "pending",
+    "alternatives": [
+      {
+        "file": "File:Bear Glacier, Kenai Fjords National Park (6808652535).jpg",
+        "score": 1.2
+      }
+    ]
+  },
+  "mountains-tundra": {
+    "status": "done",
+    "score": -0.33,
+    "file": "File:1002 Area- Tundra looking south toward Brooks Range - DPLA - dee0325986d1746a3ac976a0b770ea26.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:1002 Area- Tundra looking south toward Brooks Range - DPLA - dee0325986d1746a3ac976a0b770ea26.jpg",
+        "score": -0.33
+      },
+      {
+        "file": "File:Andrew Loewen 2014 (Unsplash).jpg",
+        "score": -2.71
+      },
+      {
+        "file": "File:Arctic Tundra (8540635536).jpg",
+        "score": -4.0
+      },
+      {
+        "file": "File:Alpine Anemone in the Krkonoše Tundra.jpg",
+        "score": -4.71
+      },
+      {
+        "file": "File:Bar-Tailed Godwit on Tundra.jpg",
+        "score": -5.51
+      },
+      {
+        "file": "File:Alpine Tundra Plants on Grey Mountain (16190679740).jpg",
+        "score": -5.52
+      }
+    ]
+  },
+  "mountains-red-rocks": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Sky of Lavender (Explore August 2020) - Flickr - @Yancy.jpg",
+    "reusedFrom": "sunsets-lavender-sky",
+    "rejectedFile": "File:A Red Rock Canyon National Conservation Area trail was spiffed up with the help of pack mules! (27436909211).jpg",
+    "reason": "People and mules dominate"
+  },
+  "cities-amsterdam-canals": {
+    "status": "done",
+    "score": -2.4,
+    "file": "File:Brouwersgracht Apr 2 2011 2.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Brouwersgracht Apr 2 2011 2.jpg",
+        "score": -2.4
+      }
+    ]
+  },
+  "cities-manhattan-night": {
+    "status": "done",
+    "score": -3.06,
+    "file": "File:Manhattan at night north of Rockefeller Center panorama (11248p).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Manhattan at night north of Rockefeller Center panorama (11248p).jpg",
+        "score": -3.06
+      }
+    ]
+  },
+  "mountains-lavender-hills": {
+    "status": "done",
+    "score": -3.72,
+    "file": "File:Avant l'orage, plateau de Valensole.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Champ de lavande à Valensole (4).jpg",
+        "score": -2.85
+      },
+      {
+        "file": "File:Champ de lavande à Valensole (2).jpg",
+        "score": -3.19
+      },
+      {
+        "file": "File:Champ de lavande à Valensole (3).jpg",
+        "score": -3.34
+      },
+      {
+        "file": "File:Avant l'orage, plateau de Valensole.jpg",
+        "score": -3.72
+      },
+      {
+        "file": "File:Champ de lavande.JPG",
+        "score": -3.83
+      },
+      {
+        "file": "File:Champ de lavande à Valensole.jpg",
+        "score": -5.06
+      }
+    ]
+  },
+  "mountains-volcano": {
+    "status": "done",
+    "score": 0.14,
+    "file": "File:Etna Volcano Paroxysmal Eruption July 30 2011 - Creative Commons by gnuckx - panoramio (9).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Etna Volcano Paroxysmal Eruption July 30 2011 - Creative Commons by gnuckx - panoramio (9).jpg",
+        "score": 0.14
+      },
+      {
+        "file": "File:Jules Tavernier - Kilauea at night (1887).jpg",
+        "score": -1.16
+      },
+      {
+        "file": "File:Etna Volcano Paroxysmal Eruption July 30 2011 - Creative Commons by gnuckx - panoramio (7).jpg",
+        "score": -2.16
+      },
+      {
+        "file": "File:Etna Volcano Paroxysmal Eruption July 30 2011 - Creative Commons by gnuckx - panoramio (5).jpg",
+        "score": -3.33
+      },
+      {
+        "file": "File:Jules Tavernier - The heart of a volcano under a full moon, 1888.jpg",
+        "score": -3.4
+      },
+      {
+        "file": "File:Riposto - Etna Volcano Paroxysmal Eruption July 30 2011 - Creative Commons by gnuckx - panoramio.jpg",
+        "score": -5.34
+      }
+    ]
+  },
+  "mountains-dolomites": {
+    "status": "done",
+    "score": -1.51,
+    "file": "File:Pradidali - Dolomites, Italy - 2025.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Pradidali - Dolomites, Italy - 2025.jpg",
+        "score": -1.51
+      },
+      {
+        "file": "File:Sasso Scarnia - Dolomites, Italy - 2025-9.jpg",
+        "score": -2.5
+      },
+      {
+        "file": "File:Sasso Scarnia - Italy - 2025.jpg",
+        "score": -6.42
+      },
+      {
+        "file": "File:Just snap that picture - Flickr - v923z.jpg",
+        "score": -7.37
+      }
+    ]
+  },
+  "space-nebula": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:519248main pia13459-43 full.jpg",
+    "reusedFrom": "kids-space-adventure"
+  },
+  "space-lunar": {
+    "status": "done",
+    "score": -5.68,
+    "file": "File:Gibbous Moon Highlighting the Tycho and Copernicus Craters.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Gibbous Moon Highlighting the Tycho and Copernicus Craters.jpg",
+        "score": -5.68
+      }
+    ]
+  },
+  "space-galaxy": {
+    "status": "done",
+    "score": -5.54,
+    "file": "File:M101 hires STScI-PRC2006-10a.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:M101 hires STScI-PRC2006-10a.jpg",
+        "score": -5.54
+      }
+    ]
+  },
+  "space-mars": {
+    "status": "done",
+    "score": -8.11,
+    "file": "File:Marsrover Perseverance Navcam Sol 1110 (53655610985).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Marsrover Perseverance Navcam Sol 1110 (53655610985).jpg",
+        "score": -8.11
+      }
+    ]
+  },
+  "space-saturn": {
+    "status": "done",
+    "score": -1.24,
+    "file": "File:Saturn during Equinox.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Saturn during Equinox.jpg",
+        "score": -1.24
+      }
+    ]
+  },
+  "space-eclipse": {
+    "status": "done",
+    "score": -3.64,
+    "file": "File:2017 Total Solar Eclipse (NHQ201708210100).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:2017 Total Solar Eclipse (NHQ201708210100).jpg",
+        "score": -3.64
+      }
+    ]
+  },
+  "flowers-tulip-fields": {
+    "status": "done",
+    "score": -2.15,
+    "file": "File:مالک دشت لاله ها، حسین آباد کالپوش، سمنان I'm commander in plain Tulips, Semnan - panoramio.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:مالک دشت لاله ها، حسین آباد کالپوش، سمنان I'm commander in plain Tulips, Semnan - panoramio.jpg",
+        "score": -2.15
+      }
+    ]
+  },
+  "seasons-harvest": {
+    "status": "done",
+    "score": -6.84,
+    "file": "File:-i---i- (35624797376).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:(Izlefn) \"ازلفن\"9.jpg",
+        "score": -4.56
+      },
+      {
+        "file": "File:-i---i- (35209426403).jpg",
+        "score": -5.18
+      },
+      {
+        "file": "File:-i---i- (35978414676).jpg",
+        "score": -6.48
+      },
+      {
+        "file": "File:-i---i- (35624797376).jpg",
+        "score": -6.84
+      },
+      {
+        "file": "File:2015-06-19-0629 Hulovlu village, Khachmaz region, Azerbaijan.jpg",
+        "score": -7.94
+      },
+      {
+        "file": "File:2014, Wanderung von Neufels nach Forchtenberg (14724724741).jpg",
+        "score": -8.88
+      }
+    ]
+  },
+  "seasons-frozen-lake": {
+    "status": "done",
+    "score": -0.81,
+    "file": "File:Ariane Chan 2017 (Unsplash).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Ariane Chan 2017 (Unsplash).jpg",
+        "score": -0.81
+      },
+      {
+        "file": "File:- panoramio - Evgeniy JC (2).jpg",
+        "score": -0.94
+      },
+      {
+        "file": "File:AL77A-162 (14334415548).jpg",
+        "score": -2.84
+      },
+      {
+        "file": "File:2007 mather-lake hg.jpg",
+        "score": -3.52
+      },
+      {
+        "file": "File:500px photo (23087743).jpeg",
+        "score": -3.68
+      },
+      {
+        "file": "File:COLD AND SHINNY (8381673792).jpg",
+        "score": -4.59
+      }
+    ]
+  },
+  "flowers-lavender": {
+    "status": "done",
+    "score": -2.48,
+    "file": "File:DSC05621 - Lavandin (38797971360).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Aurel, France (36063289166).jpg",
+        "score": -1.77
+      },
+      {
+        "file": "File:DSC05621 - Lavandin (38797971360).jpg",
+        "score": -2.48
+      },
+      {
+        "file": "File:DSC05252 - Lavandin (38797972020).jpg",
+        "score": -4.2
+      },
+      {
+        "file": "File:DSC05598 - Lavandin (26736147218).jpg",
+        "score": -5.33
+      },
+      {
+        "file": "File:Comet Neowise and OHP lidar cropped.jpg",
+        "score": -9.08
+      },
+      {
+        "file": "File:Comet Neowise.jpg",
+        "score": -9.41
+      }
+    ]
+  },
+  "flowers-sunflower": {
+    "status": "done",
+    "score": -3.8,
+    "file": "File:SunflowerSunset2.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:SunflowerSunset2.jpg",
+        "score": -3.8
+      }
+    ]
+  },
+  "flowers-orchid": {
+    "status": "done",
+    "score": -1.68,
+    "file": "File:Falenopsis Flower.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Falenopsis Flower.jpg",
+        "score": -1.68
+      },
+      {
+        "file": "File:HK CWB 銅鑼灣 Causeway Bay 維多利亞公園 Victoria Park CNY 年宵花市 Lunar New Year Fair Market flower stall colorfull goods January 2020 SSG 79.jpg",
+        "score": -1.9
+      },
+      {
+        "file": "File:HK CWB 維園年宵市場 Victoria Park Fair - flowers purple 蘭花 Jan-2012 Ip4.jpg",
+        "score": -2.39
+      },
+      {
+        "file": "File:HK CWB 銅鑼灣 Causeway Bay 維多利亞公園 Victoria Park 年宵花市 Lunar New Year Fair Market February 2019 SSG 05.jpg",
+        "score": -4.58
+      },
+      {
+        "file": "File:Falenopsis.jpg",
+        "score": -4.82
+      },
+      {
+        "file": "File:Giò lan hồ điệp giả treo giống như thật.jpg",
+        "score": -7.75
+      }
+    ]
+  },
+  "flowers-hydrangea": {
+    "status": "done",
+    "score": -9.38,
+    "file": "File:(Natural) Hydrangea macrophylla, Iwafune, Isumi, Chiba, Japan 3.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:(Natural) Hydrangea macrophylla, Iwafune, Isumi, Chiba, Japan 2.jpg",
+        "score": -8.41
+      },
+      {
+        "file": "File:(Natural) Hydrangea macrophylla, Iwafune, Isumi, Chiba, Japan 1.jpg",
+        "score": -9.11
+      },
+      {
+        "file": "File:(Natural) Hydrangea macrophylla, Iwafune, Isumi, Chiba, Japan 3.jpg",
+        "score": -9.38
+      },
+      {
+        "file": "File:(Natural) Hydrangea macrophylla, Oshima, Shizuoka, Japan 04.jpg",
+        "score": -13.43
+      },
+      {
+        "file": "File:20250331 Hydrangea macrophylla at the Guazhu Lake.jpg",
+        "score": -17.3
+      },
+      {
+        "file": "File:2008 0707 30870 Meran Thermen Park R0042.jpg",
+        "score": -18.56
+      }
+    ]
+  },
+  "flowers-poppy-field": {
+    "status": "done",
+    "score": -0.61,
+    "file": "File:Poppies and cornflowers (27096571193).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Poppies and cornflowers (27096571193).jpg",
+        "score": -0.61
+      }
+    ]
+  },
+  "flowers-lotus": {
+    "status": "done",
+    "score": -7.09,
+    "file": "File:250712 Mizunomori Water Botanical Garden Kusatsu Shiga pref Japan12s3.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:190823 163 Encinitas CA, San Diego Bot Gdn - Bamboo Gdn, pond, Nelumbo nucifera Sacred Lotus, Victoria amazonica, Russelia equisetiformis, Archontophoenix sp King Palm.jpg",
+        "score": -2.72
+      },
+      {
+        "file": "File:20240819 171042 Beijing.jpg",
+        "score": -4.58
+      },
+      {
+        "file": "File:20240819 171052 Beijing.jpg",
+        "score": -5.29
+      },
+      {
+        "file": "File:250712 Mizunomori Water Botanical Garden Kusatsu Shiga pref Japan12s3.jpg",
+        "score": -7.09
+      },
+      {
+        "file": "File:250712 Mizunomori Water Botanical Garden Kusatsu Shiga pref Japan27s3.jpg",
+        "score": -7.47
+      },
+      {
+        "file": "File:250712 Mizunomori Water Botanical Garden Kusatsu Shiga pref Japan29s3.jpg",
+        "score": -8.84
+      }
+    ]
+  },
+  "flowers-magnolia": {
+    "status": "done",
+    "score": -2.69,
+    "file": "File:Saucer magnolia at the Brooklyn Botanic Garden (81274s).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Saucer magnolia at the Brooklyn Botanic Garden (81274s).jpg",
+        "score": -2.69
+      }
+    ]
+  },
+  "flowers-dahlia": {
+    "status": "done",
+    "score": -1.87,
+    "file": "File:Close up of a Dahlia x cultorum Thorsrud & Reisaeter.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Close up of a Dahlia x cultorum Thorsrud & Reisaeter.jpg",
+        "score": -1.87
+      }
+    ]
+  },
+  "flowers-cactus-bloom": {
+    "status": "done",
+    "score": -2.43,
+    "file": "File:Echinopsis bruchii (3496926845).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Echinopsis bruchii (3496926845).jpg",
+        "score": -2.43
+      }
+    ]
+  },
+  "cities-san-francisco": {
+    "status": "done",
+    "score": 0.39,
+    "file": "File:A Golden Gate Sunset (113605771).jpeg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:A Golden Gate Sunset (113605771).jpeg",
+        "score": 0.39
+      },
+      {
+        "file": "File:20040426 Sunsets over the Golden Gate Bridge taken from atop the BofA building.jpg",
+        "score": 0.22
+      },
+      {
+        "file": "File:Bay Area weather over the Golden Gate Bridge (8284932996).jpg",
+        "score": -0.23
+      },
+      {
+        "file": "File:Berkeley Sunset - Flickr - Joe Parks.jpg",
+        "score": -0.25
+      },
+      {
+        "file": "File:Bay Bridge looking through Golden Gate (16794866787).jpg",
+        "score": -1.84
+      },
+      {
+        "file": "File:Chrysopylae (2025)-1.jpg",
+        "score": -2.59
+      }
+    ]
+  },
+  "seasons-winter-frost": {
+    "status": "done",
+    "score": -1.97,
+    "file": "File:Frosty Country (4287385330).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Frost on Cottonwood Trees (46952392721).jpg",
+        "score": 2.53
+      },
+      {
+        "file": "File:Frosty Country (4287385330).jpg",
+        "score": -1.97
+      },
+      {
+        "file": "File:Netherlands frozen forest (Unsplash).jpg",
+        "score": -3.58
+      },
+      {
+        "file": "File:Frost (16725435191).jpg",
+        "score": -5.72
+      },
+      {
+        "file": "File:Medgorje-089 Bosna-slana.jpg",
+        "score": -7.13
+      },
+      {
+        "file": "File:Nature20170124 080142.jpg",
+        "score": -8.17
+      }
+    ]
+  },
+  "seasons-first-snow": {
+    "status": "done",
+    "score": -1.56,
+    "file": "File:Cold Storm (93746517).jpeg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Cold Storm (93746517).jpeg",
+        "score": -1.56
+      }
+    ]
+  },
+  "holidays-christmas": {
+    "status": "done",
+    "score": -4.79,
+    "file": "File:Tree Ice Sculpture (2) (15856128928).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Tree Ice Sculpture (2) (15856128928).jpg",
+        "score": -4.79
+      },
+      {
+        "file": "File:2010-365-345 I Am the Ghost of Christmas Present (5253742844).jpg",
+        "score": -7.39
+      },
+      {
+        "file": "File:20120522-DSC00434-2 (7330346600).jpg",
+        "score": -11.77
+      },
+      {
+        "file": "File:32900-Meißen-2004-APK Meißen, Adventskalender Rathaus Vollbild-Brück & Sohn Kunstverlag.jpg",
+        "score": -19.02
+      },
+      {
+        "file": "File:A Christmas tree for the horses at the Point to Point Riding School near Wash., D.C. LCCN92517498.jpg",
+        "score": -21.89
+      },
+      {
+        "file": "File:A Real Christmas Tree, Con Thien, Vietnam, 1968 (11516145555).jpg",
+        "score": -24.05
+      }
+    ]
+  },
+  "holidays-frosty-xmas": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Tree Ice Sculpture (2) (15856128928).jpg",
+    "reusedFrom": "holidays-christmas"
+  },
+  "holidays-halloween": {
+    "status": "done",
+    "score": -1.12,
+    "file": "File:06.17 總統視導「行政院農委會高雄區農改場澎湖分場」 (48078148842).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:06.17 總統視導「行政院農委會高雄區農改場澎湖分場」 (48078148842).jpg",
+        "score": -1.12
+      },
+      {
+        "file": "File:06.17 總統視導「行政院農委會高雄區農改場澎湖分場」 (48078148652).jpg",
+        "score": -2.13
+      },
+      {
+        "file": "File:500px photo (233156695).jpeg",
+        "score": -3.88
+      },
+      {
+        "file": "File:500px photo (233156697).jpeg",
+        "score": -5.42
+      },
+      {
+        "file": "File:177Zypern Flaschenkürbis (13918958279).jpg",
+        "score": -8.58
+      },
+      {
+        "file": "File:5332001-PPT.jpg",
+        "score": -10.29
+      }
+    ]
+  },
+  "holidays-lunar-new-year": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Chinese lanterns in Bandar Seri Begawan, Brunei (DSCF2077).jpg",
+    "score": -2.67
+  },
+  "holidays-new-year-s-eve": {
+    "status": "done",
+    "score": -4.34,
+    "file": "File:- FIREWORKS - panoramio.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:- FIREWORKS - panoramio.jpg",
+        "score": -4.34
+      }
+    ]
+  },
+  "food-espresso": {
+    "status": "done",
+    "score": -0.11,
+    "file": "File:02025 0005 Sweet amuse-bouche.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:02025 0005 Sweet amuse-bouche.jpg",
+        "score": -0.11
+      },
+      {
+        "file": "File:Barista serves a cup of coffee with heart-shaped foam in a cafe setting.jpg",
+        "score": -3.84
+      },
+      {
+        "file": "File:Coffee cup in hands at a cafe during a morning break with a focus on espresso served on a small plate.jpg",
+        "score": -6.03
+      },
+      {
+        "file": "File:Close-up of a cup of coffee in a woman s hands. Electric guitar in a blurry background.jpg",
+        "score": -7.35
+      },
+      {
+        "file": "File:Espresso Ambulanz (14128188659).jpg",
+        "score": -9.71
+      },
+      {
+        "file": "File:Espresso Beans.jpg",
+        "score": -12.1
+      }
+    ]
+  },
+  "food-macarons": {
+    "status": "done",
+    "score": 1.47,
+    "file": "File:120329-A-ON889-050 (6896018536).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:120329-A-ON889-050 (6896018536).jpg",
+        "score": 1.47
+      },
+      {
+        "file": "File:03.11 副總統出席聯邦快遞全新「桃園國際機場轉運中心」啟用典禮.jpg",
+        "score": -1.47
+      },
+      {
+        "file": "File:2016 photo - IMG 9493 (26150200899).jpg",
+        "score": -3.5
+      },
+      {
+        "file": "File:Baby Macaroons (18588109581).jpg",
+        "score": -8.28
+      },
+      {
+        "file": "File:Assortiment de macarons, chocolatier Eric Lamy, Brive la Gaillarde, France.JPG",
+        "score": -10.05
+      },
+      {
+        "file": "File:Beige macaron, March 2010.jpg",
+        "score": -16.38
+      }
+    ]
+  },
+  "food-chocolate": {
+    "status": "done",
+    "score": -0.84,
+    "file": "File:Chocolate.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Chocolate.jpg",
+        "score": -0.84
+      }
+    ]
+  },
+  "food-mojito": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Mojito (7374051598).jpg",
+    "score": -2.6
+  },
+  "food-ice-cream": {
+    "status": "done",
+    "score": -0.54,
+    "file": "File:Delicate pink ice cream cones topped with golden embellishments on a white table in a sunny outdoor setting.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Delicate pink ice cream cones topped with golden embellishments on a white table in a sunny outdoor setting.jpg",
+        "score": -0.54
+      }
+    ]
+  },
+  "cities-neon-seoul": {
+    "status": "done",
+    "score": -8.9,
+    "file": "File:1 ansan mountain night 2018.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:1 ansan mountain night 2018.jpg",
+        "score": -8.9
+      }
+    ]
+  },
+  "cities-paris-evening": {
+    "status": "done",
+    "score": 2.09,
+    "file": "File:Paris at dusk (22452676125).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Paris at dusk (22452676125).jpg",
+        "score": 2.09
+      }
+    ]
+  },
+  "cities-london-fog": {
+    "status": "done",
+    "score": -2.4,
+    "file": "File:Above the Fog in London - panoramio.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Above the Fog in London - panoramio.jpg",
+        "score": -2.4
+      }
+    ]
+  },
+  "cities-copenhagen": {
+    "status": "done",
+    "score": -2.77,
+    "file": "File:20200327 KBH Nyhavn 3 50A3944 (49720348422).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:20200327 KBH Nyhavn 3 50A3944 (49720348422).jpg",
+        "score": -2.77
+      },
+      {
+        "file": "File:20200327 KBH Nyhavn 50A3948 (49720348327).jpg",
+        "score": -3.5
+      },
+      {
+        "file": "File:20211706 Nyhavn EN 750A7163 (51254144840).jpg",
+        "score": -3.52
+      },
+      {
+        "file": "File:2026-07-27-Nyhavn-060688.jpg",
+        "score": -4.74
+      },
+      {
+        "file": "File:2017-06-10 Nyhavn - Kopenhagen (1654).jpg",
+        "score": -5.08
+      },
+      {
+        "file": "File:2026-07-27-Nyhavn-060661.jpg",
+        "score": -5.81
+      }
+    ]
+  },
+  "space-northern-lights-purple": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Lynx Project At Yukon Flats National Wildlife Refuge (47518662121).jpg",
+    "reusedFrom": "space-arctic-aurora"
+  },
+  "space-deep-space": {
+    "status": "done",
+    "score": -4.56,
+    "file": "File:An excerpt of the Hubble Deep Field (STScI-gallery-1427a-2000x960).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:An excerpt of the Hubble Deep Field (STScI-gallery-1427a-2000x960).jpg",
+        "score": -4.56
+      },
+      {
+        "file": "File:Farthest Supernova Ever - SN 1997ff (opo0109b).jpg",
+        "score": -20.75
+      },
+      {
+        "file": "File:Galaxy Hunter (2002-08-1165).jpg",
+        "score": -25.3
+      }
+    ]
+  },
+  "seasons-summer-haze": {
+    "status": "done",
+    "score": -4.32,
+    "file": "File:Mist Covering a Meadow under Forest Encroachment.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Mist Covering a Meadow under Forest Encroachment.jpg",
+        "score": -4.32
+      }
+    ]
+  },
+  "holidays-king-s-day": {
+    "status": "done",
+    "score": -1.53,
+    "file": "File:2 orange tulips.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:\"Fringed Tulips\" -- ChIcago (IL) Botanic Garden April 2012 (7146888429).jpg",
+        "score": -0.51
+      },
+      {
+        "file": "File:2 orange tulips.jpg",
+        "score": -1.53
+      },
+      {
+        "file": "File:Prinknash Abbey Walled Garden red and orange tulips Upton St Leonards Gloucestershire England 01.jpg",
+        "score": -1.9
+      },
+      {
+        "file": "File:2 tulipa rainbow coalition DS3 6445.jpg",
+        "score": -3.2
+      },
+      {
+        "file": "File:- panoramio (3527).jpg",
+        "score": -3.72
+      },
+      {
+        "file": "File:2010-04-27 12 07 18 Germany Konstanz Egg.jpg",
+        "score": -7.33
+      }
+    ]
+  },
+  "holidays-valentine": {
+    "status": "done",
+    "score": -0.54,
+    "file": "File:Pink Rose (72103).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Pink Rose (72103).jpg",
+        "score": -0.54
+      }
+    ]
+  },
+  "holidays-carnival": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Confetti (42959081992).jpg",
+    "score": -2.66
+  },
+  "flowers-rose-garden": {
+    "status": "done",
+    "score": -6.78,
+    "file": "File:At Flower Festival Commemorative Park (5771449329).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:2019 06 18 rožynas.JPG",
+        "score": -3.43
+      },
+      {
+        "file": "File:33106-Bad Elster-2006-Mehrteilig-Brück & Sohn Kunstverlag.jpg",
+        "score": -3.85
+      },
+      {
+        "file": "File:31758-Bad Elster-1996-7-teilig mit langem Mittelfeld-Brück & Sohn Kunstverlag.jpg",
+        "score": -4.62
+      },
+      {
+        "file": "File:Ansan Canal Walkway in Rose Season, Korea.jpg",
+        "score": -5.5
+      },
+      {
+        "file": "File:At Flower Festival Commemorative Park (5771449329).jpg",
+        "score": -6.78
+      },
+      {
+        "file": "File:Blackfriars Ruins with Heritage Rose Garden Hereford UK.jpg",
+        "score": -8.52
+      }
+    ]
+  },
+  "relax-zen-garden": {
+    "status": "done",
+    "score": -7.85,
+    "file": "File:Bloedel Reserve 14.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Balboa Park Japanese Garden 3.JPG",
+        "score": -3.32
+      },
+      {
+        "file": "File:2021 — Erste Julireise Mateus2019 — Batch (310).jpg",
+        "score": -3.48
+      },
+      {
+        "file": "File:A zen garden in Puducherry, Tamil Nadu, India.jpg",
+        "score": -3.52
+      },
+      {
+        "file": "File:Balboa Park Japanese Garden 4.JPG",
+        "score": -4.14
+      },
+      {
+        "file": "File:Benediktushof Zengarten.jpg",
+        "score": -5.92
+      },
+      {
+        "file": "File:Bloedel Reserve 14.jpg",
+        "score": -7.85
+      }
+    ]
+  },
+  "relax-hot-springs": {
+    "status": "done",
+    "score": -2.15,
+    "file": "File:00 652 Hot spring in Yellowstone National Park.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:00 0891 Geothermal features.jpg",
+        "score": -1.97
+      },
+      {
+        "file": "File:00 652 Hot spring in Yellowstone National Park.jpg",
+        "score": -2.15
+      },
+      {
+        "file": "File:- panoramio - trukdotcom (49).jpg",
+        "score": -3.1
+      },
+      {
+        "file": "File:- panoramio - trukdotcom (51).jpg",
+        "score": -3.58
+      },
+      {
+        "file": "File:Avoca Spring, Biscuit Basin (33422940565).jpg",
+        "score": -4.15
+      },
+      {
+        "file": "File:Algae on left bacteria on right at Norris Geyser Basin in Yellowstone.JPG",
+        "score": -5.4
+      }
+    ]
+  },
+  "relax-sauna": {
+    "status": "done",
+    "score": 0.39,
+    "file": "File:NaturTherme Templin Sauna 07.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:NaturTherme Templin Sauna 07.jpg",
+        "score": 0.39
+      }
+    ]
+  },
+  "relax-tea-ceremony": {
+    "status": "done",
+    "score": -2.7,
+    "file": "File:Quiet Nourishment (61036644).jpeg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Quiet Nourishment (61036644).jpeg",
+        "score": -2.7
+      }
+    ]
+  },
+  "relax-rain-window": {
+    "status": "done",
+    "score": -2.28,
+    "file": "File:Devons Road DLR station MMB 02.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Devons Road DLR station MMB 02.jpg",
+        "score": -2.28
+      },
+      {
+        "file": "File:Devons Road DLR station MMB 03.jpg",
+        "score": -4.05
+      }
+    ]
+  },
+  "party-disco": {
+    "status": "done",
+    "score": -8.89,
+    "file": "File:2025-09-14 Parkhotel 09.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:2025-09-14 Parkhotel 09.jpg",
+        "score": -8.89
+      },
+      {
+        "file": "File:170 Festa Major de Gràcia 2024 (Barcelona), plaça del Poble Gitano, Disco Gràcia 24.jpg",
+        "score": -10.27
+      },
+      {
+        "file": "File:2015 Woodstock 024.jpg",
+        "score": -10.81
+      },
+      {
+        "file": "File:Stroud Subscription Rooms portico 01.jpg",
+        "score": -12.39
+      },
+      {
+        "file": "File:Stroud Subscription Rooms portico 02.jpg",
+        "score": -13.95
+      },
+      {
+        "file": "File:202406231533 DSCN9066.jpg",
+        "score": -15.13
+      }
+    ]
+  },
+  "party-rainbow": {
+    "status": "done",
+    "score": -3.43,
+    "file": "File:The households in the midst of green paddy field embraced by beautiful rainbow.JPG",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:The households in the midst of green paddy field embraced by beautiful rainbow.JPG",
+        "score": -3.43
+      }
+    ]
+  },
+  "party-pool-party": {
+    "status": "done",
+    "score": -3.04,
+    "file": "File:2000 - Casa Osterc.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:2000 - Casa Osterc.jpg",
+        "score": -3.04
+      },
+      {
+        "file": "File:4 Aces Brochure April 1952 30M Pg05-06 Swimming Pool Illustration.jpg",
+        "score": -3.31
+      },
+      {
+        "file": "File:A vibrant blue swimming pool features white metal ladders against a clear sky.jpg",
+        "score": -3.55
+      },
+      {
+        "file": "File:A young child stands in shallow water, enjoying the coolness of the pool while wearing a colorful swimsuit. The sunlight reflects off the water, creating a joyful atmosphere.jpg",
+        "score": -3.69
+      },
+      {
+        "file": "File:A cheerful child is splashing in a pool while sitting on a bright pink flamingo float.jpg",
+        "score": -3.93
+      },
+      {
+        "file": "File:5e nage.jpg",
+        "score": -6.3
+      }
+    ]
+  },
+  "party-birthday": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Colorful balloons 07.JPG",
+    "score": 0.94
+  },
+  "party-game-night": {
+    "status": "done",
+    "score": -0.63,
+    "file": "File:BattleRoyalsDiceLoadout.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:BattleRoyalsDiceLoadout.jpg",
+        "score": -0.63
+      }
+    ]
+  },
+  "art-bauhaus": {
+    "status": "done",
+    "score": -2.26,
+    "file": "File:Faculty of the Built Environment in the University of Malta Msida campus.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Faculty of the Built Environment in the University of Malta Msida campus.jpg",
+        "score": -2.26
+      },
+      {
+        "file": "File:Departamento de Hannes Meyer en México.jpg",
+        "score": -3.7
+      },
+      {
+        "file": "File:Klagenfurt Sankt Veiter Strasse 16 Sankt Veiter Ring Backhaus Fresko 07052009 36.jpg",
+        "score": -4.54
+      },
+      {
+        "file": "File:Klagenfurt Sankt Veiter Strasse 16 Sankt Veiter Ring Fresko mit Backhaus 07052009 37.jpg",
+        "score": -4.61
+      },
+      {
+        "file": "File:FSU Chapel of the Upper Room, Front Exterior (1999).jpg",
+        "score": -6.84
+      },
+      {
+        "file": "File:Hulshout Woning 02.jpg",
+        "score": -9.46
+      }
+    ]
+  },
+  "art-art-deco": {
+    "status": "done",
+    "score": -1.88,
+    "file": "File:1255 Phillips Square (434524903).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:1255 Phillips Square (434524903).jpg",
+        "score": -1.88
+      },
+      {
+        "file": "File:Ancien siège de la Gestapo.jpg",
+        "score": -2.56
+      },
+      {
+        "file": "File:'The Blue Skies Art Deco' apartment block, Butlins, Minehead, Somerset During 'Storm Austin In October 2026. Image 2.jpg",
+        "score": -3.5
+      },
+      {
+        "file": "File:'The Blue Skies Art Deco' apartment block, Butlins, Minehead, Somerset During 'Storm Austin In October 2026.jpg",
+        "score": -3.74
+      },
+      {
+        "file": "File:1920s Lithuanian art deco style wooden house in Obelynės sodyba, outside Kaunas.jpg",
+        "score": -4.66
+      },
+      {
+        "file": "File:Apartment (4486756479).jpg",
+        "score": -5.94
+      }
+    ]
+  },
+  "art-stained-glass": {
+    "status": "done",
+    "score": -11.88,
+    "file": "File:Wenling catholic church stained glass 1.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Wenling catholic church stained glass 1.jpg",
+        "score": -11.88
+      }
+    ]
+  },
+  "art-mosaic": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Mosaic tile floor of the Milwaukee Public Library - flower.jpg"
+  },
+  "art-delft-blue": {
+    "status": "done",
+    "score": -2.18,
+    "file": "File:Two Flower Vases, early 18th century, Delft, Netherlands, tin-glazed earthenware - Art Institute of Chicago - DSC09988.JPG",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Two Flower Vases, early 18th century, Delft, Netherlands, tin-glazed earthenware - Art Institute of Chicago - DSC09988.JPG",
+        "score": -2.18
+      }
+    ]
+  },
+  "food-cocktail-bar": {
+    "status": "done",
+    "score": -11.49,
+    "file": "File:3 Freunde Cocktail 2.JPG",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:3 Freunde Cocktail 2.JPG",
+        "score": -11.49
+      },
+      {
+        "file": "File:500px photo (56644040).jpeg",
+        "score": -14.85
+      },
+      {
+        "file": "File:After a long day... (18987453125).jpg",
+        "score": -16.21
+      },
+      {
+        "file": "File:A man making cocktail.jpg",
+        "score": -17.97
+      },
+      {
+        "file": "File:Alcohol-bar-party-cocktail (24218389642).jpg",
+        "score": -18.21
+      },
+      {
+        "file": "File:Adonis Cocktail.JPG",
+        "score": -18.89
+      }
+    ]
+  },
+  "food-berry-smoothie": {
+    "status": "done",
+    "score": -4.64,
+    "file": "File:Acai Smoothie Bowls (Unsplash).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Acai Smoothie Bowls (Unsplash).jpg",
+        "score": -4.64
+      },
+      {
+        "file": "File:2024-02-23 Station Ede-Wageningen opening (3).jpg",
+        "score": -5.49
+      },
+      {
+        "file": "File:2011.09 smoothie.JPG",
+        "score": -5.84
+      },
+      {
+        "file": "File:Barcelona (3391243387).jpg",
+        "score": -5.84
+      },
+      {
+        "file": "File:2024-02-23 Station Ede-Wageningen opening (2).jpg",
+        "score": -5.99
+      },
+      {
+        "file": "File:Bing sha (3825704655).jpg",
+        "score": -6.31
+      }
+    ]
+  },
+  "food-wine-cellar": {
+    "status": "done",
+    "score": -2.83,
+    "file": "File:Copped Hall wine cellar, Epping, Essex, England 02.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Copped Hall wine cellar, Epping, Essex, England 02.jpg",
+        "score": -2.83
+      },
+      {
+        "file": "File:31373-Meißen-1994-Sächsische Winzergenossenschaft-Brück & Sohn Kunstverlag.jpg",
+        "score": -4.31
+      },
+      {
+        "file": "File:72 метра под землей - выдержка в винных подвалах \"Артвайнери\".jpg",
+        "score": -7.95
+      },
+      {
+        "file": "File:Active wine cellar with a detached room for degustation.jpg",
+        "score": -9.57
+      },
+      {
+        "file": "File:AZSV 037.jpg",
+        "score": -10.87
+      },
+      {
+        "file": "File:Barrels Lamarche Vosne (157453489).jpeg",
+        "score": -12.25
+      }
+    ]
+  },
+  "food-tea-time": {
+    "status": "done",
+    "score": -1.56,
+    "file": "File:-2019-09-13 Tea cup, Wedgwood ΄Mariposa΄ (C2103), Susie Cooper (1).JPG",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:-2019-09-13 Tea cup, Wedgwood ΄Mariposa΄ (C2103), Susie Cooper (1).JPG",
+        "score": -1.56
+      }
+    ]
+  },
+  "food-spice-market": {
+    "status": "done",
+    "score": 2.78,
+    "file": "File:Spice Market, Marakech (2242330035).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Spice Market, Marakech (2242330035).jpg",
+        "score": 2.78
+      }
+    ]
+  },
+  "travel-santorini": {
+    "status": "done",
+    "score": -0.61,
+    "file": "File:Dômes bleus à Oia.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Dômes bleus à Oia.jpg",
+        "score": -0.61
+      }
+    ]
+  },
+  "travel-havana": {
+    "status": "done",
+    "score": -3.24,
+    "file": "File:2020-12-30 Cienfuegos 61.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:2020-12-30 Cienfuegos 61.jpg",
+        "score": -3.24
+      },
+      {
+        "file": "File:Asociación Ornitológica de Cuba 20240420 093929.jpg",
+        "score": -4.52
+      },
+      {
+        "file": "File:Asociación Ornitológica de Cuba 20240420 093909.jpg",
+        "score": -4.85
+      },
+      {
+        "file": "File:Avenida de La Independencia y Bruron, La Habana, 2023.jpg",
+        "score": -6.54
+      },
+      {
+        "file": "File:Bahia de la habana.jpg",
+        "score": -6.79
+      },
+      {
+        "file": "File:Alltag (181236301).jpeg",
+        "score": -7.29
+      }
+    ]
+  },
+  "travel-kyoto-temple": {
+    "status": "done",
+    "score": -3.37,
+    "file": "File:Kyoto, temple interior with shrine.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Kyoto, temple interior with shrine.jpg",
+        "score": -3.37
+      },
+      {
+        "file": "File:Kioto-Japon023.jpg",
+        "score": -4.23
+      },
+      {
+        "file": "File:Kyoto Temple Roof (1425593777).jpg",
+        "score": -5.74
+      }
+    ]
+  },
+  "travel-bali": {
+    "status": "done",
+    "score": -3.08,
+    "file": "File:Badung-Regency Bali Indonesia Acoustic-Scaregrow-in-a-paddy-01.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Badung-Regency Bali Indonesia Acoustic-Scaregrow-in-a-paddy-01.jpg",
+        "score": -3.08
+      },
+      {
+        "file": "File:Bali - Rice plants.jpg",
+        "score": -4.75
+      },
+      {
+        "file": "File:Bali - Rice fields.jpg",
+        "score": -4.79
+      },
+      {
+        "file": "File:1 bali rice terrace 2011.jpg",
+        "score": -4.89
+      },
+      {
+        "file": "File:1 bali rice terrace x.jpg",
+        "score": -5.37
+      },
+      {
+        "file": "File:Bali 0715a.jpg",
+        "score": -7.85
+      }
+    ]
+  },
+  "travel-iceland": {
+    "status": "done",
+    "score": -2.01,
+    "file": "File:00 1292 Goðafoss, Island.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:00 1292 Goðafoss, Island.jpg",
+        "score": -2.01
+      },
+      {
+        "file": "File:191 - percorso a piedi verso cascata Goðafoss.jpg",
+        "score": -2.51
+      },
+      {
+        "file": "File:193 - cascata Goðafoss.jpg",
+        "score": -3.35
+      },
+      {
+        "file": "File:1 Goðafoss aerial pano 2017.jpg",
+        "score": -3.96
+      },
+      {
+        "file": "File:197 - cascata Goðafoss.jpg",
+        "score": -4.59
+      },
+      {
+        "file": "File:2008-05-21 16-58-39 Iceland Norðurland Eystra Ljósavatn.jpg",
+        "score": -6.06
+      }
+    ]
+  },
+  "travel-taj-mahal": {
+    "status": "done",
+    "score": -1.99,
+    "file": "File:Taj Mahal (Edited).jpeg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Taj Mahal (Edited).jpeg",
+        "score": -1.99
+      }
+    ]
+  },
+  "kids-candy-land": {
+    "status": "done",
+    "score": -2.07,
+    "file": "File:Assorted candies (26151653369).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Assorted candies (26151653369).jpg",
+        "score": -2.07
+      }
+    ]
+  },
+  "kids-under-the-sea": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Chromis reef fish and staghorn coral underwater scenic.jpg",
+    "reusedFrom": "ocean-coral-reef",
+    "rejectedFile": "File:01textura.jpg",
+    "reason": "Close crop is not recognizably underwater"
+  },
+  "kids-space-adventure": {
+    "status": "done",
+    "score": -4.3,
+    "file": "File:519248main pia13459-43 full.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:519248main pia13459-43 full.jpg",
+        "score": -4.3
+      },
+      {
+        "file": "File:Bow Shock Illustration (1993-17-109).jpg",
+        "score": -11.25
+      },
+      {
+        "file": "File:Close-up Images of 30 Doradus Features (2012-01-2947).jpg",
+        "score": -15.11
+      },
+      {
+        "file": "File:Compass and Scale Image for S106 (2011-38-2933).jpg",
+        "score": -15.3
+      },
+      {
+        "file": "File:Close-up Views of a Stellar Jet (2011-20-2871).jpg",
+        "score": -18.04
+      },
+      {
+        "file": "File:Compass Image for Lagoon Nebula (Infrared) (2018-21-4154).png",
+        "score": -18.86
+      }
+    ]
+  },
+  "kids-pixel-quest": {
+    "status": "done",
+    "score": -5.33,
+    "file": "File:Bi Bismuth 20140412184340.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Bi Bismuth 20140412184340.jpg",
+        "score": -5.33
+      },
+      {
+        "file": "File:Bi Bismuth 20140412184239.jpg",
+        "score": -5.38
+      },
+      {
+        "file": "File:Bi Bismuth 20140412184039.jpg",
+        "score": -5.87
+      },
+      {
+        "file": "File:Bi Bismuth 20140412184205.jpg",
+        "score": -7.36
+      },
+      {
+        "file": "File:Bi Bismuth 20140412184111.jpg",
+        "score": -8.92
+      },
+      {
+        "file": "File:Bi Bismuth 20140412184440.jpg",
+        "score": -9.79
+      }
+    ]
+  },
+  "mountains-misty-peaks": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Pradidali - Dolomites, Italy - 2025.jpg",
+    "reusedFrom": "mountains-dolomites"
+  },
+  "relax-soft-pastel": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Rocky ride. - Flickr - simon berger.jpg",
+    "reusedFrom": "sunsets-cotton-candy-sky"
+  },
+  "relax-meditation": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Sunshine through fog.jpg",
+    "reusedFrom": "forest-morning-mist"
+  },
+  "relax-calm-lake": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:160000-FS-Tahoe-MR-001 (32665645761).jpg",
+    "reusedFrom": "sunsets-pink-dusk"
+  },
+  "kids-dragon": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Etna Volcano Paroxysmal Eruption July 30 2011 - Creative Commons by gnuckx - panoramio (9).jpg",
+    "reusedFrom": "mountains-volcano"
+  },
+  "kids-dinosaur": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Little Applegate River (50983689681).jpg",
+    "reusedFrom": "forest-fern-valley"
+  },
+  "kids-superhero": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Fiery sunset in Santiago 2 (6821830834).jpg",
+    "reusedFrom": "sunsets-fiery-clouds"
+  },
+  "kids-bedtime-stars": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Lynx Project At Yukon Flats National Wildlife Refuge (47518662121).jpg",
+    "reusedFrom": "space-arctic-aurora"
+  },
+  "cities-las-vegas": {
+    "status": "done",
+    "score": -1.56,
+    "file": "File:05 Strip 4.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:05 Strip 4.jpg",
+        "score": -1.56
+      },
+      {
+        "file": "File:05 Strip 5.jpg",
+        "score": -2.95
+      },
+      {
+        "file": "File:05 Strip 6.jpg",
+        "score": -3.56
+      },
+      {
+        "file": "File:\"Diamonds Are Forever\" in modern Las Vegas (8370148380).jpg",
+        "score": -5.73
+      },
+      {
+        "file": "File:05 Strip 7.jpg",
+        "score": -8.5
+      },
+      {
+        "file": "File:1 Las vegas strip.jpg",
+        "score": -9.33
+      }
+    ]
+  },
+  "travel-marrakech": {
+    "status": "done",
+    "score": -4.29,
+    "file": "File:Cours principale.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Ceiling Detail (5038942434).jpg",
+        "score": 1.32
+      },
+      {
+        "file": "File:0049 Saadier-Gräber, Marrakesch (37200277501).jpg",
+        "score": -0.68
+      },
+      {
+        "file": "File:Cours principale.jpg",
+        "score": -4.29
+      },
+      {
+        "file": "File:Grabmäler der Saadier 11.jpg",
+        "score": -5.7
+      },
+      {
+        "file": "File:Grabmäler der Saadier 04.jpg",
+        "score": -5.86
+      },
+      {
+        "file": "File:Grabmäler der Saadier 03.jpg",
+        "score": -5.97
+      }
+    ]
+  },
+  "space-milky-way": {
+    "status": "done",
+    "score": -6.45,
+    "file": "File:ESO - Milky Way.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:ESO - Milky Way.jpg",
+        "score": -6.45
+      }
+    ]
+  },
+  "travel-istanbul": {
+    "status": "done",
+    "score": -1.95,
+    "file": "File:Historical peninsula and modern skyline of Istanbul.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Historical peninsula and modern skyline of Istanbul.jpg",
+        "score": -1.95
+      }
+    ]
+  },
+  "cities-hong-kong-harbour": {
+    "status": "done",
+    "score": -6.64,
+    "file": "File:Hong Kong Night Skyline.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Hong Kong Night Skyline.jpg",
+        "score": -6.64
+      }
+    ]
+  },
+  "food-watermelon": {
+    "status": "done",
+    "score": 2.51,
+    "file": "File:03189jfWatermelons pizza barbecuefvf 03.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:03189jfWatermelons pizza barbecuefvf 03.jpg",
+        "score": 2.51
+      },
+      {
+        "file": "File:03189jfWatermelons pizza barbecuefvf 04.jpg",
+        "score": 1.6
+      },
+      {
+        "file": "File:2021-01-14 18 06 53 A rectangular slice of watermelon in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg",
+        "score": -3.59
+      },
+      {
+        "file": "File:2021-01-14 18 07 24 A rectangular slice of watermelon in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg",
+        "score": -4.94
+      },
+      {
+        "file": "File:2021-07-18 14 38 17 A watermelon cut in two pieces in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg",
+        "score": -5.14
+      },
+      {
+        "file": "File:2021-01-14 18 08 00 A rectangular slice of watermelon in the Franklin Farm section of Oak Hill, Fairfax County, Virginia.jpg",
+        "score": -5.25
+      }
+    ]
+  },
+  "holidays-sinterklaas": {
+    "status": "done",
+    "score": -2.21,
+    "file": "File:Pepernoten001.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Pepernoten001.jpg",
+        "score": -2.21
+      },
+      {
+        "file": "File:Bakkers pepernoten (Hoogvliet), Kleiwegkwartier, Rotterdam (2022) 01.jpg",
+        "score": -4.3
+      }
+    ]
+  },
+  "food-citrus": {
+    "status": "done",
+    "score": 4.7,
+    "file": "File:Citrus fruits.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Citrus fruits.jpg",
+        "score": 4.7
+      }
+    ]
+  },
+  "holidays-easter": {
+    "status": "done",
+    "score": -3.96,
+    "file": "File:2014-03-10 12-26-14 jonquille.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:20130402Narcissus pseudonarcissus2.jpg",
+        "score": -0.12
+      },
+      {
+        "file": "File:2014-03-10 12-26-14 jonquille.jpg",
+        "score": -3.96
+      },
+      {
+        "file": "File:2014-03-10 12-26-45 jonquille.jpg",
+        "score": -4.1
+      },
+      {
+        "file": "File:2014-03-10 12-27-09 jonquille.jpg",
+        "score": -4.34
+      },
+      {
+        "file": "File:20150317Narcissus pseudonarcissus1.jpg",
+        "score": -4.62
+      },
+      {
+        "file": "File:2014-03-10 12-27-53 jonquille.jpg",
+        "score": -5.56
+      }
+    ]
+  },
+  "art-impressionist": {
+    "status": "done",
+    "score": -0.02,
+    "file": "File:Amgueddfa Cymru - Lilïau Dŵr - Waterlilies - 2648.jpeg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Amgueddfa Cymru - Lilïau Dŵr - Waterlilies - 2648.jpeg",
+        "score": -0.02
+      }
+    ]
+  },
+  "space-starfield": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:ESO - Milky Way.jpg",
+    "reusedFrom": "space-milky-way"
+  },
+  "party-club": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:2025-09-14 Parkhotel 09.jpg",
+    "reusedFrom": "party-disco"
+  },
+  "party-lounge": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:3 Freunde Cocktail 2.JPG",
+    "reusedFrom": "food-cocktail-bar"
+  },
+  "party-tropical-party": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Acai Smoothie Bowls (Unsplash).jpg",
+    "reusedFrom": "food-berry-smoothie"
+  },
+  "kids-synthwave": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Colorado Morning Afterglow (Explored May 2022) - Flickr - G. Lamar.jpg",
+    "reusedFrom": "sunsets-afterglow"
+  },
+  "kids-cyberpunk": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Hong Kong Night Skyline.jpg",
+    "reusedFrom": "cities-hong-kong-harbour"
+  },
+  "kids-fairy-tale": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Sunshine through fog.jpg",
+    "reusedFrom": "forest-morning-mist"
+  },
+  "kids-mermaid": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Chromis reef fish and staghorn coral underwater scenic.jpg",
+    "reusedFrom": "ocean-coral-reef"
+  },
+  "space-comet": {
+    "status": "done",
+    "score": -7.95,
+    "file": "File:ESO-Comet Hale-Bopp-Phot-07a-01-hires.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:ESO-Comet Hale-Bopp-Phot-07a-01-hires.jpg",
+        "score": -7.95
+      }
+    ]
+  },
+  "party-glow-party": {
+    "status": "done",
+    "score": -8.41,
+    "file": "File:LightPaintingExample.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:LightPaintingExample.jpg",
+        "score": -8.41
+      }
+    ]
+  },
+  "cities-dubai-dusk": {
+    "status": "done",
+    "score": 0.49,
+    "file": "File:Dubai Marina Skyline.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Dubai Marina Skyline.jpg",
+        "score": 0.49
+      }
+    ]
+  },
+  "cities-rome-golden": {
+    "status": "done",
+    "score": 0.7,
+    "file": "File:Bridge Vittorio Emanuele II at sunset.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Bridge Vittorio Emanuele II at sunset.jpg",
+        "score": 0.7
+      }
+    ]
+  },
+  "travel-lapland": {
+    "status": "done",
+    "score": -4.02,
+    "file": "File:Gentle but wide green aurora display over Levi, Kittilä, Lapland, Finland, 2023 September - 2.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Gentle but wide green aurora display over Levi, Kittilä, Lapland, Finland, 2023 September - 2.jpg",
+        "score": -4.02
+      }
+    ]
+  },
+  "holidays-hanukkah": {
+    "status": "done",
+    "score": -7.21,
+    "file": "File:Hanukkah חג חנוכה.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Hanukkah חג חנוכה.jpg",
+        "score": -7.21
+      }
+    ]
+  },
+  "travel-tuscany": {
+    "status": "done",
+    "score": -0.65,
+    "file": "File:Val D Orcia Sunrise (151505625).jpeg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Val D Orcia Sunrise (151505625).jpeg",
+        "score": -0.65
+      }
+    ]
+  },
+  "holidays-diwali": {
+    "status": "done",
+    "score": -5.45,
+    "file": "File:Diyas Diwali Decor India.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Diyas Diwali Decor India.jpg",
+        "score": -5.45
+      }
+    ]
+  },
+  "seasons-autumn-gold": {
+    "status": "done",
+    "score": -2.74,
+    "file": "File:Vermont 2016 Foliage (29529310564).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Vermont 2016 Foliage (29529310564).jpg",
+        "score": -2.74
+      }
+    ]
+  },
+  "cities-venice": {
+    "status": "done",
+    "score": -2.07,
+    "file": "File:View of the Grand Canal from Rialto to Ca'Foscari.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:View of the Grand Canal from Rialto to Ca'Foscari.jpg",
+        "score": -2.07
+      }
+    ]
+  },
+  "seasons-cherry-spring": {
+    "status": "done",
+    "score": -3.93,
+    "file": "File:Yoshino Sakura Tidal Basin DC.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Yoshino Sakura Tidal Basin DC.jpg",
+        "score": -3.93
+      }
+    ]
+  },
+  "travel-sahara": {
+    "status": "done",
+    "score": -4.55,
+    "file": "File:Sahara desert.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Sahara desert.jpg",
+        "score": -4.55
+      }
+    ]
+  },
+  "travel-mexico": {
+    "status": "done",
+    "score": -3.27,
+    "file": "File:Centro Histórico, Guanajuato (33195994825).jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Centro Histórico, Guanajuato (33195994825).jpg",
+        "score": -3.27
+      }
+    ]
+  },
+  "art-golden-age": {
+    "status": "done",
+    "score": -2.58,
+    "file": "File:The Windmill at Wijk bij Duurstede 1670 Ruisdael.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:The Windmill at Wijk bij Duurstede 1670 Ruisdael.jpg",
+        "score": -2.58
+      }
+    ]
+  },
+  "seasons-indian-summer": {
+    "status": "done",
+    "score": -3.9,
+    "file": "File:Mount Norwottuck in Autumn.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Mount Norwottuck in Autumn.jpg",
+        "score": -3.9
+      }
+    ]
+  },
+  "seasons-midsummer": {
+    "status": "done",
+    "score": 0.8,
+    "file": "File:Shangarh Meadows, HP, India.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Shangarh Meadows, HP, India.jpg",
+        "score": 0.8
+      }
+    ]
+  },
+  "art-ink-wash": {
+    "status": "done",
+    "score": -4.08,
+    "file": "File:Sesson Shūkei 雪村周継, Gibbons in a Landscape, 1570.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Sesson Shūkei 雪村周継, Gibbons in a Landscape, 1570.jpg",
+        "score": -4.08
+      }
+    ]
+  },
+  "cities-rio-nights": {
+    "status": "done",
+    "score": -5.99,
+    "file": "File:Tempestade no Rio de Janeiro visto do Pão de Açúcar.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Tempestade no Rio de Janeiro visto do Pão de Açúcar.jpg",
+        "score": -5.99
+      }
+    ]
+  },
+  "kids-unicorn": {
+    "status": "done",
+    "score": -0.65,
+    "file": "File:Supernumerary-rainbows-jb.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Supernumerary-rainbows-jb.jpg",
+        "score": -0.65
+      }
+    ]
+  },
+  "seasons-april-showers": {
+    "status": "done",
+    "score": -2.69,
+    "file": "File:Devons Road DLR station MMB 02.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Devons Road DLR station MMB 02.jpg",
+        "score": -2.69
+      },
+      {
+        "file": "File:Devons Road DLR station MMB 03.jpg",
+        "score": -3.77
+      }
+    ]
+  },
+  "art-neon-art": {
+    "status": "done",
+    "score": -3.52,
+    "file": "File:Light painting screw.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Light painting screw.jpg",
+        "score": -3.52
+      }
+    ]
+  },
+  "art-pop-art": {
+    "status": "done",
+    "score": -1.31,
+    "file": "File:\"Afterglow\" by Ray L. Burggraf, 2005.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:\"Afterglow\" by Ray L. Burggraf, 2005.jpg",
+        "score": -1.31
+      },
+      {
+        "file": "File:\"Cardenal\".jpg",
+        "score": -2.71
+      },
+      {
+        "file": "File:\"Island Dreaming\" by Dano J Ocon 2019.jpg",
+        "score": -3.72
+      },
+      {
+        "file": "File:\"Abstrakte Komposition\" Hans Kruzwicki.jpg",
+        "score": -3.91
+      },
+      {
+        "file": "File:\"Codes\" Abstract Watercolor Painting by Bruce Black (2020).jpg",
+        "score": -5.05
+      },
+      {
+        "file": "File:\"Dragon Breath\" by Ray L. Burggraf.jpg",
+        "score": -5.63
+      }
+    ]
+  },
+  "seasons-autumn-rain": {
+    "status": "done",
+    "score": -3.32,
+    "file": "File:God is kissing after storm through rain.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:God is kissing after storm through rain.jpg",
+        "score": -3.32
+      }
+    ]
+  },
+  "relax-himalayan-salt": {
+    "status": "done",
+    "score": 1.95,
+    "file": "File:15-08-09 193839 M=C Salz.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:15-08-09 193839 M=C Salz.jpg",
+        "score": 1.95
+      },
+      {
+        "file": "File:Heart-shaped tea-light candle holder, Himalayan salt.jpg",
+        "score": -3.16
+      },
+      {
+        "file": "File:2015-03-07 Pakistanisches, sogenanntes Himalaya-Salz 0399.jpg",
+        "score": -3.98
+      },
+      {
+        "file": "File:Himalayan salt (coarse).jpg",
+        "score": -6.05
+      },
+      {
+        "file": "File:Himalayan salt fine grain V1.jpg",
+        "score": -10.16
+      },
+      {
+        "file": "File:Himalayan salt lamps, Groningen (2020) 01.jpg",
+        "score": -10.17
+      }
+    ]
+  },
+  "art-graffiti": {
+    "status": "done",
+    "score": -4.35,
+    "file": "File:Abstract graffiti in Catanzaro 04.JPG",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Abstract graffiti in Catanzaro 04.JPG",
+        "score": -4.35
+      }
+    ]
+  },
+  "art-watercolour": {
+    "status": "done",
+    "score": -1.61,
+    "file": "File:Abstract watercolor painting on paper 'Abstract Landscape', gouache no. 6.135', 1996 - by Dutch artist Fons Heijnsbroek - free download colorful art image in high resolution.png",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Abstract watercolor painting on paper 'Abstract Landscape', gouache no. 6.135', 1996 - by Dutch artist Fons Heijnsbroek - free download colorful art image in high resolution.png",
+        "score": -1.61
+      }
+    ]
+  },
+  "holidays-holi": {
+    "status": "done",
+    "score": 0.49,
+    "file": "File:Holi colors.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Holi colors.jpg",
+        "score": 0.49
+      }
+    ]
+  },
+  "party-festival": {
+    "status": "done",
+    "score": -6.28,
+    "file": "File:Laser show.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Laser show.jpg",
+        "score": -6.28
+      }
+    ]
+  },
+  "relax-yoga-morning": {
+    "status": "done",
+    "score": -2.06,
+    "file": "File:Sunrise on a beach.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Sunrise on a beach.jpg",
+        "score": -2.06
+      }
+    ]
+  },
+  "holidays-pride": {
+    "status": "done",
+    "score": -3.61,
+    "file": "File:Rainbow over Bristol.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Rainbow over Bristol.jpg",
+        "score": -3.61
+      }
+    ]
+  },
+  "party-karaoke": {
+    "status": "done",
+    "score": -4.3,
+    "file": "File:Bokeh1 DSC 0959.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Bokeh1 DSC 0959.jpg",
+        "score": -4.3
+      }
+    ]
+  },
+  "seasons-spring-morning": {
+    "status": "done",
+    "score": -1.51,
+    "file": "File:Lemon Orchard in the Galilee by David Shankbone.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Lemon Orchard in the Galilee by David Shankbone.jpg",
+        "score": -1.51
+      }
+    ]
+  },
+  "kids-arcade": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Bokeh1 DSC 0959.jpg",
+    "score": -3.3,
+    "reusedFrom": "party-karaoke"
+  },
+  "relax-moonlit-bath": {
+    "status": "done",
+    "score": -2.57,
+    "file": "File:Moon over lake.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Moon over lake.jpg",
+        "score": -2.57
+      }
+    ]
+  },
+  "relax-spa": {
+    "status": "done",
+    "score": -4.4,
+    "file": "File:Stacked stones on beach.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Stacked stones on beach.jpg",
+        "score": -4.4
+      }
+    ]
+  },
+  "party-fiesta": {
+    "status": "done",
+    "score": -2.76,
+    "file": "File:Inniswood - Tagetes erecta 1.jpg",
+    "review": "accepted",
+    "alternatives": [
+      {
+        "file": "File:Inniswood - Tagetes erecta 1.jpg",
+        "score": -2.76
+      }
+    ]
+  },
+  "flowers-wildflowers": {
+    "status": "done",
+    "review": "accepted",
+    "file": "File:Poppies and cornflowers (27096571193).jpg",
+    "score": -0.18,
+    "reusedFrom": "flowers-poppy-field"
   }
 }

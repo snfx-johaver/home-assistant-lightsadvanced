@@ -1,6 +1,7 @@
 """Authenticated, bounded uploads and signed, non-public image serving."""
 
 from io import BytesIO
+import logging
 from pathlib import Path
 import struct
 from uuid import uuid4
@@ -14,6 +15,17 @@ from .errors import ValidationError
 
 LIMIT = 200 * 1024
 SIZES = {"thumb":(256,256),"card":(480,300)}
+_LOGGER = logging.getLogger(__name__)
+
+
+async def _error_response(hass, response_type, key, fallback, **kwargs):
+    translations = await async_get_translations(
+        hass, hass.config.language, "exceptions", {DOMAIN}
+    )
+    message = translations.get(f"component.{DOMAIN}.exceptions.{key}.message", fallback)
+    return response_type(
+        text=message, headers={"X-Scene-Library-Error": key}, **kwargs
+    )
 
 
 def webp_dimensions(data):
@@ -92,32 +104,50 @@ class UploadView(HomeAssistantView):
     requires_auth = True
 
     async def post(self,request,kind):
+        hass = request.app["hass"]
         if request.content_type!="image/webp" or kind not in SIZES:
-            raise web.HTTPUnsupportedMediaType()
+            raise await _error_response(
+                hass, web.HTTPUnsupportedMediaType, "upload_unsupported_type",
+                "Choose a thumbnail or card WebP image",
+            )
         if request.content_length is not None and request.content_length>LIMIT:
-            raise web.HTTPRequestEntityTooLarge(max_size=LIMIT,actual_size=request.content_length)
+            raise await _error_response(
+                hass, web.HTTPRequestEntityTooLarge, "upload_too_large",
+                "The image exceeds 200 KiB", max_size=LIMIT, actual_size=request.content_length,
+            )
         data = bytearray()
         async for part in request.content.iter_chunked(65536):
             data.extend(part)
             if len(data)>LIMIT:
-                raise web.HTTPRequestEntityTooLarge(max_size=LIMIT,actual_size=len(data))
-        hass = request.app["hass"]
+                raise await _error_response(
+                    hass, web.HTTPRequestEntityTooLarge, "upload_too_large",
+                    "The image exceeds 200 KiB", max_size=LIMIT, actual_size=len(data),
+                )
         runtime = hass.data[DOMAIN]["runtime"]
         try:
             clean = await hass.async_add_executor_job(validate_image,bytes(data),kind)
         except ValidationError as err:
-            translations = await async_get_translations(
-                hass, hass.config.language, "exceptions", {DOMAIN}
-            )
-            key = f"component.{DOMAIN}.exceptions.{err.translation_key}.message"
-            raise web.HTTPBadRequest(text=translations.get(key, str(err))) from err
+            raise await _error_response(
+                hass, web.HTTPBadRequest, err.translation_key, str(err)
+            ) from err
         except ValueError as err:
-            raise web.HTTPBadRequest(text=str(err)) from err
+            _LOGGER.exception("Scene Library upload validation failed unexpectedly")
+            raise await _error_response(
+                hass, web.HTTPBadRequest, "upload_invalid_webp",
+                "Expected one complete, valid WebP image",
+            ) from err
         identifier = uuid4().hex
         root = hass.config.path("scene_library","uploads")
-        await hass.async_add_executor_job(write_upload,root,identifier,clean)
-        runtime.store.data["uploads"][identifier] = {"kind":kind,"bytes":len(clean)}
-        await runtime.store.async_save()
+        try:
+            await hass.async_add_executor_job(write_upload,root,identifier,clean)
+            runtime.store.data["uploads"][identifier] = {"kind":kind,"bytes":len(clean)}
+            await runtime.store.async_save()
+        except OSError as err:
+            runtime.store.data["uploads"].pop(identifier, None)
+            _LOGGER.exception("Scene Library could not store an image upload")
+            raise await _error_response(
+                hass, web.HTTPInternalServerError, "storage_error", "Storage operation failed",
+            ) from err
         return self.json({"id":identifier,"kind":kind})
 
 

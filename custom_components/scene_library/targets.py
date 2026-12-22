@@ -4,10 +4,51 @@ import logging
 
 _LOGGER = logging.getLogger(__name__)
 GROUP_MEMBER_TYPES = (list, tuple, set, frozenset)
+ALL_ROOMS = "__scene_library_all__"
+
+
+def is_all_rooms(target):
+    return target.get("zone_id") == ALL_ROOMS
+
+
+def _values(value):
+    return value if isinstance(value, list) else [value] if value else []
+
+
+def area_guard(runtime, target):
+    """Check current area membership without taking a full registry snapshot."""
+    areas = set(_values(target.get("area_id")))
+    on_only = is_all_rooms(target)
+    if not areas and set(target).intersection({"zone_id","floor_id","label_id","entity_id","device_id"}) == {"zone_id"}:
+        zones = runtime.store.data["targets"]
+        scopes = [_values(zones.get(zone, {}).get("area_id")) for zone in _values(target["zone_id"])]
+        if scopes and all(scopes):
+            areas.update(area for scope in scopes for area in scope)
+    if not areas and not on_only:
+        return None
+
+    def permits(light):
+        from homeassistant.helpers import device_registry, entity_registry
+
+        if on_only and not runtime.hass.states.is_state(light, "on"):
+            return False
+        entity = entity_registry.async_get(runtime.hass).async_get(light)
+        if entity is None:
+            return False
+        area = entity.area_id
+        if not area and entity.device_id:
+            device = device_registry.async_get(runtime.hass).async_get(entity.device_id)
+            area = device.area_id if device is not None else None
+        if areas:
+            return area in areas
+        from homeassistant.helpers import area_registry
+        return area is not None and area_registry.async_get(runtime.hass).async_get_area(area) is not None
+
+    return permits
 
 
 def resolve(target, states, entities, devices, areas, zones, *, invalid_group=None):
-    """Resolve selectors with union semantics, then apply order and exclusions."""
+    """Resolve selectors, keeping every expanded light inside any selected areas."""
     selectors = {"area_id", "floor_id", "label_id", "zone_id", "entity_id", "device_id"}
     if not target or not selectors.intersection(target):
         raise ValueError("A target is required")
@@ -15,27 +56,32 @@ def resolve(target, states, entities, devices, areas, zones, *, invalid_group=No
     exclusions = set(target.get("exclude", []))
     order = target.get("order", [])
 
-    def values(value):
-        return value if isinstance(value, list) else [value] if value else []
+    area_ids = _values(target.get("area_id"))
+    if "area_id" in target and (not area_ids or any(not isinstance(area,str) or not area for area in area_ids)):
+        raise ValueError("A target is required")
+    selected_areas = set(area_ids)
+
+    def registered_area(entity, device):
+        return entity.get("area_id") or device.get("area_id")
 
     for entity_id, state in states.items():
         if not entity_id.startswith("light."):
             continue
         entity = entities.get(entity_id, {})
         device = devices.get(entity.get("device_id"), {})
-        area = entity.get("area_id") or device.get("area_id")
+        area = registered_area(entity, device)
         labels = set(entity.get("labels", [])) | set(device.get("labels", []))
         area_data = areas.get(area, {})
         labels.update(area_data.get("labels", []))
         if (
-            entity_id in values(target.get("entity_id"))
-            or entity.get("device_id") in values(target.get("device_id"))
-            or area in values(target.get("area_id"))
-            or area_data.get("floor_id") in values(target.get("floor_id"))
-            or labels.intersection(values(target.get("label_id")))
+            entity_id in _values(target.get("entity_id"))
+            or entity.get("device_id") in _values(target.get("device_id"))
+            or area in selected_areas
+            or area_data.get("floor_id") in _values(target.get("floor_id"))
+            or labels.intersection(_values(target.get("label_id")))
         ):
             selected.append(entity_id)
-    for zone_id in values(target.get("zone_id")):
+    for zone_id in _values(target.get("zone_id")):
         zone = zones.get(zone_id)
         if zone is None:
             raise ValueError(f"Unknown zone: {zone_id}")
@@ -66,7 +112,10 @@ def resolve(target, states, entities, devices, areas, zones, *, invalid_group=No
                 if isinstance(member, str) and member.startswith("light."):
                     expand(member)
         elif entity_id.startswith("light."):
-            expanded.append(entity_id)
+            entity = entities.get(entity_id, {})
+            device = devices.get(entity.get("device_id"), {})
+            if not selected_areas or registered_area(entity, device) in selected_areas:
+                expanded.append(entity_id)
 
     for entity_id in selected:
         expand(entity_id)
@@ -89,9 +138,12 @@ class TargetResolver:
             }
             for entry in entity_registry.async_get(self.hass).entities.values()
         }
+        registry = device_registry.async_get(self.hass)
+        device_ids = {entity["device_id"] for entity in entities.values() if entity["device_id"]}
         devices = {
             entry.id: {"area_id": entry.area_id, "labels": entry.labels}
-            for entry in device_registry.async_get(self.hass).devices.values()
+            for device_id in device_ids
+            if (entry := registry.async_get(device_id)) is not None
         }
         areas = {
             entry.id: {
@@ -106,7 +158,24 @@ class TargetResolver:
     def resolve(self, target):
         return self._resolve(target, self.snapshots())
 
+    def room_groups(self, target, snapshots=None):
+        if snapshots is None:
+            snapshots = self.snapshots()
+        areas = snapshots[3]
+        selected = set(_values(target.get("area_id")))
+        if "area_id" in target and (not selected or not selected.issubset(areas)):
+            raise ValueError("Unknown target")
+        return [
+            {"id": area_id, "name": area["name"], "icon": area["icon"],
+             "lights": lights}
+            for area_id, area in areas.items() if not selected or area_id in selected
+            if (lights := self._resolve({"area_id": area_id}, snapshots))
+        ]
+
     def name(self, target):
+        if is_all_rooms(target):
+            language = (self.hass.config.language or "en").lower()
+            return "Alles" if language.startswith("nl") else "All"
         if len(target) == 1:
             selector, identifier = next(iter(target.items()))
             if isinstance(identifier, str):
@@ -134,9 +203,17 @@ class TargetResolver:
             _LOGGER.warning("Cannot expand light group %s: invalid member list", light)
 
     def _resolve(self, target, snapshots):
+        if is_all_rooms(target):
+            excluded = set(target.get("exclude", []))
+            return list(dict.fromkeys(light for room in self.room_groups(target, snapshots)
+                                      for light in room["lights"]
+                                      if light not in excluded and self.hass.states.is_state(light, "on")))
         from .saved import target_key
         settings = self.store.data["targetSettings"].get(target_key(target),{})
-        return resolve(settings|target, *snapshots, self.store.data["targets"],
+        merged = settings|target
+        if "exclude" in settings and "exclude" in target:
+            merged["exclude"] = [*settings["exclude"], *target["exclude"]]
+        return resolve(merged, *snapshots, self.store.data["targets"],
                        invalid_group=self._invalid_group)
 
     def list(self):
@@ -145,7 +222,8 @@ class TargetResolver:
         _, _, _, areas = snapshots
         result = [
             {"id": area_id, "name": area["name"], "target": {"area_id": area_id},
-             "lights": self._resolve({"area_id": area_id}, snapshots), "picture": area["picture"]}
+             "lights": self._resolve({"area_id": area_id}, snapshots), "picture": area["picture"],
+             "icon": area["icon"]}
             for area_id, area in areas.items()
         ]
         result += [
@@ -166,4 +244,10 @@ class TargetResolver:
         from .saved import target_key
         for target in result:
             target["settings"] = self.store.data["targetSettings"].get(target_key(target["target"]),{})
-        return [target for target in result if target["lights"]]
+        groups = [room for room in result[:len(areas)] if room["lights"]]
+        all_rooms = {
+            "id": ALL_ROOMS, "name": self.name({"zone_id": ALL_ROOMS}), "target": {"zone_id": ALL_ROOMS},
+            "icon": "mdi:home-lightbulb-outline", "groups": groups,
+            "lights": list(dict.fromkeys(light for room in groups for light in room["lights"])),
+        }
+        return [all_rooms, *(target for target in result if target["lights"])]

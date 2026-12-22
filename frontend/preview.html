@@ -11,6 +11,7 @@
 <main><scene-library-panel></scene-library-panel></main>
 <script type="module">
   import "/scene_library/static/0.1.0/scene-library-panel.js";
+  import "/scene_library/static/0.1.0/scene-library-card.js";
   class Icon extends HTMLElement {
     static observedAttributes=["icon"];
     connectedCallback(){this.attributeChangedCallback();}
@@ -24,7 +25,19 @@
   for(const [index,scene] of fixture.catalog.filter(scene=>scene.type==="palette").slice(0,8).entries())snapshot.savedScenes[`saved-${index}`]={id:`saved-${index}`,scene:scene.id,target};
   const listeners=new Set();
   const panel=document.querySelector("scene-library-panel");
-  function update(){for(const listener of listeners)listener(structuredClone(snapshot));panel.hass={...hass};}
+  const views=new URLSearchParams(location.search).has("cards")?[244,360,600].map(width=>{
+    const section=document.createElement("section");
+    const label=document.createElement("h2");
+    label.textContent=`${width}px card`;
+    const card=document.createElement("scene-library-room-card");
+    card.setConfig({type:"custom:scene-library-room-card",target});
+    section.style.cssText=`width:min(${width}px,100%);margin:12px auto`;
+    section.append(label,card);
+    panel.parentElement.append(section);
+    return card;
+  }):[panel];
+  if(!views.includes(panel))panel.remove();
+  function update(){for(const listener of listeners)listener(structuredClone(snapshot));for(const view of views)view.hass={...hass};}
   const hass={
     states:Object.fromEntries(["a","b","c","d","e"].map((id,index)=>[`light.${id}`,{state:"on",attributes:{friendly_name:["Sofa","Desk","Corner","Ceiling","Bedside"][index],brightness:180,rgb_color:[255,140,80],supported_color_modes:index===4?["color_temp"]:["rgb"],color_temp_kelvin:3000}}])),
     locale:{language:"en"},themes:{darkMode:false},user:{is_admin:true},
@@ -52,7 +65,7 @@
     },
     fetchWithAuth:fetch,
   };
-  panel.hass=hass;
+  update();
   document.querySelector("#theme").onclick=()=>{hass.themes.darkMode=!hass.themes.darkMode;document.documentElement.classList.toggle("dark",hass.themes.darkMode);document.body.style.background="var(--primary-background-color)";document.body.style.color="var(--primary-text-color)";update();};
   document.querySelector("#locale").onclick=()=>{hass.locale.language=hass.locale.language==="en"?"nl":"en";update();};
 </script>

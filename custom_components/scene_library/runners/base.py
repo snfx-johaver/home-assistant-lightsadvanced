@@ -9,6 +9,7 @@ from ..engine.capabilities import classify, command
 from ..engine.colour import hex_rgb, nearest_kelvin
 from ..engine.distribute import distribute
 from ..saved import target_key
+from ..targets import area_guard
 from .dynamic import interval, next_colours
 from .effects import NAMES, sample
 
@@ -62,13 +63,11 @@ class RunnerManager:
         lights = self.runtime.targets.resolve(target)
         if brightness_mode == "only_on":
             lights = [light for light in lights if self.runtime.hass.states.is_state(light,"on")]
-        # Freeze the resolved list: selectors must not reintroduce off/excluded lights.
-        resolved_target = {"entity_id":lights}
         settings = self.runtime.store.data.get("targetSettings",{}).get(target_key(target),{})|target
-        resolved_target.update({key:settings[key] for key in ("positions","spatial_spread","color-rgb-only") if key in settings})
-        token = self.runtime.owner.claim(lights,"scene")
-        result = await self.runtime.activator.activate(resolved_target,scene,brightness=brightness,
-                                                       brightness_mode=brightness_mode,transition=transition,token=token)
+        token = self.runtime.owner.claim(lights,"scene",scope=area_guard(self.runtime,target))
+        result = await self.runtime.activator.activate(target,scene,brightness=brightness,
+                                                       brightness_mode=brightness_mode,transition=transition,
+                                                       token=token,lights=lights,start_effects=False)
         if not lights:
             return result
         level = scene["brightness"] if brightness is None else brightness
@@ -86,7 +85,7 @@ class RunnerManager:
             raise ValueError("Unknown effect")
         await self.stop(target)
         lights = self.runtime.targets.resolve(target)
-        token = self.runtime.owner.claim(lights,"scene")
+        token = self.runtime.owner.claim(lights,"scene",scope=area_guard(self.runtime,target))
         controls = {"base_colour":base_colour,"variant":variant}
         self._start(target,f"effects-{effect}",lights,token,"effect",speed,
                     70 if brightness is None else brightness,effect=effect,**controls)
@@ -124,7 +123,7 @@ class RunnerManager:
         try:
             await asyncio.sleep(.5)
             while True:
-                active = [light for light in lights if runtime.owner.owns(light,token)]
+                active = [light for light in lights if runtime.owner.permits(light,token)]
                 if not active:
                     break
                 wait = interval(controls["speed"]) if mode=="dynamic" else 60

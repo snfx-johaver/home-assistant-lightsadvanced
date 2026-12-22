@@ -50,10 +50,9 @@ def register_command(hass, name, schema, handler, *, admin=False):
                 translation_domain=err.translation_domain,
                 translation_placeholders=err.translation_placeholders,
             )
-        except (ValueError, KeyError, vol.Invalid) as err:
-            if isinstance(err, KeyError):
-                connection.send_error(msg["id"], "invalid_request", str(err))
-                return
+        except vol.Invalid:
+            _send_invalid_request(connection, msg["id"])
+        except (ValueError, KeyError) as err:
             try:
                 translated_error(err, only_if_known=True)
             except ServiceValidationError as translated:
@@ -64,7 +63,8 @@ def register_command(hass, name, schema, handler, *, admin=False):
                     translation_placeholders=translated.translation_placeholders,
                 )
             else:
-                connection.send_error(msg["id"], "invalid_request", str(err))
+                _LOGGER.exception("Scene Library request %s failed validation unexpectedly", name)
+                _send_invalid_request(connection, msg["id"])
         except OSError:
             _LOGGER.exception("Scene Library storage operation failed")
             connection.send_error(
@@ -73,6 +73,13 @@ def register_command(hass, name, schema, handler, *, admin=False):
             )
 
     websocket_api.async_register_command(hass, command)
+
+
+def _send_invalid_request(connection, message_id):
+    connection.send_error(
+        message_id, "invalid_request", "Scene Library could not complete the request",
+        translation_key="invalid_request", translation_domain=DOMAIN,
+    )
 
 
 def register(hass):
@@ -123,6 +130,26 @@ def register(hass):
         for key in ("query", "category", "mood", "style", "occasion")
     }, search)
 
+    async def catalog_save(runtime, connection, msg):
+        from .saved import save_catalog_scene
+        return await save_catalog_scene(runtime, identifier=msg.get("scene"), name=msg["name"],
+                                        slots=msg.get("slots"), uploads=msg.get("uploads"),
+                                        playback=msg.get("playback"), categories=msg.get("categories"),
+                                        moods=msg.get("moods"), occasions=msg.get("occasions"),
+                                        styles=msg.get("styles"), room_default=msg.get("roomDefault"))
+
+    register_command(hass, "catalog/save", {
+        vol.Optional("scene"): str, vol.Required("name"): str,
+        vol.Optional("slots"): list, vol.Optional("uploads"): dict, vol.Optional("categories"): [str],
+        vol.Optional("moods"): [str], vol.Optional("occasions"): [str], vol.Optional("styles"): [str],
+        vol.Optional("roomDefault"): bool,
+        vol.Optional("playback"): {
+            vol.Optional("dynamic"): bool,
+            vol.Optional("brightness"): vol.Any(None, int, float),
+            vol.Optional("brightness_mode"): str, vol.Optional("speed"): int,
+        },
+    }, catalog_save)
+
     async def recommendations(runtime, connection, msg):
         from .catalog import recommend
 
@@ -168,13 +195,16 @@ def register(hass):
     }, runner_speed)
 
     async def preview(runtime, connection, msg):
+        from .saved import scene_target
+
+        target = scene_target(runtime,msg["scene"],msg["target"])
         scene = runtime.activator.scene(msg["scene"])
         if scene["type"] not in ("white","palette","custom","photo"):
             raise HomeAssistantError(
                 "Only static scenes support preview",
                 translation_domain=DOMAIN, translation_key="preview_static_only",
             )
-        return await runtime.activator.preview(connection.user.id,msg["target"],scene)
+        return await runtime.activator.preview(connection.user.id,target,scene)
 
     async def preview_end(runtime, connection, msg):
         await runtime.activator.preview_end(connection.user.id)
@@ -183,34 +213,19 @@ def register(hass):
     register_command(hass,"scene/preview_end",{},preview_end)
 
     async def save(runtime, connection, msg):
-        from .saved import save_scene,validate_custom
-        custom = None
-        scene = msg.get("scene")
-        if "custom" in msg:
-            custom = validate_custom(msg["custom"],runtime.targets.resolve(msg["target"]),runtime.store.data["uploads"])
-            scene = custom["id"]
-        if not scene:
-            raise HomeAssistantError(
-                "Scene or custom scene is required",
-                translation_domain=DOMAIN, translation_key="scene_required",
-            )
-        return await save_scene(runtime,msg["target"],scene,name=msg.get("name"),
-                                dynamic=msg.get("dynamic",False),custom=custom)
+        from .saved import save_scene
+        return await save_scene(runtime, msg["target"], msg["scene"])
 
     async def delete(runtime, connection, msg):
         from .saved import delete_scene
         await delete_scene(runtime,msg["scene"],target=msg.get("target"))
 
     register_command(hass,"scene/save",{
-        vol.Required("target"):dict,vol.Optional("scene"):str,vol.Optional("custom"):dict,
-        vol.Optional("name"):vol.All(str,vol.Length(min=1,max=80)),
-        vol.Optional("dynamic"):bool,
+        vol.Required("target"):dict,vol.Required("scene"):str,
     },save)
     async def update(runtime, connection, msg):
-        from .saved import update_scene
-        return await update_scene(runtime,msg["scene"],msg["target"],name=msg["name"],
-                                  dynamic=msg["dynamic"],uploads=msg.get("uploads"),lights=msg.get("lights"),
-                                  **{key:msg[key] for key in ("brightness","brightness_mode","speed") if key in msg})
+        raise HomeAssistantError("Edit this scene in the catalogue",
+                                 translation_domain=DOMAIN, translation_key="catalog_edit_required")
 
     register_command(hass,"scene/update",{
         vol.Required("scene"):str,vol.Required("target"):dict,
@@ -231,18 +246,7 @@ def register(hass):
     },reorder)
 
     async def scene_image(runtime,connection,msg):
-        saved = runtime.store.data["savedScenes"].get(msg["scene"])
-        if not saved:
-            raise HomeAssistantError(
-                "Unknown saved scene", translation_domain=DOMAIN, translation_key="unknown_saved_scene"
-            )
-        for kind,identifier in msg["uploads"].items():
-            if runtime.store.data["uploads"].get(identifier,{}).get("kind")!=kind:
-                raise HomeAssistantError(
-                    "Unknown upload", translation_domain=DOMAIN, translation_key="unknown_upload"
-                )
-        saved["uploads"] = msg["uploads"]
-        await runtime.store.async_save()
+        await update(runtime,connection,msg)
 
     register_command(hass,"scene/image",{
         vol.Required("scene"):str,vol.Required("uploads"):{"thumb":str,"card":str},
@@ -271,7 +275,11 @@ def register(hass):
             runtime.owner.release([light for light in runtime.targets.resolve(target)
                                    if (owner:=runtime.owner.owners.get(light)) and owner.kind=="daylight"])
         else:
-            profile = validate_profile(msg.get("profile",{})|{"target":target}, localize=True)
+            settings = msg.get("profile",{})|{"target":target}
+            if msg.get("preserve_state"):
+                current = runtime.daylight.profiles().get(key,{})
+                settings.update({field:current.get(field,False) for field in ("enabled","sleep")})
+            profile = validate_profile(settings, localize=True)
             runtime.daylight.change(key,profile,persist=True)
         await runtime.store.async_save()
         return runtime.daylight.profiles()
@@ -295,6 +303,7 @@ def register(hass):
     register_command(hass,"daylight/profiles",{
         vol.Optional("action",default="list"):vol.In(("list","save","delete")),
         vol.Optional("target"):dict,vol.Optional("profile"):dict,
+        vol.Optional("preserve_state"):bool,
     },profiles)
     register_command(hass,"daylight/preview",{vol.Required("profile"):dict},daylight_preview)
     register_command(hass,"daylight/resume",{vol.Required("target"):dict},daylight_resume)
@@ -309,7 +318,9 @@ def register(hass):
         key = target_key(msg["target"])
         profile = runtime.daylight.profiles().get(key,defaults()|{"target":msg["target"]})
         control = msg["control"]
-        profile[control] = not profile[control]
+        if control=="enabled" and msg.get("value") is False and not profile["enabled"]:
+            return profile
+        profile[control] = msg.get("value", not profile[control])
         if control=="sleep":
             profile["enabled"] = True
         changes = {control:profile[control]}
@@ -323,14 +334,15 @@ def register(hass):
             await runtime.runners.stop(msg["target"])
             await runtime.daylight.resume(msg["target"])
         else:
-            for light in runtime.targets.resolve(msg["target"]):
-                if (owner:=runtime.owner.owners.get(light)) and owner.kind=="daylight":
-                    runtime.owner.release([light],owner.token)
+            if token := runtime.daylight.tokens.get(key):
+                runtime.owner.release([light for light, owner in runtime.owner.owners.items()
+                                       if owner.kind=="daylight" and owner.token==token])
         await runtime.store.async_save()
         return profile
 
     register_command(hass,"daylight/toggle",{
         vol.Required("target"):dict,vol.Optional("control",default="enabled"):vol.In(("enabled","sleep")),
+        vol.Optional("value"):bool,
     },daylight_toggle)
 
     async def upload_sign(runtime,connection,msg):
@@ -367,6 +379,9 @@ def register(hass):
         return settings
 
     async def zone_save(runtime,connection,msg):
+        from .targets import ALL_ROOMS
+        if msg["id"] == ALL_ROOMS:
+            raise ValueError("This room name is reserved")
         target = {key:value for key,value in msg["target"].items() if key!="zone_id"}
         runtime.targets.resolve(target)
         runtime.store.data["targets"][msg["id"]] = {**target,"name":msg["name"]}
@@ -409,13 +424,17 @@ def register(hass):
         from homeassistant.core import Context
         from .engine.capabilities import command
         from .engine.colour import hex_rgb
+        from .targets import area_guard, is_all_rooms
         lights = runtime.targets.resolve(msg["target"])
         for light in lights:
             if not connection.user.permissions.check_entity(light,POLICY_CONTROL):
                 raise Unauthorized(entity_id=light)
         action = msg.get("action","on")
         off = action=="off" or (action=="toggle" and any(runtime.hass.states.is_state(light,"on") for light in lights))
-        token = runtime.owner.claim(lights,"manual")
+        if not lights:
+            return {"applied_lights":[]}
+        scope = {"scope":area_guard(runtime,msg["target"])} if is_all_rooms(msg["target"]) else {}
+        token = runtime.owner.claim(lights,"manual",**scope)
         origin = Context(user_id=connection.user.id)
         sends,affected = [],[]
         for light in lights:

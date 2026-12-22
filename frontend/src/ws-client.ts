@@ -1,17 +1,33 @@
 import type { Hass } from "./types";
 
 export interface Target {
-  id: string; name: string; target: Record<string, string>; lights: string[]; picture?: string;
+  id: string; name: string; target: Record<string, string>; lights: string[]; picture?: string; icon?: string | null;
+  groups?:Pick<Target,"id"|"name"|"lights"|"icon">[];
   settings?:{spatial_spread?:boolean;positions?:Record<string,{x:number;y:number;h:number}>};
+}
+export function isAllRooms(target?:Record<string,unknown>) {
+  return target?.zone_id==="__scene_library_all__";
+}
+export function targetIcon(target?:Target) {
+  return target?.icon || (target?.target.floor_id?"mdi:layers":target?.target.label_id?"mdi:tag":"mdi:home-outline");
 }
 export interface Snapshot {
   targets: Target[]; savedScenes: Record<string, SavedScene>;
+  catalogScenes?:Record<string,import("./catalog-types").CatalogScene>;
   favourites: string[]; runningState: Record<string, { scene: string; target: Record<string,string> }>;
   lightOwner: Record<string, { kind:string; token:string }>;
   timers: Record<string, {target:Record<string,string>;ends_at:string;end_action:string}>;
   daylightProfiles?:Record<string,{target?:Record<string,string>;enabled?:boolean;sleep?:boolean;lux_sensor?:string}>;
+  daylightTokens?:Record<string,string>;
   recentColours?:string[];
   recentScenes?:string[];
+}
+export function targetDaylight(snapshot?:Snapshot,target?:Target) {
+  const entry=target&&Object.entries(snapshot?.daylightProfiles??{}).find(([,profile])=>
+    profile.target&&Object.keys(profile.target).length===Object.keys(target.target).length
+    &&Object.entries(target.target).every(([key,value])=>profile.target?.[key]===value));
+  const token=entry&&snapshot?.daylightTokens?.[entry[0]];
+  return {profile:entry?.[1],owns:(id:string)=>Boolean(token&&snapshot?.lightOwner[id]?.token===token)};
 }
 export interface SavedScene {
   id:string; scene:string; target:Record<string,string>; name?:string; dynamic?:boolean;

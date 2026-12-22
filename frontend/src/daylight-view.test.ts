@@ -45,6 +45,32 @@ function pointerOnDial(root:ShadowRoot,index:number) {
 }
 
 describe("daylight card options",()=>{
+  it("offers contextual entity choices and preserves a previously selected missing entity",async()=>{
+    const {view,root}=await setupSlots();
+    view.hass={...view.hass!,states:{
+      "sensor.luminosity":{state:"120",attributes:{friendly_name:"Window sensor",device_class:"illuminance"}},
+      "sensor.room_temp":{state:"22",attributes:{device_class:"temperature"}},
+      "weather.home":{state:"clear",attributes:{}},
+      "schedule.workday":{state:"on",attributes:{}},
+      "light.lamp":{state:"on",attributes:{}},
+    }};
+    view.profile={...view.profile,weather_entity:"weather.previous"};
+    await view.updateComplete;
+    const picker=(name:string)=>root.querySelector<HTMLSelectElement>(`select[name="${name}"]`)!;
+    const options=(name:string)=>[...picker(name).options].map(option=>option.value);
+    expect(options("lux_sensor")).toEqual(["","sensor.luminosity"]);
+    expect(options("weather_entity")).toEqual(["","weather.home","weather.previous"]);
+    expect(picker("weather_entity").value).toBe("weather.previous");
+    expect(options("schedule_entity")).toContain("schedule.workday");
+    expect(options("schedule_entity")).not.toContain("light.lamp");
+    picker("lux_sensor").value="sensor.luminosity";
+    picker("lux_sensor").dispatchEvent(new Event("change"));
+    expect(view.profile.lux_sensor).toBe("sensor.luminosity");
+    picker("weather_entity").value="";
+    picker("weather_entity").dispatchEvent(new Event("change"));
+    expect(view.profile.weather_entity).toBeNull();
+  });
+
   it("drags across midnight, updates the profile only on release, and requires Save",async()=>{
     const {view,root,callWS}=await setupSlots();
     const sunset={anchor:"sunset",offset:-1800,kelvin:3000,brightness:50};

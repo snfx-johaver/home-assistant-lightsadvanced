@@ -1,7 +1,10 @@
 """Capability-aware activation and per-user previews with guarded restoration."""
 
 import asyncio
+from random import Random
 
+from ..runners.effects import sample
+from ..targets import area_guard, is_all_rooms
 from .capabilities import classify, command
 from .colour import hex_rgb
 from .distribute import distribute
@@ -21,25 +24,40 @@ class Activator:
         return self.runtime.catalog.by_id[identifier]
 
     async def activate(self, target, scene, *, brightness=None, brightness_mode="scene",
-                       transition=None, kind="scene", token=None, speed=3):
+                       transition=None, kind="scene", token=None, speed=3, lights=None,
+                       start_effects=True):
         runtime = self.runtime
         override_brightness = brightness is not None or brightness_mode == "keep"
         if token is None:
             await runtime.runners.stop(target)
-        lights = runtime.targets.resolve(target)
+        if lights is None:
+            lights = runtime.targets.resolve(target)
+        per_light_settings = scene.get("lights", {})
+        if "lightSlots" in scene:
+            from ..saved import slot_target
+            orders = ([room["lights"] for room in runtime.targets.room_groups(target)]
+                      if is_all_rooms(target) else [runtime.targets.resolve(slot_target(target))])
+            per_light_settings = {
+                light: slot for ordered in orders for light, slot in zip(ordered, scene["lightSlots"])
+                if slot is not None
+            }
         if brightness_mode == "only_on":
             lights = [light for light in lights if runtime.hass.states.is_state(light, "on")]
         if not lights:
             return {"applied_lights":[], "owner":None}
         if scene["type"] in ("daylight", "routine"):
-            return await runtime.daylight.activate(target, scene)
-        if scene["type"] == "effect":
+            return await runtime.daylight.activate(target, scene, transition=transition)
+        is_effect = scene["type"] == "effect"
+        if is_effect and start_effects:
             return await runtime.runners.effect(target, scene["effect"], brightness=brightness, speed=speed)
         if brightness_mode == "keep" and brightness is None:
             levels = [runtime.hass.states.get(light).attributes.get("brightness",255)/255*100
                       for light in lights if runtime.hass.states.is_state(light,"on")]
             brightness = sum(levels)/len(levels) if levels else scene["brightness"]
         brightness = scene["brightness"] if brightness is None else brightness
+        frame = sample(scene["effect"], 0, speed=speed, brightness=brightness, rng=Random(0))[0] if is_effect else {}
+        if frame and not override_brightness:
+            brightness = frame["brightness"]
         from ..saved import target_key
         settings = runtime.store.data.get("targetSettings",{}).get(target_key(target),{})|target
         available = {}
@@ -52,10 +70,12 @@ class Activator:
             "positions": settings.get("positions") if settings.get("spatial_spread") else None,
             "spread": scene.get("spread"),
         }
-        assigned = distribute(available, palette, **spatial)
-        if scene["type"] == "palette":
+        def assign(lights):
+            assigned = distribute(lights, palette, **spatial)
+            if scene["type"] != "palette":
+                return assigned
             colour_lights = [
-                light for light, state in available.items() if classify(state.attributes) == "colour"
+                light for light in lights if classify(available[light].attributes) == "colour"
             ]
             distinct_palette = list(dict.fromkeys(palette))
             if len({assigned[light] for light in colour_lights}) < min(
@@ -63,14 +83,21 @@ class Activator:
             ):
                 # Ambiance keeps its assigned warmth; only repair the colour-capable subset.
                 assigned.update(distribute(colour_lights, distinct_palette, **spatial))
-        token = token or runtime.owner.claim(lights, kind)
+            return assigned
+
+        if is_all_rooms(target):
+            assigned = {light: colour for room in runtime.targets.room_groups(target)
+                        for light, colour in assign([light for light in room["lights"] if light in available]).items()}
+        else:
+            assigned = assign(available)
+        token = token or runtime.owner.claim(lights, kind, scope=area_guard(runtime,target))
         futures, affected = [], []
         for light, state in available.items():
-            per_light = scene.get("lights", {}).get(light, {})
+            per_light = per_light_settings.get(light, {})
             service, data = command(
                 state.attributes,
-                rgb=hex_rgb(per_light.get("colour", assigned[light])),
-                kelvin=per_light.get("kelvin",scene.get("kelvin")),
+                rgb=frame.get("rgb") if frame else hex_rgb(per_light.get("colour", assigned[light])),
+                kelvin=frame.get("kelvin", per_light.get("kelvin",scene.get("kelvin"))),
                 brightness=brightness if override_brightness else per_light.get("brightness", brightness),
                 transition=runtime.options["default_transition"] if transition is None else transition,
                 rgb_only=light in settings.get("color-rgb-only", []),
@@ -79,9 +106,9 @@ class Activator:
             affected.append(light)
             futures.append(runtime.limiter.submit(light,token,service,data))
         results = await asyncio.gather(*futures)
-        effect_lights = [light for light in affected if scene.get("lights",{}).get(light,{}).get("effect")]
-        if effect_lights:
-            runtime.runners.start_custom(target,scene,effect_lights,token,
+        effect_lights = [light for light in affected if per_light_settings.get(light, {}).get("effect")]
+        if effect_lights and start_effects:
+            runtime.runners.start_custom(target,{**scene, "lights": per_light_settings},effect_lights,token,
                                          brightness=brightness if override_brightness else None)
         colours = scene.get("palette",[])
         runtime.store.data["recentColours"] = list(dict.fromkeys(colours+runtime.store.data["recentColours"]))[:8]
@@ -99,9 +126,9 @@ class Activator:
             for light in lights if self.runtime.hass.states.get(light)
         }
         # Claim before sending so a partial service failure still has a restorable snapshot.
-        token = self.runtime.owner.claim(lights, "scene")
+        token = self.runtime.owner.claim(lights, "scene", scope=area_guard(self.runtime,target))
         self.previews[user_id] = (token, previous)
-        result = await self.activate(target, scene, token=token)
+        result = await self.activate(target, scene, token=token, lights=lights)
         return result
 
     async def preview_end(self, user_id):
