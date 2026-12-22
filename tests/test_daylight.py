@@ -956,7 +956,8 @@ async def test_scheduler_continues_after_one_profile_fails(caplog):
                             hass=SimpleNamespace(bus=SimpleNamespace(async_fire=Mock())))
     manager=DaylightManager(runtime)
     completed=asyncio.Event()
-    async def apply(key):
+    async def apply(key, *, scheduled):
+        assert scheduled
         if key=="bad":
             raise RuntimeError("lamp error")
         completed.set()
@@ -1028,6 +1029,39 @@ async def test_skip_redundant_uses_current_state_and_is_opt_in(daylight_command_
     light.attributes["brightness"]=127
     assert await manager.apply("room")==["light.a"]
     runtime.limiter.submit.assert_awaited_once()
+
+
+async def test_scheduled_daylight_ignores_quantized_reports_even_with_redundancy_option_off(
+    daylight_command_setup, monkeypatch,
+):
+    import asyncio
+    import custom_components.scene_library.daylight.manager as manager_module
+
+    manager,runtime,profile,light=daylight_command_setup
+    profile.update(enabled=True,skip_redundant_commands=False)
+    light.attributes.update(brightness=127,color_temp_kelvin=3496)
+
+    async def stop(_):
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr(manager_module.asyncio,"sleep",stop)
+    with pytest.raises(asyncio.CancelledError):
+        await manager._loop()
+    runtime.limiter.submit.assert_not_awaited()
+
+
+@pytest.mark.parametrize(("reported","expected"),[
+    ({"brightness":90},{"brightness_pct":50,"transition":45}),
+    ({"color_temp_kelvin":3400},{"color_temp_kelvin":3500,"transition":45}),
+    ({"color_mode":"rgb"},{"color_temp_kelvin":3500,"transition":45}),
+])
+async def test_scheduled_daylight_sends_only_changed_axes(daylight_command_setup,reported,expected):
+    manager,runtime,profile,light=daylight_command_setup
+    profile.update(skip_redundant_commands=False,separate_turn_on_commands=True)
+    light.attributes.update(reported)
+
+    assert await manager.apply("room",scheduled=True)==["light.a"]
+    runtime.limiter.submit.assert_awaited_once_with("light.a",manager.token("room"),"turn_on",expected)
 
 
 @pytest.mark.parametrize("change",[

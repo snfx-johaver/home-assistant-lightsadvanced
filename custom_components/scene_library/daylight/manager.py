@@ -30,29 +30,31 @@ def _freeze_sunset(profile):
             and any(slot.get("anchor")=="sunset" for slot in profile.get("timeslots",[])))
 
 
+def _matches_reported(state,field,value, *, scheduled=False):
+    attributes = state.attributes
+    if field=="brightness_pct":
+        current = attributes.get("brightness")
+        requested = round(255*value/100)
+        return (type(current) is int and 0<current<=255
+                and abs(current-requested)<=int(scheduled))
+    if field in _COLOR_FIELDS:
+        if attributes.get("color_mode")!=_COLOR_FIELDS[field]:
+            return False
+        current = attributes.get(field)
+        if isinstance(value,(list,tuple)):
+            return isinstance(current,(list,tuple)) and tuple(current)==tuple(value)
+        if field=="color_temp_kelvin" and scheduled and type(current) is int and current>0:
+            # Mired-based lights can quantize Kelvin requests to the nearest supported step.
+            return abs(1_000_000/current-1_000_000/value)<=1
+        return current==value
+    return False
+
+
 def _redundant(state,service,data):
     """Compare only known, active light attributes, never cached commands."""
-    if service!="turn_on" or state.state!="on":
-        return False
-    attributes = state.attributes
-    for field,value in data.items():
-        if field=="transition":
-            continue
-        if field=="brightness_pct":
-            if attributes.get("brightness")!=round(255*value/100):
-                return False
-        elif field in _COLOR_FIELDS:
-            if attributes.get("color_mode")!=_COLOR_FIELDS[field]:
-                return False
-            current = attributes.get(field)
-            if isinstance(value,(list,tuple)):
-                if not isinstance(current,(list,tuple)) or tuple(current)!=tuple(value):
-                    return False
-            elif current!=value:
-                return False
-        else:
-            return False
-    return True
+    return service=="turn_on" and state.state=="on" and all(
+        _matches_reported(state,field,value) for field,value in data.items() if field!="transition"
+    )
 
 
 class DaylightManager:
@@ -279,7 +281,7 @@ class DaylightManager:
             await self.runtime.store.async_save()
 
     async def apply(self,key, *, lights=None,transition=None,adapt_brightness=True,adapt_color=True,
-                    prefer_rgb_color=None,turn_on_lights=False):
+                    prefer_rgb_color=None,turn_on_lights=False,scheduled=False):
         profile = self.profiles().get(key)
         if not profile:
             raise ValueError("Unknown Daylight profile")
@@ -353,11 +355,21 @@ class DaylightManager:
                     data.pop(field,None)
             if not data:
                 continue
+            if scheduled and service=="turn_on" and state.state=="on":
+                updates = {field:value for field,value in data.items() if field!="transition"}
+                if not updates:
+                    continue
+                for field,value in updates.items():
+                    if _matches_reported(state,field,value,scheduled=True):
+                        del data[field]
+                if not data.keys() & updates.keys():
+                    result.append(light)
+                    continue
             skip = profile["skip_redundant_commands"]
             if skip and _redundant(state,service,data):
                 result.append(light)
                 continue
-            if profile["separate_turn_on_commands"] and "brightness_pct" in data and len(data)>1:
+            if profile["separate_turn_on_commands"] and "brightness_pct" in data and data.keys() & _COLOR_FIELDS.keys():
                 level = data.pop("brightness_pct")
                 level_data = {"brightness_pct":level}
                 level_applied = True
@@ -501,7 +513,7 @@ class DaylightManager:
                         self.runtime.hass.bus.async_fire("scene_library_daylight_error",{"profile":key})
                 if profile.get("enabled") and not profile["only_once"] and datetime.now().timestamp()-self.last_apply.get(key,0)>=profile["interval"]:
                     try:
-                        await self.apply(key)
+                        await self.apply(key,scheduled=True)
                         self.last_apply[key] = datetime.now().timestamp()
                     except Exception:
                         self.last_apply[key] = datetime.now().timestamp()

@@ -1,7 +1,7 @@
 """Shared integration constants."""
 
 DOMAIN = "scene_library"
-VERSION = "0.1.40"
+VERSION = "0.1.41"
 DAYLIGHT_SCENE = "daylight-follow"
 FIXED_ARTWORK_SCENES = (
     DAYLIGHT_SCENE, "everyday-nightlight",

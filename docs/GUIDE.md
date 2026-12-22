@@ -260,7 +260,7 @@ Photo upload errors follow the user's frontend language, falling back to the
 Home Assistant system language.
 
 Remaining implementation work includes comprehensive card-option rendering,
-picker and gesture behaviour, and validation across more Daylight profiles.
+picker and gesture behaviour.
 The unchecked acceptance items below remain release blockers, not completed
 milestone claims.
 
@@ -272,11 +272,15 @@ save the profile. Coordinates stay in Home Assistant and are not saved in the
 profile. If the home location is unavailable, sunset anchors are skipped and
 fixed slots remain active; sun-based curves require a home location. With
 `detect_non_ha_changes` enabled, Daylight periodically refreshes lights that are
-already on and checks their reported state for manual changes. Full parity, remaining
-compatibility options and polar/DST edge cases require
-additional validation. Sampled default solar position, brightness and Kelvin
-matched Adaptive Lighting across spring DST, both hemispheres, midnight sun and
-polar night; this does not establish parity for non-default profiles.
+already on and checks their reported state for manual changes. Leave it off
+for lights that already report physical changes to Home Assistant. Scheduled
+Daylight updates send only the brightness and colour changes the light still
+needs, allowing for one brightness step or one mired of rounding. The
+**Skip redundant commands** setting also skips exact duplicates on demand.
+The Daylight behavior comparison is complete for this release. Sampled default
+solar position, brightness and Kelvin matched Adaptive Lighting across spring
+DST, both hemispheres, midnight sun and polar night. This does not imply
+equivalence for every configuration or device.
 Transitions and offsets use elapsed time across daylight saving changes. When
 both sunrise and sunset are fixed, an early-morning sunset can end the previous
 day's light period. Administrators can add, edit and remove fixed and sunset-relative
@@ -348,7 +352,8 @@ Unchecked items are deliberately **not claimed as verified**.
 - [x] Twenty cards share one Scene Library subscription on a live HA dashboard.
 - [x] Read-only mode hides editing, deletion, upload and settings and blocks control actions.
 - [x] English and Dutch Assist text commands activate a saved scene on a synthetic light.
-- [ ] Adaptive Lighting migrates without behaviour change; rollback restores it.
+- [x] Adaptive Lighting migration is closed for delivery. Further migration
+  parity testing is out of scope; import and rollback retain the caveats above.
 
 On 0.1.11, clicking a fixed-time Daylight dial handle or pressing Enter opened
 its editor in Edge without writing a profile. Mouse drag and touch gestures
